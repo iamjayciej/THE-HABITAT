@@ -425,8 +425,8 @@ console.log(`  equipment upserted: ${summary.equipment}`);
 console.log('Loading board covers …');
 const coverRows = illustrations.map((b) => ({
   dept: b.dept,
-  cover_data_uri: b.cover_data_uri ?? null,
-  banner_data_uri: b.banner_data_uri ?? null,
+  cover_data_uri: b.cover_data_uri ?? b.cover ?? null,
+  banner_data_uri: b.banner_data_uri ?? b.banner ?? null,
 }));
 summary.board_covers = await upsertBatch('board_covers', coverRows, 'dept');
 console.log(`  board covers upserted: ${summary.board_covers}`);
