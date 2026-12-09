@@ -187,7 +187,7 @@ function openCollection(s) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
     b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
-    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy"></span>' +
+    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy">' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
       '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
     g.appendChild(b);
@@ -211,6 +211,7 @@ function openDetail(i) {
   el("detailFrames").innerHTML = c.image_url
     ? '<div class="frame"><button type="button" id="detailPhotoBtn" aria-label="View this card\'s photo full screen"><img src="' + esc(c.image_url) + '" alt="Photo for this ' + esc(curSection.label) + ' card"></button><div class="cap">Cover</div></div>'
     : "";
+  if (c.video_url) el("detailFrames").innerHTML += '<div class="frame"><video src="' + esc(c.video_url) + '" controls playsinline preload="metadata"></video><div class="cap">Video</div></div>';
   var pb = el("detailPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(c.image_url); });
   el("flipCount").textContent = (i + 1) + " of " + list.length;
   el("flipPrev").disabled = i <= 0;
@@ -245,7 +246,7 @@ function openForm(title, innerHtml) {
   return form;
 }
 function formVal(form, name) { var f = form.elements[name]; return f ? f.value.trim() : ""; }
-async function uploadCover(file) {
+async function uploadMedia(file) {
   if (!file) return null;
   var name = Date.now() + "-" + file.name.replace(/[^A-Za-z0-9._-]/g, "_");
   var res = await db.storage.from("covers").upload(name, file, { upsert: false });
@@ -260,6 +261,8 @@ function cardFormHtml(c) {
     '<label>Section</label><select name="section_id">' + opts + "</select>" +
     '<label>Image URL</label><input name="image_url" value="' + esc(c ? c.image_url : "") + '" placeholder="https://…" />' +
     '<label>Cover upload</label><input type="file" name="cover" accept="image/*" /><p class="hint">Uploads to the covers bucket and replaces the image above.</p>' +
+    '<label>Video upload</label><input type="file" name="video" accept="video/*" /><p class="hint">Optional. A short clip that plays on this card.</p>' +
+    (c && c.video_url ? '<p class="hint">Video attached. <label style="display:inline"><input type="checkbox" name="remove_video" style="width:auto"> Remove video</label></p>' : '') +
     '<label>Intended use</label><input name="intended_use" value="' + esc(c ? c.intended_use : "") + '" />' +
     '<label>Status</label><select name="status">' + ["idea", "shot", "posted"].map(function (v) { return '<option value="' + v + '"' + (c && c.status === v ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>" +
     '<label>Priority</label><input name="priority" value="' + esc(c ? c.priority : "") + '" />' +
@@ -278,11 +281,16 @@ function cardFormHtml(c) {
 async function saveCard(form, existing) {
   var file = form.elements["cover"] && form.elements["cover"].files[0];
   var imageUrl = formVal(form, "image_url");
-  if (file) { try { imageUrl = await uploadCover(file); } catch (e) { showError("Cover upload failed: " + e.message); return; } }
+  if (file) { try { imageUrl = await uploadMedia(file); } catch (e) { showError("Cover upload failed: " + e.message); return; } }
+  var vfile = form.elements["video"] && form.elements["video"].files[0];
+  var videoUrl = existing ? (existing.video_url || null) : null;
+  if (form.elements["remove_video"] && form.elements["remove_video"].checked) videoUrl = null;
+  if (vfile) { try { videoUrl = await uploadMedia(vfile); } catch (e) { showError("Video upload failed: " + e.message); return; } }
   var payload = {
     title: formVal(form, "title") || null,
     section_id: formVal(form, "section_id"),
     image_url: imageUrl || null,
+    video_url: videoUrl,
     intended_use: formVal(form, "intended_use") || null,
     status: formVal(form, "status") || "idea",
     priority: formVal(form, "priority") || null,

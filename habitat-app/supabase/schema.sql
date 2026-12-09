@@ -84,6 +84,7 @@ create table if not exists public.cards (
   intended_use text,
   notes text,
   pin_url text,
+  video_url text,
   outfit text,
   hair text,
   face text,
