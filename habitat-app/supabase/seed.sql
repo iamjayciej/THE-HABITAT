@@ -1,0 +1,90 @@
+-- ============================================================================
+-- THE HABITAT / The Shoot Book — seed TEMPLATE
+-- ----------------------------------------------------------------------------
+-- READ THIS FIRST:
+--   This file is a TEMPLATE, not a ready-to-run data load. The real data
+--   lives in the JSON files in ../data/ (sections.json, cards.json,
+--   equipment.json, photos.json, illustrations.json, headshots.json), and
+--   SQL cannot read those files cleanly — especially the equipment
+--   photos, which are very long WebP data URIs.
+--
+--   USE migrate.mjs INSTEAD. It reads the ../data/*.json files and loads
+--   everything for you. See SETUP.md, step 4.
+--
+--   This file exists only so you can see, in plain SQL, what a small
+--   seed looks like — and so you can hand-add one section or one shoot
+--   without running the script. Every value below marked TODO is a
+--   placeholder you must replace before running it.
+--
+--   If you do run parts of this file, run them AFTER schema.sql, and
+--   expect errors if a row already exists (names are unique — run it
+--   once, or change the TODO values first).
+-- ============================================================================
+
+-- --- Example: the 6 sections (replace the TODO cover URLs) ---------------
+-- Expected counts: Concepts 354, Poses 109, Atmosphere 77, Face 22,
+-- Hair 106, Style 455 — 1,123 concept cards in total.
+
+-- insert into public.sections (name, label, cover_url, cover_position, sort_order)
+-- values
+--   ('Concepts',   'Concepts',   'TODO: cover image URL for Concepts',   'center', 1),
+--   ('Poses',      'Poses',      'TODO: cover image URL for Poses',      'center', 2),
+--   ('Atmosphere', 'Atmosphere', 'TODO: cover image URL for Atmosphere', 'center', 3),
+--   ('Face',       'Face',       'TODO: cover image URL for Face',       'center', 4),
+--   ('Hair',       'Hair',       'TODO: cover image URL for Hair',       'center', 5),
+--   ('Style',      'Style',      'TODO: cover image URL for Style',      'center', 6)
+-- on conflict (name) do update set
+--   label = excluded.label,
+--   cover_url = excluded.cover_url,
+--   cover_position = excluded.cover_position,
+--   sort_order = excluded.sort_order;
+
+-- --- Example: the Headshots shoot (1 shoot, 3 looks) ----------------------
+-- The 3 looks below are placeholders — replace TODO with the real look
+-- names from headshots.json before running. The shoot row must exist
+-- before its frames; the DO block below looks it up by title.
+
+-- insert into public.shoots
+--   (title, shoot_date, call_time, location, status, arc, notes, team_notes, is_headshots)
+-- values
+--   ('Headshots', null, null, null, 'planned', null, null, null, true)
+-- on conflict do nothing;
+--
+-- do $$
+-- declare
+--   v_shoot_id uuid;
+-- begin
+--   select id into v_shoot_id from public.shoots
+--   where title = 'Headshots' and is_headshots = true limit 1;
+--
+--   insert into public.shoot_frames
+--     (shoot_id, look_name, look_order, notes, shot, posted, checklist)
+--   values
+--     (v_shoot_id, 'TODO: look 1 name', 1, null, false, false, '[]'::jsonb),
+--     (v_shoot_id, 'TODO: look 2 name', 2, null, false, false, '[]'::jsonb),
+--     (v_shoot_id, 'TODO: look 3 name', 3, null, false, false, '[]'::jsonb)
+--   on conflict (shoot_id, look_name) do update set
+--     look_order = excluded.look_order,
+--     notes = excluded.notes,
+--     shot = excluded.shot,
+--     posted = excluded.posted,
+--     checklist = excluded.checklist;
+-- end $$;
+
+-- --- Example: one equipment board cover (illustration) --------------------
+-- The 12 board illustrations (6 departments x cover + banner) are loaded
+-- by migrate.mjs from illustrations.json. One row per department:
+
+-- insert into public.board_covers (dept, cover_data_uri, banner_data_uri)
+-- values ('TODO: department name, e.g. Camera + Video',
+--         'TODO: cover illustration as a data URI (very long — use migrate.mjs instead)',
+--         'TODO: banner illustration as a data URI')
+-- on conflict (dept) do update set
+--   cover_data_uri = excluded.cover_data_uri,
+--   banner_data_uri = excluded.banner_data_uri;
+
+-- --- What this file deliberately does NOT seed -----------------------------
+-- * cards (1,123 rows) — image URLs come from cards.json via migrate.mjs.
+-- * equipment (27 rows) — details + photo data URIs come from
+--   equipment.json + photos.json via migrate.mjs.
+-- * profiles / roles — those are set in SETUP.md step 3, not here.

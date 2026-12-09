@@ -1,0 +1,17 @@
+{
+  "total_concept_cards": 1123,
+  "total_with_headshots": 1126,
+  "counts_per_section": {
+    "Concepts": 354,
+    "Poses": 109,
+    "Atmosphere": 77,
+    "Face": 22,
+    "Hair": 106,
+    "Style": 455
+  },
+  "equipment_count": 27,
+  "photo_count": 5,
+  "illustration_count": 12,
+  "exported_from": "the-shoot-book-github.html",
+  "extracted_date": "2026-12-08"
+}

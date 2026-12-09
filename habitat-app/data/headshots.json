@@ -1,0 +1,153 @@
+{
+  "masthead": "JAYCIE J",
+  "headline": "New headshots. JAYCIE J now, not a throwback.",
+  "sub": "Call sheet · Headshots · Planning · No date set yet",
+  "specs": [
+    {
+      "a": "Back camera",
+      "b": "iPhone 15 Pro Max"
+    },
+    {
+      "a": "4K",
+      "b": "Portrait mode off"
+    },
+    {
+      "a": "Eye level",
+      "b": "Tripod height"
+    },
+    {
+      "a": "10 sec",
+      "b": "Timer · Burst on"
+    }
+  ],
+  "looks": [
+    {
+      "n": "01",
+      "name": "Neutral",
+      "notes": "Neutral, plain top, natural makeup, straight to camera. This is the one for Del Corral and acting submissions."
+    },
+    {
+      "n": "02",
+      "name": "Glam",
+      "notes": "Glam, a little more makeup, a little more attitude, still straight to camera."
+    },
+    {
+      "n": "03",
+      "name": "Smile",
+      "notes": "Smile, warm real smile, shows her gap. This is the one that feels like her."
+    }
+  ],
+  "take": [
+    "Shoot 20 to 30 frames",
+    "move a little each time",
+    "chin slightly down",
+    "shoulders back",
+    "eyes straight to camera",
+    "pick the 3 sharpest where her eyes are in focus and her skin is bright"
+  ],
+  "diagrams": {
+    "framing": [],
+    "lighting": []
+  },
+  "sections": [
+    {
+      "number": "01",
+      "title": "Camera",
+      "items": [
+        "iPhone 15 Pro Max back camera",
+        "Tripod at eye level",
+        "Portrait mode OFF, 4K",
+        "10 second timer with burst or Apple Watch as remote",
+        "Frame from mid-chest up with a little space above her head"
+      ]
+    },
+    {
+      "number": "02",
+      "title": "Light",
+      "items": [
+        "One softbox at 45 degrees to her left, about 5 feet away, a little above eye level as the main light",
+        "Second softbox or LED at 45 degrees to her right, a little further back and dimmer",
+        "18 inch ring light in front, low, just as fill",
+        "Large reflector low to bounce light back up under her chin"
+      ]
+    },
+    {
+      "number": "03",
+      "title": "Backdrop",
+      "items": [
+        "White backdrop pulled tight with no wrinkles",
+        "Stand 2 feet in front of it so she does not cast a shadow"
+      ]
+    },
+    {
+      "number": "04",
+      "title": "Shot list",
+      "items": []
+    },
+    {
+      "number": "05",
+      "title": "Edit",
+      "items": [
+        "Same preset on every photo, no different filter per photo, edit on iPad"
+      ],
+      "preset": [
+        {
+          "direction": "up",
+          "label": "Brightness",
+          "amount": "a little"
+        },
+        {
+          "direction": "up",
+          "label": "Warmth",
+          "amount": "a little"
+        },
+        {
+          "direction": "down",
+          "label": "Contrast",
+          "amount": "a little"
+        },
+        {
+          "direction": "up",
+          "label": "Sharpness",
+          "amount": "a little"
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "title": "Test shot",
+      "items": [],
+      "callout": "Take a test shot first, then fix in this order: Light → Pose → Outfit."
+    }
+  ],
+  "footline": "Headshots · JAYCIE J",
+  "card": {
+    "tag": "Up next",
+    "title": "Headshots",
+    "meta": "3 frames · Planning",
+    "cta": "Open the call sheet"
+  },
+  "calendar": {
+    "section_sub": "Shoots sit on the calendar once they have a date. Anything still waiting for one lives in the tray underneath.",
+    "tray_pill": "Not on the calendar yet — no date set",
+    "day_panel_default": "No shoot on this day.",
+    "day_panel_no_shoot": "No shoot on this day. Headshots is still waiting for a date — it is in the tray below."
+  },
+  "book": {
+    "headline": "Stop scrolling.\nStart shooting.",
+    "stats": [
+      {
+        "value": 3,
+        "label": "Looks ready to shoot"
+      },
+      {
+        "value": 0,
+        "label": "Looks shot"
+      },
+      {
+        "value": 0,
+        "label": "Posted"
+      }
+    ]
+  }
+}

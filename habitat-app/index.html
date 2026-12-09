@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>The Shoot Book — THE HABITAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ LOGIN VIEW ============ -->
+<main class="wrap login" id="loginView">
+  <div class="card">
+    <div class="bookname">The Shoot Book</div>
+    <h1>THE HABITAT</h1>
+    <p>Sign in with your Habitat account to open the book.</p>
+    <form class="form" id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="email" required />
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required />
+      <div class="err" id="loginError" hidden></div>
+      <div class="btnrow">
+        <button class="btn" type="submit" id="loginBtn">Sign in</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- ============ APP VIEW ============ -->
+<main class="wrap" id="appView" hidden>
+  <div class="toprow">
+    <span class="bookname">The Shoot Book</span>
+    <span class="whochip">
+      <span id="whoLabel"></span>
+      <span class="rolepill" id="rolePill"></span>
+      <button type="button" class="linkbtn" id="signOutBtn">Sign out</button>
+    </span>
+  </div>
+
+  <h1 class="headline">Stop scrolling.<br />Start <em>shooting.</em></h1>
+  <div class="stats" aria-label="Shoot progress">
+    <div class="stat"><div class="n" id="statReady">–</div><div class="l">Looks Ready To Shoot</div></div>
+    <div class="stat"><div class="n" id="statShot">–</div><div class="l">Looks Shot</div></div>
+    <div class="stat"><div class="n" id="statPosted">–</div><div class="l">Posted</div></div>
+  </div>
+  <div class="err" id="appError" hidden></div>
+  <div class="empty" id="emptyState" hidden><b>Nothing here yet.</b> Run the migration to load the book.</div>
+
+  <nav class="tabs" role="tablist" aria-label="Shoot Book sections">
+    <button class="tab" role="tab" id="tabbtn-storyboard" aria-selected="true" data-tab="storyboard">Storyboard</button>
+    <button class="tab" role="tab" id="tabbtn-callsheets" aria-selected="false" data-tab="callsheets">Call Sheets</button>
+    <button class="tab" role="tab" id="tabbtn-equipment" aria-selected="false" data-tab="equipment">Equipment</button>
+  </nav>
+
+  <!-- STORYBOARD TAB -->
+  <section id="tab-storyboard" role="tabpanel" aria-labelledby="tabbtn-storyboard">
+    <div class="toolbar">
+      <h2 class="secttl font-display" style="margin:0">Concept cards</h2>
+      <button type="button" class="btn small admin-only" id="addCardBtn">+ Add a card</button>
+    </div>
+    <div class="grid2" id="sectionGrid"></div>
+  </section>
+
+  <!-- CALL SHEETS TAB -->
+  <section id="tab-callsheets" role="tabpanel" aria-labelledby="tabbtn-callsheets" hidden>
+    <div class="toolbar">
+      <h2 class="secttl font-display" style="margin:0">Call sheets</h2>
+      <button type="button" class="btn small admin-only" id="addShootBtn">+ New shoot</button>
+    </div>
+    <p class="secsub" id="calSub">Shoots sit on the calendar once they have a date. Anything still waiting for one lives in the tray underneath.</p>
+    <div class="cal" aria-label="Shoot calendar">
+      <div class="calhead">
+        <span class="m font-display" id="calMonth"></span>
+        <span class="calnav">
+          <button type="button" id="calPrev" aria-label="Previous month">&lsaquo;</button>
+          <button type="button" class="today" id="calToday">Today</button>
+          <button type="button" id="calNext" aria-label="Next month">&rsaquo;</button>
+        </span>
+      </div>
+      <div class="dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="days" id="calDays"></div>
+      <div class="daypanel">
+        <div class="d font-display" id="selDayLabel"></div>
+        <p id="selDayBody">No shoot on this day.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:22px">
+      <span class="winepill" id="trayPill">Not on the calendar yet &mdash; no date set</span>
+      <div class="shootgrid" id="trayGrid"></div>
+    </div>
+  </section>
+
+  <!-- EQUIPMENT TAB -->
+  <section id="tab-equipment" role="tabpanel" aria-labelledby="tabbtn-equipment" hidden>
+    <h2 class="secttl font-display">Equipment</h2>
+    <p class="secsub">The House of J&rsquo;s register, one board per type. Tap a board to see the items inside it.</p>
+    <div class="grid2" id="equipGrid"></div>
+  </section>
+</main>
+
+<!-- COLLECTION OVERLAY -->
+<div class="overlay" id="collectionOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="collectionOverlay">&larr; All sections</button>
+    <h2 class="ovtitle font-display" id="colTitle"></h2>
+    <div class="goldrule"></div>
+    <p class="ovsub" id="colSub"></p>
+    <div class="grid2" id="colGrid"></div>
+  </div>
+</div>
+
+<!-- CARD DETAIL -->
+<div class="overlay sheet" id="detailOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="detailOverlay">&larr; Back to <span id="detailBackName"></span></button>
+    <h2 class="ovtitle font-display" id="detailTitle"></h2>
+    <p class="ovsub" id="detailMeta"></p>
+    <div class="frames" id="detailFrames"></div>
+    <div class="fliprow">
+      <button type="button" class="flipbtn" id="flipPrev">&lsaquo; Prev</button>
+      <span class="flipcount" id="flipCount"></span>
+      <button type="button" class="flipbtn" id="flipNext">Next &rsaquo;</button>
+    </div>
+    <div class="btnrow admin-only" id="detailActions">
+      <button type="button" class="btn small" id="addToShootBtn">Add to shoot</button>
+      <button type="button" class="btn small ghost" id="editCardBtn">Edit</button>
+      <button type="button" class="btn small danger" id="deleteCardBtn">Delete</button>
+    </div>
+    <div class="fields" id="detailFields"></div>
+  </div>
+</div>
+
+<!-- SHOOT / CALL SHEET OVERLAY (generic shoots + Headshots) -->
+<div class="overlay" id="shootOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="shootOverlay">&larr; Call sheets</button>
+    <div id="shootBody"></div>
+  </div>
+</div>
+
+<!-- EQUIPMENT BOARD -->
+<div class="overlay" id="equipOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="equipOverlay">&larr; All equipment</button>
+    <h2 class="ovtitle font-display" id="eqTitle"></h2>
+    <div class="goldrule"></div>
+    <p class="ovsub" id="eqSub"></p>
+    <div class="banner" id="eqBannerWrap"><img id="eqBanner" alt="" /></div>
+    <div class="btnrow admin-only" style="margin:0 0 14px">
+      <button type="button" class="btn small" id="addItemBtn">+ Add an item</button>
+    </div>
+    <div class="itemlist" id="eqItems"></div>
+  </div>
+</div>
+
+<!-- GENERIC FORM OVERLAY (card / shoot / equipment forms) -->
+<div class="overlay sheet" id="formOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="formOverlay">&larr; Back</button>
+    <h2 class="ovtitle font-display" id="formTitle"></h2>
+    <div class="goldrule"></div>
+    <form class="form" id="formBody"></form>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER -->
+<div class="viewer" id="viewer" hidden>
+  <img id="viewerImg" alt="Photo, full screen" />
+  <button type="button" class="x" id="viewerClose" aria-label="Close photo">&times;</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ================= CONFIG — paste your Supabase keys here =================
+   In Supabase: Project Settings → API → copy the Project URL and the
+   anon public key, and paste them below, keeping the quotes. */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+/* ========================================================================== */
+</script>
+<script src="app.js"></script>
+</body>
+</html>

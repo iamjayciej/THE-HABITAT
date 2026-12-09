@@ -1,0 +1,480 @@
+-- ============================================================================
+-- THE HABITAT / The Shoot Book — Supabase schema
+-- ----------------------------------------------------------------------------
+-- What this file does:
+--   Creates every table the Shoot Book app needs, turns on row-level
+--   security (RLS) so only logged-in Jaycie (admin) can edit and Jacob
+--   (team) can only view, and switches on Realtime + a public "covers"
+--   storage bucket for section cover images.
+--
+-- How to use it:
+--   In Supabase, open the SQL Editor, paste this whole file in, and press
+--   Run. It is safe to run twice: the IF NOT EXISTS / DROP POLICY IF EXISTS
+--   lines mean a second run will not create duplicates (the Realtime lines
+--   at the bottom are the one exception — see the note there).
+--
+-- Roles used everywhere in this file:
+--   'admin' = Jaycie — full edit access to everything.
+--   'team'  = Jacob  — read-only viewer.
+-- Do not use any other role value; the checks below only allow these two.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Helpers
+-- ----------------------------------------------------------------------------
+
+-- set_updated_at(): stamps updated_at with the current time on every edit.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- NOTE: is_admin() and handle_new_user() are defined below, after the
+-- tables they read, so creating them never fails on a missing table.
+
+-- ----------------------------------------------------------------------------
+-- Tables
+-- ----------------------------------------------------------------------------
+
+-- profiles: one row per person who can log in. id must match their Auth id.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  email text,
+  role text not null default 'team'
+    check (role in ('admin', 'team')),
+  display_name text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- sections: the 6 concept sections of the book.
+-- Expected names: Concepts, Poses, Atmosphere, Face, Hair, Style.
+create table if not exists public.sections (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  label text,
+  cover_url text,
+  cover_position text not null default 'center',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- cards: the concept cards. One row per image.
+-- The frozen export only has image URLs; the extra columns below
+-- (title, status, vibe, priority, intended_use, notes, pin_url, outfit,
+-- hair, face, nails, pose, set, props) are the richer fields from the
+-- live storyboard, left blank for Jaycie to fill in later.
+create table if not exists public.cards (
+  id uuid primary key default gen_random_uuid(),
+  section_id uuid not null references public.sections (id) on delete cascade,
+  image_url text not null,
+  title text not null default '',
+  status text not null default 'idea'
+    check (status in ('idea', 'shot', 'posted')),
+  vibe text not null default 'Unsorted',
+  priority text,
+  intended_use text,
+  notes text,
+  pin_url text,
+  outfit text,
+  hair text,
+  face text,
+  nails text,
+  pose text,
+  set text,
+  props text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One image may appear only once per section (this is what lets the
+-- migrate script re-run without making duplicate cards).
+create unique index if not exists cards_section_image_unique
+  on public.cards (section_id, image_url);
+
+-- shoots: photo shoots, including the Headshots shoot (is_headshots=true).
+create table if not exists public.shoots (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  shoot_date date,
+  call_time text,
+  location text,
+  status text not null default 'planned',
+  arc text,
+  notes text,
+  team_notes text,
+  is_headshots boolean not null default false,
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- shoot_frames: the looks inside a shoot (the Headshots shoot has 3).
+create table if not exists public.shoot_frames (
+  id uuid primary key default gen_random_uuid(),
+  shoot_id uuid not null references public.shoots (id) on delete cascade,
+  look_name text not null,
+  look_order integer not null default 0,
+  notes text,
+  shot boolean not null default false,
+  posted boolean not null default false,
+  checklist jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One look name per shoot (lets the migrate script re-run safely).
+create unique index if not exists shoot_frames_shoot_look_unique
+  on public.shoot_frames (shoot_id, look_name);
+
+-- equipment: the 27 gear items, grouped by department.
+-- Expected dept values: Camera + Video, Lighting + FX, Audio + Recording,
+-- Set + Backdrops, Grip + Support, Devices + Editing.
+-- photo_key names the product photo; photo_data_uri holds the actual
+-- image data for the 5 items that have product photos.
+create table if not exists public.equipment (
+  id uuid primary key default gen_random_uuid(),
+  dept text not null,
+  name text not null,
+  qty text,
+  details text,
+  status text,
+  owner text,
+  notes text,
+  photo_key text,
+  photo_data_uri text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One item name per department (lets the migrate script re-run safely).
+create unique index if not exists equipment_dept_name_unique
+  on public.equipment (dept, name);
+
+-- board_covers: the illustrated cover + banner for each equipment board.
+-- The 12 board illustrations (6 departments x cover + banner) live here
+-- as data URIs, instead of in the equipment table, so the frontend can
+-- load one small row per board instead of pulling every illustration
+-- with every gear item.
+create table if not exists public.board_covers (
+  id uuid primary key default gen_random_uuid(),
+  dept text not null unique,
+  cover_data_uri text,
+  banner_data_uri text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- ----------------------------------------------------------------------------
+-- Indexes (for the lookups the app does most often)
+-- ----------------------------------------------------------------------------
+
+create index if not exists sections_sort_order_idx
+  on public.sections (sort_order);
+
+create index if not exists cards_section_sort_idx
+  on public.cards (section_id, sort_order);
+
+create index if not exists cards_status_idx
+  on public.cards (status);
+
+create index if not exists shoot_frames_shoot_order_idx
+  on public.shoot_frames (shoot_id, look_order);
+
+create index if not exists shoots_headshots_idx
+  on public.shoots (is_headshots);
+
+create index if not exists equipment_dept_idx
+  on public.equipment (dept);
+
+create index if not exists equipment_dept_sort_idx
+  on public.equipment (dept, sort_order);
+
+-- ----------------------------------------------------------------------------
+-- Functions that read the tables above (defined here so the tables exist)
+-- ----------------------------------------------------------------------------
+
+-- is_admin(): true when the currently logged-in user has role 'admin' in
+-- the profiles table. SECURITY DEFINER lets it read profiles without
+-- tripping over profiles' own security rules (which is what would cause
+-- an infinite loop if the profiles rules called this function — so they
+-- do not; see the profiles policies below).
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid()
+      and role = 'admin'
+  );
+$$;
+
+-- handle_new_user(): when a new login is created in Supabase Auth, make a
+-- matching profiles row for them with role 'team' by default. Jaycie's row
+-- is then switched to 'admin' by hand (see SETUP.md, step 3).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name, role)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data ->> 'display_name', ''),
+    'team'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- ----------------------------------------------------------------------------
+-- updated_at triggers
+-- ----------------------------------------------------------------------------
+
+drop trigger if exists profiles_set_updated_at on public.profiles;
+create trigger profiles_set_updated_at
+  before update on public.profiles
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists sections_set_updated_at on public.sections;
+create trigger sections_set_updated_at
+  before update on public.sections
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists cards_set_updated_at on public.cards;
+create trigger cards_set_updated_at
+  before update on public.cards
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists shoots_set_updated_at on public.shoots;
+create trigger shoots_set_updated_at
+  before update on public.shoots
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists shoot_frames_set_updated_at on public.shoot_frames;
+create trigger shoot_frames_set_updated_at
+  before update on public.shoot_frames
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists equipment_set_updated_at on public.equipment;
+create trigger equipment_set_updated_at
+  before update on public.equipment
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists board_covers_set_updated_at on public.board_covers;
+create trigger board_covers_set_updated_at
+  before update on public.board_covers
+  for each row execute function public.set_updated_at();
+
+-- New Auth user -> new profiles row (see handle_new_user above).
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ----------------------------------------------------------------------------
+-- Row-level security (RLS)
+-- ----------------------------------------------------------------------------
+-- Rule of thumb for the whole file:
+--   admin ('admin')  -> can do everything (ALL) on every content table.
+--   team  ('team')   -> can only read (SELECT) the content tables.
+--   profiles         -> everyone logged in can read all profiles, but a
+--                       person can only edit their OWN profile row.
+--                       Profiles rules deliberately do NOT call is_admin()
+--                       (that would loop back into this same table).
+-- ----------------------------------------------------------------------------
+
+alter table public.profiles enable row level security;
+alter table public.sections enable row level security;
+alter table public.cards enable row level security;
+alter table public.shoots enable row level security;
+alter table public.shoot_frames enable row level security;
+alter table public.equipment enable row level security;
+alter table public.board_covers enable row level security;
+
+-- --- profiles ---
+drop policy if exists profiles_read_all on public.profiles;
+create policy profiles_read_all
+  on public.profiles for select
+  to authenticated
+  using (true);
+
+drop policy if exists profiles_update_own on public.profiles;
+create policy profiles_update_own
+  on public.profiles for update
+  to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- No insert/delete policy on profiles: rows are created by the
+-- handle_new_user trigger, and only an admin working in the Supabase
+-- dashboard (bypassing RLS) or the service-role key should delete one.
+
+-- --- sections ---
+drop policy if exists sections_admin_all on public.sections;
+create policy sections_admin_all
+  on public.sections for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists sections_team_read on public.sections;
+create policy sections_team_read
+  on public.sections for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- cards ---
+drop policy if exists cards_admin_all on public.cards;
+create policy cards_admin_all
+  on public.cards for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists cards_team_read on public.cards;
+create policy cards_team_read
+  on public.cards for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- shoots ---
+drop policy if exists shoots_admin_all on public.shoots;
+create policy shoots_admin_all
+  on public.shoots for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists shoots_team_read on public.shoots;
+create policy shoots_team_read
+  on public.shoots for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- shoot_frames ---
+drop policy if exists shoot_frames_admin_all on public.shoot_frames;
+create policy shoot_frames_admin_all
+  on public.shoot_frames for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists shoot_frames_team_read on public.shoot_frames;
+create policy shoot_frames_team_read
+  on public.shoot_frames for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- equipment ---
+drop policy if exists equipment_admin_all on public.equipment;
+create policy equipment_admin_all
+  on public.equipment for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists equipment_team_read on public.equipment;
+create policy equipment_team_read
+  on public.equipment for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- board_covers ---
+drop policy if exists board_covers_admin_all on public.board_covers;
+create policy board_covers_admin_all
+  on public.board_covers for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists board_covers_team_read on public.board_covers;
+create policy board_covers_team_read
+  on public.board_covers for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- ----------------------------------------------------------------------------
+-- Realtime (live updates: when Jaycie edits a card, Jacob's screen updates)
+-- NOTE: if you run this file a second time, these 7 lines will report
+-- "already a member of publication" — that is harmless, ignore it.
+-- ----------------------------------------------------------------------------
+
+alter publication supabase_realtime add table public.sections;
+alter publication supabase_realtime add table public.cards;
+alter publication supabase_realtime add table public.shoots;
+alter publication supabase_realtime add table public.shoot_frames;
+alter publication supabase_realtime add table public.equipment;
+alter publication supabase_realtime add table public.board_covers;
+alter publication supabase_realtime add table public.profiles;
+
+-- ----------------------------------------------------------------------------
+-- Storage: public "covers" bucket for section cover images
+-- ----------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public)
+values ('covers', 'covers', true)
+on conflict (id) do nothing;
+
+-- Anyone on the internet can view a cover image (they are already public
+-- on the GitHub Pages book); only an admin can upload, replace, or delete.
+drop policy if exists covers_public_read on storage.objects;
+create policy covers_public_read
+  on storage.objects for select
+  to public
+  using (bucket_id = 'covers');
+
+drop policy if exists covers_admin_insert on storage.objects;
+create policy covers_admin_insert
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'covers' and public.is_admin());
+
+drop policy if exists covers_admin_update on storage.objects;
+create policy covers_admin_update
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'covers' and public.is_admin())
+  with check (bucket_id = 'covers' and public.is_admin());
+
+drop policy if exists covers_admin_delete on storage.objects;
+create policy covers_admin_delete
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'covers' and public.is_admin());

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Concepts",
+    "label": "Concepts",
+    "cover_url": "https://i.pinimg.com/736x/a9/e3/86/a9e3867a7bff5c7a32a2021e8af72b64.jpg",
+    "cover_position": null,
+    "sort_order": 0,
+    "card_count": 354
+  },
+  {
+    "name": "Poses",
+    "label": "Poses",
+    "cover_url": "https://i.pinimg.com/736x/c6/57/c3/c657c366fafc0e90c7ad6103873adaa2.jpg",
+    "cover_position": null,
+    "sort_order": 1,
+    "card_count": 109
+  },
+  {
+    "name": "Atmosphere",
+    "label": "Atmosphere",
+    "cover_url": "https://i.pinimg.com/736x/ce/43/8f/ce438f281774931cf4cd3b468509c540.jpg",
+    "cover_position": null,
+    "sort_order": 2,
+    "card_count": 77
+  },
+  {
+    "name": "Face",
+    "label": "Face",
+    "cover_url": "https://i.pinimg.com/736x/a6/80/8c/a6808caef536284af59d819d331cf903.jpg",
+    "cover_position": null,
+    "sort_order": 3,
+    "card_count": 22
+  },
+  {
+    "name": "Hair",
+    "label": "Hair",
+    "cover_url": "https://i.pinimg.com/736x/a9/ea/49/a9ea49a5adb9d09728875026fddb7630.jpg",
+    "cover_position": "50% 12%",
+    "sort_order": 4,
+    "card_count": 106
+  },
+  {
+    "name": "Style",
+    "label": "Style",
+    "cover_url": "https://i.pinimg.com/736x/15/b3/29/15b329263197d8c25c958ca09e722445.jpg",
+    "cover_position": null,
+    "sort_order": 5,
+    "card_count": 455
+  }
+]

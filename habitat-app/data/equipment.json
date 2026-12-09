@@ -1,0 +1,272 @@
+[
+  {
+    "dept": "Camera + Video",
+    "name": "GoPro Black",
+    "qty": "1",
+    "details": "Relatively new; generation unknown",
+    "status": "Needs model",
+    "owner": "Jacob",
+    "notes": "Verify exact model",
+    "photo_key": "1796742872589-1wwf2ian.png"
+  },
+  {
+    "dept": "Camera + Video",
+    "name": "XTRA MUSE camera",
+    "qty": "",
+    "details": "XTRA Muse vlogging camera",
+    "status": "",
+    "owner": "Jaycie",
+    "notes": "",
+    "photo_key": "1796741412973-03c7uovz.png"
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Projection spotlight",
+    "qty": "",
+    "details": "NEEWER FL10 RGB LED photography light, 10W portable spotlight, 20 gobo filters",
+    "status": "",
+    "owner": "",
+    "notes": "Photo received Dec 8, 2026",
+    "photo_key": "1796741670050-trivmjfu.jpg"
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Spotlight pattern inserts",
+    "qty": "~22",
+    "details": "Gobo-style shapes: checker, lightning bolt, heart, etc.",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Count complete set",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "White box lights",
+    "qty": "TBD",
+    "details": "Quantity/type to verify",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Check whether same as softbox lights",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Softbox lights",
+    "qty": "TBD",
+    "details": "Multiple; models unknown",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Check overlap with white box lights",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "LED panel lights",
+    "qty": "",
+    "details": "NEEWER NL192 compact LED video light panel",
+    "status": "",
+    "owner": "",
+    "notes": "Photo received Dec 8, 2026",
+    "photo_key": "1796741578338-xf0ygy3l.jpg"
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Computer-side lights",
+    "qty": "2",
+    "details": "Possibly circular",
+    "status": "Needs model",
+    "owner": "Jacob",
+    "notes": "One on each side of computer",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Vanity light",
+    "qty": "1",
+    "details": "Existing vanity light",
+    "status": "To inspect",
+    "owner": "Jaycie",
+    "notes": "Confirm type",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Mirror-mounted light",
+    "qty": "1",
+    "details": "Light for extra mirrors",
+    "status": "Missing",
+    "owner": "Jaycie",
+    "notes": "Currently cannot find",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Clip-on phone light",
+    "qty": "1",
+    "details": "Portable light",
+    "status": "Needs model",
+    "owner": "Jaycie",
+    "notes": "Verify charger and mount",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Ring light",
+    "qty": "1",
+    "details": "18-inch",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Verify stand and controls",
+    "photo_key": null
+  },
+  {
+    "dept": "Lighting + FX",
+    "name": "Fog machine",
+    "qty": "1",
+    "details": "Model and approved fluid not identified",
+    "status": "Untested",
+    "owner": "Confirm",
+    "notes": "Check manual before testing",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "Neumann TLM 102",
+    "qty": "1",
+    "details": "Music-recording condenser mic",
+    "status": "To inspect",
+    "owner": "Jaycie",
+    "notes": "Verify accessories",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "Vintage Elvis-style Shure",
+    "qty": "1",
+    "details": "Possibly Shure 55 series; verify",
+    "status": "Needs model",
+    "owner": "Confirm",
+    "notes": "Identify exact vintage-style model",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "AKG P420",
+    "qty": "1",
+    "details": "Music-recording condenser mic",
+    "status": "To inspect",
+    "owner": "Jaycie",
+    "notes": "Verify accessories",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "Podcast mics + boom arms",
+    "qty": "2",
+    "details": "Each podcast microphone has a boom arm",
+    "status": "Needs model",
+    "owner": "Confirm",
+    "notes": "Identify mic and arm models",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "Display microphones",
+    "qty": "2",
+    "details": "Reported connection to Lil Wayne's Lollipop",
+    "status": "Display only",
+    "owner": "Jaycie",
+    "notes": "Provenance unverified; keep on display",
+    "photo_key": null
+  },
+  {
+    "dept": "Audio + Recording",
+    "name": "Wireless clip-on mic kits",
+    "qty": "TBD",
+    "details": "Two different types, brands unknown",
+    "status": "Needs model",
+    "owner": "Jacob",
+    "notes": "Count receivers, transmitters and windshields",
+    "photo_key": null
+  },
+  {
+    "dept": "Set + Backdrops",
+    "name": "White backdrop",
+    "qty": "",
+    "details": "Raubay 6.6' x 6.9' collapsible white screen",
+    "status": "",
+    "owner": "",
+    "notes": "Photo received Dec 8, 2026",
+    "photo_key": "1796741286290-35qs1ljj.jpg"
+  },
+  {
+    "dept": "Set + Backdrops",
+    "name": "Other backdrop",
+    "qty": "TBD",
+    "details": "Additional backdrop mentioned; details unclear",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Verify whether separate from white backdrop",
+    "photo_key": null
+  },
+  {
+    "dept": "Grip + Support",
+    "name": "Tripods",
+    "qty": "TBD",
+    "details": "Multiple",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Count by type and height",
+    "photo_key": null
+  },
+  {
+    "dept": "Grip + Support",
+    "name": "Small reflector",
+    "qty": "1",
+    "details": "Surface unknown",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Photograph both sides",
+    "photo_key": null
+  },
+  {
+    "dept": "Grip + Support",
+    "name": "Large reflector",
+    "qty": "1",
+    "details": "Very large; exact size unknown",
+    "status": "To inspect",
+    "owner": "Confirm",
+    "notes": "Measure and photograph",
+    "photo_key": null
+  },
+  {
+    "dept": "Devices + Editing",
+    "name": "iPad",
+    "qty": "1",
+    "details": "Model/storage not listed",
+    "status": "To inspect",
+    "owner": "Jaycie",
+    "notes": "Record model",
+    "photo_key": null
+  },
+  {
+    "dept": "Devices + Editing",
+    "name": "MacBook",
+    "qty": "1",
+    "details": "Cannot update to required software",
+    "status": "Limited",
+    "owner": "Jaycie",
+    "notes": "Record current OS and usable applications",
+    "photo_key": null
+  },
+  {
+    "dept": "Camera + Video",
+    "name": "Cameras",
+    "qty": "TBD",
+    "details": "Multiple; models not listed",
+    "status": "Needs model",
+    "owner": "Confirm",
+    "notes": "Photograph each camera and model label",
+    "photo_key": null
+  }
+]
