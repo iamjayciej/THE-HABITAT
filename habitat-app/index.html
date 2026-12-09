@@ -56,6 +56,8 @@
     <button class="tab" role="tab" id="tabbtn-storyboard" aria-selected="true" data-tab="storyboard">Storyboard</button>
     <button class="tab" role="tab" id="tabbtn-callsheets" aria-selected="false" data-tab="callsheets">Call Sheets</button>
     <button class="tab" role="tab" id="tabbtn-equipment" aria-selected="false" data-tab="equipment">Equipment</button>
+    <button class="tab" role="tab" id="tabbtn-partnerships" aria-selected="false" data-tab="partnerships">Partnerships</button>
+    <button class="tab" role="tab" id="tabbtn-ideabank" aria-selected="false" data-tab="ideabank">Idea Bank</button>
   </nav>
 
   <!-- STORYBOARD TAB -->
@@ -102,6 +104,35 @@
     <h2 class="secttl font-display">Equipment</h2>
     <p class="secsub">The House of J&rsquo;s register, one board per type. Tap a board to see the items inside it.</p>
     <div class="grid2" id="equipGrid"></div>
+  </section>
+
+  <!-- PARTNERSHIPS TAB -->
+  <section id="tab-partnerships" role="tabpanel" aria-labelledby="tabbtn-partnerships" hidden>
+    <h2 class="secttl font-display">Partnerships</h2>
+    <p class="secsub">TikTok Shop products that need content. Tap a product to see it up close, add notes, and attach video ideas.</p>
+    <div class="counts" id="prodCounts"></div>
+    <div class="filters" id="prodFilters">
+      <button type="button" data-f="all" class="on">All</button>
+      <button type="button" data-f="tofilm">Have it, not filmed</button>
+      <button type="button" data-f="incoming">Incoming</button>
+      <button type="button" data-f="need">Don&rsquo;t have it</button>
+    </div>
+    <div class="toolbar">
+      <span class="muted" id="prodDueLine"></span>
+      <button type="button" class="btn small admin-only" id="addProductBtn">+ Add a product</button>
+    </div>
+    <div class="itemlist" id="prodGrid"></div>
+  </section>
+
+  <!-- IDEA BANK TAB -->
+  <section id="tab-ideabank" role="tabpanel" aria-labelledby="tabbtn-ideabank" hidden>
+    <h2 class="secttl font-display">Idea Bank</h2>
+    <p class="secsub">Video ideas, grouped by product. Ideas added on a product show up here too.</p>
+    <div class="toolbar">
+      <span class="muted" id="ideaCounts"></span>
+      <button type="button" class="btn small admin-only" id="addIdeaBtn">+ Add an idea</button>
+    </div>
+    <div id="ideaGroups"></div>
   </section>
 </main>
 
@@ -167,6 +198,27 @@
     <h2 class="ovtitle font-display" id="formTitle"></h2>
     <div class="goldrule"></div>
     <form class="form" id="formBody"></form>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL -->
+<div class="overlay sheet" id="productOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="productOverlay">&larr; Partnerships</button>
+    <h2 class="ovtitle font-display" id="prodTitle"></h2>
+    <p class="ovsub" id="prodMeta"></p>
+    <div class="frames" id="prodFrames"></div>
+    <div id="prodStatus"></div>
+    <div class="fields" id="prodFields"></div>
+    <div class="btnrow admin-only" id="prodActions" style="margin-top:16px">
+      <button type="button" class="btn small" id="prodEditBtn">Edit</button>
+      <button type="button" class="btn small danger" id="prodDeleteBtn">Delete</button>
+    </div>
+    <h3 class="secttl font-display" style="margin-top:26px">Ideas for this product</h3>
+    <div id="prodIdeas"></div>
+    <div class="btnrow admin-only">
+      <button type="button" class="btn small" id="prodAddIdeaBtn">+ Add an idea</button>
+    </div>
   </div>
 </div>
 

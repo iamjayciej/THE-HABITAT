@@ -5,7 +5,8 @@
 --   Creates every table the Shoot Book app needs, turns on row-level
 --   security (RLS) so only logged-in Jaycie (admin) can edit and Jacob
 --   (team) can only view, and switches on Realtime + a public "covers"
---   storage bucket for section cover images.
+--   storage bucket for section cover images. It also creates the
+--   products + ideas tables for the Partnerships and Idea Bank tabs.
 --
 -- How to use it:
 --   In Supabase, open the SQL Editor, paste this whole file in, and press
@@ -176,6 +177,55 @@ create table if not exists public.board_covers (
   updated_at timestamptz not null default now()
 );
 
+-- products: the TikTok Shop products that need content (Partnerships).
+-- One row per showcase listing. The two medicube PDRN Pink Collagen Gel
+-- listings are different items (1.9M vs 542K in stock) and stay separate.
+-- have_it / filmed_it / incoming are three separate flags because a
+-- product can be both have-it and filmed, while have-it and incoming
+-- never overlap (incoming means it is still in the mail).
+-- image_data_uri holds the 96x96 product thumbnail as a data URI.
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  shop text not null,
+  price text,
+  image_data_uri text,
+  have_it boolean not null default false,
+  filmed_it boolean not null default false,
+  incoming boolean not null default false,
+  post_by text,
+  notes text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per listing name + shop (lets the migrate script re-run
+-- without duplicating products).
+create unique index if not exists products_name_shop_unique
+  on public.products (name, shop);
+
+-- ideas: video / content ideas attached to a product (Idea Bank).
+-- status: idea (just an idea), planned (on the filming plan),
+-- filmed (shot). voice_note_url holds a recorded idea, if one is
+-- attached later (a link or a storage URL).
+create table if not exists public.ideas (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products (id) on delete cascade,
+  title text not null,
+  body text,
+  status text not null default 'idea'
+    check (status in ('idea', 'planned', 'filmed')),
+  voice_note_url text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One idea title per product (lets the migrate script re-run safely).
+create unique index if not exists ideas_product_title_unique
+  on public.ideas (product_id, title);
+
 -- ----------------------------------------------------------------------------
 -- Indexes (for the lookups the app does most often)
 -- ----------------------------------------------------------------------------
@@ -200,6 +250,15 @@ create index if not exists equipment_dept_idx
 
 create index if not exists equipment_dept_sort_idx
   on public.equipment (dept, sort_order);
+
+create index if not exists products_sort_order_idx
+  on public.products (sort_order);
+
+create index if not exists ideas_product_sort_idx
+  on public.ideas (product_id, sort_order);
+
+create index if not exists ideas_status_idx
+  on public.ideas (status);
 
 -- ----------------------------------------------------------------------------
 -- Functions that read the tables above (defined here so the tables exist)
@@ -285,6 +344,16 @@ create trigger board_covers_set_updated_at
   before update on public.board_covers
   for each row execute function public.set_updated_at();
 
+drop trigger if exists products_set_updated_at on public.products;
+create trigger products_set_updated_at
+  before update on public.products
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists ideas_set_updated_at on public.ideas;
+create trigger ideas_set_updated_at
+  before update on public.ideas
+  for each row execute function public.set_updated_at();
+
 -- New Auth user -> new profiles row (see handle_new_user above).
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -310,6 +379,8 @@ alter table public.shoots enable row level security;
 alter table public.shoot_frames enable row level security;
 alter table public.equipment enable row level security;
 alter table public.board_covers enable row level security;
+alter table public.products enable row level security;
+alter table public.ideas enable row level security;
 
 -- --- profiles ---
 drop policy if exists profiles_read_all on public.profiles;
@@ -431,6 +502,40 @@ create policy board_covers_team_read
     where id = auth.uid() and role in ('admin', 'team')
   ));
 
+-- --- products ---
+drop policy if exists products_admin_all on public.products;
+create policy products_admin_all
+  on public.products for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists products_team_read on public.products;
+create policy products_team_read
+  on public.products for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- ideas ---
+drop policy if exists ideas_admin_all on public.ideas;
+create policy ideas_admin_all
+  on public.ideas for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists ideas_team_read on public.ideas;
+create policy ideas_team_read
+  on public.ideas for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
 -- ----------------------------------------------------------------------------
 -- Realtime (live updates: when Jaycie edits a card, Jacob's screen updates)
 -- NOTE: if you run this file a second time, these 7 lines will report
@@ -443,6 +548,8 @@ alter publication supabase_realtime add table public.shoots;
 alter publication supabase_realtime add table public.shoot_frames;
 alter publication supabase_realtime add table public.equipment;
 alter publication supabase_realtime add table public.board_covers;
+alter publication supabase_realtime add table public.products;
+alter publication supabase_realtime add table public.ideas;
 alter publication supabase_realtime add table public.profiles;
 
 -- ----------------------------------------------------------------------------

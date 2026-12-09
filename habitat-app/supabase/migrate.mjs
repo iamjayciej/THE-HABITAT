@@ -59,13 +59,26 @@
 //                      or an array of { "dept": "…", "cover_data_uri": "…",
 //                                       "banner_data_uri": "…" }.
 //                      Stored in the board_covers table (one row per dept).
+//   products.json      array of { name, shop, price?, image_data_uri?,
+//                                 have_it?, filmed_it?, incoming?,
+//                                 post_by?, notes?, sort_order? }
+//                      The 56 TikTok Shop products (Partnerships tab).
+//                      Upserted by (name, shop).
+//   ideas.json         array of { product_name, shop, title, body?,
+//                                 status?, voice_note_url?, sort_order? }
+//                      Video/content ideas for a product (Idea Bank tab).
+//                      "product_name" + "shop" name the product row.
+//                      status must be idea / planned / filmed (default
+//                      idea). May be an empty array — no seed ideas yet.
+//                      Upserted by (product_id, title).
 //
 // Load order: sections -> cards -> shoots + shoot_frames -> equipment ->
-// board_covers. Everything is upserted in batches of 100, so re-running
-// the script updates rows instead of duplicating them. (That relies on
-// the unique indexes in schema.sql: sections.name, cards(section_id,
-// image_url), shoot_frames(shoot_id, look_name), equipment(dept, name),
-// board_covers.dept.)
+// board_covers -> products -> ideas. Everything is upserted in batches of
+// 100, so re-running the script updates rows instead of duplicating
+// them. (That relies on the unique indexes in schema.sql: sections.name,
+// cards(section_id, image_url), shoot_frames(shoot_id, look_name),
+// equipment(dept, name), board_covers.dept, products(name, shop),
+// ideas(product_id, title).)
 // ============================================================================
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -146,14 +159,20 @@ const headshotsRaw = readJson('headshots.json');
 const equipmentRaw = readJson('equipment.json');
 const photosRaw = readJson('photos.json');
 const illustrationsRaw = readJson('illustrations.json');
+const productsRaw = readJson('products.json');
+const ideasRaw = readJson('ideas.json', { required: false }) ?? [];
 
 check(Array.isArray(sectionsRaw), 'sections.json must be an array.');
 check(Array.isArray(cardsRaw), 'cards.json must be an array.');
 check(Array.isArray(equipmentRaw), 'equipment.json must be an array.');
+check(Array.isArray(productsRaw), 'products.json must be an array.');
+check(Array.isArray(ideasRaw), 'ideas.json must be an array.');
 
 const sections = Array.isArray(sectionsRaw) ? sectionsRaw : [];
 const cards = Array.isArray(cardsRaw) ? cardsRaw : [];
 const equipment = Array.isArray(equipmentRaw) ? equipmentRaw : [];
+const products = Array.isArray(productsRaw) ? productsRaw : [];
+const ideas = Array.isArray(ideasRaw) ? ideasRaw : [];
 // headshots.json is the Headshots editorial content object (not a shoot
 // row). Build the single Headshots shoot from it; the full editorial
 // content is kept verbatim in shoots.details so the frontend can render
@@ -255,6 +274,44 @@ if (illustrations.length !== 6) {
   warnings.push(`illustrations.json has ${illustrations.length} departments (expected 6 board covers).`);
 }
 
+const IDEA_STATUSES = ['idea', 'planned', 'filmed'];
+const productKeys = new Set();
+products.forEach((p, i) => {
+  check(typeof p?.name === 'string' && p.name.trim() !== '',
+    `products[${i}]: missing name.`);
+  check(typeof p?.shop === 'string' && p.shop.trim() !== '',
+    `products[${i}] ("${p?.name}"): missing shop.`);
+  const key = `${p?.name ?? ''}|||${p?.shop ?? ''}`;
+  check(!productKeys.has(key), `products[${i}]: duplicate (name, shop) "${p?.name}" / "${p?.shop}".`);
+  productKeys.add(key);
+  if (p?.image_data_uri !== undefined && p.image_data_uri !== null) {
+    check(typeof p.image_data_uri === 'string' && p.image_data_uri.startsWith('data:'),
+      `products[${i}] ("${p?.name}"): image_data_uri must be a data URI.`);
+  }
+  if (p?.have_it && p?.incoming) {
+    warnings.push(`products[${i}] ("${p?.name}"): marked both have_it and incoming — have_it wins in the app, incoming is cleared on save.`);
+  }
+});
+if (products.length !== 56) {
+  warnings.push(`products.json has ${products.length} products (expected 56).`);
+}
+
+ideas.forEach((d, i) => {
+  check(typeof d?.product_name === 'string' && d.product_name.trim() !== '',
+    `ideas[${i}]: missing product_name.`);
+  check(typeof d?.shop === 'string' && d.shop.trim() !== '',
+    `ideas[${i}]: missing shop (needed to find the product).`);
+  check(typeof d?.title === 'string' && d.title.trim() !== '',
+    `ideas[${i}]: missing title.`);
+  if (d?.status !== undefined) {
+    check(IDEA_STATUSES.includes(d.status),
+      `ideas[${i}]: status "${d.status}" must be one of: ${IDEA_STATUSES.join(', ')}.`);
+  }
+  if (!productKeys.has(`${d?.product_name ?? ''}|||${d?.shop ?? ''}`)) {
+    errors.push(`ideas[${i}]: product "${d?.product_name}" / "${d?.shop}" is not in products.json — add the product first.`);
+  }
+});
+
 warnings.forEach((w) => console.log(`WARNING: ${w}`));
 if (errors.length > 0) {
   console.error('\nValidation failed — nothing was written. Fix these:');
@@ -269,6 +326,8 @@ console.log(`  shoots:        ${shoots.length} (${frameCount} frames)`);
 console.log(`  equipment:     ${equipment.length}`);
 console.log(`  photos:        ${photos.length}`);
 console.log(`  board covers:  ${illustrations.length}`);
+console.log(`  products:      ${products.length}`);
+console.log(`  ideas:         ${ideas.length}`);
 
 if (DRY_RUN) {
   console.log('\n--dry-run: counts above are all that was checked. Nothing was written.');
@@ -431,6 +490,42 @@ const coverRows = illustrations.map((b) => ({
 summary.board_covers = await upsertBatch('board_covers', coverRows, 'dept');
 console.log(`  board covers upserted: ${summary.board_covers}`);
 
+// 6. Products (TikTok Shop products for the Partnerships tab) ---------------
+console.log('Loading products …');
+const productRows = products.map((p, i) => ({
+  name: p.name,
+  shop: p.shop,
+  price: p.price ?? null,
+  image_data_uri: p.image_data_uri ?? null,
+  have_it: p.have_it ?? false,
+  filmed_it: p.filmed_it ?? false,
+  incoming: p.incoming ?? false,
+  post_by: p.post_by ?? null,
+  notes: p.notes ?? null,
+  sort_order: p.sort_order ?? i,
+}));
+const { data: productIdRows, error: productError } = await supabase
+  .from('products')
+  .upsert(productRows, { onConflict: 'name,shop' })
+  .select('id, name, shop');
+if (productError) fail(`Products upsert failed: ${productError.message}`);
+summary.products = productIdRows?.length ?? 0;
+console.log(`  products upserted: ${summary.products}`);
+const productIdByKey = new Map((productIdRows ?? []).map((r) => [`${r.name}|||${r.shop}`, r.id]));
+
+// 7. Ideas (Idea Bank — resolve product by name + shop) ----------------------
+console.log('Loading ideas …');
+const ideaRows = ideas.map((d, i) => ({
+  product_id: productIdByKey.get(`${d.product_name}|||${d.shop}`),
+  title: d.title,
+  body: d.body ?? null,
+  status: d.status ?? 'idea',
+  voice_note_url: d.voice_note_url ?? null,
+  sort_order: d.sort_order ?? i,
+}));
+summary.ideas = await upsertBatch('ideas', ideaRows, 'product_id,title');
+console.log(`  ideas upserted: ${summary.ideas}`);
+
 // --- summary ----------------------------------------------------------------
 
 console.log('\nDone. Summary:');
@@ -440,4 +535,6 @@ console.log(`  shoots:        ${summary.shoots}`);
 console.log(`  shoot frames:  ${summary.frames}`);
 console.log(`  equipment:     ${summary.equipment}`);
 console.log(`  board covers:  ${summary.board_covers}`);
+console.log(`  products:      ${summary.products}`);
+console.log(`  ideas:         ${summary.ideas}`);
 console.log(`  total cards in book (concepts + Headshots looks): ${summary.cards + summary.frames}`);

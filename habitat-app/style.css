@@ -253,3 +253,41 @@ body.role-team .admin-only{display:none !important}
 .empty b{display:block;color:var(--text);font-family:"Playfair Display",Georgia,serif;font-size:20px;margin-bottom:6px}
 .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px}
 .muted{color:var(--dim);font-size:13.5px}
+
+/* partnerships + idea bank */
+.counts{font-size:13.5px;font-weight:700;margin:0 0 10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
+.filters button.on{background:var(--ink);color:#fffaf0;border-color:var(--ink)}
+@media (prefers-color-scheme: dark){ .filters button.on{background:#f6efe3;color:#14100c;border-color:#f6efe3} }
+.prodcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;gap:12px;cursor:pointer}
+.prodcard .thumb{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--surface2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.prodcard .thumb img{width:100%;height:100%;object-fit:cover}
+.prodcard .thumb .nophoto{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;padding:6px}
+.prodcard .body{flex:1;min-width:0}
+.prodcard h4{margin:0 0 3px;font-size:16px;line-height:1.25}
+.prodcard .meta{margin:0;font-size:13.5px;color:var(--dim)}
+.duebadge{display:inline-block;background:var(--wine);color:#fffaf0;font-size:11px;font-weight:800;
+  border-radius:999px;padding:2px 8px;margin-left:4px;white-space:nowrap}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;
+  padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#14100c}
+.pill:disabled{cursor:default;opacity:.55}
+.pill.static{cursor:default}
+.ideagroup{margin-bottom:22px}
+.ideagroup .ghead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.ideagroup .ghead img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border)}
+.ideagroup .ghead .nm{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:18px}
+.ideagroup .ghead .ct{font-size:12.5px;color:var(--dim)}
+.idearow{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.idearow .t{font-size:15.5px;font-weight:700;line-height:1.3}
+.idearow .b{font-size:14px;color:var(--dim);line-height:1.5;margin-top:3px;white-space:pre-wrap}
+.idearow .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.ideastat{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;
+  padding:3px 9px;background:var(--surface2);color:var(--accent-text)}
+.ideastat.planned{background:var(--accent);color:#14100c}
+.ideastat.filmed{background:var(--wine);color:#fffaf0}
+.idearow .mini{display:flex;gap:6px}

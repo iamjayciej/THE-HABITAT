@@ -14,6 +14,7 @@ if (configured && window.supabase) db = window.supabase.createClient(SUPABASE_UR
 var user = null, profile = null, isAdmin = false;
 var sections = [], cards = [], shoots = [], frames = [], equipment = [], covers = {};
 var curSection = null, curIndex = -1, curCard = null, curShoot = null, curDept = null;
+var products = [], ideas = [], curProduct = null, prodFilter = "all";
 var calCursor = new Date(); calCursor.setDate(1);
 var selDay = new Date(); selDay.setHours(0, 0, 0, 0);
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -57,7 +58,7 @@ function packExtras(notes, extras) {
 function openOv(id) { el(id).hidden = false; el(id).scrollTop = 0; document.body.style.overflow = "hidden"; }
 function closeOv(id) {
   el(id).hidden = true;
-  if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay"].every(function (o) { return el(o).hidden; }))
+  if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay"].every(function (o) { return el(o).hidden; }))
     document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-close]").forEach(function (b) {
@@ -115,12 +116,15 @@ async function loadAll() {
     db.from("shoots").select("*").order("shoot_date", { ascending: true, nullsFirst: true }),
     db.from("shoot_frames").select("*").order("look_order", { ascending: true }),
     db.from("equipment").select("*").order("name", { ascending: true }),
-    db.from("board_covers").select("*")
+    db.from("board_covers").select("*"),
+    db.from("products").select("*").order("sort_order", { ascending: true }),
+    db.from("ideas").select("*").order("sort_order", { ascending: true })
   ]);
-  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers"];
+  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas"];
   q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
   sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
   frames = q[3].data || []; equipment = q[4].data || [];
+  products = q[6].data || []; ideas = q[7].data || [];
   covers = {}; (q[5].data || []).forEach(function (c) { covers[c.dept] = c; });
   renderAll();
 }
@@ -131,7 +135,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -139,7 +143,7 @@ function subscribeRealtime() {
 
 /* ---------- render: stats + tabs ---------- */
 function renderAll() {
-  var empty = !sections.length && !cards.length && !shoots.length && !equipment.length;
+  var empty = !sections.length && !cards.length && !shoots.length && !equipment.length && !products.length;
   el("emptyState").hidden = !empty;
   /* stats are computed from shoot frames */
   var ready = frames.filter(function (f) { return !f.shot; }).length;
@@ -148,12 +152,12 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  renderSections(); renderCal(); renderTray(); renderEquipment();
+  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank();
 }
 document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-    ["storyboard", "callsheets", "equipment"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     window.scrollTo(0, 0);
   });
 });
@@ -785,6 +789,282 @@ function openItemForm(dept, item) {
   });
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
 }
+
+/* ---------- partnerships + idea bank ---------- */
+function productIdeas(id) {
+  return ideas.filter(function (x) { return x.product_id === id; })
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+}
+function pillBtn(p, field, label) {
+  var on = !!p[field];
+  return '<button type="button" class="pill' + (on ? " on" : "") + '" data-prod="' + p.id + '" data-field="' + field + '"' + (isAdmin ? "" : " disabled") + ">" + (on ? "✓ " : "") + label + "</button>";
+}
+function pillsHtml(p) {
+  return '<div class="pills">' + pillBtn(p, "have_it", "Have it") + pillBtn(p, "filmed_it", "Filmed it") + pillBtn(p, "incoming", "Incoming") + "</div>";
+}
+async function toggleProduct(id, field) {
+  if (!isAdmin) return;
+  var p = products.find(function (x) { return x.id === id; });
+  if (!p) return;
+  var val = !p[field];
+  var patch = {}; patch[field] = val;
+  /* Have it and Incoming never overlap: one arriving unchecks the other. */
+  if (val && field === "have_it") patch.incoming = false;
+  if (val && field === "incoming") patch.have_it = false;
+  var res = await db.from("products").update(patch).eq("id", id);
+  if (res.error) { showError("Could not update product: " + res.error.message); return; }
+  await loadAll();
+  if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+}
+function bindPills(root) {
+  root.querySelectorAll(".pill[data-prod]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleProduct(b.getAttribute("data-prod"), b.getAttribute("data-field"));
+    });
+  });
+}
+
+function renderPartnerships() {
+  var have = products.filter(function (p) { return p.have_it; }).length;
+  var filmed = products.filter(function (p) { return p.filmed_it; }).length;
+  var incoming = products.filter(function (p) { return p.incoming; }).length;
+  var tofilm = products.filter(function (p) { return p.have_it && !p.filmed_it; }).length;
+  el("prodCounts").textContent = products.length + " products · " + have + " have it · " + filmed + " filmed · " + incoming + " incoming · " + tofilm + " have it, still to film";
+  var due = products.filter(function (p) { return p.post_by; });
+  el("prodDueLine").textContent = due.length
+    ? due.map(function (p) { return "Post by " + p.post_by + ": " + p.name; }).join("  ·  ")
+    : "";
+  var g = el("prodGrid"); g.innerHTML = "";
+  var list = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  var shown = 0;
+  list.forEach(function (p) {
+    var show = true;
+    if (prodFilter === "tofilm") show = !!(p.have_it && !p.filmed_it);
+    if (prodFilter === "incoming") show = !!p.incoming;
+    if (prodFilter === "need") show = !p.have_it && !p.incoming;
+    if (!show) return;
+    shown++;
+    var card = document.createElement("div");
+    card.className = "prodcard";
+    var thumb = p.image_data_uri
+      ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+      : '<span class="nophoto">No photo yet</span>';
+    var dueBadge = p.post_by ? '<span class="duebadge">Post by ' + esc(p.post_by) + "</span>" : "";
+    var ideaCount = productIdeas(p.id).length;
+    card.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
+      "<h4>" + esc(p.name) + "</h4>" +
+      '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + dueBadge +
+      (ideaCount ? " · " + ideaCount + " idea" + (ideaCount === 1 ? "" : "s") : "") + "</p>" +
+      pillsHtml(p) + "</div>";
+    card.addEventListener("click", function (e) {
+      if (e.target.closest(".pill")) return;
+      openProductDetail(p.id);
+    });
+    g.appendChild(card);
+  });
+  if (!products.length) g.innerHTML = '<p class="muted">No products yet. Run the migration to load the TikTok Shop products.</p>';
+  else if (!shown) g.innerHTML = '<p class="muted">Nothing matches this filter.</p>';
+  bindPills(g);
+}
+el("prodFilters").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  prodFilter = b.getAttribute("data-f");
+  el("prodFilters").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  renderPartnerships();
+});
+
+function openProductDetail(id) {
+  var p = products.find(function (x) { return x.id === id; });
+  if (!p) return;
+  curProduct = p;
+  el("prodTitle").textContent = p.name;
+  el("prodMeta").textContent = (p.shop || "") + (p.price ? " · " + p.price : "") + (p.post_by ? " · Post by " + p.post_by : "");
+  el("prodFrames").innerHTML = p.image_data_uri
+    ? '<div class="frame"><button type="button" id="prodPhotoBtn" aria-label="View this product photo full screen"><img src="' + esc(p.image_data_uri) + '" alt="Photo of ' + esc(p.name) + '"></button><div class="cap">Product</div></div>'
+    : "";
+  var pb = el("prodPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(p.image_data_uri); });
+  el("prodStatus").innerHTML = pillsHtml(p);
+  bindPills(el("prodStatus"));
+  var html = fieldRow("Post by", p.post_by ? "Post by " + p.post_by : "");
+  html += fieldRow("Shop", p.shop);
+  html += fieldRow("Price", p.price);
+  html += fieldRow("Notes", p.notes);
+  el("prodFields").innerHTML = html;
+  renderProdIdeas(p);
+  openOv("productOverlay");
+}
+function renderProdIdeas(p) {
+  var list = productIdeas(p.id);
+  var box = el("prodIdeas");
+  if (!list.length) { box.innerHTML = '<p class="muted">No ideas for this product yet.</p>'; return; }
+  box.innerHTML = list.map(function (idea) { return ideaRowHtml(idea); }).join("");
+  bindIdeaRows(box);
+}
+el("prodEditBtn").addEventListener("click", function () { if (curProduct) openProductForm(curProduct); });
+el("prodDeleteBtn").addEventListener("click", async function () {
+  if (!curProduct || !confirm("Delete this product and its ideas?")) return;
+  var res = await db.from("products").delete().eq("id", curProduct.id);
+  if (res.error) { showError("Could not delete product: " + res.error.message); return; }
+  closeOv("productOverlay"); curProduct = null; await loadAll();
+});
+el("prodAddIdeaBtn").addEventListener("click", function () { if (curProduct) openIdeaForm(null, curProduct); });
+
+/* ---------- ideas ---------- */
+function ideaRowHtml(idea) {
+  var st = idea.status || "idea";
+  var admin = '<span class="mini">' +
+    '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
+    '<button type="button" class="btn small danger" data-del-idea="' + idea.id + '">Delete</button></span>';
+  return '<div class="idearow"><div class="t">' + esc(idea.title) + "</div>" +
+    (idea.body ? '<div class="b">' + esc(idea.body) + "</div>" : "") +
+    (idea.voice_note_url ? '<div class="b"><a href="' + esc(idea.voice_note_url) + '" target="_blank" rel="noopener">Voice note</a></div>' : "") +
+    '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
+    (isAdmin ? admin : "") + "</div></div>";
+}
+function bindIdeaRows(root) {
+  root.querySelectorAll("[data-cycle-idea]").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      if (!isAdmin) return;
+      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-cycle-idea"); });
+      if (!idea) return;
+      var next = idea.status === "idea" ? "planned" : idea.status === "planned" ? "filmed" : "idea";
+      var res = await db.from("ideas").update({ status: next }).eq("id", idea.id);
+      if (res.error) { showError("Could not update idea: " + res.error.message); return; }
+      await loadAll();
+      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+    });
+  });
+  root.querySelectorAll("[data-edit-idea]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-edit-idea"); });
+      if (idea) openIdeaForm(idea, null);
+    });
+  });
+  root.querySelectorAll("[data-del-idea]").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      if (!confirm("Delete this idea?")) return;
+      var res = await db.from("ideas").delete().eq("id", b.getAttribute("data-del-idea"));
+      if (res.error) { showError("Could not delete idea: " + res.error.message); return; }
+      await loadAll();
+      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+    });
+  });
+}
+function renderIdeaBank() {
+  var groups = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+    .map(function (p) { return { product: p, list: productIdeas(p.id) }; })
+    .filter(function (g) { return g.list.length > 0; });
+  var total = ideas.length;
+  el("ideaCounts").textContent = total + " idea" + (total === 1 ? "" : "s") + " across " + groups.length + " product" + (groups.length === 1 ? "" : "s");
+  var box = el("ideaGroups"); box.innerHTML = "";
+  if (!total) { box.innerHTML = '<p class="muted">No ideas yet. Open a product and add the first one.</p>'; return; }
+  groups.forEach(function (g) {
+    var p = g.product;
+    var div = document.createElement("div");
+    div.className = "ideagroup";
+    var thumb = p.image_data_uri ? '<img src="' + esc(p.image_data_uri) + '" alt="">' : "";
+    div.innerHTML = '<div class="ghead">' + thumb + '<div><div class="nm">' + esc(p.name) + '</div><div class="ct">' + g.list.length + " idea" + (g.list.length === 1 ? "" : "s") + "</div></div></div>" +
+      g.list.map(function (idea) { return ideaRowHtml(idea); }).join("");
+    var head = div.querySelector(".ghead");
+    head.style.cursor = "pointer";
+    head.addEventListener("click", function (e) { if (e.target.closest("[data-cycle-idea],[data-edit-idea],[data-del-idea]")) return; openProductDetail(p.id); });
+    box.appendChild(div);
+    bindIdeaRows(div);
+  });
+}
+
+/* ---------- product form ---------- */
+function productFormHtml(p) {
+  var imgField = (p && p.image_data_uri && p.image_data_uri.indexOf("data:") === 0) ? "" : (p ? p.image_data_uri : "");
+  return "" +
+    '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
+    '<label>Shop</label><input name="shop" value="' + esc(p ? p.shop : "") + '" required />' +
+    '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
+    '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
+    '<label>Photo URL</label><input name="image_data_uri" value="' + esc(imgField) + '" placeholder="https://…" />' +
+    '<label>Photo upload</label><input type="file" name="photo" accept="image/*" /><p class="hint">Saved with the product. Leave blank to keep the current photo.</p>' +
+    '<label>Notes</label><textarea name="notes">' + esc(p ? p.notes : "") + "</textarea>" +
+    '<div class="btnrow"><button class="btn" type="submit">Save product</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+function openProductForm(p) {
+  var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p));
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var file = form.elements["photo"] && form.elements["photo"].files[0];
+    var done = function (photoDataUri) {
+      var payload = {
+        name: formVal(form, "name"),
+        shop: formVal(form, "shop"),
+        price: formVal(form, "price") || null,
+        post_by: formVal(form, "post_by") || null,
+        notes: formVal(form, "notes") || null
+      };
+      if (photoDataUri) payload.image_data_uri = photoDataUri;
+      else if (formVal(form, "image_data_uri")) payload.image_data_uri = formVal(form, "image_data_uri");
+      var req = p
+        ? db.from("products").update(payload).eq("id", p.id)
+        : db.from("products").insert(Object.assign(payload, { sort_order: products.length + 1 }));
+      req.then(function (res) {
+        if (res.error) { showError("Could not save product: " + res.error.message); return; }
+        closeOv("formOverlay");
+        loadAll().then(function () { if (p) openProductDetail(p.id); });
+      });
+    };
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result); };
+      reader.onerror = function () { showError("Could not read that photo file."); };
+      reader.readAsDataURL(file);
+    } else done(null);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addProductBtn").addEventListener("click", function () { openProductForm(null); });
+
+/* ---------- idea form ---------- */
+function openIdeaForm(idea, presetProduct) {
+  var opts = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+    .map(function (p) {
+      var sel = idea ? idea.product_id === p.id : (presetProduct && presetProduct.id === p.id);
+      return '<option value="' + p.id + '"' + (sel ? " selected" : "") + ">" + esc(p.name) + "</option>";
+    }).join("");
+  var form = openForm(idea ? "Edit idea" : "Add an idea",
+    '<label>Product</label><select name="product_id">' + opts + "</select>" +
+    '<label>Title</label><input name="title" value="' + esc(idea ? idea.title : "") + '" required />' +
+    '<label>Idea</label><textarea name="body">' + esc(idea ? idea.body : "") + "</textarea>" +
+    '<label>Status</label><select name="status">' + ["idea", "planned", "filmed"].map(function (v) {
+      return '<option value="' + v + '"' + (idea && idea.status === v ? " selected" : "") + ">" + v + "</option>";
+    }).join("") + "</select>" +
+    '<label>Voice note link</label><input name="voice_note_url" value="' + esc(idea ? idea.voice_note_url : "") + '" placeholder="https://… (optional)" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save idea</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var pid = formVal(form, "product_id");
+    var payload = {
+      product_id: pid,
+      title: formVal(form, "title"),
+      body: formVal(form, "body") || null,
+      status: formVal(form, "status") || "idea",
+      voice_note_url: formVal(form, "voice_note_url") || null
+    };
+    var res;
+    if (idea) res = await db.from("ideas").update(payload).eq("id", idea.id);
+    else {
+      payload.sort_order = productIdeas(pid).length + 1;
+      res = await db.from("ideas").insert(payload);
+    }
+    if (res.error) { showError("Could not save idea: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null); });
 
 /* ---------- boot ---------- */
 (async function init() {
