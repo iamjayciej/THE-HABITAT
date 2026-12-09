@@ -217,7 +217,7 @@ h1.headline em{color:var(--accent-text);font-style:italic;font-weight:700}
 .form input[type="file"]{padding:8px}
 .form .hint{font-size:12.5px;color:var(--dim);margin:5px 0 0;text-transform:none;letter-spacing:0;font-weight:400}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.btn{border:1px solid var(--ink);background:var(--ink);color:#fffaf0;border-radius:999px;padding:11px 22px;
+.btn{border:1px solid var(--accent);background:var(--accent);color:#14100c;border-radius:999px;padding:11px 22px;
   font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
 .btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn.danger{background:var(--wine);border-color:var(--wine);color:#fffaf0}
