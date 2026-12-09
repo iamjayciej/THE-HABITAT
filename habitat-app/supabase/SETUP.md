@@ -2,7 +2,7 @@
 
 Plain-language setup for Jaycie. No jargon, no accounts to invent, nothing to buy. The free Supabase plan is enough for this.
 
-You will need: the files in this folder (`schema.sql`, `migrate.mjs`) and the data files in the `data/` folder next to it (`sections.json`, `cards.json`, `equipment.json`, `photos.json`, `illustrations.json`, `headshots.json`, `products.json`, `ideas.json`). If any `data/` file is missing, stop — the migrate script will tell you which one.
+You will need: the files in this folder (`schema.sql`, `migrate.mjs`) and the data files in the `data/` folder next to it (`sections.json`, `cards.json`, `equipment.json`, `photos.json`, `illustrations.json`, `headshots.json`, `products.json`, `ideas.json`, `brands.json`). If any `data/` file is missing, stop — the migrate script will tell you which one.
 
 ## 1. Create a free Supabase project
 
@@ -18,7 +18,7 @@ You will need: the files in this folder (`schema.sql`, `migrate.mjs`) and the da
 3. Click **Run**. You should see a success message.
 4. Note: if you ever run it a second time, the lines about Realtime will say "already a member of publication." That is harmless — ignore it.
 
-This creates all the tables (sections, cards, shoots, shoot frames, equipment, board covers, profiles, plus the new `products` and `ideas` tables for the Partnerships and Idea Bank tabs), the read-only rule for Jacob, and a public `covers` bucket for cover images.
+This creates all the tables (sections, cards, shoots, shoot frames, equipment, board covers, profiles, plus the new `products` and `ideas` tables for the Partnerships and Idea Bank tabs and the `brands` table for the Brand Board tab), the read-only rule for Jacob, and a public `covers` bucket for cover images.
 
 ## 3. Create the two logins and set who can edit
 
@@ -51,7 +51,7 @@ npm install @supabase/supabase-js
 SUPABASE_URL=YOUR_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY node migrate.mjs --dry-run
 ```
 
-It will print the counts it found (6 sections, 1,123 cards, 1 shoot with 3 looks, 27 equipment items, 5 photos, 6 board covers, 56 products, 0 ideas). If it reports a missing file or a mistake, fix that file and run it again.
+It will print the counts it found (6 sections, 1,123 cards, 1 shoot with 3 looks, 27 equipment items, 5 photos, 6 board covers, 56 products, 0 ideas, 151 brands). If it reports a missing file or a mistake, fix that file and run it again.
 
 4. When the dry run looks right, run it for real — same command, without `--dry-run`:
 
@@ -61,7 +61,7 @@ SUPABASE_URL=YOUR_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY n
 
 It prints a count summary at the end. You can run it again any time — it updates rows instead of duplicating them.
 
-If you only want to load the new products and ideas (the Shoot Book is already loaded), the same command is safe to re-run: it updates the existing rows and adds the 56 products, without touching the book.
+If you only want to load the new products, ideas, and brands (the Shoot Book is already loaded), the same command is safe to re-run: it updates the existing rows and adds the 56 products and 151 brands, without touching the book.
 
 Where to find the two values: in Supabase, click **Settings** (bottom left), then **API**. The project URL is at the top; the service-role key is listed as the `service_role` key. Replace `YOUR_SUPABASE_URL` and `YOUR_SERVICE_ROLE_KEY` with those real values.
 

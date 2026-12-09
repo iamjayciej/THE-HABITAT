@@ -71,14 +71,23 @@
 //                      status must be idea / planned / filmed (default
 //                      idea). May be an empty array — no seed ideas yet.
 //                      Upserted by (product_id, title).
+//   brands.json        array of { name, lane, logo_data_uri?, notes?,
+//                                 sort_order? }
+//                      The Brand Board (Brand Board tab). lane must be
+//                      sent / partnered / dream / worked / magazine.
+//                      'sent' rows come from the distinct shops in
+//                      products.json; 'dream' rows are Jaycie's brand
+//                      board; 'magazine' rows are the board's magazines,
+//                      named by Instagram handle. Upserted by name.
 //
 // Load order: sections -> cards -> shoots + shoot_frames -> equipment ->
-// board_covers -> products -> ideas. Everything is upserted in batches of
-// 100, so re-running the script updates rows instead of duplicating
-// them. (That relies on the unique indexes in schema.sql: sections.name,
-// cards(section_id, image_url), shoot_frames(shoot_id, look_name),
-// equipment(dept, name), board_covers.dept, products(name, shop),
-// ideas(product_id, title).)
+// board_covers -> products -> ideas -> brands. Everything is upserted in
+// batches of 100, so re-running the script updates rows instead of
+// duplicating them. (That relies on the unique indexes in schema.sql:
+// sections.name, cards(section_id, image_url),
+// shoot_frames(shoot_id, look_name), equipment(dept, name),
+// board_covers.dept, products(name, shop), ideas(product_id, title),
+// brands.name.)
 // ============================================================================
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -161,18 +170,21 @@ const photosRaw = readJson('photos.json');
 const illustrationsRaw = readJson('illustrations.json');
 const productsRaw = readJson('products.json');
 const ideasRaw = readJson('ideas.json', { required: false }) ?? [];
+const brandsRaw = readJson('brands.json', { required: false }) ?? [];
 
 check(Array.isArray(sectionsRaw), 'sections.json must be an array.');
 check(Array.isArray(cardsRaw), 'cards.json must be an array.');
 check(Array.isArray(equipmentRaw), 'equipment.json must be an array.');
 check(Array.isArray(productsRaw), 'products.json must be an array.');
 check(Array.isArray(ideasRaw), 'ideas.json must be an array.');
+check(Array.isArray(brandsRaw), 'brands.json must be an array.');
 
 const sections = Array.isArray(sectionsRaw) ? sectionsRaw : [];
 const cards = Array.isArray(cardsRaw) ? cardsRaw : [];
 const equipment = Array.isArray(equipmentRaw) ? equipmentRaw : [];
 const products = Array.isArray(productsRaw) ? productsRaw : [];
 const ideas = Array.isArray(ideasRaw) ? ideasRaw : [];
+const brands = Array.isArray(brandsRaw) ? brandsRaw : [];
 // headshots.json is the Headshots editorial content object (not a shoot
 // row). Build the single Headshots shoot from it; the full editorial
 // content is kept verbatim in shoots.details so the frontend can render
@@ -312,6 +324,24 @@ ideas.forEach((d, i) => {
   }
 });
 
+const BRAND_LANES = ['sent', 'partnered', 'dream', 'worked', 'magazine'];
+const brandNames = new Set();
+brands.forEach((b, i) => {
+  check(typeof b?.name === 'string' && b.name.trim() !== '',
+    `brands[${i}]: missing name.`);
+  check(typeof b?.lane === 'string' && BRAND_LANES.includes(b.lane),
+    `brands[${i}] ("${b?.name}"): lane "${b?.lane}" must be one of: ${BRAND_LANES.join(', ')}.`);
+  check(!brandNames.has(b?.name), `brands[${i}]: duplicate name "${b?.name}".`);
+  brandNames.add(b?.name);
+  if (b?.logo_data_uri !== undefined && b.logo_data_uri !== null) {
+    check(typeof b.logo_data_uri === 'string' && b.logo_data_uri.startsWith('data:'),
+      `brands[${i}] ("${b?.name}"): logo_data_uri must be a data URI.`);
+  }
+});
+if (brands.length !== 151) {
+  warnings.push(`brands.json has ${brands.length} brands (expected 151: 42 sent, 57 dream, 52 magazine).`);
+}
+
 warnings.forEach((w) => console.log(`WARNING: ${w}`));
 if (errors.length > 0) {
   console.error('\nValidation failed — nothing was written. Fix these:');
@@ -328,6 +358,7 @@ console.log(`  photos:        ${photos.length}`);
 console.log(`  board covers:  ${illustrations.length}`);
 console.log(`  products:      ${products.length}`);
 console.log(`  ideas:         ${ideas.length}`);
+console.log(`  brands:        ${brands.length}`);
 
 if (DRY_RUN) {
   console.log('\n--dry-run: counts above are all that was checked. Nothing was written.');
@@ -526,6 +557,18 @@ const ideaRows = ideas.map((d, i) => ({
 summary.ideas = await upsertBatch('ideas', ideaRows, 'product_id,title');
 console.log(`  ideas upserted: ${summary.ideas}`);
 
+// 8. Brands (Brand Board — one row per brand name) --------------------------
+console.log('Loading brands …');
+const brandRows = brands.map((b, i) => ({
+  name: b.name,
+  logo_data_uri: b.logo_data_uri ?? null,
+  lane: b.lane,
+  notes: b.notes ?? null,
+  sort_order: b.sort_order ?? i,
+}));
+summary.brands = await upsertBatch('brands', brandRows, 'name');
+console.log(`  brands upserted: ${summary.brands}`);
+
 // --- summary ----------------------------------------------------------------
 
 console.log('\nDone. Summary:');
@@ -537,4 +580,5 @@ console.log(`  equipment:     ${summary.equipment}`);
 console.log(`  board covers:  ${summary.board_covers}`);
 console.log(`  products:      ${summary.products}`);
 console.log(`  ideas:         ${summary.ideas}`);
+console.log(`  brands:        ${summary.brands}`);
 console.log(`  total cards in book (concepts + Headshots looks): ${summary.cards + summary.frames}`);

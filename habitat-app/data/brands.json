@@ -1,0 +1,1059 @@
+[
+  {
+    "name": "Albatross Health",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 1
+  },
+  {
+    "name": "BIODERMA USA",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 2
+  },
+  {
+    "name": "Beauty Queen Hair",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 3
+  },
+  {
+    "name": "Bellanomi",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 4
+  },
+  {
+    "name": "Dr.Leo-USA",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 5
+  },
+  {
+    "name": "EBIN NEW YORK",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 6
+  },
+  {
+    "name": "Ebonylne",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 7
+  },
+  {
+    "name": "FUFU&GAGA",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 8
+  },
+  {
+    "name": "Healed By The Ocean",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 9
+  },
+  {
+    "name": "Her Fantasy Box",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 10
+  },
+  {
+    "name": "Hibbent",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 11
+  },
+  {
+    "name": "ISTON",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 12
+  },
+  {
+    "name": "JYBeauty Shop",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 13
+  },
+  {
+    "name": "K&F CONCEPT",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 14
+  },
+  {
+    "name": "LISEN-US",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 15
+  },
+  {
+    "name": "LayreSkin",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 16
+  },
+  {
+    "name": "Lumelle2026",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 17
+  },
+  {
+    "name": "Lumineux",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 18
+  },
+  {
+    "name": "MAANGE Beauty Tool",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 19
+  },
+  {
+    "name": "Milamend",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 20
+  },
+  {
+    "name": "MilyBest Beauty",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 21
+  },
+  {
+    "name": "NEEWER",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 22
+  },
+  {
+    "name": "Naturium",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 23
+  },
+  {
+    "name": "New England Stories",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 24
+  },
+  {
+    "name": "OMNI Longevity",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 25
+  },
+  {
+    "name": "OfficialBGV",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 26
+  },
+  {
+    "name": "OudLash",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 27
+  },
+  {
+    "name": "Point of View Beauty",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 28
+  },
+  {
+    "name": "Pregame Gummy",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 29
+  },
+  {
+    "name": "Prequel",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 30
+  },
+  {
+    "name": "RAUBAY",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 31
+  },
+  {
+    "name": "RYZE Superfoods",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 32
+  },
+  {
+    "name": "SHAPSHE",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 33
+  },
+  {
+    "name": "SKIN1004 US",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 34
+  },
+  {
+    "name": "SUNNYLIFE US",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 35
+  },
+  {
+    "name": "SkinSmart Antimicrobial",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 36
+  },
+  {
+    "name": "VITBOOST",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 37
+  },
+  {
+    "name": "Valer Boutique",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 38
+  },
+  {
+    "name": "XTRA",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 39
+  },
+  {
+    "name": "YIDUO Lash shop",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 40
+  },
+  {
+    "name": "iHerb",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 41
+  },
+  {
+    "name": "medicube US Store",
+    "lane": "sent",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 42
+  },
+  {
+    "name": "Raising Cane's",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Baton Rouge, founded 1996. Chicken fingers, community partnerships, and they already do Angel Reese deals, so they get Louisiana women with a spotlight.",
+    "sort_order": 1
+  },
+  {
+    "name": "Tony Chachere's",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Opelousas Creole seasoning since 1972. In almost every South Louisiana kitchen already, including, statistically, yours.",
+    "sort_order": 2
+  },
+  {
+    "name": "Seafood Network",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Came straight out of your own following. Louisiana seafood culture, which for you is not a theme, it is Tuesday.",
+    "sort_order": 3
+  },
+  {
+    "name": "Zatarain's",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "New Orleans Creole staple. Same family table as Tony's, different shelf, same accent.",
+    "sort_order": 4
+  },
+  {
+    "name": "Tabasco",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Avery Island heat that the whole world recognises. Louisiana in a bottle, exported everywhere.",
+    "sort_order": 5
+  },
+  {
+    "name": "Popeyes",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Louisiana kitchen, global lines out the door. Big, loud, and unapologetically Southern. Familiar energy.",
+    "sort_order": 6
+  },
+  {
+    "name": "Sazerac",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "New Orleans spirits heritage. The grown and glamorous end of the Louisiana lane, Storyville with a dress code.",
+    "sort_order": 7
+  },
+  {
+    "name": "Smoothie King",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Started in Kenner, Louisiana. The wellness stop on a lane otherwise built on fried and seasoned, balance.",
+    "sort_order": 8
+  },
+  {
+    "name": "Fenty Beauty",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The dream of the lane. Rihanna built beauty as a mogul move, not a lipstick deal. That is the blueprint, not just a brand.",
+    "sort_order": 9
+  },
+  {
+    "name": "MAC Cosmetics",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Music, drag, nightlife, Black glamour, real artist collabs. You asked about this one yourself, and you were right to.",
+    "sort_order": 10
+  },
+  {
+    "name": "Pat McGrath Labs",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Mother. Runway level artistry, the most editorial name in this whole lane. For the shoot, not the haul.",
+    "sort_order": 11
+  },
+  {
+    "name": "YSL Beauty",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the Olandria batch. Parisian polish with a rock star streak, very Southern Opulence goes to Paris.",
+    "sort_order": 12
+  },
+  {
+    "name": "Anastasia Beverly Hills",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the Olandria batch. Brows and glam with a real artist community behind it, not just influencers.",
+    "sort_order": 13
+  },
+  {
+    "name": "Cécred",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The newest add, and you called it yourself. Beyoncé's hair care, prestige, built for performance hair and wigs.",
+    "sort_order": 14
+  },
+  {
+    "name": "Medicube",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "K-beauty skincare that lives on creator partnerships and visible results.",
+    "sort_order": 15
+  },
+  {
+    "name": "POV Beauty",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "You asked, we added. Smaller and creator led, where an artist with an actual point of view does not get lost.",
+    "sort_order": 16
+  },
+  {
+    "name": "Rare Beauty",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The soft end of the lane. Artist founded, feelings forward. A different register, useful to have in the mix.",
+    "sort_order": 17
+  },
+  {
+    "name": "L'Oréal Paris",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Pop star collab machine, H.E.R. ran this play already. Big stage, big budget, global shelves.",
+    "sort_order": 18
+  },
+  {
+    "name": "Maybelline",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The jingle alone is a music placement. Drugstore giant that still books recording artists, Miley sang it.",
+    "sort_order": 19
+  },
+  {
+    "name": "CoverGirl",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Classic American glamour, the name itself is a headline waiting to happen for a cover girl.",
+    "sort_order": 20
+  },
+  {
+    "name": "e.l.f. Cosmetics",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. Fast, funny, internet fluent, and they move like a music label with drops.",
+    "sort_order": 21
+  },
+  {
+    "name": "NYX Professional Makeup",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. Bold colour, artistry first, priced for the girls who actually buy it.",
+    "sort_order": 22
+  },
+  {
+    "name": "Sephora",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The stage every beauty brand wants to stand on. A Sephora moment is distribution and prestige in one.",
+    "sort_order": 23
+  },
+  {
+    "name": "Ulta Beauty",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Sephora's big American rival. Prestige and drugstore under one roof, and a serious concert and event sponsor.",
+    "sort_order": 24
+  },
+  {
+    "name": "Nike",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The capsule dream. Slow, selective, and career changing when it lands. One sneaker deal outranks ten hauls.",
+    "sort_order": 25
+  },
+  {
+    "name": "Adidas",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Bad Bunny ran the artist capsule play here. Music is in the building, not rented for the campaign.",
+    "sort_order": 26
+  },
+  {
+    "name": "New Balance",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Jack Harlow's lane. Quietly became the cool artist shoe by picking personalities, not just athletes.",
+    "sort_order": 27
+  },
+  {
+    "name": "Bratz",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "You claimed this one personally, and honestly it is the most on brand sentence in this whole conversation. Passion for fashion, since forever.",
+    "sort_order": 28
+  },
+  {
+    "name": "Poppi",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the Olandria batch, and you ticked it. The cute soda that brands borrow a personality from, sound familiar?",
+    "sort_order": 29
+  },
+  {
+    "name": "Fashion Nova",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Fast yes, fast pay, rapper fluent. Useful, as long as it stays a cheque and does not become the identity.",
+    "sort_order": 30
+  },
+  {
+    "name": "PrettyLittleThing",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Going out dresses at internet speed. The name alone is doing half your caption work.",
+    "sort_order": 31
+  },
+  {
+    "name": "Boohoo",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Same fast lane as Nova and PLT. Celebrity edits are their whole business model.",
+    "sort_order": 32
+  },
+  {
+    "name": "SHEIN",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The fastest of the fast. You ticked it, it is on the board, and it stays in the fast lane where it belongs.",
+    "sort_order": 33
+  },
+  {
+    "name": "PacSun",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "A$AP Rocky did a guest artistic director run here. Youth culture with a mall footprint across America.",
+    "sort_order": 34
+  },
+  {
+    "name": "Tiffany & Co.",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Your words, before Pandora, and it was not close. The blue box is a legacy object, and legacy is your whole thesis.",
+    "sort_order": 35
+  },
+  {
+    "name": "Swarovski",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Also before Pandora, by your call. Crystal is literally stage jewellery, showgirls have been voting with their costumes for decades.",
+    "sort_order": 36
+  },
+  {
+    "name": "American Express",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Travel, lounges, events, culture. This is the Artist Socialite card, you in rooms, not just on feeds.",
+    "sort_order": 37
+  },
+  {
+    "name": "The Ritz-Carlton",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Old money polish, and New Orleans has one on Canal. The Absurd Life List has a luxury hotel on it, start by being their favourite guest.",
+    "sort_order": 38
+  },
+  {
+    "name": "Four Seasons",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The quiet luxury benchmark, with a riverfront tower in New Orleans. Understated from the street, spectacle inside.",
+    "sort_order": 39
+  },
+  {
+    "name": "W Hotels",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The most you of the big chains. Nightlife, music and art are the brand, they run artist residencies for a living.",
+    "sort_order": 40
+  },
+  {
+    "name": "Ace Hotel",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "The creative crowd's clubhouse, lobby as cultural venue. New Orleans had one in the Warehouse District, very your scene.",
+    "sort_order": 41
+  },
+  {
+    "name": "The Roosevelt",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "New Orleans grande dame, Sazerac Bar inside. Southern Opulence is not a mood board here, it is the actual lobby.",
+    "sort_order": 42
+  },
+  {
+    "name": "Hotel Monteleone",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "French Quarter landmark with the rotating Carousel Bar and a literary history. Writers and showgirls, same address.",
+    "sort_order": 43
+  },
+  {
+    "name": "The Pontchartrain",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Garden District, Hot Tin rooftop, old New Orleans money energy. The quiet flex of this lane.",
+    "sort_order": 44
+  },
+  {
+    "name": "Virgin Hotels",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Music is in the DNA, it is a Virgin brand. Live shows in the Commons Club, and there is one in New Orleans.",
+    "sort_order": 45
+  },
+  {
+    "name": "Moxy Hotels",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Marriott's young, loud little sister. Check in at the bar, DJs in the lobby, priced for your actual audience.",
+    "sort_order": 46
+  },
+  {
+    "name": "JBL",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Eighty years of sound, festivals, live music. It is literally your job, amplified.",
+    "sort_order": 47
+  },
+  {
+    "name": "Bose",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. The prestige end of headphones, quiet luxury for loud girls on planes.",
+    "sort_order": 48
+  },
+  {
+    "name": "Shure",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. The microphone on every legendary stage. A singer's brand, not a gadget brand.",
+    "sort_order": 49
+  },
+  {
+    "name": "Delta Air Lines",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. Your life is a route map, Houma to Atlanta to everywhere. An airline that gets the tour life.",
+    "sort_order": 50
+  },
+  {
+    "name": "Duolingo",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "You asked about the owl yourself. Unhinged on social, obsessed with language and culture, and funny on purpose. A chaos match.",
+    "sort_order": 51
+  },
+  {
+    "name": "Canva",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "From the second batch. You actually design, so this one is a tool you already live in, not a logo you would fake.",
+    "sort_order": 52
+  },
+  {
+    "name": "Spotify",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "A platform, not a prestige brand, useful for being discoverable. Home of the music itself, so it stays on the board.",
+    "sort_order": 53
+  },
+  {
+    "name": "TikTok",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Same logic as Spotify. It does not make you premium, it makes you found. A tool, treated like a tool.",
+    "sort_order": 54
+  },
+  {
+    "name": "MXU Agency",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Founder at MXU Agency, talent, brands and experiences. The connector type, filed under Brands in your sweep.",
+    "sort_order": 55
+  },
+  {
+    "name": "Musera Sport",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Sport brand out of Córdoba, Argentina. The most far flung name on this entire board, respect for the range.",
+    "sort_order": 56
+  },
+  {
+    "name": "Step Up 2 Da Mic",
+    "lane": "dream",
+    "logo_data_uri": null,
+    "notes": "Bio says it plain: support the brand until the whole world knows the logo. Indie hustle, microphone first.",
+    "sort_order": 57
+  },
+  {
+    "name": "@essence",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 1
+  },
+  {
+    "name": "@ebonymagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 2
+  },
+  {
+    "name": "@vibemagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 3
+  },
+  {
+    "name": "@thesource",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 4
+  },
+  {
+    "name": "@xxl",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 5
+  },
+  {
+    "name": "@rapup",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 6
+  },
+  {
+    "name": "@thelineofbestfit",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 7
+  },
+  {
+    "name": "@earmilk",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 8
+  },
+  {
+    "name": "@elevator_",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 9
+  },
+  {
+    "name": "@pitchfork",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 10
+  },
+  {
+    "name": "@rollingstone",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 11
+  },
+  {
+    "name": "@billboard",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 12
+  },
+  {
+    "name": "@offbeatmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 13
+  },
+  {
+    "name": "@neworleansmag",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 14
+  },
+  {
+    "name": "@louisianalifemag",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 15
+  },
+  {
+    "name": "@apmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 16
+  },
+  {
+    "name": "@64parishes",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 17
+  },
+  {
+    "name": "@antigravitymag",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 18
+  },
+  {
+    "name": "@gardenandgun",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 19
+  },
+  {
+    "name": "@southernglossary",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 20
+  },
+  {
+    "name": "@dazed",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 21
+  },
+  {
+    "name": "@voguemagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 22
+  },
+  {
+    "name": "@vogueitalia",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 23
+  },
+  {
+    "name": "@britishvogue",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 24
+  },
+  {
+    "name": "@harpersbazaarus",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 25
+  },
+  {
+    "name": "@voguechina",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 26
+  },
+  {
+    "name": "@harpersbazaaruk",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 27
+  },
+  {
+    "name": "@elleusa",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 28
+  },
+  {
+    "name": "@elleuk",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 29
+  },
+  {
+    "name": "@wmag",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 30
+  },
+  {
+    "name": "@gq",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 31
+  },
+  {
+    "name": "@esquire",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 32
+  },
+  {
+    "name": "@vmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 33
+  },
+  {
+    "name": "@lui_magazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 34
+  },
+  {
+    "name": "@72magazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 35
+  },
+  {
+    "name": "@instylemagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 36
+  },
+  {
+    "name": "@interviewmag",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 37
+  },
+  {
+    "name": "@vanityfair",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 38
+  },
+  {
+    "name": "@papermagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 39
+  },
+  {
+    "name": "@i_d",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 40
+  },
+  {
+    "name": "@wonderland",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 41
+  },
+  {
+    "name": "@clashmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 42
+  },
+  {
+    "name": "@thefader",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 43
+  },
+  {
+    "name": "@complex",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 44
+  },
+  {
+    "name": "@highsnobiety",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 45
+  },
+  {
+    "name": "@hypebeast",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 46
+  },
+  {
+    "name": "@galore",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 47
+  },
+  {
+    "name": "@fault_magazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 48
+  },
+  {
+    "name": "@schonmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 49
+  },
+  {
+    "name": "@hungermagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 50
+  },
+  {
+    "name": "@kingkongmagazine",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 51
+  },
+  {
+    "name": "@nolanews",
+    "lane": "magazine",
+    "logo_data_uri": null,
+    "notes": null,
+    "sort_order": 52
+  }
+]

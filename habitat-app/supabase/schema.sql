@@ -6,7 +6,8 @@
 --   security (RLS) so only logged-in Jaycie (admin) can edit and Jacob
 --   (team) can only view, and switches on Realtime + a public "covers"
 --   storage bucket for section cover images. It also creates the
---   products + ideas tables for the Partnerships and Idea Bank tabs.
+--   products + ideas tables for the Partnerships and Idea Bank tabs,
+--   and the brands table for the Brand Board tab.
 --
 -- How to use it:
 --   In Supabase, open the SQL Editor, paste this whole file in, and press
@@ -226,6 +227,31 @@ create table if not exists public.ideas (
 create unique index if not exists ideas_product_title_unique
   on public.ideas (product_id, title);
 
+-- brands: every brand in one place (Brand Board tab).
+-- lane: sent (sent her a product — seeded from the distinct shops in
+-- products.json), partnered (done a deal or a post with), dream (dream
+-- brands — seeded from her brand board), worked (worked with before),
+-- magazine (magazines from her board, kept by Instagram handle).
+-- One row per brand name; a brand sits in its primary lane for now.
+-- logo_data_uri holds a logo image as a data URI when one is uploaded
+-- in the app; magazines start without a logo (their profile photos
+-- live on the brand board itself).
+create table if not exists public.brands (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  logo_data_uri text,
+  lane text not null default 'dream'
+    check (lane in ('sent', 'partnered', 'dream', 'worked', 'magazine')),
+  notes text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per brand name (lets the migrate script re-run safely).
+create unique index if not exists brands_name_unique
+  on public.brands (name);
+
 -- ----------------------------------------------------------------------------
 -- Indexes (for the lookups the app does most often)
 -- ----------------------------------------------------------------------------
@@ -259,6 +285,9 @@ create index if not exists ideas_product_sort_idx
 
 create index if not exists ideas_status_idx
   on public.ideas (status);
+
+create index if not exists brands_lane_sort_idx
+  on public.brands (lane, sort_order);
 
 -- ----------------------------------------------------------------------------
 -- Functions that read the tables above (defined here so the tables exist)
@@ -354,6 +383,11 @@ create trigger ideas_set_updated_at
   before update on public.ideas
   for each row execute function public.set_updated_at();
 
+drop trigger if exists brands_set_updated_at on public.brands;
+create trigger brands_set_updated_at
+  before update on public.brands
+  for each row execute function public.set_updated_at();
+
 -- New Auth user -> new profiles row (see handle_new_user above).
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -381,6 +415,7 @@ alter table public.equipment enable row level security;
 alter table public.board_covers enable row level security;
 alter table public.products enable row level security;
 alter table public.ideas enable row level security;
+alter table public.brands enable row level security;
 
 -- --- profiles ---
 drop policy if exists profiles_read_all on public.profiles;
@@ -536,6 +571,23 @@ create policy ideas_team_read
     where id = auth.uid() and role in ('admin', 'team')
   ));
 
+-- --- brands ---
+drop policy if exists brands_admin_all on public.brands;
+create policy brands_admin_all
+  on public.brands for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists brands_team_read on public.brands;
+create policy brands_team_read
+  on public.brands for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
 -- ----------------------------------------------------------------------------
 -- Realtime (live updates: when Jaycie edits a card, Jacob's screen updates)
 -- NOTE: if you run this file a second time, these 7 lines will report
@@ -550,6 +602,7 @@ alter publication supabase_realtime add table public.equipment;
 alter publication supabase_realtime add table public.board_covers;
 alter publication supabase_realtime add table public.products;
 alter publication supabase_realtime add table public.ideas;
+alter publication supabase_realtime add table public.brands;
 alter publication supabase_realtime add table public.profiles;
 
 -- ----------------------------------------------------------------------------

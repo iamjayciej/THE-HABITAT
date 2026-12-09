@@ -1,0 +1,1247 @@
+/* THE HABITAT — The Shoot Book, live editable app.
+   Plain JS, no build step. Data lives in Supabase; this file only reads
+   and writes through the tables in the data contract. */
+
+/* ---------- setup ---------- */
+var el = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+var configured = SUPABASE_URL && SUPABASE_URL.indexOf("YOUR_") !== 0 && SUPABASE_ANON_KEY.indexOf("YOUR_") !== 0;
+var db = null;
+if (configured && window.supabase) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ---------- state ---------- */
+var user = null, profile = null, isAdmin = false;
+var sections = [], cards = [], shoots = [], frames = [], equipment = [], covers = {};
+var curSection = null, curIndex = -1, curCard = null, curShoot = null, curDept = null;
+var products = [], ideas = [], curProduct = null, prodFilter = "all";
+var brands = [], curBrand = null;
+var calCursor = new Date(); calCursor.setDate(1);
+var selDay = new Date(); selDay.setHours(0, 0, 0, 0);
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DEPTS = ["Camera + Video","Lighting + FX","Audio + Recording","Set + Backdrops","Grip + Support","Devices + Editing"];
+
+/* Headshots copy — Jaycie's own words, from the reference book.
+   Fallback only: the sheet renders from shoots.details when present. */
+var LOOKS = [
+  { n: "01", name: "Neutral", notes: "Neutral, plain top, natural makeup, straight to camera. This is the one for Del Corral and acting submissions." },
+  { n: "02", name: "Glam", notes: "Glam, a little more makeup, a little more attitude, still straight to camera." },
+  { n: "03", name: "Smile", notes: "Smile, warm real smile, shows her gap. This is the one that feels like her." }
+];
+var TAKE = ["Shoot 20 to 30 frames", "move a little each time", "chin slightly down", "shoulders back", "eyes straight to camera", "pick the 3 sharpest where her eyes are in focus and her skin is bright"];
+
+/* Card fields with no column in the data contract (outfit, hair, face,
+   nails, pose, set) are kept as labelled lines inside `notes`, so nothing
+   is lost if the backend adds real columns later. */
+var EXTRA_LABELS = [
+  ["outfit", "Outfit"], ["hair", "Hair"], ["face", "Face / makeup"],
+  ["nails", "Nails"], ["pose", "Pose"], ["set", "Set"]
+];
+function parseExtras(notes) {
+  var extras = {}, rest = [];
+  String(notes || "").split("\n").forEach(function (line) {
+    var hit = null;
+    EXTRA_LABELS.forEach(function (pair) { if (line.indexOf(pair[1] + ": ") === 0) hit = pair; });
+    if (hit) extras[hit[0]] = line.slice(hit[1].length + 2);
+    else rest.push(line);
+  });
+  return { notes: rest.join("\n").trim(), extras: extras };
+}
+function packExtras(notes, extras) {
+  var out = String(notes || "").trim();
+  EXTRA_LABELS.forEach(function (pair) {
+    if (extras[pair[0]]) out += (out ? "\n" : "") + pair[1] + ": " + extras[pair[0]];
+  });
+  return out;
+}
+
+/* ---------- overlays / viewer ---------- */
+function openOv(id) { el(id).hidden = false; el(id).scrollTop = 0; document.body.style.overflow = "hidden"; }
+function closeOv(id) {
+  el(id).hidden = true;
+  if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay"].every(function (o) { return el(o).hidden; }))
+    document.body.style.overflow = "";
+}
+document.querySelectorAll("[data-close]").forEach(function (b) {
+  b.addEventListener("click", function () { closeOv(b.getAttribute("data-close")); });
+});
+function viewPhoto(src) { el("viewerImg").src = src; el("viewer").hidden = false; }
+el("viewerClose").addEventListener("click", function () { el("viewer").hidden = true; el("viewerImg").src = ""; });
+el("viewer").addEventListener("click", function (e) { if (e.target === el("viewer")) { el("viewer").hidden = true; el("viewerImg").src = ""; } });
+
+function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
+
+/* ---------- auth ---------- */
+function applyRole() {
+  isAdmin = profile && profile.role === "admin";
+  document.body.classList.toggle("role-team", !isAdmin);
+  el("whoLabel").textContent = profile && profile.display_name ? profile.display_name : (user ? user.email : "");
+  el("rolePill").textContent = isAdmin ? "Admin" : "Team";
+  el("rolePill").classList.toggle("team", !isAdmin);
+}
+async function loadProfile() {
+  profile = null;
+  if (!user) return;
+  var res = await db.from("profiles").select("id,email,role,display_name").eq("id", user.id).maybeSingle();
+  if (res.data) profile = res.data;
+  else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
+}
+async function setSession(session) {
+  user = session ? session.user : null;
+  el("loginView").hidden = !!user;
+  el("appView").hidden = !user;
+  if (!user) { profile = null; return; }
+  await loadProfile();
+  applyRole();
+  await loadAll();
+  subscribeRealtime();
+}
+el("loginForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var err = el("loginError"); err.hidden = true;
+  if (!configured) { err.textContent = "Add your Supabase URL and anon key in the CONFIG block at the top of index.html first."; err.hidden = false; return; }
+  el("loginBtn").disabled = true;
+  var res = await db.auth.signInWithPassword({ email: el("loginEmail").value.trim(), password: el("loginPassword").value });
+  el("loginBtn").disabled = false;
+  if (res.error) { err.textContent = res.error.message; err.hidden = false; return; }
+  await setSession(res.data.session);
+});
+el("signOutBtn").addEventListener("click", async function () { await db.auth.signOut(); await setSession(null); });
+
+/* ---------- data ---------- */
+async function loadAll() {
+  showError("");
+  var q = await Promise.all([
+    db.from("sections").select("*").order("sort_order", { ascending: true }),
+    db.from("cards").select("*").order("sort_order", { ascending: true }),
+    db.from("shoots").select("*").order("shoot_date", { ascending: true, nullsFirst: true }),
+    db.from("shoot_frames").select("*").order("look_order", { ascending: true }),
+    db.from("equipment").select("*").order("name", { ascending: true }),
+    db.from("board_covers").select("*"),
+    db.from("products").select("*").order("sort_order", { ascending: true }),
+    db.from("ideas").select("*").order("sort_order", { ascending: true }),
+    db.from("brands").select("*").order("sort_order", { ascending: true })
+  ]);
+  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands"];
+  q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
+  sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
+  frames = q[3].data || []; equipment = q[4].data || [];
+  products = q[6].data || []; ideas = q[7].data || []; brands = q[8].data || [];
+  covers = {}; (q[5].data || []).forEach(function (c) { covers[c.dept] = c; });
+  renderAll();
+}
+
+/* Realtime: Jacob sees Jaycie's edits instantly, no refresh. */
+var realtimeOn = false;
+function subscribeRealtime() {
+  if (realtimeOn || !db) return;
+  realtimeOn = true;
+  var ch = db.channel("habitat-book");
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands"].forEach(function (t) {
+    ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
+  });
+  ch.subscribe();
+}
+
+/* ---------- render: stats + tabs ---------- */
+function renderAll() {
+  var empty = !sections.length && !cards.length && !shoots.length && !equipment.length && !products.length;
+  el("emptyState").hidden = !empty;
+  /* stats are computed from shoot frames */
+  var ready = frames.filter(function (f) { return !f.shot; }).length;
+  var shot = frames.filter(function (f) { return f.shot; }).length;
+  var posted = frames.filter(function (f) { return f.posted; }).length;
+  el("statReady").textContent = ready;
+  el("statShot").textContent = shot;
+  el("statPosted").textContent = posted;
+  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard();
+}
+document.querySelectorAll(".tab").forEach(function (t) {
+  t.addEventListener("click", function () {
+    document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    window.scrollTo(0, 0);
+  });
+});
+
+/* ---------- storyboard ---------- */
+function sectionCards(id) { return cards.filter(function (c) { return c.section_id === id; }); }
+function renderSections() {
+  var g = el("sectionGrid"); g.innerHTML = "";
+  sections.forEach(function (s) {
+    var list = sectionCards(s.id);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "seccard";
+    btn.setAttribute("aria-label", "Open the " + s.label + " section, " + list.length + " cards");
+    var img = s.cover_url
+      ? '<img src="' + esc(s.cover_url) + '" alt="" loading="lazy"' + (s.cover_position ? ' style="object-position:' + esc(s.cover_position) + '"' : "") + ">"
+      : '<span class="nocover">' + esc(s.label) + "</span>";
+    btn.innerHTML = '<span class="ph">' + img + '<span class="countpill">' + list.length + ' cards</span></span>' +
+      '<span class="rule" style="display:block"></span>' +
+      '<span class="foot"><span class="nm">' + esc(s.label) + '</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+    btn.addEventListener("click", function () { openCollection(s); });
+    g.appendChild(btn);
+  });
+}
+function openCollection(s) {
+  curSection = s;
+  el("colTitle").textContent = s.label;
+  var list = sectionCards(s.id);
+  el("colSub").textContent = list.length + " cards · tap a card to see it up close";
+  var g = el("colGrid"); g.innerHTML = "";
+  list.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cardtile";
+    b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
+    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy">' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
+      '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
+    b.addEventListener("click", function () { openDetail(i); });
+    g.appendChild(b);
+  });
+  openOv("collectionOverlay");
+}
+
+/* ---------- card detail ---------- */
+function fieldRow(label, value, isLink) {
+  if (!value) return '<div class="field"><div class="fl">' + esc(label) + '</div><div class="fv notset">Not set yet</div></div>';
+  var v = isLink ? '<a href="' + esc(value) + '" target="_blank" rel="noopener">' + esc(value) + "</a>" : esc(value);
+  return '<div class="field"><div class="fl">' + esc(label) + '</div><div class="fv">' + v + "</div></div>";
+}
+function openDetail(i) {
+  var list = sectionCards(curSection.id);
+  curIndex = i; curCard = list[i];
+  var c = curCard, parsed = parseExtras(c.notes);
+  el("detailBackName").textContent = curSection.label;
+  el("detailTitle").textContent = c.title || curSection.label;
+  el("detailMeta").textContent = "Card " + (i + 1) + " of " + list.length + " · From Pinterest section: " + (curSection.label === "Poses" ? "Fashion poses" : curSection.label);
+  el("detailFrames").innerHTML = c.image_url
+    ? '<div class="frame"><button type="button" id="detailPhotoBtn" aria-label="View this card\'s photo full screen"><img src="' + esc(c.image_url) + '" alt="Photo for this ' + esc(curSection.label) + ' card"></button><div class="cap">Cover</div></div>'
+    : "";
+  if (c.video_url) el("detailFrames").innerHTML += '<div class="frame"><video src="' + esc(c.video_url) + '" controls playsinline preload="metadata"></video><div class="cap">Video</div></div>';
+  var pb = el("detailPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(c.image_url); });
+  el("flipCount").textContent = (i + 1) + " of " + list.length;
+  el("flipPrev").disabled = i <= 0;
+  el("flipNext").disabled = i >= list.length - 1;
+  var html = fieldRow("Status", c.status);
+  html += fieldRow("What it is for", c.intended_use);
+  html += fieldRow("Vibe", c.vibe);
+  html += fieldRow("Priority", c.priority);
+  html += fieldRow("Outfit / look", parsed.extras.outfit);
+  html += fieldRow("Pose", parsed.extras.pose);
+  html += fieldRow("Hair", parsed.extras.hair);
+  html += fieldRow("Face / makeup", parsed.extras.face);
+  html += fieldRow("Nails", parsed.extras.nails);
+  html += fieldRow("Set / atmosphere", parsed.extras.set);
+  html += fieldRow("Notes", parsed.notes);
+  html += fieldRow("Pin", c.pin_url, true);
+  el("detailFields").innerHTML = html;
+  openOv("detailOverlay");
+}
+el("flipPrev").addEventListener("click", function () { if (curIndex > 0) openDetail(curIndex - 1); });
+el("flipNext").addEventListener("click", function () { if (curIndex < sectionCards(curSection.id).length - 1) openDetail(curIndex + 1); });
+
+/* ---------- card add / edit / delete / add-to-shoot ---------- */
+function openForm(title, innerHtml) {
+  el("formTitle").textContent = title;
+  /* swap in a fresh form node so old submit listeners do not pile up */
+  var oldForm = el("formBody");
+  var form = oldForm.cloneNode(false);
+  oldForm.replaceWith(form);
+  form.innerHTML = innerHtml;
+  openOv("formOverlay");
+  return form;
+}
+function formVal(form, name) { var f = form.elements[name]; return f ? f.value.trim() : ""; }
+async function uploadMedia(file) {
+  if (!file) return null;
+  var name = Date.now() + "-" + file.name.replace(/[^A-Za-z0-9._-]/g, "_");
+  var res = await db.storage.from("covers").upload(name, file, { upsert: false });
+  if (res.error) throw new Error(res.error.message);
+  return db.storage.from("covers").getPublicUrl(name).data.publicUrl;
+}
+function cardFormHtml(c) {
+  var p = c ? parseExtras(c.notes) : { notes: "", extras: {} };
+  var opts = sections.map(function (s) { return '<option value="' + s.id + '"' + (c && c.section_id === s.id ? " selected" : "") + ">" + esc(s.label) + "</option>"; }).join("");
+  return '' +
+    '<label>Title</label><input name="title" value="' + esc(c ? c.title : "") + '" />' +
+    '<label>Section</label><select name="section_id">' + opts + "</select>" +
+    '<label>Image URL</label><input name="image_url" value="' + esc(c ? c.image_url : "") + '" placeholder="https://…" />' +
+    '<label>Cover upload</label><input type="file" name="cover" accept="image/*" /><p class="hint">Uploads to the covers bucket and replaces the image above.</p>' +
+    '<label>Video upload</label><input type="file" name="video" accept="video/*" /><p class="hint">Optional. A short clip that plays on this card.</p>' +
+    (c && c.video_url ? '<p class="hint">Video attached. <label style="display:inline"><input type="checkbox" name="remove_video" style="width:auto"> Remove video</label></p>' : '') +
+    '<label>Intended use</label><input name="intended_use" value="' + esc(c ? c.intended_use : "") + '" />' +
+    '<label>Status</label><select name="status">' + ["idea", "shot", "posted"].map(function (v) { return '<option value="' + v + '"' + (c && c.status === v ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>" +
+    '<label>Priority</label><input name="priority" value="' + esc(c ? c.priority : "") + '" />' +
+    '<label>Vibe</label><input name="vibe" value="' + esc(c ? c.vibe : "") + '" />' +
+    '<label>Outfit / look</label><input name="outfit" value="' + esc(p.extras.outfit || "") + '" />' +
+    '<label>Pose</label><input name="pose" value="' + esc(p.extras.pose || "") + '" />' +
+    '<label>Hair</label><input name="hair" value="' + esc(p.extras.hair || "") + '" />' +
+    '<label>Face / makeup</label><input name="face" value="' + esc(p.extras.face || "") + '" />' +
+    '<label>Nails</label><input name="nails" value="' + esc(p.extras.nails || "") + '" />' +
+    '<label>Set / atmosphere</label><input name="set" value="' + esc(p.extras.set || "") + '" />' +
+    '<label>Notes</label><textarea name="notes">' + esc(p.notes) + "</textarea>" +
+    '<label>Pin URL</label><input name="pin_url" value="' + esc(c ? c.pin_url : "") + '" placeholder="https://…" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save card</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+async function saveCard(form, existing) {
+  var file = form.elements["cover"] && form.elements["cover"].files[0];
+  var imageUrl = formVal(form, "image_url");
+  if (file) { try { imageUrl = await uploadMedia(file); } catch (e) { showError("Cover upload failed: " + e.message); return; } }
+  var vfile = form.elements["video"] && form.elements["video"].files[0];
+  var videoUrl = existing ? (existing.video_url || null) : null;
+  if (form.elements["remove_video"] && form.elements["remove_video"].checked) videoUrl = null;
+  if (vfile) { try { videoUrl = await uploadMedia(vfile); } catch (e) { showError("Video upload failed: " + e.message); return; } }
+  var payload = {
+    title: formVal(form, "title") || null,
+    section_id: formVal(form, "section_id"),
+    image_url: imageUrl || null,
+    video_url: videoUrl,
+    intended_use: formVal(form, "intended_use") || null,
+    status: formVal(form, "status") || "idea",
+    priority: formVal(form, "priority") || null,
+    vibe: formVal(form, "vibe") || null,
+    pin_url: formVal(form, "pin_url") || null,
+    notes: packExtras(formVal(form, "notes"), {
+      outfit: formVal(form, "outfit"), hair: formVal(form, "hair"), face: formVal(form, "face"),
+      nails: formVal(form, "nails"), pose: formVal(form, "pose"), set: formVal(form, "set")
+    }) || null
+  };
+  var res = existing
+    ? await db.from("cards").update(payload).eq("id", existing.id)
+    : await db.from("cards").insert(Object.assign(payload, { sort_order: cards.length + 1 }));
+  if (res.error) { showError("Could not save card: " + res.error.message); return; }
+  closeOv("formOverlay");
+  await loadAll();
+  if (existing) { var s = sections.find(function (x) { return x.id === payload.section_id; }); if (s) { curSection = s; openDetail(sectionCards(s.id).findIndex(function (x) { return x.id === existing.id; })); } }
+}
+el("addCardBtn").addEventListener("click", function () {
+  var form = openForm("Add a card", cardFormHtml(null));
+  form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, null); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+});
+el("editCardBtn").addEventListener("click", function () {
+  if (!curCard) return;
+  var form = openForm("Edit card", cardFormHtml(curCard));
+  form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, curCard); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+});
+el("deleteCardBtn").addEventListener("click", async function () {
+  if (!curCard || !confirm("Delete this card?")) return;
+  var res = await db.from("cards").delete().eq("id", curCard.id);
+  if (res.error) { showError("Could not delete card: " + res.error.message); return; }
+  closeOv("detailOverlay"); curCard = null; await loadAll();
+});
+el("addToShootBtn").addEventListener("click", function () {
+  if (!curCard || !shoots.length) { showError(shoots.length ? "" : "No shoots yet — add a shoot on the Call Sheets tab first."); return; }
+  var opts = shoots.map(function (s) { return '<option value="' + s.id + '">' + esc(s.title) + "</option>"; }).join("");
+  var form = openForm("Add to shoot",
+    '<label>Shoot</label><select name="shoot_id">' + opts + "</select>" +
+    '<label>Look name</label><input name="look_name" value="' + esc(curCard.title || "") + '" />' +
+    '<label>Notes</label><textarea name="notes"></textarea>' +
+    '<div class="btnrow"><button class="btn" type="submit">Add to shoot</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var sid = formVal(form, "shoot_id");
+    var order = frames.filter(function (f) { return f.shoot_id === sid; }).length + 1;
+    var res = await db.from("shoot_frames").insert({
+      shoot_id: sid, look_name: formVal(form, "look_name") || null,
+      look_order: order, notes: formVal(form, "notes") || null, shot: false, posted: false, checklist: []
+    });
+    if (res.error) { showError("Could not add to shoot: " + res.error.message); return; }
+    closeOv("formOverlay"); await loadAll();
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+});
+
+/* ---------- call sheets: calendar + tray ---------- */
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function shootDate(s) { return s.shoot_date ? new Date(s.shoot_date + "T12:00:00") : null; }
+function fmtDate(d) { return d ? MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() : "No date set yet"; }
+/* Headshots details (shoots.details) drive the tray card, the calendar
+   sub-line and the day-panel text too — all verbatim from the export. */
+function headshotsShoot() { return shoots.find(function (s) { return s.is_headshots; }) || null; }
+function headshotsDetails() { var s = headshotsShoot(); return s && s.details ? s.details : null; }
+function renderCal() {
+  var hd = headshotsDetails();
+  if (hd && hd.calendar && hd.calendar.section_sub) el("calSub").textContent = hd.calendar.section_sub;
+  if (hd && hd.calendar && hd.calendar.tray_pill) el("trayPill").textContent = hd.calendar.tray_pill;
+  el("calMonth").textContent = MONTHS[calCursor.getMonth()] + " " + calCursor.getFullYear();
+  var y = calCursor.getFullYear(), m = calCursor.getMonth();
+  var first = new Date(y, m, 1);
+  var start = new Date(y, m, 1 - first.getDay());
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var html = "";
+  for (var i = 0; i < 42; i++) {
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    var has = shoots.some(function (s) { var sd = shootDate(s); return sd && sameDay(sd, d); });
+    var cls = "day" + (d.getMonth() !== m ? " out" : "") + (sameDay(d, today) ? " today" : "") + (sameDay(d, selDay) ? " sel" : "");
+    html += '<button type="button" class="' + cls + '" data-day="' + d.toISOString() + '" aria-label="' + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '">' + d.getDate() + (has ? '<span class="dot"></span>' : "") + "</button>";
+  }
+  el("calDays").innerHTML = html;
+  el("calDays").querySelectorAll(".day").forEach(function (b) {
+    b.addEventListener("click", function () {
+      selDay = new Date(b.getAttribute("data-day"));
+      if (selDay.getMonth() !== calCursor.getMonth()) calCursor = new Date(selDay.getFullYear(), selDay.getMonth(), 1);
+      renderCal();
+    });
+  });
+  var dayShoots = shoots.filter(function (s) { var sd = shootDate(s); return sd && sameDay(sd, selDay); });
+  el("selDayLabel").textContent = MONTHS[selDay.getMonth()] + " " + selDay.getDate() + ", " + selDay.getFullYear();
+  var body = el("selDayBody");
+  if (!dayShoots.length) {
+    var hd = headshotsDetails();
+    var hs = headshotsShoot();
+    body.textContent = (hd && hd.calendar && hs && !hs.shoot_date && hd.calendar.day_panel_no_shoot)
+      ? hd.calendar.day_panel_no_shoot
+      : (hd && hd.calendar && hd.calendar.day_panel_default) || "No shoot on this day.";
+    return;
+  }
+  body.innerHTML = "";
+  dayShoots.forEach(function (s) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "linkbtn"; b.style.margin = "4px 6px 0 0";
+    b.textContent = s.title + (s.call_time ? " · " + s.call_time : "");
+    b.addEventListener("click", function () { openShoot(s); });
+    body.appendChild(b);
+  });
+}
+el("calPrev").addEventListener("click", function () { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); renderCal(); });
+el("calNext").addEventListener("click", function () { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1); renderCal(); });
+el("calToday").addEventListener("click", function () { selDay = new Date(); selDay.setHours(0, 0, 0, 0); calCursor = new Date(selDay.getFullYear(), selDay.getMonth(), 1); renderCal(); });
+
+function renderTray() {
+  var tray = shoots.filter(function (s) { return !s.shoot_date; });
+  var g = el("trayGrid"); g.innerHTML = "";
+  tray.forEach(function (s) {
+    var fl = frames.filter(function (f) { return f.shoot_id === s.id; });
+    var card = (s.is_headshots && s.details && s.details.card) ? s.details.card : null;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "shootcard" + (s.is_headshots ? " dark" : "");
+    btn.setAttribute("aria-label", "Open call sheet for " + s.title);
+    btn.innerHTML = '<span class="tag">' + esc(card ? card.tag : (s.is_headshots ? "Up next" : (s.status || "Planning"))) + "</span>" +
+      '<span class="t font-display">' + esc(card ? card.title : s.title) + "</span>" +
+      '<span class="fc">' + esc(card ? card.meta : (fl.length + " frame" + (fl.length === 1 ? "" : "s") + " · " + (s.status || "Planning"))) + "</span>" +
+      '<span class="openrow"><span class="disc" aria-hidden="true">&rarr;</span> ' + esc(card ? card.cta : "Open the call sheet") + "</span>";
+    btn.addEventListener("click", function () { openShoot(s); });
+    g.appendChild(btn);
+  });
+  if (!tray.length) g.innerHTML = '<p class="muted">Every shoot has a date.</p>';
+}
+
+/* ---------- shoot detail ---------- */
+function shootFrames(id) { return frames.filter(function (f) { return f.shoot_id === id; }).sort(function (a, b) { return (a.look_order || 0) - (b.look_order || 0); }); }
+function markBtn(frame, field, label) {
+  var on = !!frame[field];
+  return '<button type="button" class="markbtn admin-only' + (on ? " on" : "") + '" data-frame="' + frame.id + '" data-field="' + field + '">' + (on ? "✓ " : "") + label + "</button>";
+}
+async function toggleFrame(frameId, field, value) {
+  var res = await db.from("shoot_frames").update({ [field]: value }).eq("id", frameId);
+  if (res.error) showError("Could not update: " + res.error.message);
+  else await loadAll();
+}
+function bindMarkButtons(root) {
+  root.querySelectorAll(".markbtn").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      var f = frames.find(function (x) { return x.id === b.getAttribute("data-frame"); });
+      if (!f) return;
+      await toggleFrame(f.id, b.getAttribute("data-field"), !f[b.getAttribute("data-field")]);
+      if (curShoot) openShoot(curShoot); /* re-render the open sheet */
+    });
+  });
+}
+function checklistHtml(frame) {
+  var list = Array.isArray(frame.checklist) ? frame.checklist : [];
+  if (!list.length) return "";
+  return '<ul class="checklist">' + list.map(function (item, i) {
+    var text = typeof item === "string" ? item : item.text;
+    var done = typeof item === "object" && !!item.done;
+    return '<li class="' + (done ? "done" : "") + '">' +
+      '<input type="checkbox" data-frame="' + frame.id + '" data-idx="' + i + '"' + (done ? " checked" : "") + (isAdmin ? "" : " disabled") + ' />' +
+      "<span>" + esc(text) + "</span></li>";
+  }).join("") + "</ul>";
+}
+function bindChecklist(root) {
+  root.querySelectorAll(".checklist input").forEach(function (box) {
+    box.addEventListener("change", async function () {
+      var f = frames.find(function (x) { return x.id === box.getAttribute("data-frame"); });
+      if (!f) return;
+      var list = (Array.isArray(f.checklist) ? f.checklist : []).map(function (item, i) {
+        if (i !== Number(box.getAttribute("data-idx"))) return item;
+        return typeof item === "string" ? { text: item, done: box.checked } : Object.assign({}, item, { done: box.checked });
+      });
+      var res = await db.from("shoot_frames").update({ checklist: list }).eq("id", f.id);
+      if (res.error) showError("Could not update checklist: " + res.error.message);
+      else await loadAll();
+    });
+  });
+}
+async function moveFrame(frame, dir) {
+  var list = shootFrames(frame.shoot_id);
+  var i = list.findIndex(function (f) { return f.id === frame.id; });
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  var a = list[i], b = list[j];
+  await db.from("shoot_frames").update({ look_order: b.look_order }).eq("id", a.id);
+  await db.from("shoot_frames").update({ look_order: a.look_order }).eq("id", b.id);
+  await loadAll();
+  if (curShoot) openShoot(curShoot);
+}
+
+function openShoot(s) {
+  curShoot = shoots.find(function (x) { return x.id === s.id; }) || s;
+  if (curShoot.is_headshots) renderHeadshots(curShoot);
+  else renderGenericShoot(curShoot);
+  openOv("shootOverlay");
+}
+
+/* Generic shoot sheet */
+function renderGenericShoot(s) {
+  var body = el("shootBody");
+  body.className = "";
+  var fl = shootFrames(s.id);
+  var html = '<h2 class="ovtitle font-display">' + esc(s.title) + "</h2>" +
+    '<div class="goldrule"></div>' +
+    '<p class="ovsub">' + esc(fmtDate(shootDate(s))) +
+    (s.call_time ? " · Call " + esc(s.call_time) : "") +
+    (s.location ? " · " + esc(s.location) : "") +
+    " · " + esc(s.status || "Planning") + "</p>" +
+    (s.notes ? '<p style="white-space:pre-wrap">' + esc(s.notes) + "</p>" : "") +
+    (s.team_notes ? '<p class="muted" style="white-space:pre-wrap">Team: ' + esc(s.team_notes) + "</p>" : "") +
+    '<div class="btnrow admin-only" style="margin-bottom:16px">' +
+    '<button type="button" class="btn small" id="shootEditBtn">Edit call sheet</button>' +
+    '<button type="button" class="btn small ghost" id="shootAddFrameBtn">+ Add a look</button>' +
+    '<button type="button" class="btn small danger" id="shootDeleteBtn">Delete shoot</button></div>' +
+    '<h3 class="secttl font-display" style="margin-top:8px">Shot list</h3>';
+  if (!fl.length) html += '<p class="muted">No looks yet.</p>';
+  fl.forEach(function (f, i) {
+    html += '<div class="framerow"><span class="num">' + String(i + 1).padStart(2, "0") + '</span><div class="body"><b>' + esc(f.look_name || "Look " + (i + 1)) + "</b>" +
+      (f.notes ? "<p>" + esc(f.notes) + "</p>" : "") + checklistHtml(f) + '</div><div class="acts">' +
+      markBtn(f, "shot", "Shot") + markBtn(f, "posted", "Posted") +
+      '<button type="button" class="markbtn admin-only" data-move="' + f.id + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ">↑ Up</button>" +
+      '<button type="button" class="markbtn admin-only" data-move="' + f.id + '" data-dir="1" ' + (i === fl.length - 1 ? "disabled" : "") + ">↓ Down</button>" +
+      "</div></div>";
+  });
+  body.innerHTML = html;
+  bindMarkButtons(body); bindChecklist(body);
+  body.querySelectorAll("[data-move]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = frames.find(function (x) { return x.id === b.getAttribute("data-move"); });
+      if (f) moveFrame(f, Number(b.getAttribute("data-dir")));
+    });
+  });
+  var eb = el("shootEditBtn"); if (eb) eb.addEventListener("click", function () { openShootForm(s); });
+  var dbtn = el("shootDeleteBtn"); if (dbtn) dbtn.addEventListener("click", async function () {
+    if (!confirm("Delete this shoot and its looks?")) return;
+    var res = await db.from("shoots").delete().eq("id", s.id);
+    if (res.error) { showError("Could not delete shoot: " + res.error.message); return; }
+    closeOv("shootOverlay"); await loadAll();
+  });
+  var ab = el("shootAddFrameBtn"); if (ab) ab.addEventListener("click", function () { openFrameForm(s); });
+}
+
+/* Headshots sheet — rendered from shoots.details (the headshots.json
+   object, verbatim) plus the shoot's own shoot_frames. The export has no
+   framing/lighting diagram images (details.diagrams is empty), so there
+   are no diagram graphics here: the framing and lighting guidance lives
+   as checklist text in sections 01 (Camera) and 02 (Light). LOOKS/TAKE
+   below are only a fallback if a shoot has no details yet. */
+function renderHeadshots(s) {
+  var body = el("shootBody");
+  body.className = "hs";
+  var d = s.details || {};
+  var fl = shootFrames(s.id);
+  /* Headline lives on the shoot row (arc); sub line lives on notes. */
+  var headline = s.arc || d.headline || "Headshots";
+  /* italicise "now" exactly as the reference book does */
+  var headlineHtml = esc(headline).replace(" now, ", " <em>now</em>, ");
+  var masthead = d.masthead || "JAYCIE J";
+  var sub = s.notes || d.sub || "";
+  var specs = Array.isArray(d.specs) && d.specs.length ? d.specs : [
+    { a: "Back camera", b: "iPhone 15 Pro Max" }, { a: "4K", b: "Portrait mode off" },
+    { a: "Eye level", b: "Tripod height" }, { a: "10 sec", b: "Timer \u00b7 Burst on" }
+  ];
+  var take = Array.isArray(d.take) && d.take.length ? d.take : TAKE;
+  var sections = Array.isArray(d.sections) && d.sections.length ? d.sections : null;
+  var detailLooks = Array.isArray(d.looks) ? d.looks : LOOKS;
+  /* Looks come from the shoot's frames when they exist; the notes fall
+     back to the details object, then to the frame's own notes. */
+  var looks = fl.length ? fl.map(function (f, i) {
+    var base = detailLooks.find(function (l) { return l.name.toLowerCase() === String(f.look_name || "").toLowerCase(); });
+    return { frame: f, n: String(i + 1).padStart(2, "0"), name: f.look_name || (base ? base.name : "Look " + (i + 1)), notes: f.notes || (base ? base.notes : "") };
+  }) : detailLooks.map(function (l) { return { frame: null, n: l.n, name: l.name, notes: l.notes }; });
+
+  function checksHtml(items) {
+    return '<ul class="checks">' + items.map(function (t) {
+      return '<li><span class="dia"></span><span>' + esc(t) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  function looksHtml() {
+    return looks.map(function (l) {
+      var takeHtml = take.map(function (t) { return '<li><span class="dia"></span><span>' + esc(t) + "</span></li>"; }).join("");
+      var marks = l.frame
+        ? '<div class="btnrow" style="margin:12px 0 0 48px">' + markBtn(l.frame, "shot", "Shot") + markBtn(l.frame, "posted", "Posted") + "</div>"
+        : "";
+      return '<div class="look"><div class="ln"><span class="num">' + l.n + '</span><span class="nm">' + esc(l.name) + "</span></div>" +
+        '<p class="nt">' + esc(l.notes) + "</p>" +
+        '<div class="take"><div class="tl">The take</div><ul class="checks">' + takeHtml + "</ul></div>" + marks + "</div>";
+    }).join("");
+  }
+  /* Numbered sections render straight from details.sections. Section 04
+     (Shot list) is rendered from the looks + take instead of its empty
+     items list; a preset renders as the arrow grid; a callout as a box. */
+  function sectionsHtml() {
+    if (!sections) return "";
+    return sections.map(function (sec) {
+      var h = '<h3><span class="no">' + esc(sec.number) + "</span>" + esc(sec.title) + "</h3>";
+      if (sec.title === "Shot list") return h + looksHtml();
+      if (sec.items && sec.items.length) h += checksHtml(sec.items);
+      if (sec.preset && sec.preset.length) {
+        h += '<div class="preset" style="margin-top:10px">' + sec.preset.map(function (p) {
+          return "<div><b>" + (p.direction === "down" ? "&darr;" : "&uarr;") + " " + esc(p.label) + "</b>" + esc(p.amount) + "</div>";
+        }).join("") + "</div>";
+      }
+      if (sec.callout) {
+        /* the callout's "Light → Pose → Outfit" order is bold in the book */
+        var co = esc(sec.callout).replace(/Light \u2192 Pose \u2192 Outfit/, "<strong>Light &rarr; Pose &rarr; Outfit</strong>");
+        h += '<div class="callout">' + co + "</div>";
+      }
+      return h;
+    }).join("");
+  }
+
+  var html = '<div class="hs-inner">' +
+    '<div class="topline"><span class="r"></span><span class="who">' + esc(masthead).replace(/ /g, "&nbsp;") + '</span><span class="r"></span></div>' +
+    "<h2>" + headlineHtml + "</h2>" +
+    (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") +
+    '<div class="btnrow admin-only" style="margin:0 0 16px"><button type="button" class="btn small" id="shootEditBtn">Edit call sheet</button></div>' +
+    '<div class="specs" aria-label="Quick specs">' + specs.map(function (sp) {
+      return '<div class="spec"><div class="a">' + esc(sp.a) + '</div><div class="b">' + esc(sp.b) + "</div></div>";
+    }).join("") + "</div>" +
+    sectionsHtml() +
+    '<p class="footline">' + esc(d.footline || "Headshots \u00b7 JAYCIE J") + "</p></div>";
+  body.innerHTML = html;
+  bindMarkButtons(body);
+  var eb = el("shootEditBtn"); if (eb) eb.addEventListener("click", function () { openShootForm(s); });
+}
+
+/* ---------- shoot form / frame form ---------- */
+function openShootForm(s) {
+  var form = openForm(s ? "Edit call sheet" : "New shoot",
+    '<label>Title</label><input name="title" value="' + esc(s ? s.title : "") + '" required />' +
+    '<label>Date</label><input type="date" name="shoot_date" value="' + esc(s && s.shoot_date ? s.shoot_date : "") + '" /><p class="hint">Leave blank to keep it in the “Needs a date” tray.</p>' +
+    '<label>Call time</label><input name="call_time" value="' + esc(s ? s.call_time : "") + '" placeholder="e.g. 10:00 AM" />' +
+    '<label>Location</label><input name="location" value="' + esc(s ? s.location : "") + '" />' +
+    '<label>Status</label><select name="status">' + ["Planning", "Ready", "Shot", "Posted"].map(function (v) { return '<option value="' + v + '"' + (s && s.status === v ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>" +
+    '<label>Notes</label><textarea name="notes">' + esc(s ? s.notes : "") + "</textarea>" +
+    '<label>Team notes</label><textarea name="team_notes">' + esc(s ? s.team_notes : "") + "</textarea>" +
+    '<div class="btnrow"><button class="btn" type="submit">Save shoot</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var payload = {
+      title: formVal(form, "title"),
+      shoot_date: formVal(form, "shoot_date") || null,
+      call_time: formVal(form, "call_time") || null,
+      location: formVal(form, "location") || null,
+      status: formVal(form, "status") || "Planning",
+      notes: formVal(form, "notes") || null,
+      team_notes: formVal(form, "team_notes") || null
+    };
+    var res = s ? await db.from("shoots").update(payload).eq("id", s.id) : await db.from("shoots").insert(payload);
+    if (res.error) { showError("Could not save shoot: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (s) openShoot(s);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+function openFrameForm(shoot) {
+  var form = openForm("Add a look",
+    '<label>Look name</label><input name="look_name" required />' +
+    '<label>Notes</label><textarea name="notes"></textarea>' +
+    '<div class="btnrow"><button class="btn" type="submit">Add look</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var order = shootFrames(shoot.id).length + 1;
+    var res = await db.from("shoot_frames").insert({
+      shoot_id: shoot.id, look_name: formVal(form, "look_name"),
+      look_order: order, notes: formVal(form, "notes") || null, shot: false, posted: false, checklist: []
+    });
+    if (res.error) { showError("Could not add look: " + res.error.message); return; }
+    closeOv("formOverlay"); await loadAll(); openShoot(shoot);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addShootBtn").addEventListener("click", function () { openShootForm(null); });
+
+/* ---------- equipment ---------- */
+function renderEquipment() {
+  var g = el("equipGrid"); g.innerHTML = "";
+  DEPTS.forEach(function (dept) {
+    var items = equipment.filter(function (e) { return e.dept === dept; });
+    var cover = covers[dept] && covers[dept].cover_data_uri;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "seccard";
+    btn.setAttribute("aria-label", "Open the " + dept + " board, " + items.length + " items");
+    var img = cover
+      ? '<img src="' + esc(cover) + '" alt="" loading="lazy">'
+      : '<span class="nocover">' + esc(dept) + "</span>";
+    btn.innerHTML = '<span class="ph">' + img + '<span class="countpill">' + items.length + ' items</span></span>' +
+      '<span class="rule" style="display:block"></span>' +
+      '<span class="foot"><span class="nm">' + esc(dept) + '</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+    btn.addEventListener("click", function () { openEquip(dept); });
+    g.appendChild(btn);
+  });
+}
+function openEquip(dept) {
+  curDept = dept;
+  var items = equipment.filter(function (e) { return e.dept === dept; });
+  var cover = covers[dept];
+  el("eqTitle").textContent = dept;
+  el("eqSub").textContent = items.length + " items · drawings show the type; a photo on an item is that item itself";
+  var banner = el("eqBanner");
+  if (cover && cover.banner_data_uri) { banner.src = cover.banner_data_uri; el("eqBannerWrap").hidden = false; }
+  else if (cover && cover.cover_data_uri) { banner.src = cover.cover_data_uri; el("eqBannerWrap").hidden = false; }
+  else el("eqBannerWrap").hidden = true;
+  el("eqItems").innerHTML = items.map(function (e) {
+    /* No photo on the item: board illustration if there is one, else a
+       plain placeholder — never a broken image. */
+    var thumb = e.photo_data_uri
+      ? '<img class="photo" src="' + esc(e.photo_data_uri) + '" alt="Photo of ' + esc(e.name) + '">'
+      : (cover && cover.cover_data_uri ? '<img class="illus" src="' + esc(cover.cover_data_uri) + '" alt="">' : '<span class="nophoto">No photo yet</span>');
+    var meta = [];
+    if (e.qty) meta.push("Qty " + esc(e.qty));
+    if (e.owner) meta.push("Owner: " + esc(e.owner));
+    var lines = "";
+    if (e.details) lines += "<p>" + esc(e.details) + "</p>";
+    if (meta.length) lines += "<p>" + meta.join(" · ") + "</p>";
+    if (e.notes) lines += "<p>" + esc(e.notes) + "</p>";
+    if (!e.photo_data_uri) lines += "<p><em>Drawing shows the type, not this item.</em></p>";
+    var status = e.status ? '<span class="statuspill">' + esc(e.status) + "</span>" : "";
+    var admin = '<div class="btnrow admin-only" style="margin-top:8px">' +
+      '<button type="button" class="btn small ghost" data-edit-item="' + e.id + '">Edit</button>' +
+      '<button type="button" class="btn small danger" data-remove-item="' + e.id + '">Remove</button></div>';
+    return '<div class="itemcard"><div class="thumb">' + thumb + "</div><div><h4>" + esc(e.name) + "</h4>" + lines + status + admin + "</div></div>";
+  }).join("") || '<p class="muted">No items on this board yet.</p>';
+  el("eqItems").querySelectorAll(".thumb img.photo").forEach(function (img) {
+    img.style.cursor = "zoom-in";
+    img.addEventListener("click", function () { viewPhoto(img.getAttribute("src")); });
+  });
+  el("eqItems").querySelectorAll("[data-edit-item]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var item = equipment.find(function (x) { return x.id === b.getAttribute("data-edit-item"); });
+      if (item) openItemForm(dept, item);
+    });
+  });
+  el("eqItems").querySelectorAll("[data-remove-item]").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      if (!confirm("Remove this item?")) return;
+      var res = await db.from("equipment").delete().eq("id", b.getAttribute("data-remove-item"));
+      if (res.error) { showError("Could not remove item: " + res.error.message); return; }
+      await loadAll(); openEquip(dept);
+    });
+  });
+  openOv("equipOverlay");
+}
+el("addItemBtn").addEventListener("click", function () { if (curDept) openItemForm(curDept, null); });
+
+function openItemForm(dept, item) {
+  var deptOpts = DEPTS.map(function (d) { return '<option value="' + esc(d) + '"' + (dept === d ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("");
+  var form = openForm(item ? "Edit item" : "Add an item",
+    '<label>Board</label><select name="dept">' + deptOpts + "</select>" +
+    '<label>Name</label><input name="name" value="' + esc(item ? item.name : "") + '" required />' +
+    '<label>Qty</label><input name="qty" value="' + esc(item ? item.qty : "") + '" />' +
+    '<label>Details</label><textarea name="details">' + esc(item ? item.details : "") + "</textarea>" +
+    '<label>Status</label><input name="status" value="' + esc(item ? item.status : "") + '" />' +
+    '<label>Owner</label><input name="owner" value="' + esc(item ? item.owner : "") + '" />' +
+    '<label>Notes</label><textarea name="notes">' + esc(item ? item.notes : "") + "</textarea>" +
+    '<label>Photo of this item</label><input type="file" name="photo" accept="image/*" /><p class="hint">Saved with the item itself. Leave blank to keep the current photo.</p>' +
+    (item && item.photo_data_uri ? '<p class="hint">A photo is already saved on this item.</p>' : "") +
+    '<div class="btnrow"><button class="btn" type="submit">Save item</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var file = form.elements["photo"] && form.elements["photo"].files[0];
+    var done = function (photoDataUri) {
+      var payload = {
+        dept: formVal(form, "dept"), name: formVal(form, "name"),
+        qty: formVal(form, "qty") || null, details: formVal(form, "details") || null,
+        status: formVal(form, "status") || null, owner: formVal(form, "owner") || null,
+        notes: formVal(form, "notes") || null
+      };
+      if (photoDataUri) payload.photo_data_uri = photoDataUri;
+      var req = item
+        ? db.from("equipment").update(payload).eq("id", item.id)
+        : db.from("equipment").insert(payload);
+      req.then(function (res) {
+        if (res.error) { showError("Could not save item: " + res.error.message); return; }
+        closeOv("formOverlay");
+        loadAll().then(function () { openEquip(formVal(form, "dept")); });
+      });
+    };
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result); };
+      reader.onerror = function () { showError("Could not read that photo file."); };
+      reader.readAsDataURL(file);
+    } else done(null);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+
+/* ---------- partnerships + idea bank ---------- */
+function productIdeas(id) {
+  return ideas.filter(function (x) { return x.product_id === id; })
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+}
+function pillBtn(p, field, label) {
+  var on = !!p[field];
+  return '<button type="button" class="pill' + (on ? " on" : "") + '" data-prod="' + p.id + '" data-field="' + field + '"' + (isAdmin ? "" : " disabled") + ">" + (on ? "✓ " : "") + label + "</button>";
+}
+function pillsHtml(p) {
+  return '<div class="pills">' + pillBtn(p, "have_it", "Have it") + pillBtn(p, "filmed_it", "Filmed it") + pillBtn(p, "incoming", "Incoming") + "</div>";
+}
+async function toggleProduct(id, field) {
+  if (!isAdmin) return;
+  var p = products.find(function (x) { return x.id === id; });
+  if (!p) return;
+  var val = !p[field];
+  var patch = {}; patch[field] = val;
+  /* Have it and Incoming never overlap: one arriving unchecks the other. */
+  if (val && field === "have_it") patch.incoming = false;
+  if (val && field === "incoming") patch.have_it = false;
+  var res = await db.from("products").update(patch).eq("id", id);
+  if (res.error) { showError("Could not update product: " + res.error.message); return; }
+  await loadAll();
+  if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+}
+function bindPills(root) {
+  root.querySelectorAll(".pill[data-prod]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleProduct(b.getAttribute("data-prod"), b.getAttribute("data-field"));
+    });
+  });
+}
+
+function renderPartnerships() {
+  var have = products.filter(function (p) { return p.have_it; }).length;
+  var filmed = products.filter(function (p) { return p.filmed_it; }).length;
+  var incoming = products.filter(function (p) { return p.incoming; }).length;
+  var tofilm = products.filter(function (p) { return p.have_it && !p.filmed_it; }).length;
+  el("prodCounts").textContent = products.length + " products · " + have + " have it · " + filmed + " filmed · " + incoming + " incoming · " + tofilm + " have it, still to film";
+  var due = products.filter(function (p) { return p.post_by; });
+  el("prodDueLine").textContent = due.length
+    ? due.map(function (p) { return "Post by " + p.post_by + ": " + p.name; }).join("  ·  ")
+    : "";
+  var g = el("prodGrid"); g.innerHTML = "";
+  var list = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  var shown = 0;
+  list.forEach(function (p) {
+    var show = true;
+    if (prodFilter === "tofilm") show = !!(p.have_it && !p.filmed_it);
+    if (prodFilter === "incoming") show = !!p.incoming;
+    if (prodFilter === "need") show = !p.have_it && !p.incoming;
+    if (!show) return;
+    shown++;
+    var card = document.createElement("div");
+    card.className = "prodcard";
+    var thumb = p.image_data_uri
+      ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+      : '<span class="nophoto">No photo yet</span>';
+    var dueBadge = p.post_by ? '<span class="duebadge">Post by ' + esc(p.post_by) + "</span>" : "";
+    var ideaCount = productIdeas(p.id).length;
+    card.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
+      "<h4>" + esc(p.name) + "</h4>" +
+      '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + dueBadge +
+      (ideaCount ? " · " + ideaCount + " idea" + (ideaCount === 1 ? "" : "s") : "") + "</p>" +
+      pillsHtml(p) + "</div>";
+    card.addEventListener("click", function (e) {
+      if (e.target.closest(".pill")) return;
+      openProductDetail(p.id);
+    });
+    g.appendChild(card);
+  });
+  if (!products.length) g.innerHTML = '<p class="muted">No products yet. Run the migration to load the TikTok Shop products.</p>';
+  else if (!shown) g.innerHTML = '<p class="muted">Nothing matches this filter.</p>';
+  bindPills(g);
+}
+el("prodFilters").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  prodFilter = b.getAttribute("data-f");
+  el("prodFilters").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  renderPartnerships();
+});
+
+function openProductDetail(id) {
+  var p = products.find(function (x) { return x.id === id; });
+  if (!p) return;
+  curProduct = p;
+  el("prodTitle").textContent = p.name;
+  el("prodMeta").textContent = (p.shop || "") + (p.price ? " · " + p.price : "") + (p.post_by ? " · Post by " + p.post_by : "");
+  el("prodFrames").innerHTML = p.image_data_uri
+    ? '<div class="frame"><button type="button" id="prodPhotoBtn" aria-label="View this product photo full screen"><img src="' + esc(p.image_data_uri) + '" alt="Photo of ' + esc(p.name) + '"></button><div class="cap">Product</div></div>'
+    : "";
+  var pb = el("prodPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(p.image_data_uri); });
+  el("prodStatus").innerHTML = pillsHtml(p);
+  bindPills(el("prodStatus"));
+  var html = fieldRow("Post by", p.post_by ? "Post by " + p.post_by : "");
+  html += fieldRow("Shop", p.shop);
+  html += fieldRow("Price", p.price);
+  html += fieldRow("Notes", p.notes);
+  el("prodFields").innerHTML = html;
+  renderProdIdeas(p);
+  openOv("productOverlay");
+}
+function renderProdIdeas(p) {
+  var list = productIdeas(p.id);
+  var box = el("prodIdeas");
+  if (!list.length) { box.innerHTML = '<p class="muted">No ideas for this product yet.</p>'; return; }
+  box.innerHTML = list.map(function (idea) { return ideaRowHtml(idea); }).join("");
+  bindIdeaRows(box);
+}
+el("prodEditBtn").addEventListener("click", function () { if (curProduct) openProductForm(curProduct); });
+el("prodDeleteBtn").addEventListener("click", async function () {
+  if (!curProduct || !confirm("Delete this product and its ideas?")) return;
+  var res = await db.from("products").delete().eq("id", curProduct.id);
+  if (res.error) { showError("Could not delete product: " + res.error.message); return; }
+  closeOv("productOverlay"); curProduct = null; await loadAll();
+});
+el("prodAddIdeaBtn").addEventListener("click", function () { if (curProduct) openIdeaForm(null, curProduct); });
+
+/* ---------- ideas ---------- */
+function ideaRowHtml(idea) {
+  var st = idea.status || "idea";
+  var admin = '<span class="mini">' +
+    '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
+    '<button type="button" class="btn small danger" data-del-idea="' + idea.id + '">Delete</button></span>';
+  return '<div class="idearow"><div class="t">' + esc(idea.title) + "</div>" +
+    (idea.body ? '<div class="b">' + esc(idea.body) + "</div>" : "") +
+    (idea.voice_note_url ? '<div class="b"><a href="' + esc(idea.voice_note_url) + '" target="_blank" rel="noopener">Voice note</a></div>' : "") +
+    '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
+    (isAdmin ? admin : "") + "</div></div>";
+}
+function bindIdeaRows(root) {
+  root.querySelectorAll("[data-cycle-idea]").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      if (!isAdmin) return;
+      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-cycle-idea"); });
+      if (!idea) return;
+      var next = idea.status === "idea" ? "planned" : idea.status === "planned" ? "filmed" : "idea";
+      var res = await db.from("ideas").update({ status: next }).eq("id", idea.id);
+      if (res.error) { showError("Could not update idea: " + res.error.message); return; }
+      await loadAll();
+      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+    });
+  });
+  root.querySelectorAll("[data-edit-idea]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-edit-idea"); });
+      if (idea) openIdeaForm(idea, null);
+    });
+  });
+  root.querySelectorAll("[data-del-idea]").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      if (!confirm("Delete this idea?")) return;
+      var res = await db.from("ideas").delete().eq("id", b.getAttribute("data-del-idea"));
+      if (res.error) { showError("Could not delete idea: " + res.error.message); return; }
+      await loadAll();
+      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+    });
+  });
+}
+function renderIdeaBank() {
+  var groups = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+    .map(function (p) { return { product: p, list: productIdeas(p.id) }; })
+    .filter(function (g) { return g.list.length > 0; });
+  var total = ideas.length;
+  el("ideaCounts").textContent = total + " idea" + (total === 1 ? "" : "s") + " across " + groups.length + " product" + (groups.length === 1 ? "" : "s");
+  var box = el("ideaGroups"); box.innerHTML = "";
+  if (!total) { box.innerHTML = '<p class="muted">No ideas yet. Open a product and add the first one.</p>'; return; }
+  groups.forEach(function (g) {
+    var p = g.product;
+    var div = document.createElement("div");
+    div.className = "ideagroup";
+    var thumb = p.image_data_uri ? '<img src="' + esc(p.image_data_uri) + '" alt="">' : "";
+    div.innerHTML = '<div class="ghead">' + thumb + '<div><div class="nm">' + esc(p.name) + '</div><div class="ct">' + g.list.length + " idea" + (g.list.length === 1 ? "" : "s") + "</div></div></div>" +
+      g.list.map(function (idea) { return ideaRowHtml(idea); }).join("");
+    var head = div.querySelector(".ghead");
+    head.style.cursor = "pointer";
+    head.addEventListener("click", function (e) { if (e.target.closest("[data-cycle-idea],[data-edit-idea],[data-del-idea]")) return; openProductDetail(p.id); });
+    box.appendChild(div);
+    bindIdeaRows(div);
+  });
+}
+
+/* ---------- product form ---------- */
+function productFormHtml(p) {
+  var imgField = (p && p.image_data_uri && p.image_data_uri.indexOf("data:") === 0) ? "" : (p ? p.image_data_uri : "");
+  return "" +
+    '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
+    '<label>Shop</label><input name="shop" value="' + esc(p ? p.shop : "") + '" required />' +
+    '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
+    '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
+    '<label>Photo URL</label><input name="image_data_uri" value="' + esc(imgField) + '" placeholder="https://…" />' +
+    '<label>Photo upload</label><input type="file" name="photo" accept="image/*" /><p class="hint">Saved with the product. Leave blank to keep the current photo.</p>' +
+    '<label>Notes</label><textarea name="notes">' + esc(p ? p.notes : "") + "</textarea>" +
+    '<div class="btnrow"><button class="btn" type="submit">Save product</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+function openProductForm(p) {
+  var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p));
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var file = form.elements["photo"] && form.elements["photo"].files[0];
+    var done = function (photoDataUri) {
+      var payload = {
+        name: formVal(form, "name"),
+        shop: formVal(form, "shop"),
+        price: formVal(form, "price") || null,
+        post_by: formVal(form, "post_by") || null,
+        notes: formVal(form, "notes") || null
+      };
+      if (photoDataUri) payload.image_data_uri = photoDataUri;
+      else if (formVal(form, "image_data_uri")) payload.image_data_uri = formVal(form, "image_data_uri");
+      var req = p
+        ? db.from("products").update(payload).eq("id", p.id)
+        : db.from("products").insert(Object.assign(payload, { sort_order: products.length + 1 }));
+      req.then(function (res) {
+        if (res.error) { showError("Could not save product: " + res.error.message); return; }
+        closeOv("formOverlay");
+        loadAll().then(function () { if (p) openProductDetail(p.id); });
+      });
+    };
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result); };
+      reader.onerror = function () { showError("Could not read that photo file."); };
+      reader.readAsDataURL(file);
+    } else done(null);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addProductBtn").addEventListener("click", function () { openProductForm(null); });
+
+/* ---------- idea form ---------- */
+function openIdeaForm(idea, presetProduct) {
+  var opts = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+    .map(function (p) {
+      var sel = idea ? idea.product_id === p.id : (presetProduct && presetProduct.id === p.id);
+      return '<option value="' + p.id + '"' + (sel ? " selected" : "") + ">" + esc(p.name) + "</option>";
+    }).join("");
+  var form = openForm(idea ? "Edit idea" : "Add an idea",
+    '<label>Product</label><select name="product_id">' + opts + "</select>" +
+    '<label>Title</label><input name="title" value="' + esc(idea ? idea.title : "") + '" required />' +
+    '<label>Idea</label><textarea name="body">' + esc(idea ? idea.body : "") + "</textarea>" +
+    '<label>Status</label><select name="status">' + ["idea", "planned", "filmed"].map(function (v) {
+      return '<option value="' + v + '"' + (idea && idea.status === v ? " selected" : "") + ">" + v + "</option>";
+    }).join("") + "</select>" +
+    '<label>Voice note link</label><input name="voice_note_url" value="' + esc(idea ? idea.voice_note_url : "") + '" placeholder="https://… (optional)" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save idea</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var pid = formVal(form, "product_id");
+    var payload = {
+      product_id: pid,
+      title: formVal(form, "title"),
+      body: formVal(form, "body") || null,
+      status: formVal(form, "status") || "idea",
+      voice_note_url: formVal(form, "voice_note_url") || null
+    };
+    var res;
+    if (idea) res = await db.from("ideas").update(payload).eq("id", idea.id);
+    else {
+      payload.sort_order = productIdeas(pid).length + 1;
+      res = await db.from("ideas").insert(payload);
+    }
+    if (res.error) { showError("Could not save idea: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null); });
+
+/* ---------- brand board ---------- */
+/* One place that keeps all the brands. The "sent" lane is seeded from
+   the distinct shops in the Partnerships products; the dream brands and
+   magazines come from Jaycie's brand board. Partnered and Worked with
+   start empty — she marks those in the app. */
+var BRAND_LANES = [
+  { k: "sent", label: "Sent me something" },
+  { k: "partnered", label: "Partnered with" },
+  { k: "dream", label: "Dream brands" },
+  { k: "worked", label: "Worked with" },
+  { k: "magazine", label: "Magazines" }
+];
+function laneLabel(k) {
+  var lane = BRAND_LANES.find(function (l) { return l.k === k; });
+  return lane ? lane.label : k;
+}
+function brandProducts(name) {
+  return products.filter(function (p) { return p.shop === name; });
+}
+function brandLogoHtml(b, size) {
+  if (b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="">';
+  var initials = b.name.replace(/^@/, "").split(/[\s&]+/).filter(Boolean).slice(0, 2)
+    .map(function (w) { return w[0].toUpperCase(); }).join("");
+  return "<span>" + esc(initials || "?") + "</span>";
+}
+function renderBrandBoard() {
+  var box = el("brandLanes");
+  if (!box) return;
+  var counts = BRAND_LANES.map(function (l) {
+    return brands.filter(function (b) { return b.lane === l.k; }).length;
+  });
+  el("brandCounts").textContent = brands.length + " brands · " +
+    counts.map(function (n, i) { return n + " " + BRAND_LANES[i].label.toLowerCase(); }).join(" · ");
+  box.innerHTML = "";
+  if (!brands.length) {
+    box.innerHTML = '<p class="muted">No brands yet. Run the migration to load the board.</p>';
+    return;
+  }
+  BRAND_LANES.forEach(function (lane) {
+    var list = brands.filter(function (b) { return b.lane === lane.k; })
+      .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+    var div = document.createElement("div");
+    div.className = "brandlane";
+    var head = document.createElement("h3");
+    head.className = "font-display";
+    head.textContent = lane.label + " · " + list.length;
+    div.appendChild(head);
+    if (!list.length) {
+      var none = document.createElement("p");
+      none.className = "muted";
+      none.textContent = lane.k === "partnered"
+        ? "Nothing marked partnered yet — move a brand here when a deal or a post lands."
+        : lane.k === "worked"
+          ? "Nothing marked worked with yet — move a brand here after you have worked with them."
+          : "Nothing here yet.";
+      div.appendChild(none);
+    } else {
+      var grid = document.createElement("div");
+      grid.className = "brandgrid";
+      list.forEach(function (b) {
+        var prods = brandProducts(b.name);
+        var card = document.createElement("button");
+        card.type = "button"; card.className = "brandcard";
+        card.setAttribute("aria-label", "View " + b.name);
+        card.innerHTML = '<span class="logo">' + brandLogoHtml(b) + "</span><span><span class=\"nm\">" + esc(b.name) + "</span>" +
+          (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
+        card.addEventListener("click", function () { openBrandDetail(b.id); });
+        grid.appendChild(card);
+      });
+      div.appendChild(grid);
+    }
+    box.appendChild(div);
+  });
+}
+function openBrandDetail(id) {
+  var b = brands.find(function (x) { return x.id === id; });
+  if (!b) return;
+  curBrand = b;
+  el("brandTitle").textContent = b.name;
+  el("brandMeta").textContent = laneLabel(b.lane);
+  el("brandFrames").innerHTML = b.logo_data_uri
+    ? '<div class="frame"><button type="button" id="brandPhotoBtn" aria-label="View this brand logo full screen"><img src="' + esc(b.logo_data_uri) + '" alt="Logo for ' + esc(b.name) + '"></button><div class="cap">Logo</div></div>'
+    : "";
+  var pb = el("brandPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(b.logo_data_uri); });
+  var html = fieldRow("Lane", laneLabel(b.lane));
+  html += fieldRow("Notes", b.notes);
+  el("brandFields").innerHTML = html;
+  var prods = brandProducts(b.name);
+  var box = el("brandProducts");
+  if (!prods.length) {
+    box.innerHTML = '<p class="muted">No products from this brand in Partnerships yet.</p>';
+  } else {
+    box.innerHTML = "";
+    prods.forEach(function (p) {
+      var row = document.createElement("div");
+      row.className = "prodcard";
+      var thumb = p.image_data_uri
+        ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+        : '<span class="nophoto">No photo yet</span>';
+      row.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
+        "<h4>" + esc(p.name) + "</h4>" +
+        '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + "</p></div>";
+      row.addEventListener("click", function () { openProductDetail(p.id); });
+      box.appendChild(row);
+    });
+  }
+  openOv("brandOverlay");
+}
+el("brandEditBtn").addEventListener("click", function () { if (curBrand) openBrandForm(curBrand); });
+el("brandDeleteBtn").addEventListener("click", async function () {
+  if (!curBrand || !confirm("Delete this brand from the board?")) return;
+  var res = await db.from("brands").delete().eq("id", curBrand.id);
+  if (res.error) { showError("Could not delete brand: " + res.error.message); return; }
+  closeOv("brandOverlay"); curBrand = null; await loadAll();
+});
+
+function brandFormHtml(b) {
+  var laneOpts = BRAND_LANES.map(function (l) {
+    return '<option value="' + l.k + '"' + (b && b.lane === l.k ? " selected" : "") + ">" + l.label + "</option>";
+  }).join("");
+  return "" +
+    '<label>Name</label><input name="name" value="' + esc(b ? b.name : "") + '" required />' +
+    '<label>Lane</label><select name="lane">' + laneOpts + "</select>" +
+    '<label>Logo upload</label><input type="file" name="logo" accept="image/*" /><p class="hint">Optional. Saved with the brand. Leave blank to keep the current logo.</p>' +
+    (b && b.logo_data_uri ? '<p class="hint">A logo is already saved on this brand.</p>' : "") +
+    '<label>Notes</label><textarea name="notes">' + esc(b ? b.notes : "") + "</textarea>" +
+    '<div class="btnrow"><button class="btn" type="submit">Save brand</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+function openBrandForm(b) {
+  var form = openForm(b ? "Edit brand" : "Add a brand", brandFormHtml(b));
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var file = form.elements["logo"] && form.elements["logo"].files[0];
+    var done = function (logoDataUri) {
+      var payload = {
+        name: formVal(form, "name"),
+        lane: formVal(form, "lane") || "dream",
+        notes: formVal(form, "notes") || null
+      };
+      if (logoDataUri) payload.logo_data_uri = logoDataUri;
+      var req = b
+        ? db.from("brands").update(payload).eq("id", b.id)
+        : db.from("brands").insert(Object.assign(payload, { sort_order: brands.length + 1 }));
+      req.then(function (res) {
+        if (res.error) { showError("Could not save brand: " + res.error.message); return; }
+        closeOv("formOverlay");
+        loadAll().then(function () { if (b) openBrandDetail(b.id); });
+      });
+    };
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function () { done(reader.result); };
+      reader.onerror = function () { showError("Could not read that logo file."); };
+      reader.readAsDataURL(file);
+    } else done(null);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addBrandBtn").addEventListener("click", function () { openBrandForm(null); });
+
+/* ---------- boot ---------- */
+(async function init() {
+  if (!configured) {
+    var err = el("loginError");
+    err.textContent = "Add your Supabase URL and anon key in the CONFIG block at the top of index.html first.";
+    err.hidden = false;
+    return;
+  }
+  if (!window.supabase) { el("loginError").textContent = "Supabase library did not load. Check your connection and reload."; el("loginError").hidden = false; return; }
+  var res = await db.auth.getSession();
+  await setSession(res.data.session);
+  db.auth.onAuthStateChange(function (_event, session) {
+    if (session && (!user || session.user.id !== user.id)) setSession(session);
+    if (!session && user) setSession(null);
+  });
+})();
