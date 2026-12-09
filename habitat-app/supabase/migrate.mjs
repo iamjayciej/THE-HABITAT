@@ -350,7 +350,7 @@ const cardRows = cards.map((c, i) => ({
   props: c.props ?? null,
   sort_order: c.sort_order ?? i,
 }));
-summary.cards = await upsertBatch('cards', cardRows, 'section_id,image_url');
+summary.cards = await upsertBatch('cards', cardRows, 'section_id,image_key');
 console.log(`  cards upserted: ${summary.cards}`);
 
 // 3. Shoots + shoot_frames ---------------------------------------------------
