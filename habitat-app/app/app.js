@@ -1084,6 +1084,7 @@ el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null
    magazines come from Jaycie's brand board. Partnered and Worked with
    start empty — she marks those in the app. */
 var BRAND_LANES = [
+  { k: "purchased", label: "Purchased" },
   { k: "sent", label: "Sent me something" },
   { k: "partnered", label: "Partnered with" },
   { k: "dream", label: "Dream brands" },
