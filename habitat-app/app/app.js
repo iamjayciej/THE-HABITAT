@@ -295,7 +295,7 @@ function openCollection(s) {
     ordered.forEach(function(entry){
       var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
-      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'</span><span class="countpill">'+entry[1].length+' cards</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       var shell=document.createElement("div");shell.className="seccard";shell.innerHTML=b.innerHTML;var photo=shell.querySelector(".ph"),foot=shell.querySelector(".foot");photo.setAttribute("role","button");photo.tabIndex=0;photo.style.cursor="zoom-in";photo.onclick=function(e){e.stopPropagation();if(cover.c.image_url)viewPhoto(cover.c.image_url);else openCollection(s,entry[0]);};photo.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();photo.click();}};foot.setAttribute("role","button");foot.tabIndex=0;foot.style.cursor="pointer";foot.onclick=function(){openCollection(s,entry[0]);};foot.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();foot.click();}};g.appendChild(shell);
     });
   }else{
@@ -304,7 +304,7 @@ function openCollection(s) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
     b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
-    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy"></span>' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") +
+    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy">' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
       '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
     if(selected&&isAdmin&&c.image_url){var wrap=document.createElement("div");wrap.appendChild(b);var pick=document.createElement("button");pick.type="button";pick.className="btn ghost";pick.style.cssText="width:100%;font-size:11px;margin-top:4px";pick.textContent=groupCover([selected,buckets.get(selected)],s).c.id===c.id?"Current cover":"Use as group cover";pick.disabled=pick.textContent==="Current cover";pick.onclick=function(e){e.preventDefault();e.stopPropagation();setGroupCover(c,pick);};wrap.appendChild(pick);g.appendChild(wrap);}else g.appendChild(b);
