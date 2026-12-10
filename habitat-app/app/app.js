@@ -318,6 +318,8 @@ function recoverAttachments(form,key){draftFiles("get",key).then(function(files)
 
 function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});localStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
 function restoreEditor(ref){var a=ref.args||[],id=a[0],extra=a[1];function find(list,key){return list.find(function(x){return x.id===key;});}function optional(list,key,fn){var x=find(list,key);if(key==null||x)fn(x||null);}switch(ref.kind){case "shoot":optional(shoots,id,openShootForm);break;case "frame":var s=find(shoots,id);if(s)openFrameForm(s);break;case "item":optional(equipment,id,function(x){openItemForm(extra,x);});break;case "product":optional(products,id,openProductForm);break;case "idea":optional(ideas,id,function(x){var p=find(products,extra);if(!extra||p)openIdeaForm(x,p||null);});break;case "brand":optional(brands,id,openBrandForm);break;case "show":optional(castings,id,openShowForm);break;case "profile":var p=find(castingProfiles,id);if(p)openProfileForm(p);break;case "castingCred":var cr=find(castingCreds,id);if(cr)openCredentialForm(cr);break;case "resource":optional(resources,id,openResourceForm);break;case "press":optional(pressItems,id,openPressForm);break;case "credPage":var pg=credentialPages.find(function(x){return x.person===id;});if(pg)openCredPageForm(pg);break;case "addCard":if(curSection&&curSection.id===id)el("addCardBtn").click();break;case "editCard":if(curCard&&curCard.id===id)el("editCardBtn").click();break;case "addToShoot":if(curCard&&curCard.id===id)el("addToShootBtn").click();break;}}
+function formFingerprint(form){return JSON.stringify(Array.from(form.elements).filter(function(f){return f.name&&f.type!=="password"&&f.type!=="submit"&&f.type!=="button";}).map(function(f){return [f.name,f.type==="file"?Array.from(f.files||[]).map(function(x){return [x.name,x.size,x.lastModified];}):f.value,!!f.checked];}));}
+function requestEditorExit(){var form=el("formBody");if(!form||el("formOverlay").hidden)return;if(!form._draftDirty&&formFingerprint(form)===form._draftBaseline){closeOv("formOverlay");rememberPage();return;}if(el("draftExitPrompt"))return;var d=document.createElement("dialog");d.id="draftExitPrompt";d.setAttribute("aria-labelledby","draftExitTitle");d.style.cssText="background:#faf6ed;color:#392e20;border:1px solid #b49a63;border-radius:12px;padding:22px;width:min(88vw,380px);box-sizing:border-box;";d.innerHTML='<h3 id="draftExitTitle" class="font-display">Unsaved changes</h3><p>Would you like to keep your draft before leaving?</p><div style="display:grid;gap:8px"><button type="button" class="btn" data-choice="keep">Keep draft</button><button type="button" class="btn ghost" data-choice="discard">Discard changes</button><button type="button" class="btn ghost" data-choice="continue">Continue editing</button></div>';document.body.appendChild(d);d.addEventListener("close",function(){d.remove();});d.querySelectorAll("[data-choice]").forEach(function(b){b.addEventListener("click",function(){var choice=b.dataset.choice;d.close();if(choice!=="continue"){closeOv("formOverlay",choice==="keep");rememberPage();}});});d.showModal();}
 function openForm(title, innerHtml) {
   currentEditor=nextEditor;nextEditor=null;
   el("formTitle").textContent = title;
@@ -326,11 +328,12 @@ function openForm(title, innerHtml) {
   var form = oldForm.cloneNode(false);
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
+  form._draftBaseline=formFingerprint(form);
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
   draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+(currentEditor?JSON.stringify(currentEditor):signature);
-  try{var draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||"null");if(draft){Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
-  form.addEventListener("input",saveDraft);form.addEventListener("change",function(e){saveDraft();if(e.target.type==="file")storeAttachments(form,draftKey);});recoverAttachments(form,draftKey);
-  var discard=document.createElement("button");discard.type="button";discard.className="btn small ghost";discard.textContent="Discard draft";discard.addEventListener("click",function(){if(confirm("Discard unfinished changes and attachments?")){closeOv("formOverlay");rememberPage();}});form.appendChild(discard);
+  try{var draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||"null");if(draft){form._draftDirty=true;Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
+  form.addEventListener("input",function(){form._draftDirty=true;saveDraft();});form.addEventListener("change",function(e){form._draftDirty=true;saveDraft();if(e.target.type==="file")storeAttachments(form,draftKey);});recoverAttachments(form,draftKey);
+
   var overlay = el("formOverlay");
   document.body.appendChild(overlay);
   overlay.style.zIndex = "1000";
@@ -407,14 +410,14 @@ el("addCardBtn").addEventListener("click", function () {
   nextEditor={kind:"addCard",args:[curSection&&curSection.id]};
   var form = openForm("Add a card", cardFormHtml(null));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, null); });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 el("editCardBtn").addEventListener("click", function () {
   if (!curCard) return;
   nextEditor={kind:"editCard",args:[curCard&&curCard.id]};
   var form = openForm("Edit card", cardFormHtml(curCard));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, curCard); });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 el("deleteCardBtn").addEventListener("click", async function () {
   if (!curCard || !confirm("Delete this card?")) return;
@@ -443,7 +446,7 @@ el("addToShootBtn").addEventListener("click", function () {
     if (res.error) { showError("Could not add to shoot: " + res.error.message); return; }
     closeOv("formOverlay"); await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 
 /* ---------- call sheets: calendar + tray ---------- */
@@ -747,7 +750,7 @@ function openShootForm(s) {
     await loadAll();
     if (s) openShoot(s);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 function openFrameForm(shoot) {
   nextEditor={kind:"frame",args:[shoot.id]};
@@ -766,7 +769,7 @@ function openFrameForm(shoot) {
     if (res.error) { showError("Could not add look: " + res.error.message); return; }
     closeOv("formOverlay"); await loadAll(); openShoot(shoot);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addShootBtn").addEventListener("click", function () { openShootForm(null); });
 
@@ -883,7 +886,7 @@ function openItemForm(dept, item) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 
 /* ---------- partnerships + idea bank ---------- */
@@ -1136,7 +1139,7 @@ function openProductForm(p) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addProductBtn").addEventListener("click", function () { openProductForm(null); });
 
@@ -1179,7 +1182,7 @@ function openIdeaForm(idea, presetProduct) {
     await loadAll();
     if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null); });
 
@@ -1347,7 +1350,7 @@ function openBrandForm(b) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addBrandBtn").addEventListener("click", function () { openBrandForm(null); });
 
@@ -1571,7 +1574,7 @@ function openShowForm(s) {
     await loadAll();
     if (s) openCastingDetail(s.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addShowBtn").addEventListener("click", function () { openShowForm(null); });
 function openProfileForm(p) {
@@ -1600,7 +1603,7 @@ function openProfileForm(p) {
     closeOv("formOverlay");
     await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 function openCredentialForm(c) {
   nextEditor={kind:"castingCred",args:[c.id]};
@@ -1645,7 +1648,7 @@ function openCredentialForm(c) {
     await loadAll();
     openCredentialDetail(c.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 
 /* ---------- resource directory ---------- */
@@ -1785,7 +1788,7 @@ function openResourceForm(r) {
     await loadAll();
     if (r) openResourceDetail(r.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addResourceBtn").addEventListener("click", function () { openResourceForm(null); });
 
@@ -1876,7 +1879,7 @@ function openPressForm(p) {
     await loadAll();
     if (p) openPressDetail(p.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 el("addPressBtn").addEventListener("click", function () { openPressForm(null); });
 
@@ -2228,7 +2231,7 @@ function openCredPageForm(page) {
     closeOv("formOverlay");
     await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
 
 /* ---------- music ---------- */
