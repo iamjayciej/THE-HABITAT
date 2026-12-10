@@ -62,12 +62,12 @@ function packExtras(notes, extras) {
 
 /* ---------- overlays / viewer ---------- */
 var navStack=[], navRestoring=false, navBack=false;
-function openOv(id) { var node=el(id); var fresh=node.hidden; node.hidden=false; if(fresh)node.scrollTop=0; navStack=navStack.filter(function(x){return x!==id});navStack.push(id);node.style.zIndex=String(100+navStack.length);document.body.style.overflow="hidden";if(fresh&&!navRestoring&&!navBack&&user){try{history.pushState({habitatOverlay:id},"",location.href);}catch(_){}} }
-window.addEventListener("popstate",function(){if(navStack.length){navBack=true;closeOv(navStack[navStack.length-1]);navBack=false;}else{var t=el("tabbtn-"+location.hash.slice(1));if(t&&!t.hidden){navBack=true;t.click();navBack=false;}}});
+function openOv(id) { var node=el(id); var fresh=node.hidden; node.hidden=false; if(fresh)node.scrollTop=0; navStack=navStack.filter(function(x){return x!==id});navStack.push(id);node.style.zIndex=String(100+navStack.length);document.body.style.overflow="hidden";if(fresh&&!navRestoring&&!navBack&&user){try{history.pushState({habitatOverlay:id,habitatPage:pageSnapshot()},"",location.href);}catch(_){}} }
+window.addEventListener("popstate",async function(e){if(!user)return;navBack=true;try{var target=e.state&&e.state.habitatPage;navStack.slice().reverse().forEach(closeOv);var t=el("tabbtn-"+location.hash.slice(1));if(t&&!t.hidden&&activeTab()!==t.getAttribute("data-tab")){t.click();await loadAll();}if(target)restorePage(target); }finally{navBack=false;}});
 function closeOv(id) {
-  var wasOpen=!el(id).hidden; el(id).hidden = true;
+  var wasOpen=!el(id).hidden; if(id==="formOverlay"&&wasOpen){if(navBack)saveDraft();else if(draftKey){try{sessionStorage.removeItem(draftKey);}catch(_){}}draftKey=null;} el(id).hidden = true;
   navStack=navStack.filter(function(x){return x!==id});
-  if(wasOpen&&!navRestoring&&!navBack&&history.state&&history.state.habitatOverlay===id){try{history.replaceState(null,"",location.href);}catch(_){}}
+  if(wasOpen&&!navRestoring&&!navBack&&history.state&&history.state.habitatOverlay===id){try{history.replaceState({habitatPage:pageSnapshot()},"",location.href);}catch(_){}}
   if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay","castingOverlay","resourceOverlay","pressOverlay"].every(function (o) { return el(o).hidden; }))
     document.body.style.overflow = "";
 }
@@ -80,7 +80,8 @@ el("viewer").addEventListener("click", function (e) { if (e.target === el("viewe
 
 function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
-function rememberPage(){if(!user)return;try{var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});sessionStorage.setItem("habitat-page:"+user.id,JSON.stringify({tab:activeTab(),stack:stack,scroll:window.scrollY}));}catch(_){}}
+function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY};}
+function rememberPage(){if(!user)return;try{sessionStorage.setItem("habitat-page:"+user.id,JSON.stringify(pageSnapshot()));saveDraft();}catch(_){}}
 function restorePage(saved){if(!saved||saved.tab!==activeTab())return;navRestoring=true;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);}catch(_){}finally{navRestoring=false;}}
 window.addEventListener("pagehide",rememberPage);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")rememberPage();});
@@ -310,6 +311,8 @@ el("flipPrev").addEventListener("click", function () { if (curIndex > 0) openDet
 el("flipNext").addEventListener("click", function () { if (curIndex < sectionCards(curSection.id).length - 1) openDetail(curIndex + 1); });
 
 /* ---------- card add / edit / delete / add-to-shoot ---------- */
+var draftKey=null;
+function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});sessionStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
 function openForm(title, innerHtml) {
   el("formTitle").textContent = title;
   /* swap in a fresh form node so old submit listeners do not pile up */
@@ -317,6 +320,10 @@ function openForm(title, innerHtml) {
   var form = oldForm.cloneNode(false);
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
+  var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
+  draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+signature;
+  try{var draft=JSON.parse(sessionStorage.getItem(draftKey)||"null");if(draft){Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
+  form.addEventListener("input",saveDraft);form.addEventListener("change",saveDraft);
   var overlay = el("formOverlay");
   document.body.appendChild(overlay);
   overlay.style.zIndex = "1000";
