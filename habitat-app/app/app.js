@@ -118,7 +118,16 @@ async function loadAll() {
   showError("");
   var q = await Promise.all([
     db.from("sections").select("*").order("sort_order", { ascending: true }),
-    db.from("cards").select("*").order("sort_order", { ascending: true }),
+    (async function () {
+      var all = [], offset = 0, size = 500;
+      while (true) {
+        var page = await db.from("cards").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }).range(offset, offset + size - 1);
+        if (page.error) return page;
+        all = all.concat(page.data || []);
+        if ((page.data || []).length < size) return {data: all, error: null};
+        offset += size;
+      }
+    })(),
     db.from("shoots").select("*").order("shoot_date", { ascending: true, nullsFirst: true }),
     db.from("shoot_frames").select("*").order("look_order", { ascending: true }),
     db.from("equipment").select("*").order("name", { ascending: true }),
