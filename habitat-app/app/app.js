@@ -847,7 +847,7 @@ function renderPartnerships() {
   el("prodDueLine").textContent = due.length
     ? due.map(function (p) { return "Post by " + p.post_by + ": " + p.name; }).join("  ·  ")
     : "";
-  var g = el("prodGrid"); g.innerHTML = "";
+  var g = el("prodGrid"); g.className = "grid2"; g.innerHTML = "";
   var list = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   var shown = 0;
   list.forEach(function (p) {
@@ -858,17 +858,17 @@ function renderPartnerships() {
     if (!show) return;
     shown++;
     var card = document.createElement("div");
-    card.className = "prodcard";
+    card.className = "vcard";
     var thumb = p.image_data_uri
       ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
       : '<span class="nophoto">No photo yet</span>';
     var dueBadge = p.post_by ? '<span class="duebadge">Post by ' + esc(p.post_by) + "</span>" : "";
     var ideaCount = productIdeas(p.id).length;
-    card.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
-      "<h4>" + esc(p.name) + "</h4>" +
+    card.innerHTML = '<span class="ph">' + thumb + "</span>" +
+      '<span class="cb"><h4>' + esc(p.name) + "</h4>" +
       '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + dueBadge +
       (ideaCount ? " · " + ideaCount + " idea" + (ideaCount === 1 ? "" : "s") : "") + "</p>" +
-      pillsHtml(p) + "</div>";
+      pillsHtml(p) + "</span>";
     card.addEventListener("click", function (e) {
       if (e.target.closest(".pill")) return;
       openProductDetail(p.id);
@@ -935,6 +935,21 @@ function ideaRowHtml(idea) {
     '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
     (isAdmin ? admin : "") + "</div></div>";
 }
+function ideaCardHtml(idea, p) {
+  var st = idea.status || "idea";
+  var thumb = p && p.image_data_uri
+    ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+    : '<span class="nophoto">No photo yet</span>';
+  var admin = '<span class="mini">' +
+    '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
+    '<button type="button" class="btn small danger" data-del-idea="' + idea.id + '">Delete</button></span>';
+  return '<div class="vcard"><span class="ph">' + thumb + "</span>" +
+    '<span class="cb"><div class="t">' + esc(idea.title) + "</div>" +
+    (idea.body ? '<div class="b">' + esc(idea.body) + "</div>" : "") +
+    (idea.voice_note_url ? '<div class="b"><a href="' + esc(idea.voice_note_url) + '" target="_blank" rel="noopener">Voice note</a></div>' : "") +
+    '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
+    (isAdmin ? admin : "") + "</div></span></div>";
+}
 function bindIdeaRows(root) {
   root.querySelectorAll("[data-cycle-idea]").forEach(function (b) {
     b.addEventListener("click", async function () {
@@ -976,11 +991,12 @@ function renderIdeaBank() {
     var p = g.product;
     var div = document.createElement("div");
     div.className = "ideagroup";
-    var thumb = p.image_data_uri ? '<img src="' + esc(p.image_data_uri) + '" alt="">' : "";
-    div.innerHTML = '<div class="ghead">' + thumb + '<div><div class="nm">' + esc(p.name) + '</div><div class="ct">' + g.list.length + " idea" + (g.list.length === 1 ? "" : "s") + "</div></div></div>" +
-      g.list.map(function (idea) { return ideaRowHtml(idea); }).join("");
+    var grid = document.createElement("div");
+    grid.className = "grid2";
+    grid.innerHTML = g.list.map(function (idea) { return ideaCardHtml(idea, p); }).join("");
+    div.innerHTML = '<div class="ghead"><div class="nm">' + esc(p.name) + '</div><div class="ct">' + g.list.length + " idea" + (g.list.length === 1 ? "" : "s") + "</div></div>";
+    div.appendChild(grid);
     var head = div.querySelector(".ghead");
-    head.style.cursor = "pointer";
     head.addEventListener("click", function (e) { if (e.target.closest("[data-cycle-idea],[data-edit-idea],[data-del-idea]")) return; openProductDetail(p.id); });
     box.appendChild(div);
     bindIdeaRows(div);
@@ -1143,7 +1159,7 @@ function renderBrandBoard() {
         var card = document.createElement("button");
         card.type = "button"; card.className = "brandcard";
         card.setAttribute("aria-label", "View " + b.name);
-        card.innerHTML = '<span class="logo">' + brandLogoHtml(b) + "</span><span><span class=\"nm\">" + esc(b.name) + "</span>" +
+        card.innerHTML = '<span class="logo">' + brandLogoHtml(b) + '</span><span class="bbody"><span class="nm">' + esc(b.name) + "</span>" +
           (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
         card.addEventListener("click", function () { openBrandDetail(b.id); });
         grid.appendChild(card);
@@ -1172,18 +1188,21 @@ function openBrandDetail(id) {
     box.innerHTML = '<p class="muted">No products from this brand in Partnerships yet.</p>';
   } else {
     box.innerHTML = "";
+    var g2 = document.createElement("div");
+    g2.className = "grid2";
     prods.forEach(function (p) {
-      var row = document.createElement("div");
-      row.className = "prodcard";
+      var card = document.createElement("div");
+      card.className = "vcard";
       var thumb = p.image_data_uri
         ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
         : '<span class="nophoto">No photo yet</span>';
-      row.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
-        "<h4>" + esc(p.name) + "</h4>" +
-        '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + "</p></div>";
-      row.addEventListener("click", function () { openProductDetail(p.id); });
-      box.appendChild(row);
+      card.innerHTML = '<span class="ph">' + thumb + "</span>" +
+        '<span class="cb"><h4>' + esc(p.name) + "</h4>" +
+        '<p class="meta">' + esc(p.shop || "") + (p.price ? " · " + esc(p.price) : "") + "</p></span>";
+      card.addEventListener("click", function () { openProductDetail(p.id); });
+      g2.appendChild(card);
     });
+    box.appendChild(g2);
   }
   openOv("brandOverlay");
 }
@@ -1261,43 +1280,45 @@ function renderCastingRoom() {
     castingProfiles.filter(function (p) { return p.kind === "profile"; }).length + " profiles · " +
     castingProfiles.filter(function (p) { return p.kind === "tape"; }).length + " audition tapes";
   /* profiles */
-  var profBox = el("castProfiles"); profBox.innerHTML = "";
+  var profBox = el("castProfiles"); profBox.className = "grid2"; profBox.innerHTML = "";
   var profs = castingProfiles.filter(function (p) { return p.kind === "profile"; })
     .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   if (!profs.length) profBox.innerHTML = '<p class="muted">No profiles yet. Run the migration to load the Casting Room.</p>';
   profs.forEach(function (p) {
     var div = document.createElement("div");
-    div.className = "idearow";
-    div.innerHTML = '<div class="t">' + esc(p.title) + "</div>" +
-      (p.body ? '<div class="b">' + esc(p.body) + "</div>" : "") +
-      (p.quote ? '<div class="b"><i>&ldquo;' + esc(p.quote) + "&rdquo;</i></div>" : "") +
+    div.className = "typecard noclick";
+    div.innerHTML = '<span class="ph"><span class="sub">' + esc(p.role || "Profile") + '</span><span class="nm">' + esc(p.title) + "</span></span>" +
+      '<span class="cb">' +
+      (p.body ? '<p class="meta">' + esc(p.body) + "</p>" : "") +
+      (p.quote ? '<p class="meta"><i>&ldquo;' + esc(p.quote) + "&rdquo;</i></p>" : "") +
       ((p.best_rooms || []).length ? '<div class="pills">' + p.best_rooms.map(function (r) { return '<span class="pill static">' + esc(r) + "</span>"; }).join("") + "</div>" : "") +
-      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "");
+      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "") +
+      "</span>";
     profBox.appendChild(div);
     var eb = div.querySelector("[data-edit-profile]");
     if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
   });
   /* credentials */
-  var credBox = el("castCredentials"); credBox.innerHTML = "";
+  var credBox = el("castCredentials"); credBox.className = "grid2"; credBox.innerHTML = "";
   if (!castingCreds.length) credBox.innerHTML = '<p class="muted">No credentials yet. Run the migration to load the Casting Room.</p>';
   castingCreds.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (c) {
     var d = c.details || {};
     var div = document.createElement("div");
-    div.className = "idearow";
-    div.style.cursor = "pointer";
+    div.className = "typecard";
     var lines = "";
-    if (d.music) lines += '<div class="b">' + esc(d.music) + "</div>";
-    if (d.television) lines += '<div class="b"><b>Television:</b> ' + esc(d.television) + "</div>";
-    if (d.music_video) lines += '<div class="b"><b>Music video:</b> ' + esc(d.music_video) + "</div>";
-    if (d.real_estate) lines += '<div class="b"><b>Real estate:</b> ' + esc(d.real_estate) + "</div>";
-    if (d.company) lines += '<div class="b"><b>Company:</b> ' + esc(d.company) + "</div>";
-    if (d.production) lines += '<div class="b"><b>Production:</b> ' + esc(d.production) + "</div>";
-    div.innerHTML = '<div class="t">' + esc(c.name) + "</div>" + lines;
+    if (d.music) lines += '<p class="meta">' + esc(d.music) + "</p>";
+    if (d.television) lines += '<p class="meta"><b>Television:</b> ' + esc(d.television) + "</p>";
+    if (d.music_video) lines += '<p class="meta"><b>Music video:</b> ' + esc(d.music_video) + "</p>";
+    if (d.real_estate) lines += '<p class="meta"><b>Real estate:</b> ' + esc(d.real_estate) + "</p>";
+    if (d.company) lines += '<p class="meta"><b>Company:</b> ' + esc(d.company) + "</p>";
+    if (d.production) lines += '<p class="meta"><b>Production:</b> ' + esc(d.production) + "</p>";
+    div.innerHTML = '<span class="ph"><span class="sub">' + esc(c.person === "jaycie" ? "Jaycie J · The Performer" : "Jacob Martinolich · The Social Strategist") + '</span><span class="nm">' + esc(c.name) + "</span></span>" +
+      '<span class="cb">' + lines + "</span>";
     div.addEventListener("click", function () { openCredentialDetail(c.id); });
     credBox.appendChild(div);
   });
   /* pipeline */
-  var grid = el("castGrid"); grid.innerHTML = "";
+  var grid = el("castGrid"); grid.className = "grid2"; grid.innerHTML = "";
   var list = castings.filter(castMatchesFilter)
     .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   if (!castings.length) {
@@ -1307,27 +1328,28 @@ function renderCastingRoom() {
   }
   list.forEach(function (s) {
     var row = document.createElement("div");
-    row.className = "prodcard";
-    row.innerHTML = '<div class="body"><h4>' + esc(s.name) + ' <span class="castbadge ' + esc(s.status) + '">' + esc(castStatusLabel(s)) + "</span></h4>" +
-      '<p class="meta">' + esc(s.network || "") + (s.prize ? " · " + esc(s.prize) : "") + "</p>" +
-      '<div class="pills">' + (s.who || []).map(function (w, i) {
+    row.className = "typecard";
+    row.innerHTML = '<span class="ph"><span class="sub">' + esc(s.network || "") + (s.prize ? " · " + esc(s.prize) : "") + '</span><span class="nm">' + esc(s.name) + '</span><span class="castbadge ' + esc(s.status) + '">' + esc(castStatusLabel(s)) + "</span></span>" +
+      '<span class="cb"><div class="pills">' + (s.who || []).map(function (w, i) {
         return '<span class="pill static' + (s.hot === w ? " on" : "") + '">' + esc(castWhoLabel(s, i)) + "</span>";
-      }).join("") + "</div></div>";
+      }).join("") + "</div></span>";
     row.addEventListener("click", function () { openCastingDetail(s.id); });
     grid.appendChild(row);
   });
   /* tapes */
-  var tapeBox = el("castTapes"); tapeBox.innerHTML = "";
+  var tapeBox = el("castTapes"); tapeBox.className = "grid2"; tapeBox.innerHTML = "";
   var tapes = castingProfiles.filter(function (p) { return p.kind === "tape"; })
     .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   if (!tapes.length) tapeBox.innerHTML = '<p class="muted">No audition tapes listed yet.</p>';
   tapes.forEach(function (p) {
     var div = document.createElement("div");
-    div.className = "idearow";
-    div.innerHTML = '<div class="t">' + esc(p.title) + "</div>" +
-      (p.body ? '<div class="b">' + esc(p.body) + "</div>" : "") +
-      (p.reuse ? '<div class="b"><b>Reuse:</b> ' + esc(p.reuse) + "</div>" : "") +
-      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "");
+    div.className = "typecard noclick";
+    div.innerHTML = '<span class="ph"><span class="sub">Audition tape</span><span class="nm">' + esc(p.title) + "</span></span>" +
+      '<span class="cb">' +
+      (p.body ? '<p class="meta">' + esc(p.body) + "</p>" : "") +
+      (p.reuse ? '<p class="meta"><b>Reuse:</b> ' + esc(p.reuse) + "</p>" : "") +
+      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "") +
+      "</span>";
     tapeBox.appendChild(div);
     var eb = div.querySelector("[data-edit-profile]");
     if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
@@ -1567,17 +1589,32 @@ function renderResources() {
     return;
   }
   if (!list.length) { grid.innerHTML = '<p class="muted">Nobody in this category yet.</p>'; return; }
-  list.forEach(function (r) {
-    var row = document.createElement("div");
-    row.className = "prodcard";
-    var thumb = r.photo_url
-      ? '<img src="' + esc(r.photo_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=&quot;nophoto&quot;>No photo</span>\'">'
-      : '<span class="nophoto">No photo</span>';
-    row.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
-      "<h4>" + esc(r.name) + "</h4>" +
-      '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></div>";
-    row.addEventListener("click", function () { openResourceDetail(r.id); });
-    grid.appendChild(row);
+  var cats = resFilter === "all" ? RES_CATEGORIES : [resFilter];
+  cats.forEach(function (cat) {
+    var catList = list.filter(function (r) { return r.category === cat; });
+    if (!catList.length) return;
+    var group = document.createElement("div");
+    group.className = "brandlane";
+    var head = document.createElement("h3");
+    head.className = "font-display";
+    head.textContent = cat + " · " + catList.length;
+    group.appendChild(head);
+    var g = document.createElement("div");
+    g.className = "grid2";
+    catList.forEach(function (r) {
+      var card = document.createElement("div");
+      card.className = "vcard";
+      var thumb = r.photo_url
+        ? '<img src="' + esc(r.photo_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=&quot;nophoto&quot;>No photo</span>\'">'
+        : '<span class="nophoto">No photo</span>';
+      card.innerHTML = '<span class="ph">' + thumb + "</span>" +
+        '<span class="cb"><h4>' + esc(r.name) + "</h4>" +
+        '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></span>";
+      card.addEventListener("click", function () { openResourceDetail(r.id); });
+      g.appendChild(card);
+    });
+    group.appendChild(g);
+    grid.appendChild(group);
   });
 }
 function openResourceDetail(id) {
@@ -1681,17 +1718,20 @@ function renderPress() {
     head.className = "font-display";
     head.textContent = y;
     group.appendChild(head);
+    var g = document.createElement("div");
+    g.className = "grid2";
     pressItems.filter(function (p) { return (p.year || "No year") === y; })
       .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
       .forEach(function (p) {
-        var row = document.createElement("div");
-        row.className = "prodcard";
-        row.innerHTML = '<div class="body"><h4>' + esc(p.outlet) + "</h4>" +
-          '<p class="meta">' + esc(p.title) + "</p>" +
-          (p.url ? '<p class="meta"><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Read / watch ↗</a></p>' : "") + "</div>";
-        row.addEventListener("click", function () { openPressDetail(p.id); });
-        group.appendChild(row);
+        var card = document.createElement("div");
+        card.className = "presscard";
+        card.innerHTML = '<span class="mast"><span class="outlet">' + esc(p.outlet) + '</span><span class="yr">' + esc(p.year ? String(p.year) : "") + "</span></span>" +
+          '<span class="cb"><div class="t">' + esc(p.title) + "</div>" +
+          (p.url ? '<div class="lnk">Read / watch ↗</div>' : "") + "</span>";
+        card.addEventListener("click", function () { openPressDetail(p.id); });
+        g.appendChild(card);
       });
+    group.appendChild(g);
     box.appendChild(group);
   });
 }

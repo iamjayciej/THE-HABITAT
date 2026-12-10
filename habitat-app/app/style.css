@@ -261,14 +261,24 @@ body.role-team .admin-only{display:none !important}
   padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
 .filters button.on{background:var(--ink);color:#fffaf0;border-color:var(--ink)}
 @media (prefers-color-scheme: dark){ .filters button.on{background:#f6efe3;color:#14100c;border-color:#f6efe3} }
-.prodcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;gap:12px;cursor:pointer}
-.prodcard .thumb{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--surface2);
-  border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
-.prodcard .thumb img{width:100%;height:100%;object-fit:cover}
-.prodcard .thumb .nophoto{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;padding:6px}
-.prodcard .body{flex:1;min-width:0}
-.prodcard h4{margin:0 0 3px;font-size:16px;line-height:1.25}
-.prodcard .meta{margin:0;font-size:13.5px;color:var(--dim)}
+/* photo-first cards for the new tabs — same language as the Shoot Book's cardtile:
+   square photo on top, name and key info below, 2 columns on phone */
+.vcard{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;
+  background:var(--surface);cursor:pointer;text-align:left;font-family:inherit;color:var(--text)}
+.vcard .ph{display:block;position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--surface2)}
+.vcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard .ph .nophoto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center;padding:8px}
+.vcard .cb{display:block;padding:10px 12px 12px}
+.vcard h4{margin:0 0 3px;font-size:15.5px;line-height:1.25}
+.vcard .meta{margin:0;font-size:13px;color:var(--dim);line-height:1.4}
+.vcard .meta a{color:var(--accent-text)}
+.vcard .pills{margin-top:8px}
+.vcard .t{font-size:15.5px;font-weight:700;line-height:1.3}
+.vcard .b{font-size:14px;color:var(--dim);line-height:1.5;margin-top:3px;white-space:pre-wrap}
+.vcard .b a{color:var(--accent-text)}
+.vcard .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.vcard .mini{display:flex;gap:6px}
 .duebadge{display:inline-block;background:var(--wine);color:#fffaf0;font-size:11px;font-weight:800;
   border-radius:999px;padding:2px 8px;margin-left:4px;white-space:nowrap}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -277,11 +287,10 @@ body.role-team .admin-only{display:none !important}
 .pill.on{background:var(--accent);border-color:var(--accent);color:#14100c}
 .pill:disabled{cursor:default;opacity:.55}
 .pill.static{cursor:default}
-.ideagroup{margin-bottom:22px}
-.ideagroup .ghead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.ideagroup .ghead img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border)}
-.ideagroup .ghead .nm{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:18px}
-.ideagroup .ghead .ct{font-size:12.5px;color:var(--dim)}
+.ideagroup{margin-bottom:26px}
+.ideagroup .ghead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px;cursor:pointer}
+.ideagroup .ghead .nm{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:20px}
+.ideagroup .ghead .ct{font-size:12.5px;color:var(--dim);white-space:nowrap}
 .idearow{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
 .idearow .t{font-size:15.5px;font-weight:700;line-height:1.3}
 .idearow .b{font-size:14px;color:var(--dim);line-height:1.5;margin-top:3px;white-space:pre-wrap}
@@ -297,13 +306,15 @@ body.role-team .admin-only{display:none !important}
 .brandlane h3{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:20px;margin:18px 0 10px}
 .brandgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 @media (min-width:760px){ .brandgrid{grid-template-columns:repeat(4,1fr)} }
-.brandcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;
-  display:flex;gap:10px;align-items:center;cursor:pointer;text-align:left;width:100%;
+/* brand tiles are photo-first like the book: logo fills the square, name below */
+.brandcard{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0;
+  display:block;cursor:pointer;text-align:left;width:100%;overflow:hidden;
   font-family:inherit;color:var(--text)}
-.brandcard .logo{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--surface2);
-  border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
-.brandcard .logo img{width:100%;height:100%;object-fit:cover}
-.brandcard .logo span{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:20px;color:var(--accent-text)}
+.brandcard .logo{display:flex;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--surface);
+  align-items:center;justify-content:center;padding:14px}
+.brandcard .logo img{width:100%;height:100%;object-fit:contain}
+.brandcard .logo span{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:28px;color:var(--accent-text)}
+.brandcard .bbody{display:block;padding:10px 12px 12px}
 .brandcard .nm{display:block;font-size:14.5px;font-weight:700;line-height:1.25}
 .brandcard .ct{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 
@@ -314,5 +325,30 @@ body.role-team .admin-only{display:none !important}
 .castbadge.open{background:var(--accent);color:#14100c}
 .castbadge.closed{background:var(--surface2);color:var(--dim)}
 .castbadge.watch{background:var(--wine);color:#fffaf0}
-#castProfiles .idearow,#castTapes .idearow{cursor:default}
-#castCredentials .idearow{cursor:pointer}
+/* typographic photo-less cards — dark like the Shoot Book's section cards.
+   The show or profile name is the visual, big in Playfair, with the key
+   facts below. Used where the data has no photo. */
+.typecard{display:block;width:100%;padding:0;border:2px solid var(--accent);border-radius:6px;overflow:hidden;
+  background:#14100c;color:#fffaf0;cursor:pointer;text-align:left;font-family:inherit}
+.typecard.noclick{cursor:default}
+.typecard .ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:#241d14;padding:16px;
+  display:flex;flex-direction:column;justify-content:flex-end}
+.typecard .sub{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d4af37}
+.typecard .nm{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:24px;line-height:1.08;color:#fffaf0;margin-top:6px}
+.typecard .castbadge{align-self:flex-start;margin:10px 0 0}
+.typecard .cb{display:block;padding:10px 12px 12px;background:#14100c}
+.typecard .meta{margin:0 0 6px;font-size:13.5px;color:#b8a98f;line-height:1.45}
+.typecard .pills{margin-top:8px}
+.typecard .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.typecard .mini{display:flex;gap:6px}
+
+/* press masthead cards — the publication name is the visual */
+.presscard{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;
+  background:var(--surface);cursor:pointer;text-align:left;font-family:inherit;color:var(--text)}
+.presscard .mast{display:flex;flex-direction:column;justify-content:flex-end;background:#14100c;color:#fffaf0;
+  padding:18px 14px;min-height:128px}
+.presscard .outlet{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:26px;line-height:1.05}
+.presscard .yr{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#d4af37;margin-top:6px}
+.presscard .cb{display:block;padding:10px 12px 12px}
+.presscard .t{font-size:15px;line-height:1.4;font-weight:600}
+.presscard .lnk{font-size:13.5px;color:var(--accent-text);margin-top:6px}
