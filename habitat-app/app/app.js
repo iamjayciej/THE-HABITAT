@@ -2145,7 +2145,7 @@ function renderMusic() {
         '<h3 class="ep-h1">' + esc(m.title) + "</h3>" +
         '<p class="ep-tag">' + esc(d.tagline || "") + "</p>" +
         '<div class="ep-stats">' + (d.stats || []).map(function (s) { return '<span class="ep-stat">' + esc(s) + "</span>"; }).join("") + "</div>" +
-        '<p class="ep-cover-cap">' + esc(d.cover_caption || "") + "</p>";
+        (d.cover_image && /^data:image\/(jpeg|png|webp);base64,/.test(d.cover_image) ? '<img style="display:block;width:100%;height:auto" src="' + esc(d.cover_image) + '" alt="Original cover artwork">' : "") + '<p class="ep-cover-cap">' + esc(d.cover_caption || "") + "</p>";
       if (d.boundary) {
         html += '<h4 class="ep-h2">The Boundary</h4><div class="ep-cols">' +
           '<div><p class="ep-col-h">The EP — Lower Pressure</p><ul class="ep-ul">' + (d.boundary.ep || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
@@ -2180,7 +2180,7 @@ function renderMusic() {
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard";
-      var bhtml = '<div class="beat-polaroid"><span class="beat-stamp">' + esc(d.stamp || "") + '</span><p class="beat-cap">' + esc(d.cover_caption || "") + "</p></div>" +
+      var bhtml = '<div class="beat-polaroid"><span class="beat-stamp">' + esc(d.stamp || "") + '</span>' + (d.cover_image && /^data:image\/(jpeg|png|webp);base64,/.test(d.cover_image) ? '<img style="display:block;width:100%;height:auto" src="' + esc(d.cover_image) + '" alt="Original cover artwork">' : "") + '<p class="beat-cap">' + esc(d.cover_caption || "") + "</p></div>" +
         '<p class="beat-byline">' + esc(d.byline || "") + "</p>" +
         '<h3 class="beat-h1">' + esc(m.title) + "</h3>" +
         '<p class="beat-sub">' + esc(m.subtitle || "") + "</p>" +
