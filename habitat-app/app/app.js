@@ -94,6 +94,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session) {
+  loadedTabs = {}; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -118,11 +119,15 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,8],ideabank:[7],brands:[8],casting:[9,10,11],resources:[12],press:[13],dossier:[14,15],credentials:[16],music:[17]};
+var loadedTabs = {}, loadGeneration = 0;
+function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
-  showError("");
-  var requests = [
-    db.from("sections").select("*").order("sort_order", { ascending: true }),
-    (async function () {
+  if (!user) return;
+  var key=activeTab(), generation=++loadGeneration, uid=user.id;
+  if(key==="music"&&!isAdmin)return;
+  var requests=[function(){return db.from("sections").select("*").order("sort_order", { ascending: true });},
+function(){return (async function () {
       var all = [], offset = 0, size = 500;
       while (true) {
         var page = await db.from("cards").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }).range(offset, offset + size - 1);
@@ -131,35 +136,46 @@ async function loadAll() {
         if ((page.data || []).length < size) return {data: all, error: null};
         offset += size;
       }
-    })(),
-    db.from("shoots").select("*").order("shoot_date", { ascending: true, nullsFirst: true }),
-    db.from("shoot_frames").select("*").order("look_order", { ascending: true }),
-    db.from("equipment").select("*").order("name", { ascending: true }),
-    db.from("board_covers").select("*"),
-    db.from("products").select("*").order("sort_order", { ascending: true }),
-    db.from("ideas").select("*").order("sort_order", { ascending: true }),
-    db.from("brands").select("*").order("sort_order", { ascending: true }),
-    db.from("casting_profiles").select("*").order("sort_order", { ascending: true }),
-    db.from("castings").select("*").order("sort_order", { ascending: true }),
-    db.from("casting_credentials").select("*").order("sort_order", { ascending: true }),
-    db.from("resources").select("*").order("sort_order", { ascending: true }),
-    db.from("press").select("*").order("year", { ascending: false, nullsFirst: false }).order("sort_order", { ascending: true }),
-    db.from("dossier_sections").select("*").order("sort_order", { ascending: true }),
-    db.from("dossier_venues").select("*").order("sort_order", { ascending: true }),
-    db.from("credentials").select("*").order("sort_order", { ascending: true }),
-    db.from("music_items").select("*").order("sort_order", { ascending: true })
-  ];
-  var q = await Promise.all(requests.map(function(request, i) { return Promise.resolve(request).then(function(result) { if (!result.error && result.data) { switch(i) { case 12: resources=result.data; renderResources(); break; case 13: pressItems=result.data; renderPress(); break; case 16: credentialPages=result.data; renderCredentials(); break; case 8: brands=result.data; renderBrandBoard(); break; case 4: equipment=result.data; renderEquipment(); break; case 6: products=result.data; renderPartnerships(); break; case 7: ideas=result.data; renderIdeaBank(); break; case 0: sections=result.data; renderSections(); break; case 1: cards=result.data; renderSections(); break; } } return result; }); }));
-  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"];
-  q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
-  sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
-  frames = q[3].data || []; equipment = q[4].data || [];
-  products = q[6].data || []; ideas = q[7].data || []; brands = q[8].data || [];
-  castingProfiles = q[9].data || []; castings = q[10].data || []; castingCreds = q[11].data || [];
-  resources = q[12].data || []; pressItems = q[13].data || [];
-  dossierSections = q[14].data || []; dossierVenues = q[15].data || [];
-  credentialPages = q[16].data || []; musicItems = q[17].data || [];
-  covers = {}; (q[5].data || []).forEach(function (c) { covers[c.dept] = c; });
+    })();},
+function(){return db.from("shoots").select("*").order("shoot_date", { ascending: true, nullsFirst: true });},
+function(){return db.from("shoot_frames").select("*").order("look_order", { ascending: true });},
+function(){return db.from("equipment").select("*").order("name", { ascending: true });},
+function(){return db.from("board_covers").select("*");},
+function(){return db.from("products").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("ideas").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("brands").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("casting_profiles").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("castings").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("casting_credentials").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("resources").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("press").select("*").order("year", { ascending: false, nullsFirst: false }).order("sort_order", { ascending: true });},
+function(){return db.from("dossier_sections").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("dossier_venues").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("credentials").select("*").order("sort_order", { ascending: true });},
+function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });}];
+  var ids=Array.from(new Set((tabDatasets[key]||[]).concat([3])));
+  var results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));
+  if(!user||user.id!==uid||generation!==loadGeneration)return;
+  var failed=false;
+  results.forEach(function(entry){var i=entry.i,r=entry.result;if(r.error){failed=true;showError("Could not load workspace: "+r.error.message);return;}var data=r.data||[];switch(i){case 0: sections = data; break;
+case 1: cards = data; break;
+case 2: shoots = data; break;
+case 3: frames = data; break;
+case 4: equipment = data; break;
+case 5: covers = {}; data.forEach(function(c){covers[c.dept]=c;}); break;
+case 6: products = data; break;
+case 7: ideas = data; break;
+case 8: brands = data; break;
+case 9: castingProfiles = data; break;
+case 10: castings = data; break;
+case 11: castingCreds = data; break;
+case 12: resources = data; break;
+case 13: pressItems = data; break;
+case 14: dossierSections = data; break;
+case 15: dossierVenues = data; break;
+case 16: credentialPages = data; break;
+case 17: musicItems = data; break;}});
+  if(!failed)loadedTabs[key]=true;
   renderAll();
 }
 
@@ -190,7 +206,7 @@ function renderAll() {
   var active = document.querySelector(".tab[aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
-  Object.keys(jobs).filter(function(k){return k!==key;}).forEach(function(k){setTimeout(function(){jobs[k]();},0);});
+
 }
 document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
@@ -198,6 +214,7 @@ document.querySelectorAll(".tab").forEach(function (t) {
     ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { history.replaceState(null, "", "#" + t.getAttribute("data-tab")); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
+    if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(); }
   });
 });
 
