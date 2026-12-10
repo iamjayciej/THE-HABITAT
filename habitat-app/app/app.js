@@ -19,6 +19,8 @@ var brands = [], curBrand = null;
 var castings = [], castingProfiles = [], castingCreds = [], curShow = null, curCred = null, curCastKind = null, castFilter = "all";
 var resources = [], curResource = null, resFilter = "all";
 var pressItems = [], curPress = null;
+var dossierSections = [], dossierVenues = [], credentialPages = [], musicItems = [];
+var curCredPage = null;
 var calCursor = new Date(); calCursor.setDate(1);
 var selDay = new Date(); selDay.setHours(0, 0, 0, 0);
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -128,15 +130,21 @@ async function loadAll() {
     db.from("castings").select("*").order("sort_order", { ascending: true }),
     db.from("casting_credentials").select("*").order("sort_order", { ascending: true }),
     db.from("resources").select("*").order("sort_order", { ascending: true }),
-    db.from("press").select("*").order("year", { ascending: false, nullsFirst: false }).order("sort_order", { ascending: true })
+    db.from("press").select("*").order("year", { ascending: false, nullsFirst: false }).order("sort_order", { ascending: true }),
+    db.from("dossier_sections").select("*").order("sort_order", { ascending: true }),
+    db.from("dossier_venues").select("*").order("sort_order", { ascending: true }),
+    db.from("credentials").select("*").order("sort_order", { ascending: true }),
+    db.from("music_items").select("*").order("sort_order", { ascending: true })
   ]);
-  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press"];
+  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"];
   q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
   sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
   frames = q[3].data || []; equipment = q[4].data || [];
   products = q[6].data || []; ideas = q[7].data || []; brands = q[8].data || [];
   castingProfiles = q[9].data || []; castings = q[10].data || []; castingCreds = q[11].data || [];
   resources = q[12].data || []; pressItems = q[13].data || [];
+  dossierSections = q[14].data || []; dossierVenues = q[15].data || [];
+  credentialPages = q[16].data || []; musicItems = q[17].data || [];
   covers = {}; (q[5].data || []).forEach(function (c) { covers[c.dept] = c; });
   renderAll();
 }
@@ -147,7 +155,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -164,12 +172,12 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard(); renderCastingRoom(); renderResources(); renderPress();
+  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard(); renderCastingRoom(); renderResources(); renderPress(); renderDossier(); renderCredentials(); renderMusic();
 }
 document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     window.scrollTo(0, 0);
   });
 });
@@ -1782,6 +1790,428 @@ function openPressForm(p) {
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
 }
 el("addPressBtn").addEventListener("click", function () { openPressForm(null); });
+
+/* ---------- dossier ---------- */
+/* The Dossier tab keeps the sendable Representation Dossier's own look:
+   light cream, gold #b9974f, Playfair headings, Jost labels, accordion
+   sections with a cover on top. The master dossier is Jaycie-only and
+   never loads here. Venue photos use the Venue Photos Upload model:
+   one photo + one short description per venue, tap a venue to open it. */
+function brandLogoFor(name) {
+  var b = brands.find(function (x) { return x.name === name; });
+  if (b && b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="' + esc(name) + '">';
+  return '<span class="blogo-name">' + esc(name) + "</span>";
+}
+function dossierSecHead(title, sub) {
+  return '<div class="dossier-cover"><span class="dossier-icon" aria-hidden="true">&#10022;</span><h3 class="font-display">' + esc(title) + "</h3>" +
+    (sub ? '<p class="dossier-tag">' + esc(sub) + "</p>" : "") + "</div>";
+}
+function renderDossier() {
+  var box = el("dossierSections"); box.innerHTML = "";
+  var venues = dossierVenues.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  el("dossierCounts").textContent = dossierSections.length + " sections · " + venues.length + " venues · " +
+    venues.filter(function (v) { return v.photo_url; }).length + " with photos";
+  if (!dossierSections.length) {
+    box.innerHTML = '<p class="muted">No dossier yet. Run the migration to load the Dossier tab.</p>';
+    return;
+  }
+  dossierSections.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (s) {
+    var d = s.body || {};
+    var div = document.createElement("div");
+    div.className = "dossier-sec";
+    var html = dossierSecHead(s.title, s.subtitle);
+    html += '<div class="dossier-body">';
+    if (s.section_key === "snapshot") {
+      html += '<p class="dossier-facts">' +
+        (d.based ? "<b>Based</b> " + esc(d.based) + "<br>" : "") +
+        (d.from ? "<b>From</b> " + esc(d.from) + "<br>" : "") +
+        (d.booking ? '<b>Booking</b> <a href="mailto:' + esc(d.booking) + '">' + esc(d.booking) + "</a><br>" : "") +
+        (d.instagram ? '<b>Instagram</b> <a href="' + esc(d.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(d.instagram) + "</a>" : "") + "</p>";
+      (d.bio || []).forEach(function (p) { html += '<p class="dossier-p">' + esc(p) + "</p>"; });
+      if (d.bio_note) html += '<p class="muted">' + esc(d.bio_note) + "</p>";
+      if (d.quote) html += '<blockquote class="dossier-quote">&ldquo;' + esc(d.quote) + "&rdquo;<cite>&mdash; " + esc(d.quote_source || "") + "</cite></blockquote>";
+      if (d.book) html += '<p class="dossier-p"><b>Book:</b> ' + esc(d.book.title) + " &mdash; " + esc(d.book.subtitle) +
+        (d.book.url ? ' <a href="' + esc(d.book.url) + '" target="_blank" rel="noopener">View on Amazon ↗</a>' : "") + "</p>";
+    } else if (s.section_key === "watch") {
+      (d.videos || []).forEach(function (v) {
+        html += '<a class="dossier-link" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="play">&#9654;</span> ' + esc(v.title) + " ↗</a>";
+      });
+    } else if (s.section_key === "now_playing") {
+      if (d.featured) {
+        html += '<p class="dossier-p"><b>Featured:</b> ' + esc(d.featured.title) + " — " + esc(d.featured.artist || "") + "</p>" +
+          '<p class="dossier-links">' +
+          (d.featured.video_url ? '<a class="btn small" href="' + esc(d.featured.video_url) + '" target="_blank" rel="noopener">Watch ↗</a> ' : "") +
+          (d.featured.spotify_url ? '<a class="btn small ghost" href="' + esc(d.featured.spotify_url) + '" target="_blank" rel="noopener">Spotify ↗</a>' : "") + "</p>";
+      }
+      (d.tracks || []).forEach(function (t) {
+        html += '<div class="dossier-row"><span>' + esc(t.title) + '</span><span class="muted">' + esc(t.duration || "") + "</span></div>";
+      });
+    } else if (s.section_key === "highlights") {
+      (d.rows || []).forEach(function (r) {
+        html += '<div class="dossier-row"><span class="dossier-lab">' + esc(r.label) + '</span><span>' + esc(r.text) + "</span></div>";
+      });
+    } else if (s.section_key === "venues") {
+      if (d.note) html += '<p class="dossier-p">' + esc(d.note) + "</p>";
+      var chips = venues.map(function (v) { return '<button type="button" class="venue-chip" data-venue="' + esc(v.name) + '">' + esc(v.name) + "</button>"; }).join("");
+      html += '<div class="venue-chips">' + chips + "</div>";
+      html += '<div class="venue-list" id="venueList"></div>';
+    } else if (s.section_key === "acting") {
+      if (d.video) html += '<a class="dossier-link" href="' + esc(d.video.url) + '" target="_blank" rel="noopener"><span class="play">&#9654;</span> ' + esc(d.video.title) + " — " + esc(d.video.label) + " ↗</a>";
+      if ((d.auditions || []).length) html += '<h4 class="dossier-h4">Auditions</h4><ul class="dossier-ul">' + d.auditions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
+      if ((d.background || []).length) html += '<h4 class="dossier-h4">Background</h4><ul class="dossier-ul">' + d.background.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
+    } else if (s.section_key === "press_brands") {
+      (d.press || []).forEach(function (p) {
+        html += '<p class="dossier-p"><b>' + esc(p.outlet) + "</b> — " + esc(p.title) +
+          (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
+      });
+      html += '<div class="brandstrip">' + (d.brands || []).map(function (n) { return '<span class="blogo">' + brandLogoFor(n) + "</span>"; }).join("") + "</div>";
+      if (d.footnote) html += '<p class="muted">' + esc(d.footnote) + "</p>";
+    } else if (s.section_key === "testimonials") {
+      if (d.quote_note) html += '<p class="muted">' + esc(d.quote_note) + "</p>";
+      (d.quotes || []).forEach(function (q) {
+        html += '<blockquote class="dossier-quote">&ldquo;' + esc(q.text) + "&rdquo;<cite>&mdash; " + esc(q.name) + (q.role ? ", " + esc(q.role) : "") + "</cite></blockquote>";
+      });
+    } else if (s.section_key === "audience") {
+      html += '<div class="aud-strip">' +
+        '<div><div class="aud-n">' + (d.instagram || 0).toLocaleString() + '</div><div class="aud-l">Instagram</div></div>' +
+        '<div><div class="aud-n">' + (d.tiktok || 0).toLocaleString() + '</div><div class="aud-l">TikTok</div></div>' +
+        '<div><div class="aud-n">' + (d.youtube || 0).toLocaleString() + '</div><div class="aud-l">YouTube</div></div></div>' +
+        (d.as_of ? '<p class="muted">As of ' + esc(d.as_of) + ". " + esc(d.note || "") + "</p>" : "");
+    }
+    html += "</div>";
+    div.innerHTML = html;
+    box.appendChild(div);
+  });
+  /* venue cards, in the Venue Photos Upload look: one expandable card per
+     venue, Playfair name, small-caps area/event, photo + one sentence. */
+  var list = el("venueList");
+  if (list) {
+    venues.forEach(function (v) {
+      var card = document.createElement("div");
+      card.className = "venue-card";
+      card.id = "venue-" + v.name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
+      var status = (v.photo_url ? "Photo saved" : "No photo yet") + " · " + (v.description ? "description saved" : "description missing");
+      var head = document.createElement("button");
+      head.type = "button"; head.className = "venue-head";
+      head.innerHTML = '<span class="vdot' + (v.photo_url ? " on" : "") + '"></span>' +
+        '<span class="vn">' + esc(v.name) + '</span>' +
+        '<span class="va">' + esc([v.city, v.event].filter(Boolean).join(" · ") || "") + '</span>' +
+        '<span class="vs">' + esc(status) + '</span><span class="vtg">+</span>';
+      var body = document.createElement("div");
+      body.className = "venue-body"; body.hidden = true;
+      var photoHtml = v.photo_url
+        ? '<button type="button" class="venue-photo" aria-label="View photo of ' + esc(v.name) + ' full screen"><img src="' + esc(v.photo_url) + '" alt="Photo of ' + esc(v.name) + '"></button>'
+        : '<div class="venue-photo empty"><span>No photo yet</span></div>';
+      body.innerHTML = photoHtml +
+        '<p class="muted" style="margin:10px 0 4px">That night, in a sentence or two</p>' +
+        '<p class="dossier-p" style="margin:0 0 10px">' + esc(v.description || "No description yet.") + "</p>" +
+        (isAdmin
+          ? '<label class="venue-lab">Photo</label><input type="file" accept="image/*" class="venue-file" />' +
+            '<label class="venue-lab">Or photo URL</label><input type="url" class="venue-url" value="' + esc(v.photo_url || "") + '" placeholder="https://…" />' +
+            '<label class="venue-lab">Description (600 characters max)</label><textarea class="venue-desc" maxlength="600">' + esc(v.description || "") + "</textarea>" +
+            '<div class="btnrow"><button type="button" class="btn small venue-save">Save</button></div>'
+          : "");
+      head.addEventListener("click", function () {
+        body.hidden = !body.hidden;
+        head.querySelector(".vtg").textContent = body.hidden ? "+" : "−";
+      });
+      var img = body.querySelector(".venue-photo img");
+      if (img) img.addEventListener("click", function () { viewPhoto(v.photo_url); });
+      var saveBtn = body.querySelector(".venue-save");
+      if (saveBtn) saveBtn.addEventListener("click", async function () {
+        saveBtn.disabled = true;
+        try {
+          var file = body.querySelector(".venue-file").files[0];
+          var url = body.querySelector(".venue-url").value.trim();
+          var photoUrl = v.photo_url;
+          if (file) photoUrl = await uploadMedia(file);
+          else if (url) photoUrl = url;
+          var desc = body.querySelector(".venue-desc").value.trim();
+          var res = await db.from("dossier_venues").update({ photo_url: photoUrl || null, description: desc || null }).eq("id", v.id);
+          if (res.error) { showError("Could not save venue: " + res.error.message); return; }
+          await loadAll();
+        } catch (e) { showError("Could not save venue photo: " + e.message); }
+        saveBtn.disabled = false;
+      });
+      card.appendChild(head);
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+    /* name chips scroll to the matching card and open it */
+    box.querySelectorAll(".venue-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var target = el("venue-" + chip.getAttribute("data-venue").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase());
+        if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        var b = target.querySelector(".venue-body");
+        var h = target.querySelector(".venue-head");
+        if (b && b.hidden) { b.hidden = false; h.querySelector(".vtg").textContent = "−"; }
+      });
+    });
+  }
+}
+
+/* ---------- credentials ---------- */
+/* The Credentials tab keeps each page's own look: white paper, black ink,
+   Georgia serif headings, Helvetica body, black rules, small uppercase
+   letter-spaced section labels. The J's first as the intro, then
+   JAYCIE J, then Jacob. Photos are uploaded in-app where missing. */
+function credPageBlock(page) {
+  var d = page.details || {};
+  var div = document.createElement("div");
+  div.className = "cred-page";
+  div.id = "cred-" + page.person;
+  var html = "";
+  if (page.person === "the-js") {
+    html += '<p class="cred-kicker">Call Us The J&rsquo;s</p>' +
+      '<h3 class="cred-h1">' + esc(page.name) + '</h3>' +
+      '<p class="cred-sub">' + esc(page.title || "") + "</p>" +
+      '<h4 class="cred-h2">Meet The J&rsquo;s</h4>' +
+      '<div class="cred-trio">' +
+      '<div class="cred-frame"><span>No photo yet</span></div>' +
+      '<div class="cred-frame"><span>No photo yet</span></div>' +
+      '<div class="cred-frame"><span>No photo yet</span></div></div>' +
+      '<h4 class="cred-h2">The Two Halves</h4>' +
+      '<div class="cred-half"><p class="cred-role">' + esc((d.jaycie || {}).role || "The Performer") + '</p><h5 class="cred-h3">Jaycie J</h5><p>' + esc((d.jaycie || {}).para || "") + '</p>' +
+      '<button type="button" class="btn small ghost" data-goto-cred="jaycie">Jaycie J Credentials</button></div>' +
+      '<div class="cred-half"><p class="cred-role">' + esc((d.jacob || {}).role || "The Social Strategist") + '</p><h5 class="cred-h3">Jacob Martinolich</h5><p>' + esc((d.jacob || {}).para || "") + '</p>' +
+      '<button type="button" class="btn small ghost" data-goto-cred="jacob">Jacob Martinolich Credentials</button></div>' +
+      '<h4 class="cred-h2">Together</h4>' +
+      '<div class="cred-frame wide"><span>No photo yet</span></div>' +
+      "<p>" + esc(d.together_para || "") + "</p>";
+  } else if (page.person === "jaycie") {
+    var f = d.facts || {};
+    html += '<div class="cred-frame head"><span>No photo yet</span></div>' +
+      '<h3 class="cred-h1">' + esc(page.name) + "</h3>" +
+      '<dl class="cred-facts">' +
+      (f.name ? "<dt>Name</dt><dd>" + esc(f.name) + "</dd>" : "") +
+      (f.based ? "<dt>Based</dt><dd>" + esc(f.based) + "</dd>" : "") +
+      (f.from ? "<dt>From</dt><dd>" + esc(f.from) + "</dd>" : "") +
+      (f.booking ? '<dt>Booking</dt><dd><a href="mailto:' + esc(f.booking) + '">' + esc(f.booking) + "</a></dd>" : "") +
+      (f.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(f.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(f.instagram) + "</a></dd>" : "") + "</dl>" +
+      '<h4 class="cred-h2">Music</h4>' +
+      '<p class="cred-links">' +
+      ((d.music || {}).spotify ? '<a href="' + esc(d.music.spotify) + '" target="_blank" rel="noopener">Spotify ↗</a> ' : "") +
+      ((d.music || {}).apple ? '<a href="' + esc(d.music.apple) + '" target="_blank" rel="noopener">Apple Music ↗</a> ' : "") +
+      ((d.music || {}).youtube ? '<a href="' + esc(d.music.youtube) + '" target="_blank" rel="noopener">YouTube ↗</a>' : "") + "</p>" +
+      "<p>" + esc((d.music || {}).tidbit || "") + "</p>" +
+      ((d.music || {}).featured_video ? '<p><b>' + esc(d.music.featured_video.title) + "</b> — " + esc(d.music.featured_video.label || "") +
+        ' <a href="' + esc(d.music.featured_video.url) + '" target="_blank" rel="noopener">Watch ↗</a></p>' : "") +
+      '<h4 class="cred-h2">Press</h4>' +
+      ((d.press || []).map(function (p) {
+        return '<p><b>' + esc(p.year ? String(p.year) : "") + "</b> — " + esc(p.outlet) + " — " + esc(p.title) +
+          (p.note ? " — " + esc(p.note) : "") +
+          (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
+      }).join("")) +
+      '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' +
+      ((d.tv_film || []).map(function (t) {
+        return "<p><b>" + esc(t.title) + "</b> — " + esc(t.network) + (t.year ? " · " + esc(t.year) : "") +
+          (t.detail ? " — " + esc(t.detail) : "") +
+          (t.url ? ' <a href="' + esc(t.url) + '" target="_blank" rel="noopener">Watch ↗</a>' : "") + "</p>";
+      }).join(""));
+  } else if (page.person === "jacob") {
+    var jf = d.facts || {};
+    html += '<div class="cred-frame head"><span>No photo yet</span></div>' +
+      '<h3 class="cred-h1">' + esc(page.name) + "</h3>" +
+      '<dl class="cred-facts">' +
+      (jf.based ? "<dt>Based</dt><dd>" + esc(jf.based) + "</dd>" : "") +
+      (jf.education ? "<dt>Education</dt><dd>" + esc(jf.education) + "</dd>" : "") +
+      (jf.language ? "<dt>Language</dt><dd>" + esc(jf.language) + "</dd>" : "") +
+      (jf.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(jf.email) + '">' + esc(jf.email) + "</a></dd>" : "") +
+      (jf.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(jf.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(jf.instagram) + "</a></dd>" : "") + "</dl>" +
+      ((d.sections || []).map(function (s) {
+        return '<h4 class="cred-h2">' + esc(s.heading) + "</h4>" +
+          (s.meta ? '<p class="cred-sub">' + esc(s.meta) + "</p>" : "") +
+          "<p><b>" + esc(s.title) + "</b></p>" +
+          (s.body ? "<p>" + esc(s.body) + "</p>" : "") +
+          (s.video_url ? '<p><a href="' + esc(s.video_url) + '" target="_blank" rel="noopener">Watch ↗</a></p>' : "") +
+          (s.link_url ? '<p><a href="' + esc(s.link_url) + '" target="_blank" rel="noopener">' + esc(s.link_label || "Link") + " ↗</a></p>" : "");
+      }).join(""));
+  }
+  if (isAdmin) html += '<div class="btnrow"><button type="button" class="btn small ghost" data-edit-cred="' + page.person + '">Edit this page</button></div>';
+  div.innerHTML = html;
+  div.querySelectorAll("[data-goto-cred]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = el("cred-" + b.getAttribute("data-goto-cred"));
+      if (t) t.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+  var eb = div.querySelector("[data-edit-cred]");
+  if (eb) eb.addEventListener("click", function () { openCredPageForm(page); });
+  return div;
+}
+function renderCredentials() {
+  el("credCounts").textContent = credentialPages.length + " pages · The J's, JAYCIE J, Jacob";
+  var box = el("credPages"); box.innerHTML = "";
+  if (!credentialPages.length) {
+    box.innerHTML = '<p class="muted">No credentials yet. Run the migration to load the Credentials tab.</p>';
+    return;
+  }
+  credentialPages.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (p) {
+    box.appendChild(credPageBlock(p));
+  });
+}
+function openCredPageForm(page) {
+  var d = page.details || {};
+  var inner = "";
+  if (page.person === "the-js") {
+    inner = '<label>Jaycie — The Performer, in a paragraph</label><textarea name="jaycie_para">' + esc((d.jaycie || {}).para || "") + "</textarea>" +
+      '<label>Jacob — The Social Strategist, in a paragraph</label><textarea name="jacob_para">' + esc((d.jacob || {}).para || "") + "</textarea>" +
+      '<label>Together</label><textarea name="together_para">' + esc(d.together_para || "") + "</textarea>";
+  } else if (page.person === "jaycie") {
+    var pressText = (d.press || []).map(function (p) {
+      return [p.year, p.outlet, p.title, p.label, p.url, p.note].map(function (x) { return x == null ? "" : x; }).join(" | ");
+    }).join("\n");
+    var tvText = (d.tv_film || []).map(function (t) {
+      return [t.title, t.network, t.year, t.detail, t.url].map(function (x) { return x == null ? "" : x; }).join(" | ");
+    }).join("\n");
+    inner = '<label>Music — the paragraph</label><textarea name="tidbit">' + esc((d.music || {}).tidbit || "") + "</textarea>" +
+      '<label>Press (one per line: Year | Outlet | Title | Label | URL | Note)</label><textarea name="press">' + esc(pressText) + "</textarea>" +
+      '<label>Television &amp; film (one per line: Title | Network | Year | Detail | URL)</label><textarea name="tv_film">' + esc(tvText) + "</textarea>";
+  } else {
+    var secText = (d.sections || []).map(function (s) {
+      return [s.heading, s.meta, s.title, s.body, s.link_label, s.link_url, s.video_url].map(function (x) { return x == null ? "" : x; }).join(" | ");
+    }).join("\n");
+    var f = d.facts || {};
+    inner = '<label>Education</label><input name="education" value="' + esc(f.education || "") + '" />' +
+      '<label>Language</label><input name="language" value="' + esc(f.language || "") + '" />' +
+      '<label>Email</label><input name="email" value="' + esc(f.email || "") + '" />' +
+      '<label>Instagram</label><input name="instagram" value="' + esc(f.instagram || "") + '" />' +
+      '<label>Sections (one per line: Heading | Meta | Title | Body | Link label | Link URL | Video URL)</label><textarea name="sections">' + esc(secText) + "</textarea>";
+  }
+  var form = openForm("Edit credentials — " + page.name, inner +
+    '<div class="btnrow"><button class="btn" type="submit">Save credentials</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var details = JSON.parse(JSON.stringify(d));
+    if (page.person === "the-js") {
+      details.jaycie = Object.assign({}, details.jaycie, { para: formVal(form, "jaycie_para") || null });
+      details.jacob = Object.assign({}, details.jacob, { para: formVal(form, "jacob_para") || null });
+      details.together_para = formVal(form, "together_para") || null;
+    } else if (page.person === "jaycie") {
+      details.music = Object.assign({}, details.music, { tidbit: formVal(form, "tidbit") || null });
+      details.press = formVal(form, "press").split("\n").map(function (line) {
+        var p = line.split("|").map(function (x) { return x.trim(); });
+        if (!p[0] && !p[1] && !p[2]) return null;
+        return { year: p[0] ? parseInt(p[0], 10) || null : null, outlet: p[1] || null, title: p[2] || null, label: p[3] || null, url: p[4] || null, note: p[5] || null };
+      }).filter(Boolean);
+      details.tv_film = formVal(form, "tv_film").split("\n").map(function (line) {
+        var p = line.split("|").map(function (x) { return x.trim(); });
+        if (!p[0]) return null;
+        return { title: p[0], network: p[1] || null, year: p[2] ? parseInt(p[2], 10) || null : null, detail: p[3] || null, url: p[4] || null };
+      }).filter(Boolean);
+    } else {
+      details.facts = Object.assign({}, details.facts, {
+        education: formVal(form, "education") || null,
+        language: formVal(form, "language") || null,
+        email: formVal(form, "email") || null,
+        instagram: formVal(form, "instagram") || null
+      });
+      details.sections = formVal(form, "sections").split("\n").map(function (line) {
+        var p = line.split("|").map(function (x) { return x.trim(); });
+        if (!p[0]) return null;
+        return { heading: p[0], meta: p[1] || null, title: p[2] || null, body: p[3] || null, link_label: p[4] || null, link_url: p[5] || null, video_url: p[6] || null };
+      }).filter(Boolean);
+    }
+    var res = await db.from("credentials").update({ details: details }).eq("id", page.id);
+    if (res.error) { showError("Could not save credentials: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+
+/* ---------- music ---------- */
+/* The Music tab keeps each item's own look. The EP mockup keeps its sonic
+   mockup look (Cormorant Garamond display, the swell, the mirror, the
+   five sketches, the album-only source list). The beat card keeps its
+   journal look (cream paper, dot grid, mono filing labels, red
+   handwriting). Music content is edited in the source artifacts and
+   re-seeded, not through an in-app form. */
+function renderMusic() {
+  el("musicCounts").textContent = musicItems.length + " items · EP sonic mockup + beat card";
+  var box = el("musicItems"); box.innerHTML = "";
+  if (!musicItems.length) {
+    box.innerHTML = '<p class="muted">No music yet. Run the migration to load the Music tab.</p>';
+    return;
+  }
+  musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (m) {
+    var d = m.body || {};
+    if (m.kind === "ep_mockup") {
+      var div = document.createElement("div");
+      div.className = "epmock";
+      var html = '<p class="ep-kicker">JAYCIE J · EP Sonic Mockup</p>' +
+        '<h3 class="ep-h1">' + esc(m.title) + "</h3>" +
+        '<p class="ep-tag">' + esc(d.tagline || "") + "</p>" +
+        '<div class="ep-stats">' + (d.stats || []).map(function (s) { return '<span class="ep-stat">' + esc(s) + "</span>"; }).join("") + "</div>" +
+        '<p class="ep-cover-cap">' + esc(d.cover_caption || "") + "</p>";
+      if (d.boundary) {
+        html += '<h4 class="ep-h2">The Boundary</h4><div class="ep-cols">' +
+          '<div><p class="ep-col-h">The EP — Lower Pressure</p><ul class="ep-ul">' + (d.boundary.ep || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+          '<div><p class="ep-col-h">The Album — Full Pressure</p><ul class="ep-ul">' + (d.boundary.album || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>";
+      }
+      if ((d.mirror || []).length) {
+        html += '<h4 class="ep-h2">As Above, So Below</h4><p class="ep-p">The EP is the tip. The album is the mass.</p>' +
+          (d.mirror.map(function (r) {
+            return '<div class="ep-mirror"><span>' + esc(r.ep) + '</span><span class="ep-arrow">&rarr;</span><span>' + esc(r.album) + ' <em>(' + esc(r.beat) + ")</em></span></div>";
+          }).join(""));
+      }
+      if ((d.principles || []).length) html += '<h4 class="ep-h2">Arrangement</h4><ol class="ep-ol">' + d.principles.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>";
+      if (d.swell) html += '<h4 class="ep-h2">The Shape of the Swell</h4><p class="ep-p">' + esc(d.swell) + "</p>";
+      if ((d.vocabulary || []).length) html += '<h4 class="ep-h2">Sonic Vocabulary</h4>' + d.vocabulary.map(function (v) { return '<p class="ep-p"><b>' + esc(v.term) + "</b> — " + esc(v.note || "") + "</p>"; }).join("");
+      if (d.transition) html += '<h4 class="ep-h2">Transition Logic</h4><p class="ep-p">The chosen route: <b>' + esc(d.transition.chosen) + "</b>. The rejected route: " + esc(d.transition.rejected) + ".</p><ul class=\"ep-ul\">" + (d.transition.reasons || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      if ((d.tracks || []).length) {
+        html += '<h4 class="ep-h2">Track Sketches — Five New Sketches</h4><p class="ep-p">Sketches only. EP track titles are undecided; these are Wren-proposed sketches, not agreed tracks.</p><div class="grid2">' +
+          d.tracks.map(function (t, i) {
+            return '<div class="ep-track"><span class="ep-tnum">' + String(i + 1).padStart(2, "0") + '</span><h5 class="ep-tname">' + esc(t.name) + '</h5><p class="ep-ttag">' + esc(t.tagline || "") + '</p><span class="ep-pressure">' + esc(t.pressure || "") + "</span></div>";
+          }).join("") + "</div>";
+        if (d.track_detail_note) html += '<p class="muted">' + esc(d.track_detail_note) + "</p>";
+        if (d.synth_note) html += '<p class="muted">' + esc(d.synth_note) + "</p>";
+      }
+      if ((d.vocal_modes || []).length) html += '<h4 class="ep-h2">One Voice, Six Registers</h4>' + d.vocal_modes.map(function (v) { return '<p class="ep-p"><b>' + esc(v.mode) + "</b> — " + esc(v.tracks) + "</p>"; }).join("");
+      if ((d.producer_rules || []).length) html += '<h4 class="ep-h2">For Whoever Produces This</h4><ol class="ep-ol">' + d.producer_rules.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>";
+      if ((d.source_beats || []).length) html += '<h4 class="ep-h2">The Source — Album Material Only</h4><p class="ep-p">' + esc(d.source_note || "Below Sea Level beats, not EP tracks.") + '</p><div class="ep-beats">' + d.source_beats.map(function (b) { return '<span class="ep-beat">' + esc(b) + "</span>"; }).join("") + "</div>";
+      if (d.where_it_leads) html += '<h4 class="ep-h2">Where It Leads</h4><p class="ep-p">' + esc(d.where_it_leads) + "</p>";
+      if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
+      if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
+      div.innerHTML = html;
+      box.appendChild(div);
+    } else if (m.kind === "beat_card") {
+      var card = document.createElement("div");
+      card.className = "beatcard";
+      var bhtml = '<div class="beat-polaroid"><span class="beat-stamp">' + esc(d.stamp || "") + '</span><p class="beat-cap">' + esc(d.cover_caption || "") + "</p></div>" +
+        '<p class="beat-byline">' + esc(d.byline || "") + "</p>" +
+        '<h3 class="beat-h1">' + esc(m.title) + "</h3>" +
+        '<p class="beat-sub">' + esc(m.subtitle || "") + "</p>" +
+        '<p class="beat-intro">' + esc(d.intro || "") + "</p>" +
+        '<p class="beat-meta">' + esc(d.meta || "") + "</p>" +
+        '<div class="beat-links">' + (d.links || []).map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>"; }).join("") + "</div>";
+      if (d.weather) {
+        bhtml += '<h4 class="beat-h2"><span class="beat-kicker">' + esc(d.weather.kicker || "") + '</span>' + esc(d.weather.heading) + "</h4>" +
+          (d.weather.rows || []).map(function (r) { return '<div class="beat-row"><span class="beat-lab">' + esc(r.label) + '</span><span>' + esc(r.text) + "</span></div>"; }).join("");
+      }
+      if (d.feeling) {
+        bhtml += '<h4 class="beat-h2"><span class="beat-kicker">' + esc(d.feeling.kicker || "") + '</span>' + esc(d.feeling.heading) + "</h4>" +
+          (d.feeling.notes || []).map(function (n) { return '<p class="beat-p"><b>' + esc(n.title) + "</b> " + esc(n.text) + "</p>"; }).join("");
+      }
+      if (d.timeline) {
+        bhtml += '<h4 class="beat-h2"><span class="beat-kicker">' + esc(d.timeline.kicker || "") + '</span>' + esc(d.timeline.heading) + "</h4>" +
+          '<div class="beat-timeline">' + (d.timeline.steps || []).map(function (s) {
+            return '<div class="beat-step' + (s[0] === "0:55" ? " hit" : "") + '"><span class="beat-time">' + esc(s[0]) + '</span><span>' + esc(s[1]) + "</span></div>";
+          }).join("") + "</div>" +
+          (d.timeline.note ? '<p class="beat-note">' + esc(d.timeline.note) + "</p>" : "");
+      }
+      if (d.darryl) {
+        bhtml += '<h4 class="beat-h2"><span class="beat-kicker">' + esc(d.darryl.kicker || "") + '</span>' + esc(d.darryl.heading) + "</h4>" +
+          '<p class="beat-p">' + esc(d.darryl.text) + "</p>";
+      }
+      if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
+      card.innerHTML = bhtml;
+      box.appendChild(card);
+    }
+  });
+}
 
 /* ---------- boot ---------- */
 (async function init() {

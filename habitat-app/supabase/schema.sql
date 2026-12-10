@@ -382,6 +382,86 @@ create table if not exists public.press (
 create unique index if not exists press_outlet_title_year_unique
   on public.press (outlet, title, year);
 
+-- dossier_sections: the sendable Representation Dossier, carried into the
+-- hub Dossier tab as-is. One row per section (snapshot, watch, now
+-- playing, highlights, acting, press & brands, testimonials, audience).
+-- body is jsonb so each section keeps its own shape (links, rows, quotes).
+-- The master dossier stays Jaycie-only and is NEVER loaded here.
+create table if not exists public.dossier_sections (
+  id uuid primary key default gen_random_uuid(),
+  section_key text not null,
+  title text not null,
+  subtitle text,
+  body jsonb not null default '{}'::jsonb,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per section key (lets the migrate script re-run safely).
+create unique index if not exists dossier_sections_key_unique
+  on public.dossier_sections (section_key);
+
+-- dossier_venues: the 18 performance venues from the sendable dossier,
+-- with the venue-photo management Jaycie built (Venue Photos Upload).
+-- photo_url is null until Jaycie uploads a photo for that venue in-app.
+create table if not exists public.dossier_venues (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  city text,
+  event text,
+  event_date text,
+  photo_url text,
+  description text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per venue name (lets the migrate script re-run safely).
+create unique index if not exists dossier_venues_name_unique
+  on public.dossier_venues (name);
+
+-- credentials: the three full credentials pages (Credentials tab).
+-- person is 'jaycie', 'jacob', or 'the-js'. details is jsonb holding the
+-- page's own fields (television & film credits, music, real estate,
+-- company, production, etc.). Screen credits are title, network, year
+-- only — never role titles.
+create table if not exists public.credentials (
+  id uuid primary key default gen_random_uuid(),
+  person text not null,
+  name text not null,
+  title text,
+  role text,
+  details jsonb not null default '{}'::jsonb,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per person (lets the migrate script re-run safely).
+create unique index if not exists credentials_person_unique
+  on public.credentials (person);
+
+-- music_items: the Music tab. kind is 'ep_mockup' (Before The Flood EP
+-- Sonic Mockup 2 only — never #1) or 'beat_card' (Below Sea Level Beat
+-- Card). body is jsonb so each item keeps its own shape. EP track titles
+-- are undecided; never store agreed track names here.
+create table if not exists public.music_items (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null,
+  title text not null,
+  subtitle text,
+  body jsonb not null default '{}'::jsonb,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per kind + title (lets the migrate script re-run safely).
+create unique index if not exists music_items_kind_title_unique
+  on public.music_items (kind, title);
+
 -- ----------------------------------------------------------------------------
 -- Indexes (for the lookups the app does most often)
 -- ----------------------------------------------------------------------------
@@ -430,6 +510,18 @@ create index if not exists resources_category_sort_idx
 
 create index if not exists press_year_sort_idx
   on public.press (year desc, sort_order);
+
+create index if not exists dossier_sections_sort_idx
+  on public.dossier_sections (sort_order);
+
+create index if not exists dossier_venues_sort_idx
+  on public.dossier_venues (sort_order);
+
+create index if not exists credentials_sort_idx
+  on public.credentials (sort_order);
+
+create index if not exists music_items_kind_sort_idx
+  on public.music_items (kind, sort_order);
 
 -- ----------------------------------------------------------------------------
 -- Functions that read the tables above (defined here so the tables exist)
@@ -555,6 +647,26 @@ create trigger press_set_updated_at
   before update on public.press
   for each row execute function public.set_updated_at();
 
+drop trigger if exists dossier_sections_set_updated_at on public.dossier_sections;
+create trigger dossier_sections_set_updated_at
+  before update on public.dossier_sections
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists dossier_venues_set_updated_at on public.dossier_venues;
+create trigger dossier_venues_set_updated_at
+  before update on public.dossier_venues
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists credentials_set_updated_at on public.credentials;
+create trigger credentials_set_updated_at
+  before update on public.credentials
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists music_items_set_updated_at on public.music_items;
+create trigger music_items_set_updated_at
+  before update on public.music_items
+  for each row execute function public.set_updated_at();
+
 -- New Auth user -> new profiles row (see handle_new_user above).
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -588,6 +700,10 @@ alter table public.castings enable row level security;
 alter table public.casting_credentials enable row level security;
 alter table public.resources enable row level security;
 alter table public.press enable row level security;
+alter table public.dossier_sections enable row level security;
+alter table public.dossier_venues enable row level security;
+alter table public.credentials enable row level security;
+alter table public.music_items enable row level security;
 
 -- --- profiles ---
 drop policy if exists profiles_read_all on public.profiles;
@@ -845,6 +961,74 @@ create policy press_team_read
     where id = auth.uid() and role in ('admin', 'team')
   ));
 
+-- --- dossier_sections ---
+drop policy if exists dossier_sections_admin_all on public.dossier_sections;
+create policy dossier_sections_admin_all
+  on public.dossier_sections for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists dossier_sections_team_read on public.dossier_sections;
+create policy dossier_sections_team_read
+  on public.dossier_sections for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- dossier_venues ---
+drop policy if exists dossier_venues_admin_all on public.dossier_venues;
+create policy dossier_venues_admin_all
+  on public.dossier_venues for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists dossier_venues_team_read on public.dossier_venues;
+create policy dossier_venues_team_read
+  on public.dossier_venues for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- credentials ---
+drop policy if exists credentials_admin_all on public.credentials;
+create policy credentials_admin_all
+  on public.credentials for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists credentials_team_read on public.credentials;
+create policy credentials_team_read
+  on public.credentials for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- music_items ---
+drop policy if exists music_items_admin_all on public.music_items;
+create policy music_items_admin_all
+  on public.music_items for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists music_items_team_read on public.music_items;
+create policy music_items_team_read
+  on public.music_items for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
 -- ----------------------------------------------------------------------------
 -- Realtime (live updates: when Jaycie edits a card, Jacob's screen updates)
 -- NOTE: if you run this file a second time, these 7 lines will report
@@ -865,6 +1049,10 @@ alter publication supabase_realtime add table public.castings;
 alter publication supabase_realtime add table public.casting_credentials;
 alter publication supabase_realtime add table public.resources;
 alter publication supabase_realtime add table public.press;
+alter publication supabase_realtime add table public.dossier_sections;
+alter publication supabase_realtime add table public.dossier_venues;
+alter publication supabase_realtime add table public.credentials;
+alter publication supabase_realtime add table public.music_items;
 alter publication supabase_realtime add table public.profiles;
 
 -- ----------------------------------------------------------------------------

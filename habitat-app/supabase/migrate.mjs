@@ -108,10 +108,34 @@
 //                      The Press tab. Only real, verified press —
 //                      never guess a link; url may be null.
 //                      Upserted by (outlet, title, year).
+//   dossier.json       object { sections, venues }.
+//                      The Dossier tab: the SENDABLE Representation
+//                      Dossier carried over as-is (the master dossier
+//                      stays Jaycie-only and is never loaded here).
+//                      sections: array of { section_key, title,
+//                      subtitle?, body, sort_order? }.
+//                      venues: array of { name, city?, event?,
+//                      event_date?, photo_url?, description?,
+//                      sort_order? } — the 18 performance venues with
+//                      the Venue Photos Upload model (one photo +
+//                      one short description per venue).
+//                      Upserted by section_key / name.
+//   credentials.json   object { credentials: array of { person, name,
+//                                 title?, role?, details, sort_order? } }.
+//                      The Credentials tab: the three full credentials
+//                      pages (the-js, jaycie, jacob), each in its own
+//                      look. Upserted by person.
+//   music.json         object { items: array of { kind, title,
+//                                 subtitle?, body, sort_order? } }.
+//                      The Music tab: kind 'ep_mockup' (Before The
+//                      Flood EP Sonic Mockup 2 only) or 'beat_card'
+//                      (Below Sea Level Beat Card). Upserted by
+//                      (kind, title).
 //
 // Load order: sections -> cards -> shoots + shoot_frames -> equipment ->
 // board_covers -> products -> ideas -> brands -> casting_profiles ->
-// castings -> casting_credentials -> resources -> press. Everything is upserted in
+// castings -> casting_credentials -> resources -> press -> dossier ->
+// credentials -> music. Everything is upserted in
 // batches of 100, so re-running the script updates rows instead of
 // duplicating them. (That relies on the unique indexes in schema.sql:
 // sections.name, cards(section_id, image_url),
@@ -119,7 +143,8 @@
 // board_covers.dept, products(name, shop), ideas(product_id, title),
 // brands.name, casting_profiles(kind, title), castings.name,
 // casting_credentials.person, resources(name, category),
-// press(outlet, title, year).)
+// press(outlet, title, year), dossier_sections.section_key,
+// dossier_venues.name, credentials.person, music_items(kind, title).)
 // ============================================================================
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -206,6 +231,9 @@ const brandsRaw = readJson('brands.json', { required: false }) ?? [];
 const castingsRaw = readJson('castings.json', { required: false }) ?? {};
 const resourcesRaw = readJson('resources.json', { required: false }) ?? [];
 const pressRaw = readJson('press.json', { required: false }) ?? [];
+const dossierRaw = readJson('dossier.json', { required: false }) ?? {};
+const credentialsRaw = readJson('credentials.json', { required: false }) ?? {};
+const musicRaw = readJson('music.json', { required: false }) ?? {};
 
 check(Array.isArray(sectionsRaw), 'sections.json must be an array.');
 check(Array.isArray(cardsRaw), 'cards.json must be an array.');
@@ -215,6 +243,12 @@ check(Array.isArray(ideasRaw), 'ideas.json must be an array.');
 check(Array.isArray(brandsRaw), 'brands.json must be an array.');
 check(Array.isArray(resourcesRaw), 'resources.json must be an array.');
 check(Array.isArray(pressRaw), 'press.json must be an array.');
+check(dossierRaw && typeof dossierRaw === 'object' && !Array.isArray(dossierRaw),
+  'dossier.json must be an object { sections, venues }.');
+check(credentialsRaw && typeof credentialsRaw === 'object' && !Array.isArray(credentialsRaw),
+  'credentials.json must be an object { credentials }.');
+check(musicRaw && typeof musicRaw === 'object' && !Array.isArray(musicRaw),
+  'music.json must be an object { items }.');
 check(castingsRaw && typeof castingsRaw === 'object' && !Array.isArray(castingsRaw),
   'castings.json must be an object { profiles, shows, credentials }.');
 
@@ -226,6 +260,10 @@ const ideas = Array.isArray(ideasRaw) ? ideasRaw : [];
 const brands = Array.isArray(brandsRaw) ? brandsRaw : [];
 const resources = Array.isArray(resourcesRaw) ? resourcesRaw : [];
 const press = Array.isArray(pressRaw) ? pressRaw : [];
+const dossierSections = Array.isArray(dossierRaw.sections) ? dossierRaw.sections : [];
+const dossierVenues = Array.isArray(dossierRaw.venues) ? dossierRaw.venues : [];
+const credentialPages = Array.isArray(credentialsRaw.credentials) ? credentialsRaw.credentials : [];
+const musicItems = Array.isArray(musicRaw.items) ? musicRaw.items : [];
 const castingProfiles = Array.isArray(castingsRaw.profiles) ? castingsRaw.profiles : [];
 const castingShows = Array.isArray(castingsRaw.shows) ? castingsRaw.shows : [];
 const castingCredentials = (castingsRaw.credentials && typeof castingsRaw.credentials === 'object')
@@ -464,6 +502,66 @@ if (press.length !== 5) {
   warnings.push(`press.json has ${press.length} items (expected 5).`);
 }
 
+const dossierSectionKeys = new Set();
+dossierSections.forEach((s, i) => {
+  check(typeof s?.section_key === 'string' && s.section_key.trim() !== '',
+    `dossier.sections[${i}]: missing section_key.`);
+  check(typeof s?.title === 'string' && s.title.trim() !== '',
+    `dossier.sections[${i}]: missing title.`);
+  check(s?.body && typeof s.body === 'object',
+    `dossier.sections[${i}] ("${s?.section_key}"): missing body.`);
+  check(!dossierSectionKeys.has(s?.section_key),
+    `dossier.sections[${i}]: duplicate section_key "${s?.section_key}".`);
+  dossierSectionKeys.add(s?.section_key);
+});
+if (dossierSections.length !== 9) {
+  warnings.push(`dossier.json has ${dossierSections.length} sections (expected 9: 8 dossier sections + audience strip).`);
+}
+
+const dossierVenueNames = new Set();
+dossierVenues.forEach((v, i) => {
+  check(typeof v?.name === 'string' && v.name.trim() !== '',
+    `dossier.venues[${i}]: missing name.`);
+  check(!dossierVenueNames.has(v?.name),
+    `dossier.venues[${i}]: duplicate venue "${v?.name}".`);
+  dossierVenueNames.add(v?.name);
+});
+if (dossierVenues.length !== 18) {
+  warnings.push(`dossier.json has ${dossierVenues.length} venues (expected 18).`);
+}
+
+const credentialPagePersons = new Set();
+credentialPages.forEach((c, i) => {
+  check(typeof c?.person === 'string' && c.person.trim() !== '',
+    `credentials[${i}]: missing person.`);
+  check(typeof c?.name === 'string' && c.name.trim() !== '',
+    `credentials[${i}]: missing name.`);
+  check(c?.details && typeof c.details === 'object',
+    `credentials[${i}] ("${c?.person}"): missing details.`);
+  check(!credentialPagePersons.has(c?.person),
+    `credentials[${i}]: duplicate person "${c?.person}".`);
+  credentialPagePersons.add(c?.person);
+});
+if (credentialPages.length !== 3) {
+  warnings.push(`credentials.json has ${credentialPages.length} pages (expected 3: the-js, jaycie, jacob).`);
+}
+
+const musicKeys = new Set();
+musicItems.forEach((m, i) => {
+  check(typeof m?.kind === 'string' && m.kind.trim() !== '',
+    `music[${i}]: missing kind.`);
+  check(typeof m?.title === 'string' && m.title.trim() !== '',
+    `music[${i}]: missing title.`);
+  check(m?.body && typeof m.body === 'object',
+    `music[${i}] ("${m?.title}"): missing body.`);
+  const key = `${m?.kind ?? ''}|||${m?.title ?? ''}`;
+  check(!musicKeys.has(key), `music[${i}]: duplicate (kind, title) "${m?.kind}" / "${m?.title}".`);
+  musicKeys.add(key);
+});
+if (musicItems.length !== 2) {
+  warnings.push(`music.json has ${musicItems.length} items (expected 2: EP mockup 2 + beat card).`);
+}
+
 warnings.forEach((w) => console.log(`WARNING: ${w}`));
 if (errors.length > 0) {
   console.error('\nValidation failed — nothing was written. Fix these:');
@@ -486,6 +584,10 @@ console.log(`  casting shows: ${castingShows.length}`);
 console.log(`  casting credentials: ${credentialPersons.length}`);
 console.log(`  resources:     ${resources.length}`);
 console.log(`  press:         ${press.length}`);
+console.log(`  dossier sections: ${dossierSections.length}`);
+console.log(`  dossier venues:   ${dossierVenues.length}`);
+console.log(`  credentials:   ${credentialPages.length}`);
+console.log(`  music items:   ${musicItems.length}`);
 
 if (DRY_RUN) {
   console.log('\n--dry-run: counts above are all that was checked. Nothing was written.');
@@ -776,6 +878,57 @@ const pressRows = press.map((p, i) => ({
 summary.press = await upsertBatch('press', pressRows, 'outlet,title,year');
 console.log(`  press upserted: ${summary.press}`);
 
+// 14. Dossier sections (Dossier tab — the sendable dossier, as-is) ---------
+console.log('Loading dossier sections …');
+const dossierSectionRows = dossierSections.map((s, i) => ({
+  section_key: s.section_key,
+  title: s.title,
+  subtitle: s.subtitle ?? null,
+  body: s.body ?? {},
+  sort_order: s.sort_order ?? i,
+}));
+summary.dossier_sections = await upsertBatch('dossier_sections', dossierSectionRows, 'section_key');
+console.log(`  dossier sections upserted: ${summary.dossier_sections}`);
+
+// 15. Dossier venues (Dossier tab — 18 performance venues, photo management)
+console.log('Loading dossier venues …');
+const dossierVenueRows = dossierVenues.map((v, i) => ({
+  name: v.name,
+  city: v.city ?? null,
+  event: v.event ?? null,
+  event_date: v.event_date ?? null,
+  photo_url: v.photo_url ?? null,
+  description: v.description ?? null,
+  sort_order: v.sort_order ?? i,
+}));
+summary.dossier_venues = await upsertBatch('dossier_venues', dossierVenueRows, 'name');
+console.log(`  dossier venues upserted: ${summary.dossier_venues}`);
+
+// 16. Credentials (Credentials tab — the three full credentials pages) ------
+console.log('Loading credentials …');
+const credentialPageRows = credentialPages.map((c, i) => ({
+  person: c.person,
+  name: c.name,
+  title: c.title ?? null,
+  role: c.role ?? null,
+  details: c.details ?? {},
+  sort_order: c.sort_order ?? i,
+}));
+summary.credentials = await upsertBatch('credentials', credentialPageRows, 'person');
+console.log(`  credentials upserted: ${summary.credentials}`);
+
+// 17. Music items (Music tab — EP mockup 2 + beat card) ---------------------
+console.log('Loading music items …');
+const musicRows = musicItems.map((m, i) => ({
+  kind: m.kind,
+  title: m.title,
+  subtitle: m.subtitle ?? null,
+  body: m.body ?? {},
+  sort_order: m.sort_order ?? i,
+}));
+summary.music_items = await upsertBatch('music_items', musicRows, 'kind,title');
+console.log(`  music items upserted: ${summary.music_items}`);
+
 // --- summary ----------------------------------------------------------------
 
 console.log('\nDone. Summary:');
@@ -793,4 +946,8 @@ console.log(`  casting shows: ${summary.castings}`);
 console.log(`  casting credentials: ${summary.casting_credentials}`);
 console.log(`  resources:     ${summary.resources}`);
 console.log(`  press:         ${summary.press}`);
+console.log(`  dossier sections: ${summary.dossier_sections}`);
+console.log(`  dossier venues:   ${summary.dossier_venues}`);
+console.log(`  credentials:   ${summary.credentials}`);
+console.log(`  music items:   ${summary.music_items}`);
 console.log(`  total cards in book (concepts + Headshots looks): ${summary.cards + summary.frames}`);

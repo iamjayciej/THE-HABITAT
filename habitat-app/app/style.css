@@ -352,3 +352,147 @@ body.role-team .admin-only{display:none !important}
 .presscard .cb{display:block;padding:10px 12px 12px}
 .presscard .t{font-size:15px;line-height:1.4;font-weight:600}
 .presscard .lnk{font-size:13.5px;color:var(--accent-text);margin-top:6px}
+
+/* ============ DOSSIER TAB — the sendable dossier's own look ============
+   Light cream #faf6ec, gold #b9974f, Playfair headings, Jost labels.
+   Each section has a cover on top (dark type cover with a gold title,
+   like the dossier's own type covers) and its content below. */
+.dossier-sec{background:#faf6ec;border:1px solid #ddd0b8;border-radius:6px;overflow:hidden;margin-bottom:18px}
+.dossier-cover{background:#14100c;color:#fffaf0;padding:20px 16px 16px;text-align:center}
+.dossier-icon{color:#b9974f;font-size:18px}
+.dossier-cover h3{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:26px;line-height:1.1;margin:6px 0 0;color:#fffaf0}
+.dossier-tag{color:#d4af37;font-size:13px;font-style:italic;margin:6px 0 0}
+.dossier-body{padding:16px;color:#14100c}
+.dossier-body a{color:#8f7134}
+.dossier-facts{font-size:15px;line-height:1.9;margin:0 0 12px}
+.dossier-facts b{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6f6252;margin-right:4px}
+.dossier-p{font-size:15.5px;line-height:1.6;margin:0 0 12px}
+.dossier-quote{margin:16px 0;padding:0 0 0 14px;border-left:3px solid #b9974f;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:19px;line-height:1.4;font-style:italic}
+.dossier-quote cite{display:block;font-family:"Jost",sans-serif;font-size:12px;font-style:normal;letter-spacing:.08em;
+  text-transform:uppercase;color:#6f6252;margin-top:6px}
+.dossier-link{display:block;font-size:15.5px;font-weight:600;padding:12px 0;border-bottom:1px solid #ddd0b8;color:#14100c;text-decoration:none}
+.dossier-link .play{color:#b9974f;margin-right:6px}
+.dossier-links{margin:0 0 12px}
+.dossier-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ddd0b8;font-size:15px}
+.dossier-lab{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6f6252;flex:none}
+.dossier-h4{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6f6252;margin:18px 0 6px}
+.dossier-ul{margin:0 0 12px;padding-left:18px;font-size:15px;line-height:1.7}
+.brandstrip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.blogo{flex:none;height:44px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #ddd0b8;border-radius:6px;padding:6px 10px}
+.blogo img{max-height:32px;max-width:110px;object-fit:contain}
+.blogo-name{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:15px;color:#8f7134}
+.aud-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0 10px}
+.aud-n{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:26px}
+.aud-l{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6f6252;margin-top:2px}
+/* venue cards — the Venue Photos Upload look: expandable card, Playfair
+   name, small-caps area/event, photo + one sentence inside */
+.venue-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.venue-chip{border:1px solid #ddd0b8;background:#fffaf0;color:#14100c;border-radius:999px;padding:6px 12px;
+  font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
+.venue-card{border:1px solid #ddd0b8;border-radius:6px;background:#fffaf0;margin-bottom:8px;overflow:hidden}
+.venue-head{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;background:none;border:none;
+  cursor:pointer;text-align:left;font-family:inherit;color:#14100c}
+.vdot{flex:none;width:10px;height:10px;border-radius:50%;background:#ddd0b8}
+.vdot.on{background:#b9974f}
+.vn{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:17px}
+.va{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6f6252}
+.vs{margin-left:auto;font-size:12px;color:#6f6252;white-space:nowrap}
+.vtg{font-size:18px;color:#8f7134;flex:none}
+.venue-body{padding:0 14px 14px;border-top:1px solid #ddd0b8}
+.venue-photo{margin-top:12px;width:100%;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#efe6d3;
+  display:flex;align-items:center;justify-content:center;border:1px dashed #b9974f;padding:0;cursor:pointer}
+.venue-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.venue-photo.empty span{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6f6252}
+.venue-lab{display:block;font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#6f6252;margin:14px 0 5px}
+.venue-file,.venue-url,.venue-desc{width:100%;border:1px solid #ddd0b8;border-radius:10px;background:#fffaf0;
+  color:#14100c;font-family:inherit;font-size:15px;padding:10px 12px}
+.venue-desc{min-height:72px;resize:vertical}
+
+/* ============ CREDENTIALS TAB — each page's own look ============
+   White paper, black ink, Georgia serif headings, Helvetica body,
+   black rules, small uppercase letter-spaced section labels. */
+.cred-page{background:#fffdf8;color:#14100c;border:1px solid #14100c;border-radius:2px;padding:22px 18px;margin-bottom:22px;
+  font-family:Helvetica,Arial,sans-serif}
+.cred-kicker{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;margin:0 0 6px}
+.cred-h1{font-family:Georgia,serif;font-weight:700;font-size:34px;line-height:1.1;margin:0 0 8px}
+.cred-sub{font-size:14px;color:#555;margin:0 0 14px}
+.cred-h2{font-family:Georgia,serif;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  border-top:1px solid #14100c;padding-top:14px;margin:22px 0 10px}
+.cred-h3{font-family:Georgia,serif;font-size:20px;font-weight:700;margin:6px 0}
+.cred-role{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#555;margin:0}
+.cred-page p{font-size:15px;line-height:1.6;margin:0 0 10px}
+.cred-page a{color:#14100c}
+.cred-facts{margin:0 0 14px;font-size:15px;line-height:1.8}
+.cred-facts dt{display:inline;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555}
+.cred-facts dt::after{content:" — "}
+.cred-facts dd{display:inline;margin:0}
+.cred-facts dd::after{content:"";display:block}
+.cred-links a{margin-right:14px;font-weight:700}
+.cred-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.cred-frame{aspect-ratio:1/1;border:1px solid #14100c;display:flex;align-items:center;justify-content:center;
+  background:#f5f1e8;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;text-align:center;padding:8px}
+.cred-frame.wide{aspect-ratio:16/9;margin-bottom:10px}
+.cred-frame.head{aspect-ratio:4/5;max-width:220px;margin-bottom:10px}
+.cred-half{margin-bottom:16px}
+.cred-half .btn{margin-top:4px}
+
+/* ============ MUSIC TAB — EP mockup keeps its sonic mockup look ============
+   Cormorant Garamond display, the swell, the mirror, the five sketches,
+   the album-only source list. */
+.epmock{background:#faf6ec;color:#14100c;border:1px solid #ddd0b8;border-radius:6px;padding:22px 18px;margin-bottom:22px}
+.ep-kicker{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#8f7134;margin:0 0 6px}
+.ep-h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0 0 6px}
+.ep-tag{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;color:#555;margin:0 0 14px}
+.ep-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ep-stat{border:1px solid #b9974f;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.ep-cover-cap{font-size:12.5px;font-style:italic;color:#6f6252;margin:0 0 6px}
+.ep-h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:24px;margin:24px 0 8px}
+.ep-p{font-size:15.5px;line-height:1.6;margin:0 0 10px}
+.ep-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ep-col-h{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8f7134;margin:0 0 6px}
+.ep-ul,.ep-ol{margin:0 0 10px;padding-left:20px;font-size:15px;line-height:1.65}
+.ep-mirror{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid #ddd0b8;font-size:15px}
+.ep-mirror em{color:#6f6252;font-size:13.5px}
+.ep-arrow{color:#b9974f;font-weight:700}
+.ep-track{border:1px solid #ddd0b8;border-radius:6px;background:#fffaf0;padding:14px}
+.ep-tnum{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;color:#8f7134}
+.ep-tname{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;margin:4px 0}
+.ep-ttag{font-size:14px;color:#555;margin:0 0 8px}
+.ep-pressure{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  background:#efe6d3;color:#7a5c14;border-radius:999px;padding:3px 10px}
+.ep-beats{display:flex;flex-wrap:wrap;gap:6px}
+.ep-beat{border:1px solid #ddd0b8;background:#fffaf0;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.ep-close{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19px;margin:20px 0 4px}
+.ep-foot{font-size:12.5px;color:#6f6252;line-height:1.6}
+
+/* ============ MUSIC TAB — the beat card keeps its journal look ============
+   Cream paper, dot grid, mono filing labels, red handwriting accents. */
+.beatcard{background:#f7f0dd;color:#14100c;border:1px solid #ddd0b8;border-radius:4px;padding:22px 18px;margin-bottom:22px;
+  background-image:radial-gradient(#d8cbb0 1px,transparent 1px);background-size:18px 18px}
+.beat-polaroid{background:#fffdf8;border:1px solid #ddd0b8;padding:14px 14px 8px;transform:rotate(-.6deg);margin-bottom:16px;
+  box-shadow:0 3px 10px rgba(20,16,12,.14)}
+.beat-stamp{display:inline-block;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;font-weight:700;
+  letter-spacing:.14em;border:2px solid #a33327;color:#a33327;border-radius:4px;padding:3px 8px;transform:rotate(-2deg)}
+.beat-cap{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;color:#555;margin:10px 0 4px}
+.beat-byline{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f6252;margin:0 0 6px}
+.beat-sub{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.06em;color:#6f6252;margin:0 0 10px}
+.beat-h1{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:32px;line-height:1.1;margin:0 0 8px}
+.beat-intro{font-size:15.5px;line-height:1.6;margin:0 0 8px}
+.beat-meta{font-size:14px;font-style:italic;color:#555;margin:0 0 12px}
+.beat-links a{display:block;font-size:14.5px;font-weight:600;color:#7a5c14;padding:6px 0}
+.beat-h2{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:22px;margin:24px 0 10px}
+.beat-kicker{display:block;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;font-weight:400;
+  letter-spacing:.14em;text-transform:uppercase;color:#a33327;margin-bottom:4px}
+.beat-row{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #ddd0b8;font-size:15px}
+.beat-lab{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:#6f6252;flex:none;width:64px}
+.beat-p{font-size:15.5px;line-height:1.6;margin:0 0 10px}
+.beat-timeline{margin:4px 0 10px}
+.beat-step{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #ddd0b8;font-size:15px}
+.beat-time{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;font-weight:700;flex:none;width:44px}
+.beat-step.hit{color:#a33327;font-weight:700}
+.beat-step.hit .beat-time{border:2px solid #a33327;border-radius:50%;width:44px;height:24px;display:inline-flex;
+  align-items:center;justify-content:center}
+.beat-note{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;color:#a33327;margin:10px 0}
+.beat-foot{font-size:12.5px;color:#6f6252;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 0}

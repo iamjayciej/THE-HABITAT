@@ -62,6 +62,9 @@
     <button class="tab" role="tab" id="tabbtn-casting" aria-selected="false" data-tab="casting">Casting Room</button>
     <button class="tab" role="tab" id="tabbtn-resources" aria-selected="false" data-tab="resources">Resource Directory</button>
     <button class="tab" role="tab" id="tabbtn-press" aria-selected="false" data-tab="press">Press</button>
+    <button class="tab" role="tab" id="tabbtn-dossier" aria-selected="false" data-tab="dossier">Dossier</button>
+    <button class="tab" role="tab" id="tabbtn-credentials" aria-selected="false" data-tab="credentials">Credentials</button>
+    <button class="tab" role="tab" id="tabbtn-music" aria-selected="false" data-tab="music">Music</button>
   </nav>
 
   <!-- STORYBOARD TAB -->
@@ -197,6 +200,36 @@
       <button type="button" class="btn small admin-only" id="addPressBtn">+ Add press</button>
     </div>
     <div id="pressGroups"></div>
+  </section>
+
+  <!-- DOSSIER TAB -->
+  <section id="tab-dossier" role="tabpanel" aria-labelledby="tabbtn-dossier" hidden>
+    <h2 class="secttl font-display">Dossier</h2>
+    <p class="secsub">The sendable Representation Dossier, as it stands. The master dossier stays Jaycie-only and is not in the hub.</p>
+    <div class="toolbar">
+      <span class="muted" id="dossierCounts"></span>
+    </div>
+    <div id="dossierSections"></div>
+  </section>
+
+  <!-- CREDENTIALS TAB -->
+  <section id="tab-credentials" role="tabpanel" aria-labelledby="tabbtn-credentials" hidden>
+    <h2 class="secttl font-display">Credentials</h2>
+    <p class="secsub">The three credentials pages, each in its own look. The J&rsquo;s first, then Jaycie J, then Jacob.</p>
+    <div class="toolbar">
+      <span class="muted" id="credCounts"></span>
+    </div>
+    <div id="credPages"></div>
+  </section>
+
+  <!-- MUSIC TAB -->
+  <section id="tab-music" role="tabpanel" aria-labelledby="tabbtn-music" hidden>
+    <h2 class="secttl font-display">Music</h2>
+    <p class="secsub">Before The Flood, the EP sonic mockup, and the Below Sea Level beat card. Each keeps its own look.</p>
+    <div class="toolbar">
+      <span class="muted" id="musicCounts"></span>
+    </div>
+    <div id="musicItems"></div>
   </section>
 </main>
 
