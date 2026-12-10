@@ -119,7 +119,7 @@ el("signOutBtn").addEventListener("click", async function () { await db.auth.sig
 /* ---------- data ---------- */
 async function loadAll() {
   showError("");
-  var q = await Promise.all([
+  var requests = [
     db.from("sections").select("*").order("sort_order", { ascending: true }),
     (async function () {
       var all = [], offset = 0, size = 500;
@@ -147,7 +147,8 @@ async function loadAll() {
     db.from("dossier_venues").select("*").order("sort_order", { ascending: true }),
     db.from("credentials").select("*").order("sort_order", { ascending: true }),
     db.from("music_items").select("*").order("sort_order", { ascending: true })
-  ]);
+  ];
+  var q = await Promise.all(requests.map(function(request, i) { return Promise.resolve(request).then(function(result) { if (!result.error && result.data) { switch(i) { case 12: resources=result.data; renderResources(); break; case 13: pressItems=result.data; renderPress(); break; case 16: credentialPages=result.data; renderCredentials(); break; case 8: brands=result.data; renderBrandBoard(); break; case 4: equipment=result.data; break; } } return result; }); }));
   var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"];
   q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
   sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
