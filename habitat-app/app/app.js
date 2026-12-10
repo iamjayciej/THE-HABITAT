@@ -76,6 +76,11 @@ el("viewer").addEventListener("click", function (e) { if (e.target === el("viewe
 
 function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
+function rememberPage(){if(!user)return;try{var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});sessionStorage.setItem("habitat-page:"+user.id,JSON.stringify({tab:activeTab(),stack:stack,scroll:window.scrollY}));}catch(_){}}
+function restorePage(saved){if(!saved||saved.tab!==activeTab())return;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);}catch(_){}}
+window.addEventListener("pagehide",rememberPage);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")rememberPage();});
+
 /* ---------- auth ---------- */
 function applyRole() {
   isAdmin = profile && profile.role === "admin";
@@ -103,7 +108,9 @@ async function setSession(session) {
   applyRole();
   try { var saved = location.hash.slice(1) || localStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
   el("appView").hidden = false;
+  var savedPage=null;try{savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
   await loadAll();
+  restorePage(savedPage);
   subscribeRealtime();
 }
 el("loginForm").addEventListener("submit", async function (e) {
