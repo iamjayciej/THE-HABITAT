@@ -1962,26 +1962,30 @@ function credPageBlock(page) {
   div.className = "cred-page";
   div.id = "cred-" + page.person;
   var html = "";
+  function original(i, style) {
+    var a = (d.original_images || {})[i];
+    return a && /^data:image\/(jpeg|png|webp);base64,/.test(a.src) ? '<img loading="lazy" style="' + (style || 'width:100%;height:auto;display:block') + '" src="' + esc(a.src) + '" alt="' + esc(a.alt || '') + '">' : '';
+  }
   if (page.person === "the-js") {
     html += '<p class="cred-kicker">Call Us The J&rsquo;s</p>' +
       '<h3 class="cred-h1">' + esc(page.name) + '</h3>' +
       '<p class="cred-sub">' + esc(page.title || "") + "</p>" +
       '<h4 class="cred-h2">Meet The J&rsquo;s</h4>' +
       '<div class="cred-trio">' +
-      '<div class="cred-frame"><span>No photo yet</span></div>' +
-      '<div class="cred-frame"><span>No photo yet</span></div>' +
-      '<div class="cred-frame"><span>No photo yet</span></div></div>' +
+      '<div class="cred-frame">' + (original(0) || '<span>No photo yet</span>') + '</div>' +
+      '<div class="cred-frame">' + (original(1) || '<span>No photo yet</span>') + '</div>' +
+      '<div class="cred-frame">' + (original(2) || '<span>No photo yet</span>') + '</div></div>' +
       '<h4 class="cred-h2">The Two Halves</h4>' +
-      '<div class="cred-half"><p class="cred-role">' + esc((d.jaycie || {}).role || "The Performer") + '</p><h5 class="cred-h3">Jaycie J</h5><p>' + esc((d.jaycie || {}).para || "") + '</p>' +
+      '<div class="cred-half">' + original(3) + '<p class="cred-role">' + esc((d.jaycie || {}).role || "The Performer") + '</p><h5 class="cred-h3">Jaycie J</h5><p>' + esc((d.jaycie || {}).para || "") + '</p>' +
       '<button type="button" class="btn small ghost" data-goto-cred="jaycie">Jaycie J Credentials</button></div>' +
-      '<div class="cred-half"><p class="cred-role">' + esc((d.jacob || {}).role || "The Social Strategist") + '</p><h5 class="cred-h3">Jacob Martinolich</h5><p>' + esc((d.jacob || {}).para || "") + '</p>' +
+      '<div class="cred-half">' + original(4) + '<p class="cred-role">' + esc((d.jacob || {}).role || "The Social Strategist") + '</p><h5 class="cred-h3">Jacob Martinolich</h5><p>' + esc((d.jacob || {}).para || "") + '</p>' +
       '<button type="button" class="btn small ghost" data-goto-cred="jacob">Jacob Martinolich Credentials</button></div>' +
       '<h4 class="cred-h2">Together</h4>' +
-      '<div class="cred-frame wide"><span>No photo yet</span></div>' +
+      '<div class="cred-frame wide">' + (original(5) || '<span>No photo yet</span>') + '</div>' +
       "<p>" + esc(d.together_para || "") + "</p>";
   } else if (page.person === "jaycie") {
     var f = d.facts || {};
-    html += '<div class="cred-frame head"><span>No photo yet</span></div>' +
+    html += '<div class="cred-frame head">' + (original(0) || '<span>No photo yet</span>') + '</div>' +
       '<h3 class="cred-h1">' + esc(page.name) + "</h3>" +
       '<dl class="cred-facts">' +
       (f.name ? "<dt>Name</dt><dd>" + esc(f.name) + "</dd>" : "") +
@@ -1991,19 +1995,19 @@ function credPageBlock(page) {
       (f.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(f.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(f.instagram) + "</a></dd>" : "") + "</dl>" +
       '<h4 class="cred-h2">Music</h4>' +
       '<p class="cred-links">' +
-      ((d.music || {}).spotify ? '<a href="' + esc(d.music.spotify) + '" target="_blank" rel="noopener">Spotify ↗</a> ' : "") +
-      ((d.music || {}).apple ? '<a href="' + esc(d.music.apple) + '" target="_blank" rel="noopener">Apple Music ↗</a> ' : "") +
-      ((d.music || {}).youtube ? '<a href="' + esc(d.music.youtube) + '" target="_blank" rel="noopener">YouTube ↗</a>' : "") + "</p>" +
+      ((d.music || {}).spotify ? '<a href="' + esc(d.music.spotify) + '" target="_blank" rel="noopener">' + (original(1,'height:28px;width:auto;max-width:100%') || 'Spotify ↗') + '</a> ' : "") +
+      ((d.music || {}).apple ? '<a href="' + esc(d.music.apple) + '" target="_blank" rel="noopener">' + (original(2,'height:28px;width:auto;max-width:100%') || 'Apple Music ↗') + '</a> ' : "") +
+      ((d.music || {}).youtube ? '<a href="' + esc(d.music.youtube) + '" target="_blank" rel="noopener">' + (original(3,'height:28px;width:auto;max-width:100%') || 'YouTube ↗') + '</a>' : "") + "</p>" +
       "<p>" + esc((d.music || {}).tidbit || "") + "</p>" +
       ((d.music || {}).featured_video ? '<p><b>' + esc(d.music.featured_video.title) + "</b> — " + esc(d.music.featured_video.label || "") +
         ' <a href="' + esc(d.music.featured_video.url) + '" target="_blank" rel="noopener">Watch ↗</a></p>' : "") +
-      '<h4 class="cred-h2">Press</h4>' +
+      original(4) + '<h4 class="cred-h2">Press</h4>' + original(5) +
       ((d.press || []).map(function (p) {
         return '<p><b>' + esc(p.year ? String(p.year) : "") + "</b> — " + esc(p.outlet) + " — " + esc(p.title) +
           (p.note ? " — " + esc(p.note) : "") +
           (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
       }).join("")) +
-      '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' +
+      '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">' + [6,7,8,9].map(function(i){return original(i,'height:36px;width:auto;max-width:100%');}).join('') + '</div>' +
       ((d.tv_film || []).map(function (t) {
         return "<p><b>" + esc(t.title) + "</b> — " + esc(t.network) + (t.year ? " · " + esc(t.year) : "") +
           (t.detail ? " — " + esc(t.detail) : "") +
