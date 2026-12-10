@@ -1622,11 +1622,11 @@ function renderResources() {
     g.className = "grid2";
     catList.forEach(function (r) {
       var card = document.createElement("div");
-      card.className = "vcard";
-      var thumb = r.photo_url
-        ? '<img src="' + esc(r.photo_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=&quot;nophoto&quot;>No photo</span>\'">'
-        : '<span class="nophoto">No photo</span>';
-      card.innerHTML = '<span class="ph">' + thumb + "</span>" +
+      card.className = "vcard resource-entry";
+      var initials = (r.name || "?").replace(/^@/, "").split(/[\s._-]+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("") || "?";
+      var thumb = '<span class="resource-avatar">' + esc(initials) + '</span>';
+      if (r.photo_url) thumb += '<img loading="lazy" decoding="async" src="' + esc(r.photo_url) + '" alt="" onerror="this.remove()">';
+      card.innerHTML = '<span class="ph resource-portrait">' + thumb + "</span>" +
         '<span class="cb"><h4>' + esc(r.name) + "</h4>" +
         '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></span>";
       card.addEventListener("click", function () { openResourceDetail(r.id); });
