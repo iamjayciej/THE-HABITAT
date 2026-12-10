@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=shoot-spacing-18" />
+<link rel="stylesheet" href="style.css?v=menu-23" />
 </head>
 <body>
 
@@ -36,7 +36,7 @@
 <main class="wrap" id="appView" hidden>
   <div class="toprow">
     <h1 class="headline" style="margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05">THE HABITAT</h1>
-
+    <button type="button" id="departmentToggle" aria-label="Open departments" aria-expanded="false" aria-controls="departmentMenu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
   </div>
 
   
@@ -44,7 +44,7 @@
   <div class="err" id="appError" hidden></div>
   <div class="empty" id="emptyState" hidden><b>Nothing here yet.</b> Run the migration to load the book.</div>
 
-  <nav class="tabs" role="tablist" aria-label="Habitat departments">
+  <nav class="tabs" id="departmentMenu" role="tablist" aria-label="Habitat departments" hidden>
     <button class="tab" role="tab" id="tabbtn-storyboard" aria-selected="true" data-tab="storyboard">Storyboard</button>
     <button class="tab" role="tab" id="tabbtn-callsheets" aria-selected="false" data-tab="callsheets">Call Sheets</button>
     <button class="tab" role="tab" id="tabbtn-equipment" aria-selected="false" data-tab="equipment">Equipment</button>
@@ -400,6 +400,6 @@ const SUPABASE_URL = "https://eeliekmwsktfoesuquwv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlbGlla213c2t0Zm9lc3VxdXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTY4NTEsImV4cCI6MjExMjM5Mjg1MX0.R06WEoHEIGAqRg8JdWOiP4iOndLp5ULA47J0-g9OWOc";
 /* ========================================================================== */
 </script>
-<script src="app.js?v=remove-home-21"></script>
+<script src="app.js?v=menu-23"></script>
 </body>
 </html>
