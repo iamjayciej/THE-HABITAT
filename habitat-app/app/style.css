@@ -496,3 +496,19 @@ body.role-team .admin-only{display:none !important}
   align-items:center;justify-content:center}
 .beat-note{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;color:#a33327;margin:10px 0}
 .beat-foot{font-size:12.5px;color:#6f6252;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 0}
+
+/* Responsive Habitat navigation and credential layout */
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tab{min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.2;min-height:44px;padding:8px 5px}
+.cred-page{min-width:0;overflow-wrap:anywhere}
+.cred-trio{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.cred-frame{min-width:0;overflow:hidden}
+.cred-frame img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:600px){
+.tabs{position:static;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tab{font-size:12px}
+.cred-page{padding:16px 12px}
+.cred-h1{font-size:clamp(24px,7vw,34px)}
+.cred-half{min-width:0}
+.cred-links{display:flex;flex-wrap:wrap;gap:8px}
+}
