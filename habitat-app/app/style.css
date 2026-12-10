@@ -553,3 +553,11 @@ body.role-team .admin-only{display:none !important}
 .cardtile .vidbadge{color:var(--accent-text)}
 .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:760px){.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Give pills breathing room on every side, including wrapped rows. */
+.pills,.venue-chips,.ep-stats,.ep-beats,.whochip,.idearow .mini,.typecard .mini{gap:10px;row-gap:10px;column-gap:10px}
+.pills,.ep-stats,.ep-beats{margin-block:12px}
+.pill,.rolepill,.winepill,.statuspill,.duebadge,.castbadge,.venue-chip,.ep-stat,.ep-beat,.ep-pressure,.ideastat,.markbtn{margin:4px 3px;vertical-align:middle}
+.typecard .castbadge{margin:12px 3px 6px}
+.countpill,.vidbadge{margin-top:8px;margin-bottom:3px}
+.toprow,.itemcard,.venue-head,.typecard .row,.idearow .row{gap:12px}
