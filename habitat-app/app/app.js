@@ -100,6 +100,7 @@ async function setSession(session) {
   if (!user) { profile = null; return; }
   await loadProfile();
   applyRole();
+  try { var saved = sessionStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
   await loadAll();
   subscribeRealtime();
 }
@@ -183,12 +184,17 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard(); renderCastingRoom(); renderResources(); renderPress(); renderDossier(); renderCredentials(); renderMusic();
+  var jobs = {storyboard:renderSections,callsheets:function(){renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderCastingRoom,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic};
+  var active = document.querySelector(".tab[aria-selected=true]");
+  var key = active ? active.getAttribute("data-tab") : "storyboard";
+  if (jobs[key]) jobs[key]();
+  Object.keys(jobs).filter(function(k){return k!==key;}).forEach(function(k){setTimeout(function(){jobs[k]();},0);});
 }
 document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    try { if (user) sessionStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } catch (_) {}
     window.scrollTo(0, 0);
   });
 });
