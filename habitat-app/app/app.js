@@ -96,11 +96,12 @@ async function loadProfile() {
 async function setSession(session) {
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
-  el("appView").hidden = !user;
+  el("appView").hidden = true;
   if (!user) { profile = null; return; }
   await loadProfile();
   applyRole();
   try { var saved = location.hash.slice(1) || localStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
+  el("appView").hidden = false;
   await loadAll();
   subscribeRealtime();
 }
