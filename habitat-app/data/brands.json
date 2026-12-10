@@ -267,7 +267,7 @@
   },
   {
     "name": "XTRA",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 39
