@@ -119,7 +119,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,8],ideabank:[7],brands:[8],casting:[9,10,11],resources:[12],press:[13],dossier:[14,15],credentials:[16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[14,15],credentials:[16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0;
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
@@ -1207,6 +1207,7 @@ function renderBrandBoard() {
           (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
         card.addEventListener("click", function () { openBrandDetail(b.id); });
         grid.appendChild(card);
+        if (isAdmin) { var edit = document.createElement("button"); edit.type="button"; edit.className="btn small ghost"; edit.textContent="Edit "+b.name; edit.addEventListener("click",function(){openBrandForm(b);}); var wrap=document.createElement("div"); card.replaceWith(wrap); wrap.append(card,edit); }
       });
       div.appendChild(grid);
     }
@@ -1265,7 +1266,7 @@ function brandFormHtml(b) {
   return "" +
     '<label>Name</label><input name="name" value="' + esc(b ? b.name : "") + '" required />' +
     '<label>Lane</label><select name="lane">' + laneOpts + "</select>" +
-    '<label>Logo upload</label><input type="file" name="logo" accept="image/*" /><p class="hint">Optional. Saved with the brand. Leave blank to keep the current logo.</p>' +
+    '<label>Logo image URL (optional)</label><input name="logo_url" type="url" placeholder="https://…" /><label>Logo upload</label><input type="file" name="logo" accept="image/*" /><p class="hint">Optional. Saved with the brand. Leave blank to keep the current logo.</p>' +
     (b && b.logo_data_uri ? '<p class="hint">A logo is already saved on this brand.</p>' : "") +
     '<label>Notes</label><textarea name="notes">' + esc(b ? b.notes : "") + "</textarea>" +
     '<div class="btnrow"><button class="btn" type="submit">Save brand</button>' +
@@ -1283,6 +1284,7 @@ function openBrandForm(b) {
         notes: formVal(form, "notes") || null
       };
       if (logoDataUri) payload.logo_data_uri = logoDataUri;
+      else if (/^https:\/\//i.test(formVal(form,"logo_url"))) payload.logo_data_uri = formVal(form,"logo_url");
       var req = b
         ? db.from("brands").update(payload).eq("id", b.id)
         : db.from("brands").insert(Object.assign(payload, { sort_order: brands.length + 1 }));
