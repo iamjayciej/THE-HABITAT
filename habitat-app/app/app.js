@@ -296,7 +296,7 @@ function openCollection(s) {
       var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
       b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
-      b.onclick=function(){openCollection(s,entry[0]);};g.appendChild(b);
+      b.onclick=function(e){if(cover.c.image_url&&e.target.closest(".ph")){viewPhoto(cover.c.image_url);return;}openCollection(s,entry[0]);};b.querySelector(".ph").setAttribute("title","View cover full screen");g.appendChild(b);
     });
   }else{
     if(selected){el("colTitle").textContent=selected;el("colSub").textContent=s.label+" · "+buckets.get(selected).length+" cards";}
