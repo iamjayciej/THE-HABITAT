@@ -94,7 +94,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session) {
-  loadedTabs = {}; loadGeneration++;
+  loadedTabs = {}; shootProductCatalog=[]; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -120,7 +120,7 @@ el("signOutBtn").addEventListener("click", async function () { await db.auth.sig
 
 /* ---------- data ---------- */
 var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[14,15],credentials:[16],music:[17]};
-var loadedTabs = {}, loadGeneration = 0;
+var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
   if (!user) return;
@@ -154,6 +154,7 @@ function(){return db.from("dossier_venues").select("*").order("sort_order", { as
 function(){return db.from("credentials").select("*").order("sort_order", { ascending: true });},
 function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });}];
   var ids=Array.from(new Set((tabDatasets[key]||[]).concat([3])));
+  if(key==="storyboard"&&isAdmin){var catalog=await db.from("products").select("id,name,shop,product_url").order("name");if(!catalog.error&&generation===loadGeneration&&user&&user.id===uid) shootProductCatalog=catalog.data||[];}
   var results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));
   if(!user||user.id!==uid||generation!==loadGeneration)return;
   var failed=false;
@@ -288,6 +289,8 @@ function openDetail(i) {
   html += fieldRow("Set / atmosphere", parsed.extras.set);
   html += fieldRow("Notes", parsed.notes);
   html += fieldRow("Pin", c.pin_url, true);
+  var linked = isAdmin && shootProductCatalog.find(function(p){return p.id===c.product_id;});
+  if(linked){html+=fieldRow("Linked product",linked.name);if(/^https?:\/\//i.test(linked.product_url||""))html+=fieldRow("Shop product",linked.product_url,true);}
   el("detailFields").innerHTML = html;
   openOv("detailOverlay");
 }
@@ -337,6 +340,7 @@ function cardFormHtml(c) {
     '<label>Nails</label><input name="nails" value="' + esc(p.extras.nails || "") + '" />' +
     '<label>Set / atmosphere</label><input name="set" value="' + esc(p.extras.set || "") + '" />' +
     '<label>Notes</label><textarea name="notes">' + esc(p.notes) + "</textarea>" +
+    '<label>Linked product</label><select name="product_id"><option value="">No linked product</option>' + shootProductCatalog.map(function(x){return '<option value="'+esc(x.id)+'"'+(c&&c.product_id===x.id?' selected':'')+'>'+esc(x.name)+' · '+esc(x.shop||'')+'</option>';}).join('') + (c&&c.product_id&&!shootProductCatalog.some(function(x){return x.id===c.product_id;})?'<option selected value="'+esc(c.product_id)+'">Existing linked product</option>':'') + '</select>' +
     '<label>Pin URL</label><input name="pin_url" value="' + esc(c ? c.pin_url : "") + '" placeholder="https://…" />' +
     '<div class="btnrow"><button class="btn" type="submit">Save card</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
@@ -358,6 +362,7 @@ async function saveCard(form, existing) {
     status: formVal(form, "status") || "idea",
     priority: formVal(form, "priority") || null,
     vibe: formVal(form, "vibe") || null,
+    product_id: formVal(form,"product_id") || null,
     pin_url: formVal(form, "pin_url") || null,
     notes: packExtras(formVal(form, "notes"), {
       outfit: formVal(form, "outfit"), hair: formVal(form, "hair"), face: formVal(form, "face"),
@@ -948,6 +953,7 @@ function openProductDetail(id) {
   bindPills(el("prodStatus"));
   var html = fieldRow("Post by", p.post_by ? "Post by " + p.post_by : "");
   html += fieldRow("Shop", p.shop);
+  if(/^https?:\/\//i.test(p.product_url||"")) html+=fieldRow("Product link",p.product_url,true);
   html += fieldRow("Price", p.price);
   html += fieldRow("Notes", p.notes);
   el("prodFields").innerHTML = html;
@@ -1056,6 +1062,7 @@ function productFormHtml(p) {
   return "" +
     '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
     '<label>Shop</label><input name="shop" value="' + esc(p ? p.shop : "") + '" required />' +
+    '<label>Product / shop link</label><input type="url" name="product_url" value="' + esc(p ? p.product_url : '') + '" placeholder="https://…" />' +
     '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
     '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
     '<label>Photo URL</label><input name="image_data_uri" value="' + esc(imgField) + '" placeholder="https://…" />' +
@@ -1073,6 +1080,7 @@ function openProductForm(p) {
       var payload = {
         name: formVal(form, "name"),
         shop: formVal(form, "shop"),
+        product_url: /^https?:\/\//i.test(formVal(form,"product_url")) ? formVal(form,"product_url") : null,
         price: formVal(form, "price") || null,
         post_by: formVal(form, "post_by") || null,
         notes: formVal(form, "notes") || null
