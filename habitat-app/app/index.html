@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>The Shoot Book — THE HABITAT</title>
+<title>THE HABITAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
 <!-- ============ LOGIN VIEW ============ -->
 <main class="wrap login" id="loginView">
   <div class="card">
-    <div class="bookname">The Shoot Book</div>
+    <div class="bookname">THE HABITAT</div>
     <h1>THE HABITAT</h1>
     <p>Sign in with your Habitat account to open the book.</p>
     <form class="form" id="loginForm">
@@ -35,7 +35,7 @@
 <!-- ============ APP VIEW ============ -->
 <main class="wrap" id="appView" hidden>
   <div class="toprow">
-    <span class="bookname">The Shoot Book</span>
+    <span class="bookname">THE HABITAT</span>
     <span class="whochip">
       <span id="whoLabel"></span>
       <span class="rolepill" id="rolePill"></span>
@@ -43,17 +43,14 @@
     </span>
   </div>
 
-  <h1 class="headline">Stop scrolling.<br />Start <em>shooting.</em></h1>
-  <div class="stats" aria-label="Shoot progress">
-    <div class="stat"><div class="n" id="statReady">–</div><div class="l">Looks Ready To Shoot</div></div>
-    <div class="stat"><div class="n" id="statShot">–</div><div class="l">Looks Shot</div></div>
-    <div class="stat"><div class="n" id="statPosted">–</div><div class="l">Posted</div></div>
-  </div>
+  <h1 class="headline">THE HABITAT</h1>
+
   <div class="err" id="appError" hidden></div>
   <div class="empty" id="emptyState" hidden><b>Nothing here yet.</b> Run the migration to load the book.</div>
 
-  <nav class="tabs" role="tablist" aria-label="Shoot Book sections">
-    <button class="tab" role="tab" id="tabbtn-storyboard" aria-selected="true" data-tab="storyboard">Storyboard</button>
+  <nav class="tabs" role="tablist" aria-label="Habitat departments">
+    <button class="tab" role="tab" id="tabbtn-home" aria-selected="true" data-tab="home">Home</button>
+    <button class="tab" role="tab" id="tabbtn-storyboard" aria-selected="false" data-tab="storyboard">Storyboard</button>
     <button class="tab" role="tab" id="tabbtn-callsheets" aria-selected="false" data-tab="callsheets">Call Sheets</button>
     <button class="tab" role="tab" id="tabbtn-equipment" aria-selected="false" data-tab="equipment">Equipment</button>
     <button class="tab" role="tab" id="tabbtn-partnerships" aria-selected="false" data-tab="partnerships">Partnerships</button>
@@ -67,8 +64,10 @@
     <button class="tab" role="tab" id="tabbtn-music" aria-selected="false" data-tab="music">Music</button>
   </nav>
 
+  <section id="tab-home" role="tabpanel" aria-labelledby="tabbtn-home"><h2 class="secttl">The creative headquarters</h2><p class="secsub">Your shared workspace for creative development and production.</p><div class="grid2" id="homeDepartments"></div></section>
   <!-- STORYBOARD TAB -->
-  <section id="tab-storyboard" role="tabpanel" aria-labelledby="tabbtn-storyboard">
+  <section id="tab-storyboard" role="tabpanel" aria-labelledby="tabbtn-storyboard" hidden>
+    <h2 class="secttl">The Shoot Book</h2><p class="secsub">Stop scrolling. Start shooting.</p>
     <div class="toolbar">
       <h2 class="secttl font-display" style="margin:0">Concept cards</h2>
       <button type="button" class="btn small admin-only" id="addCardBtn">+ Add a card</button>
@@ -82,6 +81,11 @@
       <h2 class="secttl font-display" style="margin:0">Call sheets</h2>
       <button type="button" class="btn small admin-only" id="addShootBtn">+ New shoot</button>
     </div>
+      <div class="stats" aria-label="Shoot progress">
+    <div class="stat"><div class="n" id="statReady">–</div><div class="l">Looks Ready To Shoot</div></div>
+    <div class="stat"><div class="n" id="statShot">–</div><div class="l">Looks Shot</div></div>
+    <div class="stat"><div class="n" id="statPosted">–</div><div class="l">Posted</div></div>
+  </div>
     <p class="secsub" id="calSub">Shoots sit on the calendar once they have a date. Anything still waiting for one lives in the tray underneath.</p>
     <div class="cal" aria-label="Shoot calendar">
       <div class="calhead">
@@ -396,6 +400,6 @@ const SUPABASE_URL = "https://eeliekmwsktfoesuquwv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlbGlla213c2t0Zm9lc3VxdXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTY4NTEsImV4cCI6MjExMjM5Mjg1MX0.R06WEoHEIGAqRg8JdWOiP4iOndLp5ULA47J0-g9OWOc";
 /* ========================================================================== */
 </script>
-<script src="app.js?v=shoot-spacing-18"></script>
+<script src="app.js?v=habitat-home-19"></script>
 </body>
 </html>
