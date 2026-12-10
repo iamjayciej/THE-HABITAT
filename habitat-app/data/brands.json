@@ -1,7 +1,7 @@
 [
   {
     "name": "Albatross Health",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 1
@@ -15,14 +15,14 @@
   },
   {
     "name": "Beauty Queen Hair",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 3
   },
   {
     "name": "Bellanomi",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 4
@@ -36,21 +36,21 @@
   },
   {
     "name": "EBIN NEW YORK",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 6
   },
   {
     "name": "Ebonylne",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 7
   },
   {
     "name": "FUFU&GAGA",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 8
@@ -71,35 +71,35 @@
   },
   {
     "name": "Hibbent",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 11
   },
   {
     "name": "ISTON",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 12
   },
   {
     "name": "JYBeauty Shop",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 13
   },
   {
     "name": "K&F CONCEPT",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 14
   },
   {
     "name": "LISEN-US",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 15
@@ -113,7 +113,7 @@
   },
   {
     "name": "Lumelle2026",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 17
@@ -127,7 +127,7 @@
   },
   {
     "name": "MAANGE Beauty Tool",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 19
@@ -141,28 +141,28 @@
   },
   {
     "name": "MilyBest Beauty",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 21
   },
   {
     "name": "NEEWER",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 22
   },
   {
     "name": "Naturium",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 23
   },
   {
     "name": "New England Stories",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 24
@@ -183,14 +183,14 @@
   },
   {
     "name": "OudLash",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 27
   },
   {
     "name": "Point of View Beauty",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 28
@@ -204,14 +204,14 @@
   },
   {
     "name": "Prequel",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 30
   },
   {
     "name": "RAUBAY",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 31
@@ -225,21 +225,21 @@
   },
   {
     "name": "SHAPSHE",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 33
   },
   {
     "name": "SKIN1004 US",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 34
   },
   {
     "name": "SUNNYLIFE US",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 35
@@ -274,14 +274,14 @@
   },
   {
     "name": "YIDUO Lash shop",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 40
   },
   {
     "name": "iHerb",
-    "lane": "sent",
+    "lane": "purchased",
     "logo_data_uri": null,
     "notes": null,
     "sort_order": 41

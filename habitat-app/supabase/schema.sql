@@ -233,6 +233,7 @@ create unique index if not exists ideas_product_title_unique
 -- lane: sent (sent her a product — seeded from the distinct shops in
 -- products.json), partnered (done a deal or a post with), dream (dream
 -- brands — seeded from her brand board), worked (worked with before),
+-- purchased (she bought it herself — set from her Purchased ticks),
 -- magazine (magazines from her board, kept by Instagram handle).
 -- One row per brand name; a brand sits in its primary lane for now.
 -- logo_data_uri holds a logo image as a data URI when one is uploaded
@@ -243,7 +244,7 @@ create table if not exists public.brands (
   name text not null,
   logo_data_uri text,
   lane text not null default 'dream'
-    check (lane in ('sent', 'partnered', 'dream', 'worked', 'magazine')),
+    check (lane in ('sent', 'partnered', 'dream', 'worked', 'purchased', 'magazine')),
   notes text,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),

@@ -369,7 +369,7 @@ ideas.forEach((d, i) => {
   }
 });
 
-const BRAND_LANES = ['sent', 'partnered', 'dream', 'worked', 'magazine'];
+const BRAND_LANES = ['sent', 'partnered', 'dream', 'worked', 'purchased', 'magazine'];
 const brandNames = new Set();
 brands.forEach((b, i) => {
   check(typeof b?.name === 'string' && b.name.trim() !== '',
