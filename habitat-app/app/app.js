@@ -78,7 +78,7 @@ function viewPhoto(src) { el("viewerImg").src = src; el("viewer").hidden = false
 el("viewerClose").addEventListener("click", function () { el("viewer").hidden = true; el("viewerImg").src = ""; });
 el("viewer").addEventListener("click", function (e) { if (e.target === el("viewer")) { el("viewer").hidden = true; el("viewerImg").src = ""; } });
 
-function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
+function showError(msg) { var f=el("formBody"); if(f&&!el("formOverlay").hidden){var e=f.querySelector("[data-save-error]");if(!e){e=document.createElement("p");e.dataset.saveError="1";e.setAttribute("role","alert");e.style.cssText="color:#9b2828;background:#fff3ed;padding:12px;border:1px solid #9b2828";var btn=f.querySelector("[type=submit]");if(btn&&btn.parentNode)btn.parentNode.before(e);else f.appendChild(e);}e.textContent=msg||"";e.hidden=!msg;} var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
 function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null,editorRef:!el("formOverlay").hidden?currentEditor:null};}
 function rememberPage(){if(!user)return;try{var snapshot=JSON.stringify(pageSnapshot());sessionStorage.setItem("habitat-page:"+user.id,snapshot);localStorage.setItem("habitat-page:"+user.id,snapshot);saveDraft();}catch(_){}}
@@ -408,6 +408,7 @@ function cardFormHtml(c) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 async function saveCard(form, existing) {
+  if(form._saving)return;form._saving=true;var submit=form.querySelector("[type=submit]");var oldLabel=submit&&submit.textContent;if(submit){submit.disabled=true;submit.textContent="Saving…";}showError("");try {
   var file = form.elements["cover"] && form.elements["cover"].files[0];
   var imageUrl = formVal(form, "image_url");
   if (file) { try { imageUrl = await uploadMedia(file); } catch (e) { showError("Cover upload failed: " + e.message); return; } }
@@ -432,12 +433,13 @@ async function saveCard(form, existing) {
     }) || null
   };
   var res = existing
-    ? await db.from("cards").update(payload).eq("id", existing.id)
-    : await db.from("cards").insert(Object.assign(payload, { sort_order: cards.length + 1 }));
+    ? await db.from("cards").update(payload).eq("id", existing.id).select("id").single()
+    : await db.from("cards").insert(Object.assign(payload, { sort_order: cards.length + 1 })).select("id").single();
   if (res.error) { showError("Could not save card: " + res.error.message); return; }
   closeOv("formOverlay");
   await loadAll();
   if (existing) { var s = sections.find(function (x) { return x.id === payload.section_id; }); if (s) { curSection = s; openDetail(sectionCards(s.id).findIndex(function (x) { return x.id === existing.id; })); } }
+  } catch(e){showError("Could not save card: "+(e.message||String(e)));} finally {form._saving=false;if(submit){submit.disabled=false;submit.textContent=oldLabel;}}
 }
 el("addCardBtn").addEventListener("click", function () {
   nextEditor={kind:"addCard",args:[curSection&&curSection.id]};
