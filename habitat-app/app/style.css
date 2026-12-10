@@ -55,8 +55,8 @@ h1.headline em{color:var(--accent-text);font-style:italic;font-weight:700}
 @media (min-width:760px){ .grid2{grid-template-columns:repeat(3,1fr)} }
 .seccard{display:block;width:100%;text-align:left;border:2px solid var(--accent);border-radius:6px;overflow:hidden;
   background:#14100c;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(20,16,12,.18)}
-.seccard .ph{display:block;position:relative;overflow:hidden;background:transparent}
-.seccard .ph img{display:block;width:100%;height:auto}
+.seccard .ph{display:block;position:relative;aspect-ratio:1/1;overflow:hidden;background:#241d14}
+.seccard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .seccard .ph .nocover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#b8912f;font-family:"Playfair Display",Georgia,serif;font-size:22px;text-align:center;padding:12px}
 .countpill{position:absolute;top:8px;left:8px;background:rgba(20,16,12,.82);color:#f6efe3;font-size:11px;
@@ -117,8 +117,8 @@ h1.headline em{color:var(--accent-text);font-style:italic;font-weight:700}
 .ovsub{color:var(--dim);font-size:14px;margin:0 0 16px}
 .cardtile{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;
   background:var(--surface);cursor:pointer;text-align:left}
-.cardtile .ph{display:block;position:relative;overflow:hidden;background:transparent}
-.cardtile .ph img{display:block;width:100%;height:auto}
+.cardtile .ph{display:block;position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--surface2)}
+.cardtile .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cardtile .tf{padding:8px 10px;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
 
 /* detail sheet — forced light palette, like the original book's sheets */
@@ -537,21 +537,8 @@ body.role-team .admin-only{display:none !important}
 #formOverlay input::file-selector-button{background:#f5efe3;color:#715822;border:1px solid #b9974f;border-radius:6px;padding:8px}
 
 /* Flush square Shoot Book photography; prevent grid stretch from adding letterbox gaps. */
-.seccard{display:flex;flex-direction:column;align-self:start;justify-content:flex-start;appearance:none;-webkit-appearance:none;min-width:0;}
-.seccard .ph,.cardtile .ph{flex:none;width:100%;}
-.seccard .ph img,.cardtile .ph img{display:block;object-fit:contain;object-position:center;max-width:none;max-height:none;}
+.seccard{display:flex;flex-direction:column;align-self:stretch;justify-content:flex-start;appearance:none;-webkit-appearance:none;min-width:0;}
+.seccard .ph,.cardtile .ph{flex:none;width:100%;aspect-ratio:1/1;}
+.seccard .ph img,.cardtile .ph img{display:block;object-fit:cover;object-position:center;max-width:none;max-height:none;}
 .seccard .rule{flex:none;margin:0;width:100%;}
-.seccard .foot{flex:none;width:100%;box-sizing:border-box;min-height:88px;}
-
-/* Shoot Book: preserve complete reference photographs without dark letterboxing. */
-
-.seccard .ph img,.cardtile .ph img{object-fit:contain;object-position:center;}
-
-/* Keep metadata outside the reference image area. */
-#colGrid .seccard .countpill{position:static;display:block;align-self:flex-start;margin:6px 10px;background:transparent;color:inherit;padding:0;}
-#colGrid .cardtile .vidbadge{position:static;display:block;background:transparent;color:inherit;padding:4px;}
-
-/* Natural photo proportions: no crop, no letterbox. */
-.seccard .ph,.cardtile .ph{aspect-ratio:auto;height:auto;background:transparent;}
-.seccard .ph img,.cardtile .ph img{position:static;width:100%;height:auto;object-fit:contain;display:block;}
-.seccard .ph:has(.nocover){aspect-ratio:1/1;}
+.seccard .foot{flex:1;width:100%;box-sizing:border-box;}
