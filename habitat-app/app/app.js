@@ -260,11 +260,11 @@ function exportStoryboard(s){
   var list=sectionCards(s.id),w=window.open("","_blank");
   if(!w){alert("Allow pop-ups to open the printable contact sheet.");return;}
   var d=w.document;
-  d.open();d.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(s.label)+' - Storyboard</title><style>body{font:14px system-ui;background:#fff;color:#222;margin:16px}header{position:sticky;top:0;background:white;padding:10px;z-index:2}button{padding:12px}main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}figure{margin:0;break-inside:avoid;border:1px solid #ccc;padding:4px}img{width:100%;height:150px;object-fit:contain;display:block}figcaption{font-size:10px;overflow-wrap:anywhere}@media print{header{display:none}body{margin:0}main{gap:5px}img{height:36mm}figure{break-inside:avoid} @page{size:A4;margin:10mm}}</style></head><body><header><strong>'+esc(s.label)+' · '+list.length+' cards</strong><p id="progress">Loading images…</p><button id="print" disabled>Print / Save PDF</button><p>On iPhone: open the print preview, expand it, then Share → Save to Files.</p></header><h1>'+esc(s.label)+'</h1><main id="sheet"></main></body></html>');d.close();
+  d.open();d.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(s.label)+' - Storyboard</title><style>body{font:14px system-ui;background:#fff;color:#222;margin:16px}header{position:sticky;top:0;background:white;padding:6px;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}button{padding:6px 10px}header p{margin:0}main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}figure{margin:0;break-inside:avoid;border:0;padding:2px}img{width:100%;height:150px;object-fit:contain;display:block}figcaption{font-size:10px;overflow-wrap:anywhere}@media print{header{display:none}body{margin:0}main{gap:5px}img{height:36mm}figure{break-inside:avoid} @page{size:A4;margin:10mm}}</style></head><body><header><strong>'+esc(s.label)+' · '+list.length+' cards</strong><p id="progress">Loading images…</p><button id="print" disabled>Print / Save PDF</button></header><h1>'+esc(s.label)+'</h1><main id="sheet"></main></body></html>');d.close();
   var done=0,failed=0,queue=list.slice(),active=0;
   function status(){d.getElementById("progress").textContent=done+" / "+list.length+" checked · "+failed+" unavailable";d.getElementById("print").disabled=done!==list.length;}
   d.getElementById("print").onclick=function(){w.print();};
-  var entries=list.map(function(c,i){var f=d.createElement("figure"),im=d.createElement("img"),cap=d.createElement("figcaption");im.alt="Image unavailable";cap.textContent="#"+(i+1)+" · "+(c.title||s.label)+" · "+c.id;f.appendChild(im);f.appendChild(cap);d.getElementById("sheet").appendChild(f);return {im:im,url:c.image_url};});
+  var entries=list.map(function(c,i){var f=d.createElement("figure"),im=d.createElement("img"),cap=d.createElement("figcaption");im.alt="Image unavailable";cap.textContent="#"+(i+1)+" · "+c.id;f.appendChild(im);f.appendChild(cap);d.getElementById("sheet").appendChild(f);return {im:im,url:c.image_url};});
   var next=0;
   function pump(){while(active<8&&next<entries.length){(function(e){active++;var finished=false;function finish(ok){if(finished)return;finished=true;active--;done++;if(!ok)failed++;status();pump();}e.im.onload=function(){finish(true);};e.im.onerror=function(){finish(false);};if(e.url)e.im.src=e.url;else finish(false);})(entries[next++]);}status();}
   pump();
@@ -276,7 +276,8 @@ function openCollection(s) {
   var list = sectionCards(s.id);
   el("colSub").textContent = list.length + " cards · tap a card to see it up close";
   var g = el("colGrid"); g.innerHTML = "";
-  var exportBtn=el("storyboardExportBtn");if(!exportBtn){exportBtn=document.createElement("button");exportBtn.id="storyboardExportBtn";exportBtn.type="button";exportBtn.className="btn";exportBtn.textContent="Export contact sheet";g.parentNode.insertBefore(exportBtn,g);}exportBtn.onclick=function(){exportStoryboard(s);};
+  var exportBtn=el("storyboardExportBtn");if(!exportBtn){exportBtn=document.createElement("button");exportBtn.id="storyboardExportBtn";exportBtn.type="button";exportBtn.className="btn ghost";exportBtn.style.cssText="font-size:11px;padding:6px 10px;align-self:flex-end;width:auto;margin:4px 0 10px";exportBtn.textContent="Export PDF";exportBtn.setAttribute("aria-label","Export contact sheet");g.parentNode.insertBefore(exportBtn,g);}exportBtn.onclick=function(){exportStoryboard(s);};
+  var addPhotos=el("collectionAddPhotos");if(!addPhotos){addPhotos=document.createElement("button");addPhotos.id="collectionAddPhotos";addPhotos.type="button";addPhotos.className="btn";addPhotos.textContent="+ Add photos";g.parentNode.insertBefore(addPhotos,exportBtn);}addPhotos.onclick=function(){el("addCardBtn").click();};
   list.forEach(function (c, i) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
@@ -301,7 +302,7 @@ function openDetail(i) {
   var c = curCard, parsed = parseExtras(c.notes);
   el("detailBackName").textContent = curSection.label;
   el("detailTitle").textContent = c.title || curSection.label;
-  el("detailMeta").textContent = "Card " + (i + 1) + " of " + list.length + " · From Pinterest section: " + (curSection.label === "Poses" ? "Fashion poses" : curSection.label);
+  el("detailMeta").textContent = "Card " + (i + 1) + " of " + list.length + " · Collection: " + (curSection.label === "Poses" ? "Fashion poses" : curSection.label);
   el("detailFrames").innerHTML = c.image_url
     ? '<div class="frame"><button type="button" id="detailPhotoBtn" aria-label="View this card\'s photo full screen"><img src="' + esc(c.image_url) + '" alt="Photo for this ' + esc(curSection.label) + ' card"></button><div class="cap">Cover</div></div>'
     : "";
@@ -447,6 +448,7 @@ async function saveCard(form, existing) {
 el("addCardBtn").addEventListener("click", function () {
   nextEditor={kind:"addCard",args:[curSection&&curSection.id]};
   var form = openForm("Add a card", cardFormHtml(null));
+  if(curSection&&form.elements.section_id){form.elements.section_id.value=curSection.id;form._draftBaseline=formFingerprint(form);}
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, null); });
   form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
