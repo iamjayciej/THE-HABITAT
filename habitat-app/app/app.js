@@ -418,7 +418,7 @@ async function saveCard(form, existing) {
   if (form.elements["remove_video"] && form.elements["remove_video"].checked) videoUrl = null;
   if (vfile) { try { videoUrl = await uploadMedia(vfile); } catch (e) { showError("Video upload failed: " + e.message); return; } }
   var payload = {
-    title: formVal(form, "title") || null,
+    title: formVal(form, "title"),
     section_id: formVal(form, "section_id"),
     image_url: imageUrl || null,
     video_url: videoUrl,
