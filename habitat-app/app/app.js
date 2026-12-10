@@ -80,9 +80,9 @@ el("viewer").addEventListener("click", function (e) { if (e.target === el("viewe
 
 function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
-function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null};}
+function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null,editorRef:!el("formOverlay").hidden?currentEditor:null};}
 function rememberPage(){if(!user)return;try{localStorage.setItem("habitat-page:"+user.id,JSON.stringify(pageSnapshot()));saveDraft();}catch(_){}}
-function restorePage(saved){if(!saved||saved.tab!==activeTab())return;navRestoring=true;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);if(saved.editor&&isAdmin){var editors={"Edit card":"editCardBtn","Edit brand":"brandEditBtn","Edit product":"prodEditBtn","Edit resource":"resEditBtn","Edit press":"pressEditBtn","Add a card":"addCardBtn","Add a brand":"addBrandBtn","Add a product":"addProductBtn","Add a resource":"addResourceBtn","Add press":"addPressBtn"};var btn=editors[saved.editor]&&el(editors[saved.editor]);if(btn)btn.click();else if(curShoot&&!el("shootOverlay").hidden&&/edit.*shoot|edit.*call/i.test(saved.editor))openShootForm(curShoot);}}catch(_){}finally{navRestoring=false;}}
+function restorePage(saved){if(!saved||saved.tab!==activeTab())return;navRestoring=true;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);if(saved.editorRef&&isAdmin){restoreEditor(saved.editorRef);}else if(saved.editor&&isAdmin){var editors={"Edit card":"editCardBtn","Edit brand":"brandEditBtn","Edit product":"prodEditBtn","Edit resource":"resEditBtn","Edit press":"pressEditBtn","Add a card":"addCardBtn","Add a brand":"addBrandBtn","Add a product":"addProductBtn","Add a resource":"addResourceBtn","Add press":"addPressBtn"};var btn=editors[saved.editor]&&el(editors[saved.editor]);if(btn)btn.click();else if(curShoot&&!el("shootOverlay").hidden&&/edit.*shoot|edit.*call/i.test(saved.editor))openShootForm(curShoot);}}catch(_){}finally{navRestoring=false;}}
 window.addEventListener("pagehide",rememberPage);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")rememberPage();});
 
@@ -311,13 +311,15 @@ el("flipPrev").addEventListener("click", function () { if (curIndex > 0) openDet
 el("flipNext").addEventListener("click", function () { if (curIndex < sectionCards(curSection.id).length - 1) openDetail(curIndex + 1); });
 
 /* ---------- card add / edit / delete / add-to-shoot ---------- */
-var draftKey=null;
+var draftKey=null, nextEditor=null, currentEditor=null;
 function draftFiles(mode,key,value){return new Promise(function(resolve,reject){if(!window.indexedDB){reject(Error("Local file storage unavailable"));return;}var req=indexedDB.open("habitat-local-drafts",1);req.onupgradeneeded=function(){req.result.createObjectStore("files");};req.onerror=function(){reject(req.error);};req.onsuccess=function(){var d=req.result;var tx=d.transaction("files",mode==="get"?"readonly":"readwrite");var store=tx.objectStore("files");var op=mode==="get"?store.get(key):mode==="delete"?store.delete(key):store.put(value,key);tx.oncomplete=function(){d.close();resolve(op.result);};tx.onerror=function(){d.close();reject(tx.error);};};});}
 function storeAttachments(form,key){var files={};Array.from(form.elements).forEach(function(f){if(f.type==="file"&&f.name&&f.files.length)files[f.name]=Array.from(f.files);});draftFiles("put",key,files).catch(function(){showError("Attachments could not be stored locally; reselect them after refreshing.");});}
 function recoverAttachments(form,key){draftFiles("get",key).then(function(files){if(!files||draftKey!==key||!form.isConnected)return;Object.keys(files).forEach(function(name){var f=form.elements[name];if(!f||f.files.length)return;try{var dt=new DataTransfer();files[name].forEach(function(file){dt.items.add(file);});f.files=dt.files;}catch(_){showError("Please reselect the attachment "+name+".");}});}).catch(function(){});}
 
 function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});localStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
+function restoreEditor(ref){var a=ref.args||[],id=a[0],extra=a[1];function find(list,key){return list.find(function(x){return x.id===key;});}function optional(list,key,fn){var x=find(list,key);if(key==null||x)fn(x||null);}switch(ref.kind){case "shoot":optional(shoots,id,openShootForm);break;case "frame":var s=find(shoots,id);if(s)openFrameForm(s);break;case "item":optional(equipment,id,function(x){openItemForm(extra,x);});break;case "product":optional(products,id,openProductForm);break;case "idea":optional(ideas,id,function(x){var p=find(products,extra);if(!extra||p)openIdeaForm(x,p||null);});break;case "brand":optional(brands,id,openBrandForm);break;case "show":optional(castings,id,openShowForm);break;case "profile":var p=find(castingProfiles,id);if(p)openProfileForm(p);break;case "castingCred":var cr=find(castingCreds,id);if(cr)openCredentialForm(cr);break;case "resource":optional(resources,id,openResourceForm);break;case "press":optional(pressItems,id,openPressForm);break;case "credPage":var pg=credentialPages.find(function(x){return x.person===id;});if(pg)openCredPageForm(pg);break;case "addCard":if(curSection&&curSection.id===id)el("addCardBtn").click();break;case "editCard":if(curCard&&curCard.id===id)el("editCardBtn").click();break;case "addToShoot":if(curCard&&curCard.id===id)el("addToShootBtn").click();break;}}
 function openForm(title, innerHtml) {
+  currentEditor=nextEditor;nextEditor=null;
   el("formTitle").textContent = title;
   /* swap in a fresh form node so old submit listeners do not pile up */
   var oldForm = el("formBody");
@@ -325,9 +327,10 @@ function openForm(title, innerHtml) {
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
-  draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+signature;
+  draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+(currentEditor?JSON.stringify(currentEditor):signature);
   try{var draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||"null");if(draft){Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
   form.addEventListener("input",saveDraft);form.addEventListener("change",function(e){saveDraft();if(e.target.type==="file")storeAttachments(form,draftKey);});recoverAttachments(form,draftKey);
+  var discard=document.createElement("button");discard.type="button";discard.className="btn small ghost";discard.textContent="Discard draft";discard.addEventListener("click",function(){if(confirm("Discard unfinished changes and attachments?")){closeOv("formOverlay");rememberPage();}});form.appendChild(discard);
   var overlay = el("formOverlay");
   document.body.appendChild(overlay);
   overlay.style.zIndex = "1000";
@@ -401,12 +404,14 @@ async function saveCard(form, existing) {
   if (existing) { var s = sections.find(function (x) { return x.id === payload.section_id; }); if (s) { curSection = s; openDetail(sectionCards(s.id).findIndex(function (x) { return x.id === existing.id; })); } }
 }
 el("addCardBtn").addEventListener("click", function () {
+  nextEditor={kind:"addCard",args:[curSection&&curSection.id]};
   var form = openForm("Add a card", cardFormHtml(null));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, null); });
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 });
 el("editCardBtn").addEventListener("click", function () {
   if (!curCard) return;
+  nextEditor={kind:"editCard",args:[curCard&&curCard.id]};
   var form = openForm("Edit card", cardFormHtml(curCard));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, curCard); });
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
@@ -420,6 +425,7 @@ el("deleteCardBtn").addEventListener("click", async function () {
 el("addToShootBtn").addEventListener("click", function () {
   if (!curCard || !shoots.length) { showError(shoots.length ? "" : "No shoots yet — add a shoot on the Call Sheets tab first."); return; }
   var opts = shoots.map(function (s) { return '<option value="' + s.id + '">' + esc(s.title) + "</option>"; }).join("");
+  nextEditor={kind:"addToShoot",args:[curCard&&curCard.id]};
   var form = openForm("Add to shoot",
     '<label>Shoot</label><select name="shoot_id">' + opts + "</select>" +
     '<label>Look name</label><input name="look_name" value="' + esc(curCard.title || "") + '" />' +
@@ -713,6 +719,7 @@ function renderHeadshots(s) {
 
 /* ---------- shoot form / frame form ---------- */
 function openShootForm(s) {
+  nextEditor={kind:"shoot",args:[s&&s.id]};
   var form = openForm(s ? "Edit call sheet" : "New shoot",
     '<label>Title</label><input name="title" value="' + esc(s ? s.title : "") + '" required />' +
     '<label>Date</label><input type="date" name="shoot_date" value="' + esc(s && s.shoot_date ? s.shoot_date : "") + '" /><p class="hint">Leave blank to keep it in the “Needs a date” tray.</p>' +
@@ -743,6 +750,7 @@ function openShootForm(s) {
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 function openFrameForm(shoot) {
+  nextEditor={kind:"frame",args:[shoot.id]};
   var form = openForm("Add a look",
     '<label>Look name</label><input name="look_name" required />' +
     '<label>Notes</label><textarea name="notes"></textarea>' +
@@ -834,6 +842,7 @@ function openEquip(dept) {
 el("addItemBtn").addEventListener("click", function () { if (curDept) openItemForm(curDept, null); });
 
 function openItemForm(dept, item) {
+  nextEditor={kind:"item",args:[item&&item.id,dept]};
   var deptOpts = DEPTS.map(function (d) { return '<option value="' + esc(d) + '"' + (dept === d ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("");
   var form = openForm(item ? "Edit item" : "Add an item",
     '<label>Board</label><select name="dept">' + deptOpts + "</select>" +
@@ -1095,6 +1104,7 @@ function productFormHtml(p) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 function openProductForm(p) {
+  nextEditor={kind:"product",args:[p&&p.id]};
   var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p));
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1132,6 +1142,7 @@ el("addProductBtn").addEventListener("click", function () { openProductForm(null
 
 /* ---------- idea form ---------- */
 function openIdeaForm(idea, presetProduct) {
+  nextEditor={kind:"idea",args:[idea&&idea.id,presetProduct&&presetProduct.id]};
   var opts = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
     .map(function (p) {
       var sel = idea ? idea.product_id === p.id : (presetProduct && presetProduct.id === p.id);
@@ -1307,6 +1318,7 @@ function brandFormHtml(b) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 function openBrandForm(b) {
+  nextEditor={kind:"brand",args:[b&&b.id]};
   var form = openForm(b ? "Edit brand" : "Add a brand", brandFormHtml(b));
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1526,6 +1538,7 @@ function showFormHtml(s) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 function openShowForm(s) {
+  nextEditor={kind:"show",args:[s&&s.id]};
   var form = openForm(s ? "Edit show" : "Add a show", showFormHtml(s));
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -1562,6 +1575,7 @@ function openShowForm(s) {
 }
 el("addShowBtn").addEventListener("click", function () { openShowForm(null); });
 function openProfileForm(p) {
+  nextEditor={kind:"profile",args:[p.id]};
   var form = openForm("Edit " + (p.kind === "tape" ? "tape" : "profile"),
     '<label>Title</label><input name="title" value="' + esc(p.title) + '" required />' +
     '<label>Role</label><input name="role" value="' + esc(p.role || "") + '" />' +
@@ -1589,6 +1603,7 @@ function openProfileForm(p) {
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 function openCredentialForm(c) {
+  nextEditor={kind:"castingCred",args:[c.id]};
   var d = c.details || {};
   var inner = "";
   if (c.person === "jaycie") {
@@ -1745,6 +1760,7 @@ function resourceFormHtml(r) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 function openResourceForm(r) {
+  nextEditor={kind:"resource",args:[r&&r.id]};
   var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r));
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -1835,6 +1851,7 @@ el("pressDeleteBtn").addEventListener("click", async function () {
   closeOv("pressOverlay"); curPress = null; await loadAll();
 });
 function openPressForm(p) {
+  nextEditor={kind:"press",args:[p&&p.id]};
   var form = openForm(p ? "Edit press" : "Add press",
     '<label>Outlet</label><input name="outlet" value="' + esc(p ? p.outlet : "") + '" required />' +
     '<label>Title</label><input name="title" value="' + esc(p ? p.title : "") + '" required />' +
@@ -2133,6 +2150,7 @@ function renderCredentials() {
   });
 }
 function openCredPageForm(page) {
+  nextEditor={kind:"credPage",args:[page.person]};
   var d = page.details || {};
   var inner = "";
   if (page.person === "the-js") {
