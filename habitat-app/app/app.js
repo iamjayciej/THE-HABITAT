@@ -266,9 +266,9 @@ function renderSections() {
     var img = s.cover_url
       ? '<img src="' + esc(s.cover_url) + '" alt="" loading="lazy"' + (s.cover_position ? ' style="object-position:' + esc(s.cover_position.split(' ').slice(0,2).join(' ')) + ';transform-origin:'+esc(s.cover_position.split(' ').slice(0,2).join(' '))+';transform:scale('+((Number(s.cover_position.split(' ')[2])||100)/100)+')"' : "") + ">"
       : '<span class="nocover">' + esc(s.label) + "</span>";
-    btn.innerHTML = '<span class="ph">' + img + '<span class="countpill">' + list.length + ' cards</span></span>' +
+    btn.innerHTML = '<span class="ph">' + img + '</span>' +
       '<span class="rule" style="display:block"></span>' +
-      '<span class="foot"><span class="nm">' + esc(s.label) + '</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      '<span class="foot"><span class="nm">' + esc(s.label) + '<span style="display:block;font-size:11px;color:#b49a63;font-weight:400;margin-top:4px;letter-spacing:normal">' + list.length + ' cards</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
     btn.addEventListener("click", function () { openCollection(s); });
     if(isAdmin&&s.cover_url){var wrap=document.createElement("div"),fit=document.createElement("button");fit.className="btn ghost";fit.type="button";fit.textContent="Adjust image fit";fit.style.width="100%";fit.onclick=function(){adjustImageFit(s,true);};wrap.append(btn,fit);g.appendChild(wrap);}else g.appendChild(btn);
   });
@@ -313,7 +313,7 @@ function openCollection(s) {
     ordered.forEach(function(entry){
       var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
-      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy"'+fitStyle(cover.c)+'>':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy"'+fitStyle(cover.c)+'>':'<span class="nocover">'+esc(entry[0])+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'<span style="display:block;font-size:11px;color:#b49a63;font-weight:400;margin-top:4px;letter-spacing:normal">'+entry[1].length+' cards</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       var shell=document.createElement("div");shell.className="seccard";shell.innerHTML=b.innerHTML;var photo=shell.querySelector(".ph"),foot=shell.querySelector(".foot");photo.setAttribute("role","button");photo.tabIndex=0;photo.style.cursor="zoom-in";photo.onclick=function(e){e.stopPropagation();if(cover.c.image_url)viewPhoto(cover.c.image_url);else openCollection(s,entry[0]);};photo.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();photo.click();}};foot.setAttribute("role","button");foot.tabIndex=0;foot.style.cursor="pointer";foot.onclick=function(){openCollection(s,entry[0]);};foot.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();foot.click();}};if(isAdmin&&cover.c.image_url){var fit=document.createElement("button");fit.type="button";fit.className="btn ghost";fit.textContent="Adjust cover fit";fit.style.cssText="width:100%;margin-top:4px";fit.onclick=function(){adjustImageFit(cover.c,false);};var wrap=document.createElement("div");wrap.appendChild(shell);wrap.appendChild(fit);g.appendChild(wrap);}else g.appendChild(shell);
     });
   }else{
