@@ -7,7 +7,9 @@
 --   (team) can only view, and switches on Realtime + a public "covers"
 --   storage bucket for section cover images. It also creates the
 --   products + ideas tables for the Partnerships and Idea Bank tabs,
---   and the brands table for the Brand Board tab.
+--   the brands table for the Brand Board tab, and the casting_profiles,
+--   castings, casting_credentials, resources, and press tables for the
+--   Casting Room, Resource Directory, and Press tabs.
 --
 -- How to use it:
 --   In Supabase, open the SQL Editor, paste this whole file in, and press
@@ -252,6 +254,133 @@ create table if not exists public.brands (
 create unique index if not exists brands_name_unique
   on public.brands (name);
 
+-- casting_profiles: the three Casting Room profiles (Jaycie: The
+-- Performer, Jacob: The Social Strategist, The J's) plus the audition
+-- tapes. kind = 'profile' or 'tape'. person = 'jaycie', 'jacob' or
+-- 'together'. best_rooms lists the shows that profile fits best.
+-- reuse (tapes only) says what the tape is good for next.
+create table if not exists public.casting_profiles (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'profile'
+    check (kind in ('profile', 'tape')),
+  person text not null default 'jaycie'
+    check (person in ('jaycie', 'jacob', 'together')),
+  title text not null,
+  role text,
+  body text,
+  quote text,
+  best_rooms text[] not null default '{}',
+  reuse text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One profile/tape title per kind (lets the migrate script re-run safely).
+create unique index if not exists casting_profiles_kind_title_unique
+  on public.casting_profiles (kind, title);
+
+-- castings: the casting pipeline — the shows in the Casting Room.
+-- status: open (taking applications now), closed (casting done),
+-- watch (no call announced, keep an eye on it). who lists who it is
+-- for: 'jaycie', 'jacob', 'together'. facts is a JSON list of
+-- [label, text] pairs (eligibility, video, timeline, filming…).
+-- This table is internal to the hub — target-show lists never go on
+-- any sendable or external page.
+create table if not exists public.castings (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  network text,
+  status text not null default 'open'
+    check (status in ('open', 'closed', 'watch')),
+  status_label text,
+  prize text,
+  who text[] not null default '{}',
+  who_label text[] not null default '{}',
+  hot text,
+  angle text,
+  apply_url text,
+  apply_label text,
+  alt_url text,
+  alt_label text,
+  facts jsonb not null default '[]'::jsonb,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per show name (lets the migrate script re-run safely).
+create unique index if not exists castings_name_unique
+  on public.castings (name);
+
+-- casting_credentials: the solo credentials for Jaycie and Jacob,
+-- from their credentials pages. One row per person. details holds the
+-- person's fields as JSON (Jaycie: music paragraph + tv_film list;
+-- Jacob: television, music video, real estate, company, production).
+create table if not exists public.casting_credentials (
+  id uuid primary key default gen_random_uuid(),
+  person text not null
+    check (person in ('jaycie', 'jacob')),
+  name text not null,
+  details jsonb not null default '{}'::jsonb,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per person (lets the migrate script re-run safely).
+create unique index if not exists casting_credentials_person_unique
+  on public.casting_credentials (person);
+
+-- resources: the people Jaycie knows (Resource Directory tab).
+-- Seeded from the JAYCIE J Resource Directory sheet — one row per
+-- name + category (Photographers, Videographers + Film, Makeup +
+-- Beauty, Media + Podcasts, Music + Producers, Fashion + Styling,
+-- Venues + Events, Other Resources, Dancers + Choreographers).
+-- contact_url is the person's Instagram or site; photo_url is the
+-- directory's photo link (may expire — the app shows initials then).
+create table if not exists public.resources (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null,
+  profession text,
+  city text,
+  state text,
+  relationship text,
+  specialty text,
+  priority text,
+  contact_url text,
+  notes text,
+  photo_url text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per name + category (lets the migrate script re-run safely).
+create unique index if not exists resources_name_category_unique
+  on public.resources (name, category);
+
+-- press: Jaycie's press features (Press tab). Only real, verified
+-- press goes here: Voyage MIA, Pixel Cinema, EDM.com, Maxim, and the
+-- J.F. Golden Gram Awards nomination. url is null when no link was
+-- verified — never guess a link.
+create table if not exists public.press (
+  id uuid primary key default gen_random_uuid(),
+  outlet text not null,
+  title text not null,
+  year integer,
+  url text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- One row per outlet + title + year (lets the migrate script re-run
+-- safely).
+create unique index if not exists press_outlet_title_year_unique
+  on public.press (outlet, title, year);
+
 -- ----------------------------------------------------------------------------
 -- Indexes (for the lookups the app does most often)
 -- ----------------------------------------------------------------------------
@@ -288,6 +417,18 @@ create index if not exists ideas_status_idx
 
 create index if not exists brands_lane_sort_idx
   on public.brands (lane, sort_order);
+
+create index if not exists casting_profiles_kind_sort_idx
+  on public.casting_profiles (kind, sort_order);
+
+create index if not exists castings_status_sort_idx
+  on public.castings (status, sort_order);
+
+create index if not exists resources_category_sort_idx
+  on public.resources (category, sort_order);
+
+create index if not exists press_year_sort_idx
+  on public.press (year desc, sort_order);
 
 -- ----------------------------------------------------------------------------
 -- Functions that read the tables above (defined here so the tables exist)
@@ -388,6 +529,31 @@ create trigger brands_set_updated_at
   before update on public.brands
   for each row execute function public.set_updated_at();
 
+drop trigger if exists casting_profiles_set_updated_at on public.casting_profiles;
+create trigger casting_profiles_set_updated_at
+  before update on public.casting_profiles
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists castings_set_updated_at on public.castings;
+create trigger castings_set_updated_at
+  before update on public.castings
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists casting_credentials_set_updated_at on public.casting_credentials;
+create trigger casting_credentials_set_updated_at
+  before update on public.casting_credentials
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists resources_set_updated_at on public.resources;
+create trigger resources_set_updated_at
+  before update on public.resources
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists press_set_updated_at on public.press;
+create trigger press_set_updated_at
+  before update on public.press
+  for each row execute function public.set_updated_at();
+
 -- New Auth user -> new profiles row (see handle_new_user above).
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -416,6 +582,11 @@ alter table public.board_covers enable row level security;
 alter table public.products enable row level security;
 alter table public.ideas enable row level security;
 alter table public.brands enable row level security;
+alter table public.casting_profiles enable row level security;
+alter table public.castings enable row level security;
+alter table public.casting_credentials enable row level security;
+alter table public.resources enable row level security;
+alter table public.press enable row level security;
 
 -- --- profiles ---
 drop policy if exists profiles_read_all on public.profiles;
@@ -588,6 +759,91 @@ create policy brands_team_read
     where id = auth.uid() and role in ('admin', 'team')
   ));
 
+-- --- casting_profiles ---
+drop policy if exists casting_profiles_admin_all on public.casting_profiles;
+create policy casting_profiles_admin_all
+  on public.casting_profiles for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists casting_profiles_team_read on public.casting_profiles;
+create policy casting_profiles_team_read
+  on public.casting_profiles for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- castings ---
+drop policy if exists castings_admin_all on public.castings;
+create policy castings_admin_all
+  on public.castings for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists castings_team_read on public.castings;
+create policy castings_team_read
+  on public.castings for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- casting_credentials ---
+drop policy if exists casting_credentials_admin_all on public.casting_credentials;
+create policy casting_credentials_admin_all
+  on public.casting_credentials for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists casting_credentials_team_read on public.casting_credentials;
+create policy casting_credentials_team_read
+  on public.casting_credentials for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- resources ---
+drop policy if exists resources_admin_all on public.resources;
+create policy resources_admin_all
+  on public.resources for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists resources_team_read on public.resources;
+create policy resources_team_read
+  on public.resources for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
+-- --- press ---
+drop policy if exists press_admin_all on public.press;
+create policy press_admin_all
+  on public.press for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists press_team_read on public.press;
+create policy press_team_read
+  on public.press for select
+  to authenticated
+  using (exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'team')
+  ));
+
 -- ----------------------------------------------------------------------------
 -- Realtime (live updates: when Jaycie edits a card, Jacob's screen updates)
 -- NOTE: if you run this file a second time, these 7 lines will report
@@ -603,6 +859,11 @@ alter publication supabase_realtime add table public.board_covers;
 alter publication supabase_realtime add table public.products;
 alter publication supabase_realtime add table public.ideas;
 alter publication supabase_realtime add table public.brands;
+alter publication supabase_realtime add table public.casting_profiles;
+alter publication supabase_realtime add table public.castings;
+alter publication supabase_realtime add table public.casting_credentials;
+alter publication supabase_realtime add table public.resources;
+alter publication supabase_realtime add table public.press;
 alter publication supabase_realtime add table public.profiles;
 
 -- ----------------------------------------------------------------------------

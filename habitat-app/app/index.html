@@ -59,6 +59,9 @@
     <button class="tab" role="tab" id="tabbtn-partnerships" aria-selected="false" data-tab="partnerships">Partnerships</button>
     <button class="tab" role="tab" id="tabbtn-ideabank" aria-selected="false" data-tab="ideabank">Idea Bank</button>
     <button class="tab" role="tab" id="tabbtn-brands" aria-selected="false" data-tab="brands">Brand Board</button>
+    <button class="tab" role="tab" id="tabbtn-casting" aria-selected="false" data-tab="casting">Casting Room</button>
+    <button class="tab" role="tab" id="tabbtn-resources" aria-selected="false" data-tab="resources">Resource Directory</button>
+    <button class="tab" role="tab" id="tabbtn-press" aria-selected="false" data-tab="press">Press</button>
   </nav>
 
   <!-- STORYBOARD TAB -->
@@ -145,6 +148,55 @@
       <button type="button" class="btn small admin-only" id="addBrandBtn">+ Add a brand</button>
     </div>
     <div id="brandLanes"></div>
+  </section>
+
+  <!-- CASTING ROOM TAB -->
+  <section id="tab-casting" role="tabpanel" aria-labelledby="tabbtn-casting" hidden>
+    <h2 class="secttl font-display">Casting Room</h2>
+    <p class="secsub">The J&rsquo;s casting credentials and pipeline. Internal to the hub &mdash; show lists never go on a sendable page.</p>
+    <div class="toolbar">
+      <span class="muted" id="castCounts"></span>
+      <button type="button" class="btn small admin-only" id="addShowBtn">+ Add a show</button>
+    </div>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Casting profiles</h3>
+    <div id="castProfiles"></div>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">The J&rsquo;s credentials</h3>
+    <div id="castCredentials"></div>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Casting pipeline</h3>
+    <div class="filters" id="castFilters">
+      <button type="button" data-f="all" class="on">All shows</button>
+      <button type="button" data-f="open">Open now</button>
+      <button type="button" data-f="jaycie">Jaycie solo</button>
+      <button type="button" data-f="jacob">Jacob solo</button>
+      <button type="button" data-f="together">Together</button>
+    </div>
+    <div class="itemlist" id="castGrid"></div>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Audition tapes</h3>
+    <div id="castTapes"></div>
+  </section>
+
+  <!-- RESOURCE DIRECTORY TAB -->
+  <section id="tab-resources" role="tabpanel" aria-labelledby="tabbtn-resources" hidden>
+    <h2 class="secttl font-display">Resource Directory</h2>
+    <p class="secsub">The people Jaycie knows, from the Resource Directory. Tap a person to see their details and contact.</p>
+    <div class="counts" id="resCounts"></div>
+    <div class="filters" id="resFilters"></div>
+    <div class="toolbar">
+      <span class="muted" id="resLine"></span>
+      <button type="button" class="btn small admin-only" id="addResourceBtn">+ Add a resource</button>
+    </div>
+    <div class="itemlist" id="resGrid"></div>
+  </section>
+
+  <!-- PRESS TAB -->
+  <section id="tab-press" role="tabpanel" aria-labelledby="tabbtn-press" hidden>
+    <h2 class="secttl font-display">Press</h2>
+    <p class="secsub">Features and recognition, newest first. Only verified press goes here.</p>
+    <div class="toolbar">
+      <span class="muted" id="pressCounts"></span>
+      <button type="button" class="btn small admin-only" id="addPressBtn">+ Add press</button>
+    </div>
+    <div id="pressGroups"></div>
   </section>
 </main>
 
@@ -248,6 +300,51 @@
     </div>
     <h3 class="secttl font-display" style="margin-top:26px">Products from this brand</h3>
     <div class="itemlist" id="brandProducts"></div>
+  </div>
+</div>
+
+<!-- CASTING DETAIL -->
+<div class="overlay sheet" id="castingOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="castingOverlay">&larr; Casting Room</button>
+    <h2 class="ovtitle font-display" id="castTitle"></h2>
+    <p class="ovsub" id="castMeta"></p>
+    <div class="fields" id="castFields"></div>
+    <div id="castLinks" style="margin-top:16px"></div>
+    <div class="btnrow admin-only" id="castActions" style="margin-top:16px">
+      <button type="button" class="btn small" id="castEditBtn">Edit</button>
+      <button type="button" class="btn small danger" id="castDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCE DETAIL -->
+<div class="overlay sheet" id="resourceOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="resourceOverlay">&larr; Resource Directory</button>
+    <h2 class="ovtitle font-display" id="resTitle"></h2>
+    <p class="ovsub" id="resMeta"></p>
+    <div class="frames" id="resFrames"></div>
+    <div class="fields" id="resFields"></div>
+    <div class="btnrow admin-only" id="resActions" style="margin-top:16px">
+      <button type="button" class="btn small" id="resEditBtn">Edit</button>
+      <button type="button" class="btn small danger" id="resDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRESS DETAIL -->
+<div class="overlay sheet" id="pressOverlay" hidden>
+  <div class="ovwrap">
+    <button type="button" class="backbtn" data-close="pressOverlay">&larr; Press</button>
+    <h2 class="ovtitle font-display" id="pressTitle"></h2>
+    <p class="ovsub" id="pressMeta"></p>
+    <div class="fields" id="pressFields"></div>
+    <div id="pressLinks" style="margin-top:16px"></div>
+    <div class="btnrow admin-only" id="pressActions" style="margin-top:16px">
+      <button type="button" class="btn small" id="pressEditBtn">Edit</button>
+      <button type="button" class="btn small danger" id="pressDeleteBtn">Delete</button>
+    </div>
   </div>
 </div>
 

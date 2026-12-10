@@ -16,6 +16,9 @@ var sections = [], cards = [], shoots = [], frames = [], equipment = [], covers 
 var curSection = null, curIndex = -1, curCard = null, curShoot = null, curDept = null;
 var products = [], ideas = [], curProduct = null, prodFilter = "all";
 var brands = [], curBrand = null;
+var castings = [], castingProfiles = [], castingCreds = [], curShow = null, curCred = null, curCastKind = null, castFilter = "all";
+var resources = [], curResource = null, resFilter = "all";
+var pressItems = [], curPress = null;
 var calCursor = new Date(); calCursor.setDate(1);
 var selDay = new Date(); selDay.setHours(0, 0, 0, 0);
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -59,7 +62,7 @@ function packExtras(notes, extras) {
 function openOv(id) { el(id).hidden = false; el(id).scrollTop = 0; document.body.style.overflow = "hidden"; }
 function closeOv(id) {
   el(id).hidden = true;
-  if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay"].every(function (o) { return el(o).hidden; }))
+  if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay","castingOverlay","resourceOverlay","pressOverlay"].every(function (o) { return el(o).hidden; }))
     document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-close]").forEach(function (b) {
@@ -120,13 +123,20 @@ async function loadAll() {
     db.from("board_covers").select("*"),
     db.from("products").select("*").order("sort_order", { ascending: true }),
     db.from("ideas").select("*").order("sort_order", { ascending: true }),
-    db.from("brands").select("*").order("sort_order", { ascending: true })
+    db.from("brands").select("*").order("sort_order", { ascending: true }),
+    db.from("casting_profiles").select("*").order("sort_order", { ascending: true }),
+    db.from("castings").select("*").order("sort_order", { ascending: true }),
+    db.from("casting_credentials").select("*").order("sort_order", { ascending: true }),
+    db.from("resources").select("*").order("sort_order", { ascending: true }),
+    db.from("press").select("*").order("year", { ascending: false, nullsFirst: false }).order("sort_order", { ascending: true })
   ]);
-  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands"];
+  var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press"];
   q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
   sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
   frames = q[3].data || []; equipment = q[4].data || [];
   products = q[6].data || []; ideas = q[7].data || []; brands = q[8].data || [];
+  castingProfiles = q[9].data || []; castings = q[10].data || []; castingCreds = q[11].data || [];
+  resources = q[12].data || []; pressItems = q[13].data || [];
   covers = {}; (q[5].data || []).forEach(function (c) { covers[c.dept] = c; });
   renderAll();
 }
@@ -137,7 +147,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -154,12 +164,12 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard();
+  renderSections(); renderCal(); renderTray(); renderEquipment(); renderPartnerships(); renderIdeaBank(); renderBrandBoard(); renderCastingRoom(); renderResources(); renderPress();
 }
 document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     window.scrollTo(0, 0);
   });
 });
@@ -1228,6 +1238,509 @@ function openBrandForm(b) {
   form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
 }
 el("addBrandBtn").addEventListener("click", function () { openBrandForm(null); });
+
+/* ---------- casting room ---------- */
+/* The J's casting credentials and pipeline, from the casting-room master
+   artifact and the two solo credentials pages. Internal to the hub —
+   show lists never go on a sendable page. */
+function castStatusLabel(s) {
+  return s.status_label || (s.status === "open" ? "Open now" : s.status === "closed" ? "Closed" : "Watch");
+}
+function castWhoLabel(s, i) {
+  return (s.who_label && s.who_label[i]) || s.who[i] || "";
+}
+function castMatchesFilter(s) {
+  if (castFilter === "all") return true;
+  if (castFilter === "open") return s.status === "open";
+  return (s.who || []).indexOf(castFilter) !== -1;
+}
+function renderCastingRoom() {
+  var open = castings.filter(function (s) { return s.status === "open"; }).length;
+  el("castCounts").textContent = castings.length + " shows · " + open + " open now · " +
+    castingProfiles.filter(function (p) { return p.kind === "profile"; }).length + " profiles · " +
+    castingProfiles.filter(function (p) { return p.kind === "tape"; }).length + " audition tapes";
+  /* profiles */
+  var profBox = el("castProfiles"); profBox.innerHTML = "";
+  var profs = castingProfiles.filter(function (p) { return p.kind === "profile"; })
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  if (!profs.length) profBox.innerHTML = '<p class="muted">No profiles yet. Run the migration to load the Casting Room.</p>';
+  profs.forEach(function (p) {
+    var div = document.createElement("div");
+    div.className = "idearow";
+    div.innerHTML = '<div class="t">' + esc(p.title) + "</div>" +
+      (p.body ? '<div class="b">' + esc(p.body) + "</div>" : "") +
+      (p.quote ? '<div class="b"><i>&ldquo;' + esc(p.quote) + "&rdquo;</i></div>" : "") +
+      ((p.best_rooms || []).length ? '<div class="pills">' + p.best_rooms.map(function (r) { return '<span class="pill static">' + esc(r) + "</span>"; }).join("") + "</div>" : "") +
+      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "");
+    profBox.appendChild(div);
+    var eb = div.querySelector("[data-edit-profile]");
+    if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
+  });
+  /* credentials */
+  var credBox = el("castCredentials"); credBox.innerHTML = "";
+  if (!castingCreds.length) credBox.innerHTML = '<p class="muted">No credentials yet. Run the migration to load the Casting Room.</p>';
+  castingCreds.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (c) {
+    var d = c.details || {};
+    var div = document.createElement("div");
+    div.className = "idearow";
+    div.style.cursor = "pointer";
+    var lines = "";
+    if (d.music) lines += '<div class="b">' + esc(d.music) + "</div>";
+    if (d.television) lines += '<div class="b"><b>Television:</b> ' + esc(d.television) + "</div>";
+    if (d.music_video) lines += '<div class="b"><b>Music video:</b> ' + esc(d.music_video) + "</div>";
+    if (d.real_estate) lines += '<div class="b"><b>Real estate:</b> ' + esc(d.real_estate) + "</div>";
+    if (d.company) lines += '<div class="b"><b>Company:</b> ' + esc(d.company) + "</div>";
+    if (d.production) lines += '<div class="b"><b>Production:</b> ' + esc(d.production) + "</div>";
+    div.innerHTML = '<div class="t">' + esc(c.name) + "</div>" + lines;
+    div.addEventListener("click", function () { openCredentialDetail(c.id); });
+    credBox.appendChild(div);
+  });
+  /* pipeline */
+  var grid = el("castGrid"); grid.innerHTML = "";
+  var list = castings.filter(castMatchesFilter)
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  if (!castings.length) {
+    grid.innerHTML = '<p class="muted">No shows yet. Run the migration to load the Casting Room.</p>';
+  } else if (!list.length) {
+    grid.innerHTML = '<p class="muted">Nothing matches that filter.</p>';
+  }
+  list.forEach(function (s) {
+    var row = document.createElement("div");
+    row.className = "prodcard";
+    row.innerHTML = '<div class="body"><h4>' + esc(s.name) + ' <span class="castbadge ' + esc(s.status) + '">' + esc(castStatusLabel(s)) + "</span></h4>" +
+      '<p class="meta">' + esc(s.network || "") + (s.prize ? " · " + esc(s.prize) : "") + "</p>" +
+      '<div class="pills">' + (s.who || []).map(function (w, i) {
+        return '<span class="pill static' + (s.hot === w ? " on" : "") + '">' + esc(castWhoLabel(s, i)) + "</span>";
+      }).join("") + "</div></div>";
+    row.addEventListener("click", function () { openCastingDetail(s.id); });
+    grid.appendChild(row);
+  });
+  /* tapes */
+  var tapeBox = el("castTapes"); tapeBox.innerHTML = "";
+  var tapes = castingProfiles.filter(function (p) { return p.kind === "tape"; })
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  if (!tapes.length) tapeBox.innerHTML = '<p class="muted">No audition tapes listed yet.</p>';
+  tapes.forEach(function (p) {
+    var div = document.createElement("div");
+    div.className = "idearow";
+    div.innerHTML = '<div class="t">' + esc(p.title) + "</div>" +
+      (p.body ? '<div class="b">' + esc(p.body) + "</div>" : "") +
+      (p.reuse ? '<div class="b"><b>Reuse:</b> ' + esc(p.reuse) + "</div>" : "") +
+      (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "");
+    tapeBox.appendChild(div);
+    var eb = div.querySelector("[data-edit-profile]");
+    if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
+  });
+}
+el("castFilters").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-f]");
+  if (!b) return;
+  castFilter = b.getAttribute("data-f");
+  el("castFilters").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  renderCastingRoom();
+});
+function openCastingDetail(id) {
+  var s = castings.find(function (x) { return x.id === id; });
+  if (!s) return;
+  curShow = s; curCred = null; curCastKind = "show";
+  el("castTitle").textContent = s.name;
+  el("castMeta").textContent = (s.network || "") + (s.prize ? " · " + esc(s.prize) : "");
+  var html = fieldRow("Status", castStatusLabel(s));
+  html += fieldRow("For", (s.who || []).map(function (w, i) { return castWhoLabel(s, i); }).join(", "));
+  html += fieldRow("Angle", (s.angle || "").replace(/<[^>]+>/g, ""));
+  (s.facts || []).forEach(function (f) { html += fieldRow(f[0], f[1]); });
+  el("castFields").innerHTML = html;
+  var links = "";
+  if (s.apply_url) links += '<a class="btn" href="' + esc(s.apply_url) + '" target="_blank" rel="noopener">' + esc(s.apply_label || "Apply") + " ↗</a> ";
+  if (s.alt_url) links += '<a class="btn ghost" href="' + esc(s.alt_url) + '" target="_blank" rel="noopener">' + esc(s.alt_label || "More") + " ↗</a>";
+  el("castLinks").innerHTML = links;
+  openOv("castingOverlay");
+}
+el("castEditBtn").addEventListener("click", function () {
+  if (curCastKind === "show" && curShow) openShowForm(curShow);
+  else if (curCastKind === "credential" && curCred) openCredentialForm(curCred);
+});
+el("castDeleteBtn").addEventListener("click", async function () {
+  if (curCastKind === "credential") { showError("Credentials are seeded from the credentials pages — edit them there, not by deleting."); return; }
+  if (!curShow || !confirm("Delete this show from the pipeline?")) return;
+  var res = await db.from("castings").delete().eq("id", curShow.id);
+  if (res.error) { showError("Could not delete show: " + res.error.message); return; }
+  closeOv("castingOverlay"); curShow = null; curCastKind = null; await loadAll();
+});
+function openCredentialDetail(id) {
+  var c = castingCreds.find(function (x) { return x.id === id; });
+  if (!c) return;
+  curCred = c; curShow = null; curCastKind = "credential";
+  var d = c.details || {};
+  el("castTitle").textContent = c.name;
+  el("castMeta").textContent = c.person === "jaycie" ? "Jaycie J · The Performer" : "Jacob Martinolich · The Social Strategist";
+  var html = "";
+  if (d.based) html += fieldRow("Based", d.based);
+  if (d.from) html += fieldRow("From", d.from);
+  if (d.booking) html += fieldRow("Booking", d.booking);
+  if (d.email) html += fieldRow("Email", d.email);
+  if (d.instagram) html += fieldRow("Instagram", d.instagram);
+  if (d.education) html += fieldRow("Education", d.education);
+  if (d.language) html += fieldRow("Language", d.language);
+  if (d.music) html += fieldRow("Music", d.music);
+  if (d.television) html += fieldRow("Television", d.television);
+  if (d.music_video) html += fieldRow("Music video", d.music_video);
+  if (d.real_estate) html += fieldRow("Real estate", d.real_estate);
+  if (d.company) html += fieldRow("Company", d.company);
+  if (d.production) html += fieldRow("Production", d.production);
+  if (Array.isArray(d.tv_film)) {
+    html += d.tv_film.map(function (t) {
+      return fieldRow("Television & film", t.title + " — " + t.network + (t.year ? " · " + t.year : "") + (t.detail ? " — " + t.detail : ""));
+    }).join("");
+  }
+  el("castFields").innerHTML = html;
+  el("castLinks").innerHTML = "";
+  openOv("castingOverlay");
+}
+function showFormHtml(s) {
+  var who = s ? (s.who || []) : [];
+  var whoBox = ["jaycie", "jacob", "together"].map(function (w) {
+    return '<label style="display:inline-block;margin-right:14px"><input type="checkbox" name="who" value="' + w + '" style="width:auto"' + (who.indexOf(w) !== -1 ? " checked" : "") + "> " + w + "</label>";
+  }).join("");
+  var factsText = s && Array.isArray(s.facts) ? s.facts.map(function (f) { return f[0] + ": " + f[1]; }).join("\n") : "";
+  return "" +
+    '<label>Name</label><input name="name" value="' + esc(s ? s.name : "") + '" required />' +
+    '<label>Network</label><input name="network" value="' + esc(s ? s.network : "") + '" placeholder="e.g. CBS · Season 29" />' +
+    '<label>Status</label><select name="status">' + ["open", "closed", "watch"].map(function (v) {
+      return '<option value="' + v + '"' + (s && s.status === v ? " selected" : "") + ">" + v + "</option>";
+    }).join("") + "</select>" +
+    '<label>Status label</label><input name="status_label" value="' + esc(s ? s.status_label : "") + '" placeholder="e.g. Open now" />' +
+    '<label>Prize</label><input name="prize" value="' + esc(s ? s.prize : "") + '" />' +
+    '<label>For</label><div>' + whoBox + "</div>" +
+    '<label>Who labels</label><input name="who_label" value="' + esc(s && s.who_label ? s.who_label.join(", ") : "") + '" placeholder="e.g. Jaycie solo, Jacob solo" />' +
+    '<label>Angle</label><textarea name="angle">' + esc(s ? (s.angle || "").replace(/<[^>]+>/g, "") : "") + "</textarea>" +
+    '<label>Facts (one per line, Label: text)</label><textarea name="facts">' + esc(factsText) + "</textarea>" +
+    '<label>Apply link</label><input name="apply_url" value="' + esc(s ? s.apply_url : "") + '" placeholder="https://…" />' +
+    '<label>Apply label</label><input name="apply_label" value="' + esc(s ? s.apply_label : "") + '" />' +
+    '<label>Second link</label><input name="alt_url" value="' + esc(s ? s.alt_url : "") + '" placeholder="https://… (optional)" />' +
+    '<label>Second label</label><input name="alt_label" value="' + esc(s ? s.alt_label : "") + '" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save show</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+function openShowForm(s) {
+  var form = openForm(s ? "Edit show" : "Add a show", showFormHtml(s));
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var who = [];
+    form.querySelectorAll('input[name="who"]:checked').forEach(function (cb) { who.push(cb.value); });
+    var facts = formVal(form, "facts").split("\n").map(function (line) {
+      var i = line.indexOf(":");
+      return i === -1 ? null : [line.slice(0, i).trim(), line.slice(i + 1).trim()];
+    }).filter(function (f) { return f && f[0] && f[1]; });
+    var payload = {
+      name: formVal(form, "name"),
+      network: formVal(form, "network") || null,
+      status: formVal(form, "status") || "open",
+      status_label: formVal(form, "status_label") || null,
+      prize: formVal(form, "prize") || null,
+      who: who,
+      who_label: formVal(form, "who_label").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
+      angle: formVal(form, "angle") || null,
+      facts: facts,
+      apply_url: formVal(form, "apply_url") || null,
+      apply_label: formVal(form, "apply_label") || null,
+      alt_url: formVal(form, "alt_url") || null,
+      alt_label: formVal(form, "alt_label") || null
+    };
+    var res = s
+      ? await db.from("castings").update(payload).eq("id", s.id)
+      : await db.from("castings").insert(Object.assign(payload, { sort_order: castings.length + 1 }));
+    if (res.error) { showError("Could not save show: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (s) openCastingDetail(s.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addShowBtn").addEventListener("click", function () { openShowForm(null); });
+function openProfileForm(p) {
+  var form = openForm("Edit " + (p.kind === "tape" ? "tape" : "profile"),
+    '<label>Title</label><input name="title" value="' + esc(p.title) + '" required />' +
+    '<label>Role</label><input name="role" value="' + esc(p.role || "") + '" />' +
+    '<label>About</label><textarea name="body">' + esc(p.body || "") + "</textarea>" +
+    '<label>Quote</label><textarea name="quote">' + esc(p.quote || "") + "</textarea>" +
+    '<label>Best rooms (comma separated)</label><input name="best_rooms" value="' + esc((p.best_rooms || []).join(", ")) + '" />' +
+    '<label>Reuse (tapes)</label><textarea name="reuse">' + esc(p.reuse || "") + "</textarea>" +
+    '<div class="btnrow"><button class="btn" type="submit">Save</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var payload = {
+      title: formVal(form, "title"),
+      role: formVal(form, "role") || null,
+      body: formVal(form, "body") || null,
+      quote: formVal(form, "quote") || null,
+      best_rooms: formVal(form, "best_rooms").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
+      reuse: formVal(form, "reuse") || null
+    };
+    var res = await db.from("casting_profiles").update(payload).eq("id", p.id);
+    if (res.error) { showError("Could not save profile: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+function openCredentialForm(c) {
+  var d = c.details || {};
+  var inner = "";
+  if (c.person === "jaycie") {
+    var tvText = Array.isArray(d.tv_film) ? d.tv_film.map(function (t) {
+      return [t.title, t.network, t.year, t.detail].filter(function (x) { return x !== null && x !== undefined && x !== ""; }).join(" | ");
+    }).join("\n") : "";
+    inner = '<label>Music</label><textarea name="music">' + esc(d.music || "") + "</textarea>" +
+      '<label>Television &amp; film (one per line: Title | Network | Year | Detail)</label><textarea name="tv_film">' + esc(tvText) + "</textarea>";
+  } else {
+    inner = '<label>Television</label><textarea name="television">' + esc(d.television || "") + "</textarea>" +
+      '<label>Music video</label><input name="music_video" value="' + esc(d.music_video || "") + '" />' +
+      '<label>Real estate</label><input name="real_estate" value="' + esc(d.real_estate || "") + '" />' +
+      '<label>Company</label><input name="company" value="' + esc(d.company || "") + '" />' +
+      '<label>Production</label><textarea name="production">' + esc(d.production || "") + "</textarea>";
+  }
+  var form = openForm("Edit credentials — " + c.name, inner +
+    '<div class="btnrow"><button class="btn" type="submit">Save credentials</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var details = Object.assign({}, d);
+    if (c.person === "jaycie") {
+      details.music = formVal(form, "music") || null;
+      details.tv_film = formVal(form, "tv_film").split("\n").map(function (line) {
+        var parts = line.split("|").map(function (x) { return x.trim(); });
+        if (!parts[0]) return null;
+        return { title: parts[0], network: parts[1] || null, year: parts[2] ? parseInt(parts[2], 10) || null : null, detail: parts[3] || null };
+      }).filter(Boolean);
+    } else {
+      details.television = formVal(form, "television") || null;
+      details.music_video = formVal(form, "music_video") || null;
+      details.real_estate = formVal(form, "real_estate") || null;
+      details.company = formVal(form, "company") || null;
+      details.production = formVal(form, "production") || null;
+    }
+    var res = await db.from("casting_credentials").update({ details: details }).eq("id", c.id);
+    if (res.error) { showError("Could not save credentials: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    openCredentialDetail(c.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+
+/* ---------- resource directory ---------- */
+var RES_CATEGORIES = ["Photographers", "Videographers + Film", "Makeup + Beauty", "Media + Podcasts", "Music + Producers", "Fashion + Styling", "Venues + Events", "Other Resources", "Dancers + Choreographers"];
+function renderResources() {
+  var box = el("resFilters");
+  if (!box.dataset.built) {
+    box.dataset.built = "1";
+    var all = document.createElement("button");
+    all.type = "button"; all.setAttribute("data-f", "all"); all.className = "on"; all.textContent = "All";
+    box.appendChild(all);
+    RES_CATEGORIES.forEach(function (cat) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("data-f", cat); b.textContent = cat;
+      box.appendChild(b);
+    });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-f]");
+      if (!b) return;
+      resFilter = b.getAttribute("data-f");
+      box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      renderResources();
+    });
+  }
+  var cats = RES_CATEGORIES.map(function (cat) {
+    return resources.filter(function (r) { return r.category === cat; }).length;
+  });
+  el("resCounts").textContent = resources.length + " people · " +
+    cats.map(function (n, i) { return n + " " + RES_CATEGORIES[i].toLowerCase(); }).join(" · ");
+  var list = resources.filter(function (r) { return resFilter === "all" || r.category === resFilter; })
+    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  el("resLine").textContent = resFilter === "all" ? "Showing all categories" : resFilter + " · " + list.length + " people";
+  var grid = el("resGrid"); grid.innerHTML = "";
+  if (!resources.length) {
+    grid.innerHTML = '<p class="muted">No resources yet. Run the migration to load the Directory.</p>';
+    return;
+  }
+  if (!list.length) { grid.innerHTML = '<p class="muted">Nobody in this category yet.</p>'; return; }
+  list.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "prodcard";
+    var thumb = r.photo_url
+      ? '<img src="' + esc(r.photo_url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span class=&quot;nophoto&quot;>No photo</span>\'">'
+      : '<span class="nophoto">No photo</span>';
+    row.innerHTML = '<div class="thumb">' + thumb + '</div><div class="body">' +
+      "<h4>" + esc(r.name) + "</h4>" +
+      '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></div>";
+    row.addEventListener("click", function () { openResourceDetail(r.id); });
+    grid.appendChild(row);
+  });
+}
+function openResourceDetail(id) {
+  var r = resources.find(function (x) { return x.id === id; });
+  if (!r) return;
+  curResource = r;
+  el("resTitle").textContent = r.name;
+  el("resMeta").textContent = [r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category;
+  el("resFrames").innerHTML = r.photo_url
+    ? '<div class="frame"><button type="button" id="resPhotoBtn" aria-label="View this person\'s photo full screen"><img src="' + esc(r.photo_url) + '" alt="Photo for ' + esc(r.name) + '"></button><div class="cap">Photo</div></div>'
+    : "";
+  var pb = el("resPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(r.photo_url); });
+  var html = fieldRow("Category", r.category);
+  html += fieldRow("Profession", r.profession);
+  html += fieldRow("City", [r.city, r.state].filter(Boolean).join(", "));
+  html += fieldRow("Relationship", r.relationship);
+  html += fieldRow("Specialty", r.specialty);
+  html += fieldRow("Priority", r.priority);
+  html += fieldRow("Contact", r.contact_url, true);
+  html += fieldRow("Notes", r.notes);
+  el("resFields").innerHTML = html;
+  openOv("resourceOverlay");
+}
+el("resEditBtn").addEventListener("click", function () { if (curResource) openResourceForm(curResource); });
+el("resDeleteBtn").addEventListener("click", async function () {
+  if (!curResource || !confirm("Delete this resource?")) return;
+  var res = await db.from("resources").delete().eq("id", curResource.id);
+  if (res.error) { showError("Could not delete resource: " + res.error.message); return; }
+  closeOv("resourceOverlay"); curResource = null; await loadAll();
+});
+function resourceFormHtml(r) {
+  var catOpts = RES_CATEGORIES.map(function (c) {
+    return '<option value="' + esc(c) + '"' + (r && r.category === c ? " selected" : "") + ">" + esc(c) + "</option>";
+  }).join("");
+  return "" +
+    '<label>Name / handle</label><input name="name" value="' + esc(r ? r.name : "") + '" required />' +
+    '<label>Category</label><select name="category">' + catOpts + "</select>" +
+    '<label>Profession</label><input name="profession" value="' + esc(r ? r.profession : "") + '" />' +
+    '<label>City</label><input name="city" value="' + esc(r ? r.city : "") + '" />' +
+    '<label>State / region</label><input name="state" value="' + esc(r ? r.state : "") + '" />' +
+    '<label>Relationship</label><input name="relationship" value="' + esc(r ? r.relationship : "") + '" />' +
+    '<label>Specialty</label><textarea name="specialty">' + esc(r ? r.specialty : "") + "</textarea>" +
+    '<label>Priority</label><input name="priority" value="' + esc(r ? r.priority : "") + '" />' +
+    '<label>Contact / URL</label><input name="contact_url" value="' + esc(r ? r.contact_url : "") + '" placeholder="https://…" />' +
+    '<label>Notes</label><textarea name="notes">' + esc(r ? r.notes : "") + "</textarea>" +
+    '<label>Photo URL</label><input name="photo_url" value="' + esc(r ? r.photo_url : "") + '" placeholder="https://… (optional)" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save resource</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
+}
+function openResourceForm(r) {
+  var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r));
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var payload = {
+      name: formVal(form, "name"),
+      category: formVal(form, "category") || "Other Resources",
+      profession: formVal(form, "profession") || null,
+      city: formVal(form, "city") || null,
+      state: formVal(form, "state") || null,
+      relationship: formVal(form, "relationship") || null,
+      specialty: formVal(form, "specialty") || null,
+      priority: formVal(form, "priority") || null,
+      contact_url: formVal(form, "contact_url") || null,
+      notes: formVal(form, "notes") || null,
+      photo_url: formVal(form, "photo_url") || null
+    };
+    var res = r
+      ? await db.from("resources").update(payload).eq("id", r.id)
+      : await db.from("resources").insert(Object.assign(payload, { sort_order: resources.length + 1 }));
+    if (res.error) { showError("Could not save resource: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (r) openResourceDetail(r.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addResourceBtn").addEventListener("click", function () { openResourceForm(null); });
+
+/* ---------- press ---------- */
+function renderPress() {
+  el("pressCounts").textContent = pressItems.length + " feature" + (pressItems.length === 1 ? "" : "s");
+  var box = el("pressGroups"); box.innerHTML = "";
+  if (!pressItems.length) {
+    box.innerHTML = '<p class="muted">No press yet. Run the migration to load the Press tab.</p>';
+    return;
+  }
+  var years = [];
+  pressItems.forEach(function (p) {
+    var y = p.year || "No year";
+    if (years.indexOf(y) === -1) years.push(y);
+  });
+  years.sort(function (a, b) {
+    if (a === "No year") return 1;
+    if (b === "No year") return -1;
+    return b - a;
+  });
+  years.forEach(function (y) {
+    var group = document.createElement("div");
+    group.className = "brandlane";
+    var head = document.createElement("h3");
+    head.className = "font-display";
+    head.textContent = y;
+    group.appendChild(head);
+    pressItems.filter(function (p) { return (p.year || "No year") === y; })
+      .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+      .forEach(function (p) {
+        var row = document.createElement("div");
+        row.className = "prodcard";
+        row.innerHTML = '<div class="body"><h4>' + esc(p.outlet) + "</h4>" +
+          '<p class="meta">' + esc(p.title) + "</p>" +
+          (p.url ? '<p class="meta"><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Read / watch ↗</a></p>' : "") + "</div>";
+        row.addEventListener("click", function () { openPressDetail(p.id); });
+        group.appendChild(row);
+      });
+    box.appendChild(group);
+  });
+}
+function openPressDetail(id) {
+  var p = pressItems.find(function (x) { return x.id === id; });
+  if (!p) return;
+  curPress = p;
+  el("pressTitle").textContent = p.outlet;
+  el("pressMeta").textContent = p.title + (p.year ? " · " + p.year : "");
+  el("pressFields").innerHTML = fieldRow("Outlet", p.outlet) + fieldRow("Title", p.title) + fieldRow("Year", p.year ? String(p.year) : null) + fieldRow("Link", p.url, true);
+  el("pressLinks").innerHTML = p.url
+    ? '<a class="btn" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read / watch ↗</a>'
+    : "";
+  openOv("pressOverlay");
+}
+el("pressEditBtn").addEventListener("click", function () { if (curPress) openPressForm(curPress); });
+el("pressDeleteBtn").addEventListener("click", async function () {
+  if (!curPress || !confirm("Delete this press item?")) return;
+  var res = await db.from("press").delete().eq("id", curPress.id);
+  if (res.error) { showError("Could not delete press: " + res.error.message); return; }
+  closeOv("pressOverlay"); curPress = null; await loadAll();
+});
+function openPressForm(p) {
+  var form = openForm(p ? "Edit press" : "Add press",
+    '<label>Outlet</label><input name="outlet" value="' + esc(p ? p.outlet : "") + '" required />' +
+    '<label>Title</label><input name="title" value="' + esc(p ? p.title : "") + '" required />' +
+    '<label>Year</label><input name="year" inputmode="numeric" value="' + esc(p && p.year ? String(p.year) : "") + '" placeholder="e.g. 2024" />' +
+    '<label>Link</label><input name="url" value="' + esc(p ? p.url : "") + '" placeholder="https://… (only if verified)" />' +
+    '<div class="btnrow"><button class="btn" type="submit">Save press</button>' +
+    '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var yearRaw = formVal(form, "year");
+    var payload = {
+      outlet: formVal(form, "outlet"),
+      title: formVal(form, "title"),
+      year: yearRaw ? parseInt(yearRaw, 10) || null : null,
+      url: formVal(form, "url") || null
+    };
+    var res = p
+      ? await db.from("press").update(payload).eq("id", p.id)
+      : await db.from("press").insert(Object.assign(payload, { sort_order: pressItems.length + 1 }));
+    if (res.error) { showError("Could not save press: " + res.error.message); return; }
+    closeOv("formOverlay");
+    await loadAll();
+    if (p) openPressDetail(p.id);
+  });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+}
+el("addPressBtn").addEventListener("click", function () { openPressForm(null); });
 
 /* ---------- boot ---------- */
 (async function init() {

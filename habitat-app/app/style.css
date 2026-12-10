@@ -306,3 +306,13 @@ body.role-team .admin-only{display:none !important}
 .brandcard .logo span{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:20px;color:var(--accent-text)}
 .brandcard .nm{display:block;font-size:14.5px;font-weight:700;line-height:1.25}
 .brandcard .ct{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+
+/* casting room + press */
+.castbadge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap;
+  background:var(--surface2);color:var(--accent-text)}
+.castbadge.open{background:var(--accent);color:#14100c}
+.castbadge.closed{background:var(--surface2);color:var(--dim)}
+.castbadge.watch{background:var(--wine);color:#fffaf0}
+#castProfiles .idearow,#castTapes .idearow{cursor:default}
+#castCredentials .idearow{cursor:pointer}

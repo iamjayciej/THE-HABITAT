@@ -1,0 +1,510 @@
+{
+  "profiles": [
+    {
+      "kind": "profile",
+      "person": "jaycie",
+      "title": "Jaycie J: The Performer",
+      "role": "The Performer",
+      "body": "Glamorous, expressive, competitive, funny and introspective, and socially adaptable. She can command a room or sit quiet and read it, and she does not respond to every environment the same way, because she is watching. Television and film background work, prior casting submissions, and an executive producer interview in The Circle Season 2 casting process.",
+      "quote": "I read a room before I run it. Put me in a game where personality is the strategy and I will give you every side of mine.",
+      "best_rooms": [
+        "The Circle",
+        "Rhythm + Flow",
+        "The Mole",
+        "Big Brother"
+      ],
+      "reuse": null,
+      "sort_order": 1
+    },
+    {
+      "kind": "profile",
+      "person": "jacob",
+      "title": "Jacob: The Social Strategist",
+      "role": "The Social Strategist",
+      "body": "His first instinct in an unfamiliar room is to observe people before he moves. He treats relationship building as gameplay, values intelligence and alliances, and keeps his composure under pressure. He wants formats where decisions, relationships and competitive ability actually matter.",
+      "quote": "I watch first. I build real relationships because that is the game underneath the game.",
+      "best_rooms": [
+        "Big Brother",
+        "The Mole",
+        "Survivor",
+        "Beast Games"
+      ],
+      "reuse": null,
+      "sort_order": 2
+    },
+    {
+      "kind": "profile",
+      "person": "together",
+      "title": "The J's",
+      "role": "The J's",
+      "body": "Different social instincts that complete each other. She reads the room out loud, he reads it quietly. Playful, competitive, analytical, and comfortable challenging each other's thinking in real time. For The Mole: an undisclosed real life couple in the same game, as a concept for producers.",
+      "quote": "Two different games, working as one. And we are not performing drama for anybody.",
+      "best_rooms": [
+        "The Amazing Race",
+        "Wonka's The Golden Ticket (pairs format)",
+        "The Mole"
+      ],
+      "reuse": null,
+      "sort_order": 3
+    },
+    {
+      "kind": "tape",
+      "person": "jaycie",
+      "title": "The Circle \u00b7 Season 2 submission",
+      "role": "Audition tape",
+      "body": "Personality submission tape. It reached an executive producer interview in the Season 2 casting process.",
+      "quote": null,
+      "best_rooms": [],
+      "reuse": "The template for Netflix Reality submissions, including a fresh one minute video for The Circle.",
+      "sort_order": 4
+    },
+    {
+      "kind": "tape",
+      "person": "jaycie",
+      "title": "Love Island \u00b7 Season 7 submission",
+      "role": "Audition tape",
+      "body": "Direct to camera personal storytelling.",
+      "quote": null,
+      "best_rooms": [],
+      "reuse": "The personal story material, for Big Brother and The Mole applications.",
+      "sort_order": 5
+    },
+    {
+      "kind": "tape",
+      "person": "jaycie",
+      "title": "P-Valley \u00b7 Season 2 self tapes",
+      "role": "Audition tape",
+      "body": "Scripted self tapes: direction, character, performance on cue.",
+      "quote": null,
+      "best_rooms": [],
+      "reuse": "Acting lane and dossier material.",
+      "sort_order": 6
+    },
+    {
+      "kind": "tape",
+      "person": "jaycie",
+      "title": "PelSquad \u00b7 2026 dance team submission",
+      "role": "Audition tape",
+      "body": "Movement and performance under evaluation. Her current look on camera.",
+      "quote": null,
+      "best_rooms": [],
+      "reuse": "Supporting material for Rhythm + Flow and performance weighted formats.",
+      "sort_order": 7
+    }
+  ],
+  "shows": [
+    {
+      "name": "Big Brother",
+      "network": "CBS \u00b7 Season 29",
+      "status": "open",
+      "statusLabel": "Open now",
+      "prize": "$750,000",
+      "who": [
+        "jacob",
+        "jaycie"
+      ],
+      "whoLabel": [
+        "Jacob solo",
+        "Jaycie solo"
+      ],
+      "hot": "jacob",
+      "facts": [
+        [
+          "Eligibility",
+          "21 or older by June 1, 2027 \u00b7 US citizen living in the US"
+        ],
+        [
+          "Video",
+          "Application plus a video of 3 minutes or under"
+        ],
+        [
+          "Timeline",
+          "Callbacks by phone from March to mid May 2027 \u00b7 Casting finals on Zoom, then finalists flown to Los Angeles late May to early June"
+        ],
+        [
+          "Filming",
+          "Move in tentatively mid June to mid July 2027 \u00b7 Roughly 100 days in the house"
+        ]
+      ],
+      "angle": "<b>Angle:</b> Jacob leads with observe first, alliances as real relationships, composure under pressure. Jaycie: the reader of rooms who can go quiet.",
+      "apply": "https://www.bigbrothercasting.tv/apply",
+      "applyLabel": "Apply at Big Brother Casting",
+      "alt": "https://www.bigbrothercasting.tv/faq",
+      "altLabel": "Official FAQ",
+      "sort_order": 1
+    },
+    {
+      "name": "Survivor",
+      "network": "CBS \u00b7 Season 53",
+      "status": "open",
+      "statusLabel": "Open now",
+      "prize": "$1,000,000",
+      "who": [
+        "jacob",
+        "jaycie"
+      ],
+      "whoLabel": [
+        "Jacob solo",
+        "Jaycie solo \u00b7 maybe"
+      ],
+      "hot": "jacob",
+      "facts": [
+        [
+          "Eligibility",
+          "18 or older \u00b7 US or Canadian citizen with a valid passport"
+        ],
+        [
+          "Video",
+          "Online application, current photo, video of 3 minutes or under"
+        ],
+        [
+          "Filming",
+          "Season 53 tapes mid April to mid May 2027 in Fiji \u00b7 About 46 days including travel"
+        ],
+        [
+          "Applications",
+          "Kept for 12 months"
+        ]
+      ],
+      "angle": "<b>Angle:</b> Jacob's social reading is the core skill of this game.",
+      "apply": "https://www.cbssurvivorcasting.com/",
+      "applyLabel": "Apply at CBS Survivor Casting",
+      "sort_order": 2
+    },
+    {
+      "name": "The Circle",
+      "network": "Netflix \u00b7 via Netflix Reality",
+      "status": "open",
+      "statusLabel": "General submissions open",
+      "prize": "$100,000 in recent seasons",
+      "who": [
+        "jaycie"
+      ],
+      "whoLabel": [
+        "Jaycie solo"
+      ],
+      "hot": "jaycie",
+      "facts": [
+        [
+          "Eligibility",
+          "18 or older \u00b7 Resident of the US, Canada, UK or Ireland"
+        ],
+        [
+          "Video",
+          "One video, 1 minute or under, through Netflix Reality"
+        ],
+        [
+          "Status",
+          "General submissions accepted year round. No dedicated new season call announced"
+        ],
+        [
+          "History",
+          "Executive producer interview, Season 2 casting"
+        ]
+      ],
+      "angle": "<b>Angle:</b> Personality as strategy: expressive, observant, funny, introspective.",
+      "apply": "https://netflixreality.com/",
+      "applyLabel": "Submit at Netflix Reality",
+      "sort_order": 3
+    },
+    {
+      "name": "Rhythm + Flow",
+      "network": "Netflix \u00b7 via Netflix Reality",
+      "status": "open",
+      "statusLabel": "General submissions open",
+      "prize": "$250,000 in Season 2",
+      "who": [
+        "jaycie"
+      ],
+      "whoLabel": [
+        "Jaycie solo"
+      ],
+      "hot": "jaycie",
+      "facts": [
+        [
+          "Eligibility",
+          "18 or older \u00b7 Resident of the US, Canada, UK or Ireland"
+        ],
+        [
+          "Video",
+          "One video, 1 minute or under, through Netflix Reality, plus performance material"
+        ],
+        [
+          "Status",
+          "Listed on Netflix Reality for general submissions. No dedicated Season 3 call announced"
+        ],
+        [
+          "Catalog",
+          "8 singles since 2023, Killa Bitch her most streamed, plus a 2 year live performance record"
+        ]
+      ],
+      "angle": "<b>Angle:</b> The performer: Louisiana roots, live performance record, PelSquad tape as performance material.",
+      "apply": "https://netflixreality.com/",
+      "applyLabel": "Submit at Netflix Reality",
+      "sort_order": 4
+    },
+    {
+      "name": "The Mole",
+      "network": "Netflix \u00b7 via Netflix Reality",
+      "status": "open",
+      "statusLabel": "General submissions open",
+      "prize": "Group prize pot",
+      "who": [
+        "jaycie",
+        "jacob",
+        "together"
+      ],
+      "whoLabel": [
+        "Jaycie solo",
+        "Jacob solo",
+        "Together"
+      ],
+      "hot": "together",
+      "facts": [
+        [
+          "Eligibility",
+          "18 or older \u00b7 Resident of the US, Canada, UK or Ireland"
+        ],
+        [
+          "Video",
+          "One video, 1 minute or under, through Netflix Reality"
+        ],
+        [
+          "Status",
+          "Listed on Netflix Reality for general submissions. Season 3 not officially confirmed"
+        ],
+        [
+          "The idea",
+          "An undisclosed real life couple in the same game, as a concept for producers"
+        ]
+      ],
+      "angle": "<b>Angle:</b> Her misdirection is expressiveness, his is stillness. Together: the undisclosed couple concept.",
+      "apply": "https://netflixreality.com/",
+      "applyLabel": "Submit at Netflix Reality",
+      "sort_order": 5
+    },
+    {
+      "name": "The Traitors",
+      "network": "NBC \u00b7 New Blood \u2014 civilian edition",
+      "status": "open",
+      "statusLabel": "Open now",
+      "prize": "Up to $250,000",
+      "who": [
+        "jaycie",
+        "jacob"
+      ],
+      "whoLabel": [
+        "Jaycie solo",
+        "Jacob solo"
+      ],
+      "hot": "jaycie",
+      "facts": [
+        [
+          "The route in",
+          "The Peacock flagship is celebrity cast. The open route is New Blood, the all-civilian edition on NBC: Season 1 aired September 17, 2026, Season 2 renewed for 2027 and auditions reopened"
+        ],
+        [
+          "Eligibility",
+          "21 or older \u00b7 US citizen, or valid US immigration status or visa \u00b7 Valid passport and able to travel to the United Kingdom"
+        ],
+        [
+          "Video",
+          "Short video through Studio Lambert's Cast It Reach portal: why you want to play, whether you would rather be a Traitor or a Faithful, and your game plan, plus at least two recent photos"
+        ],
+        [
+          "Filming",
+          "Ardross Castle in the Scottish Highlands \u00b7 Up to 4 weeks in the last cycle"
+        ]
+      ],
+      "angle": "<b>Angle:</b> A deception game in a castle, played at a round table. Hers: the theatrical Faithful no one reads as a Traitor, all glamour and misdirection. His: the quiet observer who spots the lie because he was watching, not talking.",
+      "apply": "https://us.castitreach.com/a/slus/traitors2026/welcome",
+      "applyLabel": "Apply at Studio Lambert Casting",
+      "alt": "https://www.nbc.com/nbc-insider/the-traitors-new-blood-season-2-on-nbc",
+      "altLabel": "Season 2 announcement at NBC",
+      "sort_order": 6
+    },
+    {
+      "name": "The Amazing Race",
+      "network": "CBS \u00b7 Teams of two",
+      "status": "open",
+      "statusLabel": "Applications year round",
+      "prize": "$1,000,000",
+      "who": [
+        "together"
+      ],
+      "whoLabel": [
+        "Together"
+      ],
+      "hot": "together",
+      "facts": [
+        [
+          "Eligibility",
+          "Two-person team with a pre existing relationship \u00b7 Both US citizens with valid passports and driver licenses \u00b7 Age rules have run 21 and older in recent cycles"
+        ],
+        [
+          "Video",
+          "Joint application and a team video showing the relationship"
+        ],
+        [
+          "Status",
+          "Online applications accepted year round through the official casting site"
+        ],
+        [
+          "Filming",
+          "Roughly a month of racing, dates set per cycle"
+        ]
+      ],
+      "angle": "<b>Angle:</b> The J's. Her travel route: nine cities in seven years.",
+      "apply": "https://www.theamazingracecasting.com/home",
+      "applyLabel": "Apply at Amazing Race Casting",
+      "sort_order": 7
+    },
+    {
+      "name": "Beast Games",
+      "network": "Prime Video \u00b7 MrBeast",
+      "status": "closed",
+      "statusLabel": "Season 3 closed",
+      "prize": "$5,000,000",
+      "who": [
+        "jaycie",
+        "jacob"
+      ],
+      "whoLabel": [
+        "Jaycie solo",
+        "Jacob solo"
+      ],
+      "hot": "",
+      "facts": [
+        [
+          "Status",
+          "Season 3 casting closed in 2026, filming complete. Season 4 not announced"
+        ],
+        [
+          "Last cycle rules",
+          "18 or older \u00b7 Valid passport \u00b7 Free for up to 6 consecutive weeks \u00b7 1 minute video"
+        ]
+      ],
+      "angle": "<b>Angle:</b> Hers: the performer who treats a spectacle like a stage. His: the strategist.",
+      "apply": "https://www.beastgames.com/season-3.html",
+      "applyLabel": "Official Beast Games page",
+      "sort_order": 8
+    },
+    {
+      "name": "Squid Game: The Challenge",
+      "network": "Netflix \u00b7 Season 4 watch",
+      "status": "closed",
+      "statusLabel": "Season 3 closed",
+      "prize": "$4.56 million",
+      "who": [
+        "jaycie",
+        "jacob"
+      ],
+      "whoLabel": [
+        "Jaycie solo",
+        "Jacob solo"
+      ],
+      "hot": "",
+      "facts": [
+        [
+          "Status",
+          "Season 3 casting closed, filming wrapped in the UK in early 2026. Season 3 arrives late 2026"
+        ],
+        [
+          "Last cycle rules",
+          "21 or older \u00b7 456 players \u00b7 Filmed in the UK"
+        ],
+        [
+          "Listing",
+          "Listed on Netflix Reality for general interest submissions"
+        ]
+      ],
+      "angle": "<b>Angle:</b> A social game first: her room reading, his quiet observation.",
+      "apply": "https://netflixreality.com/",
+      "applyLabel": "Register interest at Netflix Reality",
+      "alt": "https://auditioncentre.com/squid-game-the-vip-challenge-season-3/",
+      "altLabel": "Season 4 prep guide",
+      "sort_order": 9
+    },
+    {
+      "name": "Wonka's The Golden Ticket",
+      "network": "Netflix \u00b7 Pairs",
+      "status": "watch",
+      "statusLabel": "Season 1 aired",
+      "prize": "A lifetime supply of money, per Netflix",
+      "who": [
+        "together"
+      ],
+      "whoLabel": [
+        "Together \u00b7 pairs"
+      ],
+      "hot": "together",
+      "facts": [
+        [
+          "Format",
+          "Season 1 cast 12 golden ticket holders, each bringing a partner: 12 pairs, 24 contestants"
+        ],
+        [
+          "Status",
+          "Season 1 premiered September 23, 2026. No future season casting announced"
+        ],
+        [
+          "Casting",
+          "Season 1 cast by Robyn Kass through an online application for US residents 18 or older"
+        ]
+      ],
+      "angle": "<b>Angle:</b> A pairs format cast on chemistry: a performer and her strategist as a duo.",
+      "apply": "https://www.starnow.com/magazine/article/how-to-get-cast-on-wonka-the-golden-ticket-80688/",
+      "applyLabel": "How Season 1 was cast",
+      "sort_order": 10
+    }
+  ],
+  "credentials": {
+    "jaycie": {
+      "name": "Jaycie Jones",
+      "based": "New Orleans, Louisiana",
+      "from": "Houma, Louisiana",
+      "booking": "bookjayciej@gmail.com",
+      "instagram": "@iamjayciej",
+      "music": "JAYCIE J began releasing music in 2023, starting out in rap before crossing into EDM. Her breakout single, \u201cKilla Bitch,\u201d remains her most-streamed record and was named a top hit of the week by EDM\u2019s official Instagram. \u201cTO THE TOP\u201d with Baby Rouge in 2026, from the FOCUS EP, brought her into pop, her third genre in three years.",
+      "tv_film": [
+        {
+          "title": "Girls Trip",
+          "network": "Universal Pictures",
+          "year": 2017,
+          "detail": null
+        },
+        {
+          "title": "Love & Hip Hop Hollywood",
+          "network": "VH1",
+          "year": 2019,
+          "detail": "\u201cWhat Happens in Vegas,\u201d Season 6, Episode 11"
+        },
+        {
+          "title": "Cobra Kai",
+          "network": "Netflix",
+          "year": 2022,
+          "detail": "\u201cDownward Spiral,\u201d Season 5, Episode 4"
+        },
+        {
+          "title": "JACK TV: Loyalty Test",
+          "network": "YouTube",
+          "year": 2023,
+          "detail": null
+        }
+      ]
+    },
+    "jacob": {
+      "name": "Jacob Martinolich",
+      "based": "New Orleans, Louisiana",
+      "education": "Louisiana State University, Political Science & International Studies, 2015",
+      "language": "English, French",
+      "email": "jacobmartinolich@gmail.com",
+      "instagram": "@jacobmartinolich",
+      "television": "American Dream TV (ADTV), Selling New Orleans \u2014 Host. Emmy-nominated national show, American Dream Network, Louisiana.",
+      "music_video": "Gumbo \u00b7 2017 \u2014 PJ Morton, \u201cClaustrophobic\u201d feat. Pell",
+      "real_estate": "Licensed Real Estate Salesperson, Louisiana \u2014 eXp Realty",
+      "company": "RBLN (Rebellion) \u2014 Founder. Business Systems for Real Estate, Trades & Music.",
+      "production": "Music & Lights Entertainment \u2014 Production work supporting live performances."
+    }
+  }
+}

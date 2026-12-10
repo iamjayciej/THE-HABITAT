@@ -79,15 +79,47 @@
 //                      products.json; 'dream' rows are Jaycie's brand
 //                      board; 'magazine' rows are the board's magazines,
 //                      named by Instagram handle. Upserted by name.
+//   castings.json      object { profiles, shows, credentials } for the
+//                      Casting Room tab, taken from the casting-room
+//                      master artifact and the two solo credentials
+//                      pages. profiles: array of { kind, person, title,
+//                      role?, body?, quote?, best_rooms?, reuse?,
+//                      sort_order? } — kind must be profile or tape,
+//                      person must be jaycie / jacob / together.
+//                      shows: array of { name, network?, status?,
+//                      status_label?, prize?, who?, who_label?, hot?,
+//                      angle?, apply_url?, apply_label?, alt_url?,
+//                      alt_label?, facts?, sort_order? } — status must
+//                      be open / closed / watch; facts is a list of
+//                      [label, text] pairs. Upserted by name.
+//                      credentials: { jaycie: { …fields… }, jacob:
+//                      { …fields… } } — one row per person in the
+//                      casting_credentials table. Upserted by person.
+//   resources.json     array of { name, category, profession?, city?,
+//                                 state?, relationship?, specialty?,
+//                                 priority?, contact_url?, notes?,
+//                                 photo_url?, sort_order? }
+//                      The Resource Directory (Resource Directory tab),
+//                      seeded from the JAYCIE J Resource Directory
+//                      sheet. category is the sheet tab name.
+//                      Upserted by (name, category).
+//   press.json         array of { outlet, title, year?, url?,
+//                                 sort_order? }
+//                      The Press tab. Only real, verified press —
+//                      never guess a link; url may be null.
+//                      Upserted by (outlet, title, year).
 //
 // Load order: sections -> cards -> shoots + shoot_frames -> equipment ->
-// board_covers -> products -> ideas -> brands. Everything is upserted in
+// board_covers -> products -> ideas -> brands -> casting_profiles ->
+// castings -> casting_credentials -> resources -> press. Everything is upserted in
 // batches of 100, so re-running the script updates rows instead of
 // duplicating them. (That relies on the unique indexes in schema.sql:
 // sections.name, cards(section_id, image_url),
 // shoot_frames(shoot_id, look_name), equipment(dept, name),
 // board_covers.dept, products(name, shop), ideas(product_id, title),
-// brands.name.)
+// brands.name, casting_profiles(kind, title), castings.name,
+// casting_credentials.person, resources(name, category),
+// press(outlet, title, year).)
 // ============================================================================
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -171,6 +203,9 @@ const illustrationsRaw = readJson('illustrations.json');
 const productsRaw = readJson('products.json');
 const ideasRaw = readJson('ideas.json', { required: false }) ?? [];
 const brandsRaw = readJson('brands.json', { required: false }) ?? [];
+const castingsRaw = readJson('castings.json', { required: false }) ?? {};
+const resourcesRaw = readJson('resources.json', { required: false }) ?? [];
+const pressRaw = readJson('press.json', { required: false }) ?? [];
 
 check(Array.isArray(sectionsRaw), 'sections.json must be an array.');
 check(Array.isArray(cardsRaw), 'cards.json must be an array.');
@@ -178,6 +213,10 @@ check(Array.isArray(equipmentRaw), 'equipment.json must be an array.');
 check(Array.isArray(productsRaw), 'products.json must be an array.');
 check(Array.isArray(ideasRaw), 'ideas.json must be an array.');
 check(Array.isArray(brandsRaw), 'brands.json must be an array.');
+check(Array.isArray(resourcesRaw), 'resources.json must be an array.');
+check(Array.isArray(pressRaw), 'press.json must be an array.');
+check(castingsRaw && typeof castingsRaw === 'object' && !Array.isArray(castingsRaw),
+  'castings.json must be an object { profiles, shows, credentials }.');
 
 const sections = Array.isArray(sectionsRaw) ? sectionsRaw : [];
 const cards = Array.isArray(cardsRaw) ? cardsRaw : [];
@@ -185,6 +224,12 @@ const equipment = Array.isArray(equipmentRaw) ? equipmentRaw : [];
 const products = Array.isArray(productsRaw) ? productsRaw : [];
 const ideas = Array.isArray(ideasRaw) ? ideasRaw : [];
 const brands = Array.isArray(brandsRaw) ? brandsRaw : [];
+const resources = Array.isArray(resourcesRaw) ? resourcesRaw : [];
+const press = Array.isArray(pressRaw) ? pressRaw : [];
+const castingProfiles = Array.isArray(castingsRaw.profiles) ? castingsRaw.profiles : [];
+const castingShows = Array.isArray(castingsRaw.shows) ? castingsRaw.shows : [];
+const castingCredentials = (castingsRaw.credentials && typeof castingsRaw.credentials === 'object')
+  ? castingsRaw.credentials : {};
 // headshots.json is the Headshots editorial content object (not a shoot
 // row). Build the single Headshots shoot from it; the full editorial
 // content is kept verbatim in shoots.details so the frontend can render
@@ -342,6 +387,83 @@ if (brands.length !== 151) {
   warnings.push(`brands.json has ${brands.length} brands (expected 151: 42 sent, 57 dream, 52 magazine).`);
 }
 
+const CASTING_KINDS = ['profile', 'tape'];
+const CASTING_PERSONS = ['jaycie', 'jacob', 'together'];
+const CASTING_STATUSES = ['open', 'closed', 'watch'];
+const castingProfileKeys = new Set();
+castingProfiles.forEach((p, i) => {
+  check(typeof p?.title === 'string' && p.title.trim() !== '',
+    `castings.json.profiles[${i}]: missing title.`);
+  check(typeof p?.kind === 'string' && CASTING_KINDS.includes(p.kind),
+    `castings.json.profiles[${i}] ("${p?.title}"): kind "${p?.kind}" must be one of: ${CASTING_KINDS.join(', ')}.`);
+  check(typeof p?.person === 'string' && CASTING_PERSONS.includes(p.person),
+    `castings.json.profiles[${i}] ("${p?.title}"): person "${p?.person}" must be one of: ${CASTING_PERSONS.join(', ')}.`);
+  const key = `${p?.kind ?? ''}|||${p?.title ?? ''}`;
+  check(!castingProfileKeys.has(key), `castings.json.profiles[${i}]: duplicate (kind, title) "${p?.kind}" / "${p?.title}".`);
+  castingProfileKeys.add(key);
+});
+if (castingProfiles.length !== 7) {
+  warnings.push(`castings.json has ${castingProfiles.length} profiles/tapes (expected 7: 3 profiles + 4 tapes).`);
+}
+
+const castingShowNames = new Set();
+castingShows.forEach((s, i) => {
+  check(typeof s?.name === 'string' && s.name.trim() !== '',
+    `castings.json.shows[${i}]: missing name.`);
+  if (s?.status !== undefined) {
+    check(CASTING_STATUSES.includes(s.status),
+      `castings.json.shows[${i}] ("${s?.name}"): status "${s?.status}" must be one of: ${CASTING_STATUSES.join(', ')}.`);
+  }
+  check(!castingShowNames.has(s?.name), `castings.json.shows[${i}]: duplicate name "${s?.name}".`);
+  castingShowNames.add(s?.name);
+  if (s?.facts !== undefined) {
+    check(Array.isArray(s.facts) && s.facts.every((f) => Array.isArray(f) && f.length === 2),
+      `castings.json.shows[${i}] ("${s?.name}"): facts must be a list of [label, text] pairs.`);
+  }
+});
+if (castingShows.length !== 10) {
+  warnings.push(`castings.json has ${castingShows.length} shows (expected 10).`);
+}
+
+const credentialPersons = Object.keys(castingCredentials);
+credentialPersons.forEach((person) => {
+  check(CASTING_PERSONS.includes(person) && person !== 'together',
+    `castings.json.credentials: person "${person}" must be jaycie or jacob.`);
+  check(castingCredentials[person] && typeof castingCredentials[person] === 'object',
+    `castings.json.credentials.${person}: must be an object of fields.`);
+});
+if (credentialPersons.length !== 2) {
+  warnings.push(`castings.json has ${credentialPersons.length} credential rows (expected 2: jaycie + jacob).`);
+}
+
+const resourceKeys = new Set();
+resources.forEach((r, i) => {
+  check(typeof r?.name === 'string' && r.name.trim() !== '',
+    `resources[${i}]: missing name.`);
+  check(typeof r?.category === 'string' && r.category.trim() !== '',
+    `resources[${i}] ("${r?.name}"): missing category.`);
+  const key = `${r?.name ?? ''}|||${r?.category ?? ''}`;
+  check(!resourceKeys.has(key), `resources[${i}]: duplicate (name, category) "${r?.name}" / "${r?.category}".`);
+  resourceKeys.add(key);
+});
+if (resources.length !== 298) {
+  warnings.push(`resources.json has ${resources.length} resources (expected 298 from the Directory sheet).`);
+}
+
+const pressKeys = new Set();
+press.forEach((p, i) => {
+  check(typeof p?.outlet === 'string' && p.outlet.trim() !== '',
+    `press[${i}]: missing outlet.`);
+  check(typeof p?.title === 'string' && p.title.trim() !== '',
+    `press[${i}]: missing title.`);
+  const key = `${p?.outlet ?? ''}|||${p?.title ?? ''}|||${p?.year ?? ''}`;
+  check(!pressKeys.has(key), `press[${i}]: duplicate (outlet, title, year) "${p?.outlet}" / "${p?.title}".`);
+  pressKeys.add(key);
+});
+if (press.length !== 5) {
+  warnings.push(`press.json has ${press.length} items (expected 5).`);
+}
+
 warnings.forEach((w) => console.log(`WARNING: ${w}`));
 if (errors.length > 0) {
   console.error('\nValidation failed — nothing was written. Fix these:');
@@ -359,6 +481,11 @@ console.log(`  board covers:  ${illustrations.length}`);
 console.log(`  products:      ${products.length}`);
 console.log(`  ideas:         ${ideas.length}`);
 console.log(`  brands:        ${brands.length}`);
+console.log(`  casting profiles/tapes: ${castingProfiles.length}`);
+console.log(`  casting shows: ${castingShows.length}`);
+console.log(`  casting credentials: ${credentialPersons.length}`);
+console.log(`  resources:     ${resources.length}`);
+console.log(`  press:         ${press.length}`);
 
 if (DRY_RUN) {
   console.log('\n--dry-run: counts above are all that was checked. Nothing was written.');
@@ -569,6 +696,86 @@ const brandRows = brands.map((b, i) => ({
 summary.brands = await upsertBatch('brands', brandRows, 'name');
 console.log(`  brands upserted: ${summary.brands}`);
 
+// 9. Casting profiles + tapes (Casting Room — profiles and audition tapes) --
+console.log('Loading casting profiles + tapes …');
+const castingProfileRows = castingProfiles.map((p, i) => ({
+  kind: p.kind,
+  person: p.person,
+  title: p.title,
+  role: p.role ?? null,
+  body: p.body ?? null,
+  quote: p.quote ?? null,
+  best_rooms: p.best_rooms ?? [],
+  reuse: p.reuse ?? null,
+  sort_order: p.sort_order ?? i,
+}));
+summary.casting_profiles = await upsertBatch('casting_profiles', castingProfileRows, 'kind,title');
+console.log(`  casting profiles upserted: ${summary.casting_profiles}`);
+
+// 10. Casting shows (Casting Room — the pipeline) ---------------------------
+console.log('Loading casting shows …');
+const castingShowRows = castingShows.map((s, i) => ({
+  name: s.name,
+  network: s.network ?? null,
+  status: s.status ?? 'open',
+  status_label: s.status_label ?? null,
+  prize: s.prize ?? null,
+  who: s.who ?? [],
+  who_label: s.who_label ?? [],
+  hot: s.hot ?? null,
+  angle: (s.angle ?? '').replace(/^<b>Angle:<\/b>\s*/, ''),
+  apply_url: s.apply ?? s.apply_url ?? null,
+  apply_label: s.applyLabel ?? s.apply_label ?? null,
+  alt_url: s.alt ?? s.alt_url ?? null,
+  alt_label: s.altLabel ?? s.alt_label ?? null,
+  facts: s.facts ?? [],
+  sort_order: s.sort_order ?? i,
+}));
+summary.castings = await upsertBatch('castings', castingShowRows, 'name');
+console.log(`  casting shows upserted: ${summary.castings}`);
+
+// 11. Casting credentials (Casting Room — Jaycie + Jacob solo credentials) ---
+console.log('Loading casting credentials …');
+const credentialRows = credentialPersons.map((person, i) => ({
+  person,
+  name: castingCredentials[person].name ?? person,
+  details: castingCredentials[person],
+  sort_order: i,
+}));
+summary.casting_credentials = await upsertBatch('casting_credentials', credentialRows, 'person');
+console.log(`  casting credentials upserted: ${summary.casting_credentials}`);
+
+// 12. Resources (Resource Directory — people Jaycie knows) -------------------
+console.log('Loading resources …');
+const resourceRows = resources.map((r, i) => ({
+  name: r.name,
+  category: r.category,
+  profession: r.profession ?? null,
+  city: r.city ?? null,
+  state: r.state ?? null,
+  relationship: r.relationship ?? null,
+  specialty: r.specialty ?? null,
+  priority: r.priority ?? null,
+  contact_url: r.contact_url ?? null,
+  notes: r.notes ?? null,
+  photo_url: r.photo_url ?? null,
+  sort_order: r.sort_order ?? i,
+}));
+summary.resources = await upsertBatch('resources', resourceRows, 'name,category');
+console.log(`  resources upserted: ${summary.resources}`);
+
+// 13. Press (Press tab — verified press only) --------------------------------
+console.log('Loading press …');
+const pressRows = press.map((p, i) => ({
+  outlet: p.outlet,
+  title: p.title,
+  year: p.year ?? null,
+  url: p.url ?? null,
+  sort_order: p.sort_order ?? i,
+}));
+summary.press = await upsertBatch('press', pressRows, 'outlet,title,year');
+console.log(`  press upserted: ${summary.press}`);
+
 // --- summary ----------------------------------------------------------------
 
 console.log('\nDone. Summary:');
@@ -581,4 +788,9 @@ console.log(`  board covers:  ${summary.board_covers}`);
 console.log(`  products:      ${summary.products}`);
 console.log(`  ideas:         ${summary.ideas}`);
 console.log(`  brands:        ${summary.brands}`);
+console.log(`  casting profiles/tapes: ${summary.casting_profiles}`);
+console.log(`  casting shows: ${summary.castings}`);
+console.log(`  casting credentials: ${summary.casting_credentials}`);
+console.log(`  resources:     ${summary.resources}`);
+console.log(`  press:         ${summary.press}`);
 console.log(`  total cards in book (concepts + Headshots looks): ${summary.cards + summary.frames}`);
