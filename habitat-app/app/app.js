@@ -83,6 +83,8 @@ function applyRole() {
   el("whoLabel").textContent = profile && profile.display_name ? profile.display_name : (user ? user.email : "");
   el("rolePill").textContent = isAdmin ? "Admin" : "Team";
   el("rolePill").classList.toggle("team", !isAdmin);
+  el("tabbtn-music").hidden = !isAdmin;
+  if (!isAdmin) { musicItems = []; el("musicItems").replaceChildren(); if (!el("tab-music").hidden) el("tabbtn-storyboard").click(); }
 }
 async function loadProfile() {
   profile = null;
