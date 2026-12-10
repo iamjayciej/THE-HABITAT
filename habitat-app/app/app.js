@@ -272,7 +272,7 @@ function exportStoryboard(s){
 
 var curCollectionGroup=null;
 var poseCoverPicks={"Bending & Arching":"37ae32e4","Facial Expressions":"ec85b64e","Group Poses":"9f353a3b","Kneeling":"f37aab44","Lying Down":"6460d83f","Movement":"38a6309a","Portraits":"b7536432","Pose Guides":"dec116ab","Props & Furniture":"739685dd","Sitting":"35963df6","Squatting":"8486d59d","Standing":"cf668e48"};
-function groupCover(entry,s){var photos=entry[1].filter(function(x){return x.c.image_url;});var chosen=photos.map(function(x){return {x:x,stamp:Math.max(0,...(x.c.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")===0;}).map(function(t){return Number(t.slice(14))||0;}))};}).sort(function(a,b){return b.stamp-a.stamp;});if(chosen.length&&chosen[0].stamp)return chosen[0].x;return photos.find(function(x){return String(s.label).toLowerCase()==="poses"&&x.c.id.indexOf(poseCoverPicks[entry[0]]||"~")===0;})||photos[0]||entry[1][0];}
+function groupCover(entry,s){var photos=entry[1].filter(function(x){return x.c.image_url;});var chosen=photos.map(function(x){return {x:x,stamp:Math.max(0,...(x.c.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")===0;}).map(function(t){return Number(t.slice("__group_cover:".length))||0;}))};}).sort(function(a,b){return b.stamp-a.stamp;});if(chosen.length&&chosen[0].stamp)return chosen[0].x;return photos.find(function(x){return String(s.label).toLowerCase()==="poses"&&x.c.id.indexOf(poseCoverPicks[entry[0]]||"~")===0;})||photos[0]||entry[1][0];}
 async function setGroupCover(card){if(!isAdmin)return;var tags=(card.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")!==0;});tags.push("__group_cover:"+Date.now());var res=await db.from("cards").update({creative_tags:tags}).eq("id",card.id).select("id").single();if(res.error){showError("Could not change group cover: "+res.error.message);return;}card.creative_tags=tags;openCollection(curSection,curCollectionGroup);}
 function openCollection(s) {
   curSection = s;
@@ -307,8 +307,7 @@ function openCollection(s) {
     b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy">' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
       '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
-    g.appendChild(b);
-
+    if(selected&&isAdmin&&c.image_url){var wrap=document.createElement("div");wrap.appendChild(b);var pick=document.createElement("button");pick.type="button";pick.className="btn ghost";pick.style.cssText="width:100%;font-size:11px;margin-top:4px";pick.textContent=groupCover([selected,buckets.get(selected)],s).c.id===c.id?"Current cover":"Use as group cover";pick.disabled=pick.textContent==="Current cover";pick.onclick=function(){setGroupCover(c);};wrap.appendChild(pick);g.appendChild(wrap);}else g.appendChild(b);
     });
   }
   openOv("collectionOverlay");
