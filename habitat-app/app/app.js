@@ -278,7 +278,14 @@ function openCollection(s) {
   var g = el("colGrid"); g.innerHTML = "";
   var exportBtn=el("storyboardExportBtn");if(!exportBtn){exportBtn=document.createElement("button");exportBtn.id="storyboardExportBtn";exportBtn.type="button";exportBtn.className="btn ghost";exportBtn.style.cssText="font-size:11px;padding:6px 10px;align-self:flex-end;width:auto;margin:4px 0 10px";exportBtn.textContent="Export PDF";exportBtn.setAttribute("aria-label","Export contact sheet");g.parentNode.insertBefore(exportBtn,g);}exportBtn.onclick=function(){exportStoryboard(s);};
   var addPhotos=el("collectionAddPhotos");if(!addPhotos){addPhotos=document.createElement("button");addPhotos.id="collectionAddPhotos";addPhotos.type="button";addPhotos.className="btn";addPhotos.textContent="+ Add photos";g.parentNode.insertBefore(addPhotos,exportBtn);}addPhotos.onclick=function(){el("addCardBtn").click();};
-  list.forEach(function (c, i) {
+  var grouped = list.some(function(c){return !!c.primary_group;});
+  var buckets = new Map();
+  list.forEach(function(c,i){var key=c.primary_group||"Ungrouped";if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({c:c,i:i});});
+  var ordered = grouped ? Array.from(buckets.entries()).sort(function(a,b){return a[0]==="Ungrouped"?1:b[0]==="Ungrouped"?-1:a[0].localeCompare(b[0]);}) : [["",list.map(function(c,i){return {c:c,i:i};})]];
+  if(grouped)el("colSub").textContent=list.length+" cards · "+buckets.size+" groups";
+  ordered.forEach(function(entry){
+    if(grouped){var heading=document.createElement("h3");heading.className="font-display";heading.style.cssText="grid-column:1/-1;margin:18px 0 4px;font-size:20px";heading.textContent=entry[0]+" · "+entry[1].length;g.appendChild(heading);}
+    entry[1].forEach(function(item){var c=item.c,i=item.i;
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
     b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
@@ -286,6 +293,7 @@ function openCollection(s) {
       '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
     g.appendChild(b);
+    });
   });
   openOv("collectionOverlay");
 }
@@ -311,7 +319,9 @@ function openDetail(i) {
   el("flipCount").textContent = (i + 1) + " of " + list.length;
   el("flipPrev").disabled = i <= 0;
   el("flipNext").disabled = i >= list.length - 1;
-  var html = fieldRow("Status", c.status);
+  var html = fieldRow("Primary group", c.primary_group);
+  html += fieldRow("Creative tags", (c.creative_tags || []).join(", "));
+  html += fieldRow("Status", c.status);
   html += fieldRow("What it is for", c.intended_use);
   html += fieldRow("Vibe", c.vibe);
   html += fieldRow("Priority", c.priority);
