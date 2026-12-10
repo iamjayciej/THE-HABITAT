@@ -271,6 +271,9 @@ function exportStoryboard(s){
 }
 
 var curCollectionGroup=null;
+var poseCoverPicks={"Bending & Arching":"37ae32e4","Facial Expressions":"ec85b64e","Group Poses":"9f353a3b","Kneeling":"f37aab44","Lying Down":"6460d83f","Movement":"38a6309a","Portraits":"b7536432","Pose Guides":"dec116ab","Props & Furniture":"739685dd","Sitting":"35963df6","Squatting":"8486d59d","Standing":"cf668e48"};
+function groupCover(entry,s){var photos=entry[1].filter(function(x){return x.c.image_url;});var chosen=photos.map(function(x){return {x:x,stamp:Math.max(0,...(x.c.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")===0;}).map(function(t){return Number(t.slice(14))||0;}))};}).sort(function(a,b){return b.stamp-a.stamp;});if(chosen.length&&chosen[0].stamp)return chosen[0].x;return photos.find(function(x){return String(s.label).toLowerCase()==="poses"&&x.c.id.indexOf(poseCoverPicks[entry[0]]||"~")===0;})||photos[0]||entry[1][0];}
+async function setGroupCover(card){if(!isAdmin)return;var tags=(card.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")!==0;});tags.push("__group_cover:"+Date.now());var res=await db.from("cards").update({creative_tags:tags}).eq("id",card.id).select("id").single();if(res.error){showError("Could not change group cover: "+res.error.message);return;}card.creative_tags=tags;openCollection(curSection,curCollectionGroup);}
 function openCollection(s) {
   curSection = s;
   el("colTitle").textContent = s.label;
@@ -290,7 +293,7 @@ function openCollection(s) {
   if(grouped&&!selected){
     el("colSub").textContent=list.length+" cards · "+buckets.size+" groups";
     ordered.forEach(function(entry){
-      var cover=entry[1].find(function(x){return x.c.image_url;})||entry[1][0];
+      var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
       b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       b.onclick=function(){openCollection(s,entry[0]);};g.appendChild(b);
@@ -333,7 +336,7 @@ function openDetail(i) {
   el("flipPrev").disabled = i <= 0;
   el("flipNext").disabled = i >= list.length - 1;
   var html = fieldRow("Primary group", c.primary_group);
-  html += fieldRow("Creative tags", (c.creative_tags || []).join(", "));
+  html += fieldRow("Creative tags", (c.creative_tags || []).filter(function(t){return t.indexOf("__group_cover:")!==0;}).join(", "));
   html += fieldRow("Status", c.status);
   html += fieldRow("What it is for", c.intended_use);
   html += fieldRow("Vibe", c.vibe);
@@ -413,6 +416,7 @@ function cardFormHtml(c) {
   return '' +
     '<label>Title</label><input name="title" value="' + esc(c ? c.title : "") + '" />' +
     '<label>Section</label><select name="section_id">' + opts + "</select>" +
+    '<label>Group</label><input name="primary_group" list="cardGroupOptions" value="' + esc(c ? c.primary_group : (curCollectionGroup==="Ungrouped"?"":curCollectionGroup||"")) + '" placeholder="Choose or type a group" /><datalist id="cardGroupOptions">' + Array.from(new Set(cards.map(function(x){return x.primary_group;}).filter(Boolean))).sort().map(function(v){return '<option value="'+esc(v)+'"></option>';}).join("") + '</datalist>' +
     '<label>Image URL</label><input name="image_url" value="' + esc(c ? c.image_url : "") + '" placeholder="https://…" />' +
     '<label>Cover upload</label><input type="file" name="cover" accept="image/*" /><p class="hint">Uploads to the covers bucket and replaces the image above.</p>' +
     '<label>Video upload</label><input type="file" name="video" accept="video/*" /><p class="hint">Optional. A short clip that plays on this card.</p>' +
@@ -446,6 +450,7 @@ async function saveCard(form, existing) {
   var payload = {
     title: formVal(form, "title"),
     section_id: formVal(form, "section_id"),
+    primary_group: formVal(form,"primary_group") || null,
     image_url: imageUrl || "",
     video_url: videoUrl,
     intended_use: formVal(form, "intended_use") || null,
@@ -459,13 +464,14 @@ async function saveCard(form, existing) {
       nails: formVal(form, "nails"), pose: formVal(form, "pose"), set: formVal(form, "set")
     }) || null
   };
+  if(existing&&(existing.primary_group!==payload.primary_group||existing.section_id!==payload.section_id))payload.creative_tags=(existing.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")!==0;});
   var res = existing
     ? await db.from("cards").update(payload).eq("id", existing.id).select("id").single()
     : await db.from("cards").insert(Object.assign(payload, { sort_order: cards.length + 1 })).select("id").single();
   if (res.error) { showError("Could not save card: " + res.error.message); return; }
   closeOv("formOverlay");
   await loadAll();
-  if (existing) { var s = sections.find(function (x) { return x.id === payload.section_id; }); if (s) { curSection = s; openDetail(sectionCards(s.id).findIndex(function (x) { return x.id === existing.id; })); } }
+  if (existing) { var s = sections.find(function (x) { return x.id === payload.section_id; }); if (s) { openCollection(s,payload.primary_group||"Ungrouped"); openDetail(sectionCards(s.id).findIndex(function (x) { return x.id === existing.id; })); } }
   } catch(e){showError("Could not save card: "+(e.message||String(e)));} finally {form._saving=false;if(submit){submit.disabled=false;submit.textContent=oldLabel;}}
 }
 el("addCardBtn").addEventListener("click", function () {
