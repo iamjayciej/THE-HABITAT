@@ -420,12 +420,12 @@ async function saveCard(form, existing) {
   var payload = {
     title: formVal(form, "title"),
     section_id: formVal(form, "section_id"),
-    image_url: imageUrl || null,
+    image_url: imageUrl || "",
     video_url: videoUrl,
     intended_use: formVal(form, "intended_use") || null,
     status: formVal(form, "status") || "idea",
     priority: formVal(form, "priority") || null,
-    vibe: formVal(form, "vibe") || null,
+    vibe: formVal(form, "vibe") || "Unsorted",
     product_id: formVal(form,"product_id") || null,
     pin_url: formVal(form, "pin_url") || null,
     notes: packExtras(formVal(form, "notes"), {
