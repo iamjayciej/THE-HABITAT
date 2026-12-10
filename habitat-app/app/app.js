@@ -78,7 +78,7 @@ function viewPhoto(src) { el("viewerImg").src = src; el("viewer").hidden = false
 el("viewerClose").addEventListener("click", function () { el("viewer").hidden = true; el("viewerImg").src = ""; });
 el("viewer").addEventListener("click", function (e) { if (e.target === el("viewer")) { el("viewer").hidden = true; el("viewerImg").src = ""; } });
 
-function showError(msg) { var f=el("formBody"); if(f&&!el("formOverlay").hidden){var e=f.querySelector("[data-save-error]");if(!e){e=document.createElement("p");e.dataset.saveError="1";e.setAttribute("role","alert");e.style.cssText="color:#9b2828;background:#fff3ed;padding:12px;border:1px solid #9b2828";var btn=f.querySelector("[type=submit]");if(btn&&btn.parentNode)btn.parentNode.before(e);else f.appendChild(e);}e.textContent=msg||"";e.hidden=!msg;} var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
+function showError(msg) { var f=el("formBody"); if(f&&!el("formOverlay").hidden){var e=f.querySelector("[data-save-error]");if(!e){e=document.createElement("p");e.dataset.saveError="1";e.setAttribute("role","alert");e.style.cssText="color:#9b2828;background:#fff3ed;padding:12px;border:1px solid #9b2828";var btn=f.querySelector("[data-editor-save], [type=submit]");if(btn&&btn.parentNode)btn.parentNode.before(e);else f.appendChild(e);}e.textContent=msg||"";e.hidden=!msg;} var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
 function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null,editorRef:!el("formOverlay").hidden?currentEditor:null};}
 function rememberPage(){if(!user)return;try{var snapshot=JSON.stringify(pageSnapshot());sessionStorage.setItem("habitat-page:"+user.id,snapshot);localStorage.setItem("habitat-page:"+user.id,snapshot);saveDraft();}catch(_){}}
@@ -361,6 +361,7 @@ function openForm(title, innerHtml) {
   var form = oldForm.cloneNode(false);
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
+  form.querySelectorAll("button[type=submit]").forEach(function(b){b.type="button";b.dataset.editorSave="1";b.addEventListener("click",function(e){e.preventDefault();if(form._saving)return;if(!form.checkValidity()){form.reportValidity();showError("Please check the highlighted fields before saving.");return;}form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});});
   form._draftBaseline=formFingerprint(form);
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
   draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+(currentEditor?JSON.stringify(currentEditor):signature);
@@ -408,7 +409,7 @@ function cardFormHtml(c) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 async function saveCard(form, existing) {
-  if(form._saving)return;form._saving=true;var submit=form.querySelector("[type=submit]");var oldLabel=submit&&submit.textContent;if(submit){submit.disabled=true;submit.textContent="Saving…";}showError("");try {
+  if(form._saving)return;form._saving=true;var submit=form.querySelector("[data-editor-save], [type=submit]");var oldLabel=submit&&submit.textContent;if(submit){submit.disabled=true;submit.textContent="Saving…";}showError("");try {
   var file = form.elements["cover"] && form.elements["cover"].files[0];
   var imageUrl = formVal(form, "image_url");
   if (file) { try { imageUrl = await uploadMedia(file); } catch (e) { showError("Cover upload failed: " + e.message); return; } }
