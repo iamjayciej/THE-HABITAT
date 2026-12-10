@@ -537,11 +537,11 @@ body.role-team .admin-only{display:none !important}
 #formOverlay input::file-selector-button{background:#f5efe3;color:#715822;border:1px solid #b9974f;border-radius:6px;padding:8px}
 
 /* Flush square Shoot Book photography; prevent grid stretch from adding letterbox gaps. */
-.seccard{display:flex;flex-direction:column;align-self:stretch;justify-content:flex-start;appearance:none;-webkit-appearance:none;min-width:0;}
+.seccard{display:flex;flex-direction:column;align-self:start;justify-content:flex-start;appearance:none;-webkit-appearance:none;min-width:0;}
 .seccard .ph,.cardtile .ph{flex:none;width:100%;}
 .seccard .ph img,.cardtile .ph img{display:block;object-fit:contain;object-position:center;max-width:none;max-height:none;}
 .seccard .rule{flex:none;margin:0;width:100%;}
-.seccard .foot{flex:1;width:100%;box-sizing:border-box;}
+.seccard .foot{flex:none;width:100%;box-sizing:border-box;min-height:88px;}
 
 /* Shoot Book: preserve complete reference photographs without dark letterboxing. */
 
