@@ -561,3 +561,7 @@ body.role-team .admin-only{display:none !important}
 .typecard .castbadge{margin:12px 3px 6px}
 .countpill,.vidbadge{margin-top:8px;margin-bottom:3px}
 .toprow,.itemcard,.venue-head,.typecard .row,.idearow .row{gap:12px}
+
+.shoot-fit-stack{display:flex;flex-direction:column;gap:10px;min-width:0;padding-bottom:6px}
+.shoot-fit-stack>.btn{margin:0!important;width:100%;min-width:0;white-space:normal;font-size:13px;padding:9px 12px;line-height:1.3}
+.shoot-fit-stack>.seccard,.shoot-fit-stack>.cardtile{flex:none}
