@@ -524,3 +524,14 @@ body.role-team .admin-only{display:none !important}
 
 /* Edit forms must appear above record detail sheets. */
 #formOverlay{z-index:80}
+
+/* Consistent ivory and gold editing sheets, including iOS dark mode. */
+#formOverlay{background:#f5efe3;color:#241e16;color-scheme:light}
+#formOverlay .form label{color:#806735}
+#formOverlay .form input:not([type=checkbox]):not([type=radio]),#formOverlay .form select,#formOverlay .form textarea{background:#fffaf0;color:#241e16;border:1px solid #b9974f;caret-color:#806735;font-size:16px}
+#formOverlay .form input::placeholder,#formOverlay .form textarea::placeholder{color:#827665;opacity:1}
+#formOverlay .form input:focus,#formOverlay .form select:focus,#formOverlay .form textarea:focus{outline:2px solid #b9974f;outline-offset:2px}
+#formOverlay .form .hint,#formOverlay .muted{color:#76694f}
+#formOverlay .btn{background:#b9974f;color:#211a10;border:1px solid #b9974f}
+#formOverlay .btn.ghost,#formOverlay .backbtn{background:#fffaf0;color:#715822;border:1px solid #b9974f}
+#formOverlay input::file-selector-button{background:#f5efe3;color:#715822;border:1px solid #b9974f;border-radius:6px;padding:8px}
