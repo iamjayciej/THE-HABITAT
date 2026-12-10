@@ -81,7 +81,7 @@ el("viewer").addEventListener("click", function (e) { if (e.target === el("viewe
 function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
 function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null,editorRef:!el("formOverlay").hidden?currentEditor:null};}
-function rememberPage(){if(!user)return;try{localStorage.setItem("habitat-page:"+user.id,JSON.stringify(pageSnapshot()));saveDraft();}catch(_){}}
+function rememberPage(){if(!user)return;try{var snapshot=JSON.stringify(pageSnapshot());sessionStorage.setItem("habitat-page:"+user.id,snapshot);localStorage.setItem("habitat-page:"+user.id,snapshot);saveDraft();}catch(_){}}
 function restorePage(saved){if(!saved||saved.tab!==activeTab())return;navRestoring=true;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);if(saved.editorRef&&isAdmin){restoreEditor(saved.editorRef);}else if(saved.editor&&isAdmin){var editors={"Edit card":"editCardBtn","Edit brand":"brandEditBtn","Edit product":"prodEditBtn","Edit resource":"resEditBtn","Edit press":"pressEditBtn","Add a card":"addCardBtn","Add a brand":"addBrandBtn","Add a product":"addProductBtn","Add a resource":"addResourceBtn","Add press":"addPressBtn"};var btn=editors[saved.editor]&&el(editors[saved.editor]);if(btn)btn.click();else if(curShoot&&!el("shootOverlay").hidden&&/edit.*shoot|edit.*call/i.test(saved.editor))openShootForm(curShoot);}}catch(_){}finally{navRestoring=false;}}
 window.addEventListener("pagehide",rememberPage);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")rememberPage();});
@@ -111,8 +111,11 @@ async function setSession(session) {
   if (!user) { profile = null; return; }
   await loadProfile();
   applyRole();
-  try { var saved = location.hash.slice(1) || localStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
-  var savedPage=null;try{savedPage=JSON.parse(localStorage.getItem("habitat-page:"+user.id)||sessionStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
+  var navigationEntry=performance.getEntriesByType("navigation")[0];
+  var resumeNavigation=navigationEntry&&["reload","back_forward"].includes(navigationEntry.type);
+  var savedPage=null;
+  try{if(resumeNavigation)savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||localStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
+  try{var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||"storyboard"):"storyboard";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-storyboard");tab.click();}catch(_){} 
   await loadAll();
   el("appView").hidden = false;
   restorePage(savedPage);
