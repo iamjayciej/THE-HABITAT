@@ -74,7 +74,7 @@ function closeOv(id, preserveDraft) {
 document.querySelectorAll("[data-close]").forEach(function (b) {
   b.addEventListener("click", function () { var id=b.getAttribute("data-close");if(id==="formOverlay")requestEditorExit();else if(editorHasChanges())requestEditorExit(function(){closeOv(id);});else closeOv(id); });
 });
-function viewPhoto(src) { el("viewerImg").src = src; el("viewer").hidden = false; }
+function viewPhoto(src) { var v=el("viewer");document.body.appendChild(v);el("viewerImg").src=src;v.hidden=false;v.style.zIndex="2147483647"; }
 el("viewerClose").addEventListener("click", function () { el("viewer").hidden = true; el("viewerImg").src = ""; });
 el("viewer").addEventListener("click", function (e) { if (e.target === el("viewer")) { el("viewer").hidden = true; el("viewerImg").src = ""; } });
 
@@ -296,7 +296,7 @@ function openCollection(s) {
       var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
       b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
-      b.onclick=function(e){if(cover.c.image_url&&e.target.closest(".ph")){viewPhoto(cover.c.image_url);return;}openCollection(s,entry[0]);};b.querySelector(".ph").setAttribute("title","View cover full screen");g.appendChild(b);
+      var shell=document.createElement("div");shell.className="seccard";shell.innerHTML=b.innerHTML;var photo=shell.querySelector(".ph"),foot=shell.querySelector(".foot");photo.setAttribute("role","button");photo.tabIndex=0;photo.style.cursor="zoom-in";photo.onclick=function(e){e.stopPropagation();if(cover.c.image_url)viewPhoto(cover.c.image_url);else openCollection(s,entry[0]);};photo.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();photo.click();}};foot.setAttribute("role","button");foot.tabIndex=0;foot.style.cursor="pointer";foot.onclick=function(){openCollection(s,entry[0]);};foot.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();foot.click();}};g.appendChild(shell);
     });
   }else{
     if(selected){el("colTitle").textContent=selected;el("colSub").textContent=s.label+" · "+buckets.get(selected).length+" cards";}
