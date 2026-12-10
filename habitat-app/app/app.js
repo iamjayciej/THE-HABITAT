@@ -64,8 +64,8 @@ function packExtras(notes, extras) {
 var navStack=[], navRestoring=false, navBack=false;
 function openOv(id) { var node=el(id); var fresh=node.hidden; node.hidden=false; if(fresh)node.scrollTop=0; navStack=navStack.filter(function(x){return x!==id});navStack.push(id);node.style.zIndex=String(100+navStack.length);document.body.style.overflow="hidden";if(fresh&&!navRestoring&&!navBack&&user){try{history.pushState({habitatOverlay:id,habitatPage:pageSnapshot()},"",location.href);}catch(_){}} }
 window.addEventListener("popstate",async function(e){if(!user)return;navBack=true;try{var target=e.state&&e.state.habitatPage;navStack.slice().reverse().forEach(closeOv);var t=el("tabbtn-"+location.hash.slice(1));if(t&&!t.hidden&&activeTab()!==t.getAttribute("data-tab")){t.click();await loadAll();}if(target)restorePage(target); }finally{navBack=false;}});
-function closeOv(id) {
-  var wasOpen=!el(id).hidden; if(id==="formOverlay"&&wasOpen){if(navBack)saveDraft();else if(draftKey){try{sessionStorage.removeItem(draftKey);draftFiles("delete",draftKey).catch(function(){});}catch(_){}}draftKey=null;} el(id).hidden = true;
+function closeOv(id, preserveDraft) {
+  var wasOpen=!el(id).hidden; if(id==="formOverlay"&&wasOpen){if(navBack||preserveDraft)saveDraft();else if(draftKey){try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);draftFiles("delete",draftKey).catch(function(){});}catch(_){}}draftKey=null;} el(id).hidden = true;
   navStack=navStack.filter(function(x){return x!==id});
   if(wasOpen&&!navRestoring&&!navBack&&history.state&&history.state.habitatOverlay===id){try{history.replaceState({habitatPage:pageSnapshot()},"",location.href);}catch(_){}}
   if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay","castingOverlay","resourceOverlay","pressOverlay"].every(function (o) { return el(o).hidden; }))
@@ -81,7 +81,7 @@ el("viewer").addEventListener("click", function (e) { if (e.target === el("viewe
 function showError(msg) { var b = el("appError"); if (!msg) { b.hidden = true; b.textContent = ""; return; } b.textContent = msg; b.hidden = false; }
 
 function pageSnapshot(){var stack=[];var entries=[["collectionOverlay",curSection&&curSection.id],["detailOverlay",curCard&&curCard.id],["shootOverlay",curShoot&&curShoot.id],["equipOverlay",curDept],["productOverlay",curProduct&&curProduct.id],["brandOverlay",curBrand&&curBrand.id],["castingOverlay",curCastKind==="credential"?curCred&&curCred.id:curShow&&curShow.id],["resourceOverlay",curResource&&curResource.id],["pressOverlay",curPress&&curPress.id]];entries.forEach(function(e){if(e[1]&&!el(e[0]).hidden)stack.push({kind:e[0],id:e[1],credential:curCastKind==="credential",scroll:el(e[0]).scrollTop});});return {tab:activeTab(),stack:stack,scroll:window.scrollY,editor:!el("formOverlay").hidden?el("formTitle").textContent:null};}
-function rememberPage(){if(!user)return;try{sessionStorage.setItem("habitat-page:"+user.id,JSON.stringify(pageSnapshot()));saveDraft();}catch(_){}}
+function rememberPage(){if(!user)return;try{localStorage.setItem("habitat-page:"+user.id,JSON.stringify(pageSnapshot()));saveDraft();}catch(_){}}
 function restorePage(saved){if(!saved||saved.tab!==activeTab())return;navRestoring=true;try{saved.stack.forEach(function(p){var x;switch(p.kind){case "collectionOverlay":x=sections.find(function(a){return a.id===p.id});if(x)openCollection(x);break;case "detailOverlay":x=cards.find(function(a){return a.id===p.id});if(x){var sec=sections.find(function(a){return a.id===x.section_id});if(sec){if(!curSection||curSection.id!==sec.id)openCollection(sec);openDetail(sectionCards(sec.id).findIndex(function(a){return a.id===p.id}));}}break;case "shootOverlay":x=shoots.find(function(a){return a.id===p.id});if(x)openShoot(x);break;case "equipOverlay":openEquip(p.id);break;case "productOverlay":openProductDetail(p.id);break;case "brandOverlay":openBrandDetail(p.id);break;case "castingOverlay":if(p.credential)openCredentialDetail(p.id);else openCastingDetail(p.id);break;case "resourceOverlay":openResourceDetail(p.id);break;case "pressOverlay":openPressDetail(p.id);break;}if(!el(p.kind).hidden)el(p.kind).scrollTop=p.scroll||0;});window.scrollTo(0,saved.scroll||0);if(saved.editor&&isAdmin){var editors={"Edit card":"editCardBtn","Edit brand":"brandEditBtn","Edit product":"prodEditBtn","Edit resource":"resEditBtn","Edit press":"pressEditBtn","Add a card":"addCardBtn","Add a brand":"addBrandBtn","Add a product":"addProductBtn","Add a resource":"addResourceBtn","Add press":"addPressBtn"};var btn=editors[saved.editor]&&el(editors[saved.editor]);if(btn)btn.click();else if(curShoot&&!el("shootOverlay").hidden&&/edit.*shoot|edit.*call/i.test(saved.editor))openShootForm(curShoot);}}catch(_){}finally{navRestoring=false;}}
 window.addEventListener("pagehide",rememberPage);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")rememberPage();});
@@ -112,7 +112,7 @@ async function setSession(session) {
   await loadProfile();
   applyRole();
   try { var saved = location.hash.slice(1) || localStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
-  var savedPage=null;try{savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
+  var savedPage=null;try{savedPage=JSON.parse(localStorage.getItem("habitat-page:"+user.id)||sessionStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
   await loadAll();
   el("appView").hidden = false;
   restorePage(savedPage);
@@ -316,7 +316,7 @@ function draftFiles(mode,key,value){return new Promise(function(resolve,reject){
 function storeAttachments(form,key){var files={};Array.from(form.elements).forEach(function(f){if(f.type==="file"&&f.name&&f.files.length)files[f.name]=Array.from(f.files);});draftFiles("put",key,files).catch(function(){showError("Attachments could not be stored locally; reselect them after refreshing.");});}
 function recoverAttachments(form,key){draftFiles("get",key).then(function(files){if(!files||draftKey!==key||!form.isConnected)return;Object.keys(files).forEach(function(name){var f=form.elements[name];if(!f||f.files.length)return;try{var dt=new DataTransfer();files[name].forEach(function(file){dt.items.add(file);});f.files=dt.files;}catch(_){showError("Please reselect the attachment "+name+".");}});}).catch(function(){});}
 
-function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});sessionStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
+function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});localStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
 function openForm(title, innerHtml) {
   el("formTitle").textContent = title;
   /* swap in a fresh form node so old submit listeners do not pile up */
@@ -326,7 +326,7 @@ function openForm(title, innerHtml) {
   form.innerHTML = innerHtml;
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
   draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+signature;
-  try{var draft=JSON.parse(sessionStorage.getItem(draftKey)||"null");if(draft){Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
+  try{var draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||"null");if(draft){Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
   form.addEventListener("input",saveDraft);form.addEventListener("change",function(e){saveDraft();if(e.target.type==="file")storeAttachments(form,draftKey);});recoverAttachments(form,draftKey);
   var overlay = el("formOverlay");
   document.body.appendChild(overlay);
@@ -403,13 +403,13 @@ async function saveCard(form, existing) {
 el("addCardBtn").addEventListener("click", function () {
   var form = openForm("Add a card", cardFormHtml(null));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, null); });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 });
 el("editCardBtn").addEventListener("click", function () {
   if (!curCard) return;
   var form = openForm("Edit card", cardFormHtml(curCard));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, curCard); });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 });
 el("deleteCardBtn").addEventListener("click", async function () {
   if (!curCard || !confirm("Delete this card?")) return;
@@ -437,7 +437,7 @@ el("addToShootBtn").addEventListener("click", function () {
     if (res.error) { showError("Could not add to shoot: " + res.error.message); return; }
     closeOv("formOverlay"); await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 });
 
 /* ---------- call sheets: calendar + tray ---------- */
@@ -740,7 +740,7 @@ function openShootForm(s) {
     await loadAll();
     if (s) openShoot(s);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 function openFrameForm(shoot) {
   var form = openForm("Add a look",
@@ -758,7 +758,7 @@ function openFrameForm(shoot) {
     if (res.error) { showError("Could not add look: " + res.error.message); return; }
     closeOv("formOverlay"); await loadAll(); openShoot(shoot);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addShootBtn").addEventListener("click", function () { openShootForm(null); });
 
@@ -874,7 +874,7 @@ function openItemForm(dept, item) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 
 /* ---------- partnerships + idea bank ---------- */
@@ -1126,7 +1126,7 @@ function openProductForm(p) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addProductBtn").addEventListener("click", function () { openProductForm(null); });
 
@@ -1168,7 +1168,7 @@ function openIdeaForm(idea, presetProduct) {
     await loadAll();
     if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null); });
 
@@ -1335,7 +1335,7 @@ function openBrandForm(b) {
       reader.readAsDataURL(file);
     } else done(null);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addBrandBtn").addEventListener("click", function () { openBrandForm(null); });
 
@@ -1558,7 +1558,7 @@ function openShowForm(s) {
     await loadAll();
     if (s) openCastingDetail(s.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addShowBtn").addEventListener("click", function () { openShowForm(null); });
 function openProfileForm(p) {
@@ -1586,7 +1586,7 @@ function openProfileForm(p) {
     closeOv("formOverlay");
     await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 function openCredentialForm(c) {
   var d = c.details || {};
@@ -1630,7 +1630,7 @@ function openCredentialForm(c) {
     await loadAll();
     openCredentialDetail(c.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 
 /* ---------- resource directory ---------- */
@@ -1769,7 +1769,7 @@ function openResourceForm(r) {
     await loadAll();
     if (r) openResourceDetail(r.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addResourceBtn").addEventListener("click", function () { openResourceForm(null); });
 
@@ -1859,7 +1859,7 @@ function openPressForm(p) {
     await loadAll();
     if (p) openPressDetail(p.id);
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 el("addPressBtn").addEventListener("click", function () { openPressForm(null); });
 
@@ -2210,7 +2210,7 @@ function openCredPageForm(page) {
     closeOv("formOverlay");
     await loadAll();
   });
-  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay"); });
+  form.querySelector("[data-close-form]").addEventListener("click", function () { closeOv("formOverlay",true); rememberPage(); });
 }
 
 /* ---------- music ---------- */
