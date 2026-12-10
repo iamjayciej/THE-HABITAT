@@ -2097,6 +2097,7 @@ function openCredPageForm(page) {
       '<label>Instagram</label><input name="instagram" value="' + esc(f.instagram || "") + '" />' +
       '<label>Sections (one per line: Heading | Meta | Title | Body | Link label | Link URL | Video URL)</label><textarea name="sections">' + esc(secText) + "</textarea>";
   }
+  if (page.person !== "the-js") inner += '<label>Replace headshot (JPEG, PNG or WebP)</label><input type="file" name="headshot" accept="image/jpeg,image/png,image/webp" />';
   var form = openForm("Edit credentials — " + page.name, inner +
     '<div class="btnrow"><button class="btn" type="submit">Save credentials</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
@@ -2131,6 +2132,15 @@ function openCredPageForm(page) {
         if (!p[0]) return null;
         return { heading: p[0], meta: p[1] || null, title: p[2] || null, body: p[3] || null, link_label: p[4] || null, link_url: p[5] || null, video_url: p[6] || null };
       }).filter(Boolean);
+    }
+    var fileInput = form.querySelector('[name="headshot"]');
+    var file = fileInput && fileInput.files[0];
+    if (file) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5000000) { showError("Choose a JPEG, PNG or WebP under 5 MB."); return; }
+      try {
+        var src = await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(reader.result);};reader.onerror=reject;reader.readAsDataURL(file);});
+        details.original_images = Object.assign({}, details.original_images, {"0": {src:src,alt:page.name + " headshot"}});
+      } catch(err) { showError("Could not read headshot. Please try again."); return; }
     }
     var res = await db.from("credentials").update({ details: details }).eq("id", page.id);
     if (res.error) { showError("Could not save credentials: " + res.error.message); return; }
