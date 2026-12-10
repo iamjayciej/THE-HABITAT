@@ -100,7 +100,7 @@ async function setSession(session) {
   if (!user) { profile = null; return; }
   await loadProfile();
   applyRole();
-  try { var saved = sessionStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
+  try { var saved = location.hash.slice(1) || localStorage.getItem("habitat-tab:" + user.id); var tab = saved && el("tabbtn-" + saved); if (tab && !tab.hidden && (isAdmin || saved !== "music")) tab.click(); } catch (_) {}
   await loadAll();
   subscribeRealtime();
 }
@@ -148,7 +148,7 @@ async function loadAll() {
     db.from("credentials").select("*").order("sort_order", { ascending: true }),
     db.from("music_items").select("*").order("sort_order", { ascending: true })
   ];
-  var q = await Promise.all(requests.map(function(request, i) { return Promise.resolve(request).then(function(result) { if (!result.error && result.data) { switch(i) { case 12: resources=result.data; renderResources(); break; case 13: pressItems=result.data; renderPress(); break; case 16: credentialPages=result.data; renderCredentials(); break; case 8: brands=result.data; renderBrandBoard(); break; case 4: equipment=result.data; break; } } return result; }); }));
+  var q = await Promise.all(requests.map(function(request, i) { return Promise.resolve(request).then(function(result) { if (!result.error && result.data) { switch(i) { case 12: resources=result.data; renderResources(); break; case 13: pressItems=result.data; renderPress(); break; case 16: credentialPages=result.data; renderCredentials(); break; case 8: brands=result.data; renderBrandBoard(); break; case 4: equipment=result.data; renderEquipment(); break; case 6: products=result.data; renderPartnerships(); break; case 7: ideas=result.data; renderIdeaBank(); break; case 0: sections=result.data; renderSections(); break; case 1: cards=result.data; renderSections(); break; } } return result; }); }));
   var names = ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"];
   q.forEach(function (r, i) { if (r.error) showError("Could not load " + names[i] + ": " + r.error.message); });
   sections = q[0].data || []; cards = q[1].data || []; shoots = q[2].data || [];
@@ -195,7 +195,7 @@ document.querySelectorAll(".tab").forEach(function (t) {
   t.addEventListener("click", function () {
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
-    try { if (user) sessionStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } catch (_) {}
+    try { if (user) { history.replaceState(null, "", "#" + t.getAttribute("data-tab")); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
   });
 });
