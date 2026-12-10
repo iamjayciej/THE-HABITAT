@@ -2026,7 +2026,10 @@ function credPageBlock(page) {
       }).join(""));
   } else if (page.person === "jacob") {
     var jf = d.facts || {};
-    html += '<div class="cred-frame head"><span>No photo yet</span></div>' +
+    var joint = credentialPages.find(function(p){return p.person === "the-js";});
+    var portrait = joint && ((joint.details || {}).original_images || {})[4];
+    var jointPortrait = portrait && /^data:image\/(jpeg|png|webp);base64,/.test(portrait.src) ? '<img loading="lazy" src="' + esc(portrait.src) + '" alt="Jacob Martinolich">' : '';
+    html += '<div class="cred-frame head">' + (original(0) || jointPortrait || '<span>No photo yet</span>') + '</div>' +
       '<h3 class="cred-h1">' + esc(page.name) + "</h3>" +
       '<dl class="cred-facts">' +
       (jf.based ? "<dt>Based</dt><dd>" + esc(jf.based) + "</dd>" : "") +
