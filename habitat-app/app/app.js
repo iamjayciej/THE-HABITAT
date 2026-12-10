@@ -103,16 +103,16 @@ async function loadProfile() {
   if (res.data) profile = res.data;
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
-async function setSession(session) {
+async function setSession(session, freshLogin) {
   loadedTabs = {}; shootProductCatalog=[]; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
-  if (!user) { profile = null; return; }
+  if (!user) { profile = null; navRestoring=true; try{navStack.slice().reverse().forEach(function(id){closeOv(id,true);});history.replaceState(null,"",location.pathname+location.search);}finally{navRestoring=false;} return; }
   await loadProfile();
   applyRole();
   var navigationEntry=performance.getEntriesByType("navigation")[0];
-  var resumeNavigation=navigationEntry&&["reload","back_forward"].includes(navigationEntry.type);
+  var resumeNavigation=!freshLogin&&navigationEntry&&["reload","back_forward"].includes(navigationEntry.type);
   var savedPage=null;
   try{if(resumeNavigation)savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||localStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
   try{var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||"storyboard"):"storyboard";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-storyboard");tab.click();}catch(_){} 
@@ -129,7 +129,7 @@ el("loginForm").addEventListener("submit", async function (e) {
   var res = await db.auth.signInWithPassword({ email: el("loginEmail").value.trim(), password: el("loginPassword").value });
   el("loginBtn").disabled = false;
   if (res.error) { err.textContent = res.error.message; err.hidden = false; return; }
-  await setSession(res.data.session);
+  await setSession(res.data.session,true);
 });
 el("signOutBtn").addEventListener("click", async function () { await db.auth.signOut(); await setSession(null); });
 
@@ -2340,7 +2340,7 @@ function renderMusic() {
   var res = await db.auth.getSession();
   await setSession(res.data.session);
   db.auth.onAuthStateChange(function (_event, session) {
-    if (session && (!user || session.user.id !== user.id)) setSession(session);
+    if (session && (!user || session.user.id !== user.id)) setSession(session,_event==="SIGNED_IN");
     if (!session && user) setSession(null);
   });
 })();
