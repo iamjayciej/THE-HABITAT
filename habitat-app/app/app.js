@@ -302,6 +302,9 @@ function openForm(title, innerHtml) {
   var form = oldForm.cloneNode(false);
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
+  var overlay = el("formOverlay");
+  document.body.appendChild(overlay);
+  overlay.style.zIndex = "1000";
   openOv("formOverlay");
   return form;
 }
