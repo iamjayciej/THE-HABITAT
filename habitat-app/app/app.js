@@ -322,8 +322,8 @@ function openCollection(s) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
     b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
-    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy"'+fitStyle(c)+'>' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
-      '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
+    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy"'+fitStyle(c)+'>' + '</span>' +
+      '<span class="tf"><span>' + esc(c.title || s.label) + (c.video_url ? '<span class="vidbadge">▶ Video</span>' : "") + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
     if(selected&&isAdmin&&c.image_url){var wrap=document.createElement("div");wrap.appendChild(b);var pick=document.createElement("button");pick.type="button";pick.className="btn ghost";pick.style.cssText="width:100%;font-size:11px;margin-top:4px";pick.textContent=groupCover([selected,buckets.get(selected)],s).c.id===c.id?"Current cover":"Use as group cover";pick.disabled=pick.textContent==="Current cover";pick.onclick=function(e){e.preventDefault();e.stopPropagation();setGroupCover(c,pick);};wrap.appendChild(pick);var fit=document.createElement("button");fit.type="button";fit.className="btn ghost";fit.textContent="Adjust image fit";fit.style.cssText="width:100%;margin-top:4px";fit.onclick=function(){adjustImageFit(c,false);};wrap.appendChild(fit);g.appendChild(wrap);}else g.appendChild(b);
     });
@@ -871,9 +871,9 @@ function renderEquipment() {
     var img = cover
       ? '<img src="' + esc(cover) + '" alt="" loading="lazy">'
       : '<span class="nocover">' + esc(dept) + "</span>";
-    btn.innerHTML = '<span class="ph">' + img + '<span class="countpill">' + items.length + ' items</span></span>' +
+    btn.innerHTML = '<span class="ph">' + img + '</span>' +
       '<span class="rule" style="display:block"></span>' +
-      '<span class="foot"><span class="nm">' + esc(dept) + '</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      '<span class="foot"><span class="nm">' + esc(dept) + '<span class="countpill">' + items.length + ' items</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
     btn.addEventListener("click", function () { openEquip(dept); });
     g.appendChild(btn);
   });
