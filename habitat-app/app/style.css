@@ -546,3 +546,7 @@ body.role-team .admin-only{display:none !important}
 /* Shoot Book: preserve complete reference photographs without dark letterboxing. */
 .seccard .ph,.cardtile .ph{background:#f4efe5;}
 .seccard .ph img,.cardtile .ph img{object-fit:contain;object-position:center;}
+
+/* Keep metadata outside the reference image area. */
+#colGrid .seccard .countpill{position:static;display:block;align-self:flex-start;margin:6px 10px;background:transparent;color:inherit;padding:0;}
+#colGrid .cardtile .vidbadge{position:static;display:block;background:transparent;color:inherit;padding:4px;}
