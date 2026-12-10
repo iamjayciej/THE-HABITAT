@@ -237,6 +237,24 @@ document.querySelectorAll(".tab").forEach(function (t) {
 });
 
 /* ---------- storyboard ---------- */
+
+// Image framing is stored with each reference; square card geometry is unchanged.
+function fitPosition(c){var t=(c.creative_tags||[]).find(function(x){return /^__image_fit:\d+:\d+$/.test(x);});return t?t.split(":").slice(1).map(Number):[50,50];}
+function fitStyle(c){var p=fitPosition(c);return ' style="object-position:'+p[0]+'% '+p[1]+'%"';}
+function adjustImageFit(c,sectionMode){
+ if(!isAdmin||!c)return;
+ var p=sectionMode?(String(c.cover_position||"50% 50%").match(/\d+/g)||[50,50]).map(Number):fitPosition(c);
+ var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px";
+ d.innerHTML='<div style="background:#faf6ed;color:#241d14;border:2px solid #b79540;border-radius:10px;padding:16px;width:min(100%,380px);max-height:90vh;overflow:auto"><h3>Adjust image fit</h3><div style="aspect-ratio:1;overflow:hidden;border:1px solid #b79540;touch-action:none"><img style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></div><label>Horizontal <input type="range" min="0" max="100" style="width:100%"></label><label>Vertical <input type="range" min="0" max="100" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-reset>Reset</button><button class="btn ghost" data-cancel>Cancel</button><button class="btn" data-save>Save fit</button></div><p data-error></p></div>';
+ var img=d.querySelector("img"), sliders=d.querySelectorAll("input"), save=d.querySelector("[data-save]");img.src=sectionMode?c.cover_url:c.image_url;
+ function paint(){img.style.objectPosition=p[0]+"% "+p[1]+"%";sliders[0].value=p[0];sliders[1].value=p[1];}
+ sliders.forEach(function(x,i){x.oninput=function(){p[i]=Number(x.value);paint();};});
+ var drag=img.parentElement,start;drag.onpointerdown=function(e){start=[e.clientX,e.clientY,p[0],p[1]];drag.setPointerCapture(e.pointerId);};drag.onpointermove=function(e){if(!start)return;p=[Math.max(0,Math.min(100,Math.round(start[2]-(e.clientX-start[0])/2))),Math.max(0,Math.min(100,Math.round(start[3]-(e.clientY-start[1])/2)))];paint();};drag.onpointerup=drag.onpointercancel=function(){start=null;};
+ d.querySelector("[data-reset]").onclick=function(){p=[50,50];paint();};d.querySelector("[data-cancel]").onclick=function(){d.remove();};
+ save.onclick=async function(){save.disabled=true;try{var payload=sectionMode?{cover_position:p[0]+"% "+p[1]+"%"}:{creative_tags:(c.creative_tags||[]).filter(function(t){return !t.startsWith("__image_fit:");}).concat("__image_fit:"+p.join(":"))};var res=await db.from(sectionMode?"sections":"cards").update(payload).eq("id",c.id).select().single();if(res.error)throw res.error;Object.assign(c,payload);d.remove();renderSections();if(!sectionMode&&curSection){openCollection(curSection,curCollectionGroup);if(curCard&&curCard.id===c.id&&!el("detailOverlay").hidden)openDetail(curIndex);}}catch(e){d.querySelector("[data-error]").textContent=e.message||String(e);save.disabled=false;}};
+ document.body.appendChild(d);paint();
+}
+
 function sectionCards(id) { return cards.filter(function (c) { return c.section_id === id; }); }
 function renderSections() {
   var g = el("sectionGrid"); g.innerHTML = "";
@@ -252,7 +270,7 @@ function renderSections() {
       '<span class="rule" style="display:block"></span>' +
       '<span class="foot"><span class="nm">' + esc(s.label) + '</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
     btn.addEventListener("click", function () { openCollection(s); });
-    g.appendChild(btn);
+    if(isAdmin&&s.cover_url){var wrap=document.createElement("div"),fit=document.createElement("button");fit.className="btn ghost";fit.type="button";fit.textContent="Adjust image fit";fit.style.width="100%";fit.onclick=function(){adjustImageFit(s,true);};wrap.append(btn,fit);g.appendChild(wrap);}else g.appendChild(btn);
   });
 }
 
@@ -295,7 +313,7 @@ function openCollection(s) {
     ordered.forEach(function(entry){
       var cover=groupCover(entry,s);
       var b=document.createElement("button");b.type="button";b.className="seccard";
-      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      b.innerHTML='<span class="ph">'+(cover.c.image_url?'<img src="'+esc(cover.c.image_url)+'" alt="" loading="lazy"'+fitStyle(cover.c)+'>':'<span class="nocover">'+esc(entry[0])+'</span>')+'<span class="countpill">'+entry[1].length+' cards</span></span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(entry[0])+'</span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       var shell=document.createElement("div");shell.className="seccard";shell.innerHTML=b.innerHTML;var photo=shell.querySelector(".ph"),foot=shell.querySelector(".foot");photo.setAttribute("role","button");photo.tabIndex=0;photo.style.cursor="zoom-in";photo.onclick=function(e){e.stopPropagation();if(cover.c.image_url)viewPhoto(cover.c.image_url);else openCollection(s,entry[0]);};photo.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();photo.click();}};foot.setAttribute("role","button");foot.tabIndex=0;foot.style.cursor="pointer";foot.onclick=function(){openCollection(s,entry[0]);};foot.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();foot.click();}};g.appendChild(shell);
     });
   }else{
@@ -304,7 +322,7 @@ function openCollection(s) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "cardtile";
     b.setAttribute("aria-label", "View " + s.label + " card " + (i + 1) + " of " + list.length);
-    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy">' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
+    b.innerHTML = '<span class="ph"><img src="' + esc(c.image_url || "") + '" alt="" loading="lazy"'+fitStyle(c)+'>' + (c.video_url ? '<span class="vidbadge">▶</span>' : "") + '</span>' +
       '<span class="tf"><span>' + esc(c.title || s.label) + '</span><span>#' + (i + 1) + "</span></span>";
     b.addEventListener("click", function () { openDetail(i); });
     if(selected&&isAdmin&&c.image_url){var wrap=document.createElement("div");wrap.appendChild(b);var pick=document.createElement("button");pick.type="button";pick.className="btn ghost";pick.style.cssText="width:100%;font-size:11px;margin-top:4px";pick.textContent=groupCover([selected,buckets.get(selected)],s).c.id===c.id?"Current cover":"Use as group cover";pick.disabled=pick.textContent==="Current cover";pick.onclick=function(e){e.preventDefault();e.stopPropagation();setGroupCover(c,pick);};wrap.appendChild(pick);g.appendChild(wrap);}else g.appendChild(b);
@@ -330,12 +348,12 @@ function openDetail(i) {
     ? '<div class="frame"><button type="button" id="detailPhotoBtn" aria-label="View this card\'s photo full screen"><img src="' + esc(c.image_url) + '" alt="Photo for this ' + esc(curSection.label) + ' card"></button><div class="cap">Cover</div></div>'
     : "";
   if (c.video_url) el("detailFrames").innerHTML += '<div class="frame"><video src="' + esc(c.video_url) + '" controls playsinline preload="metadata"></video><div class="cap">Video</div></div>';
-  var pb = el("detailPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(c.image_url); });
+  var pb = el("detailPhotoBtn"); if (pb) {pb.addEventListener("click", function () { viewPhoto(c.image_url); });if(isAdmin){var fit=document.createElement("button");fit.type="button";fit.className="btn ghost";fit.textContent="Adjust image fit";fit.onclick=function(){adjustImageFit(c,false);};pb.parentElement.appendChild(fit);}}
   el("flipCount").textContent = (i + 1) + " of " + list.length;
   el("flipPrev").disabled = i <= 0;
   el("flipNext").disabled = i >= list.length - 1;
   var html = fieldRow("Primary group", c.primary_group);
-  html += fieldRow("Creative tags", (c.creative_tags || []).filter(function(t){return t.indexOf("__group_cover:")!==0;}).join(", "));
+  html += fieldRow("Creative tags", (c.creative_tags || []).filter(function(t){return !t.startsWith("__group_cover:")&&!t.startsWith("__image_fit:");}).join(", "));
   html += fieldRow("Status", c.status);
   html += fieldRow("What it is for", c.intended_use);
   html += fieldRow("Vibe", c.vibe);
