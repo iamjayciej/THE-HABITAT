@@ -134,7 +134,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[8,14,15],credentials:[16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[8,13,14,15],credentials:[13,16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
@@ -191,7 +191,7 @@ case 14: dossierSections = data; break;
 case 15: dossierVenues = data; break;
 case 16: credentialPages = data; break;
 case 17: musicItems = data; break;}});
-  if(key==="press"){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
+  if(["press","dossier","credentials"].includes(key)){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
   renderAll();
 }
@@ -1907,47 +1907,11 @@ async function loadPressArtwork(){
 }
 function pressImages(p){var a=pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return editableArtwork(a[k]);}).join("");}
 function pressAssetFields(p){var a=p&&pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return '<label>'+k.charAt(0).toUpperCase()+k.slice(1)+'</label>'+editableArtwork(a[k])+'<input type="file" name="asset_'+k+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+k+'"> Remove '+k+'</label>';}).join("");}
-function renderPress() {
-  el("pressCounts").textContent = pressItems.length + " feature" + (pressItems.length === 1 ? "" : "s");
-  var box = el("pressGroups"); box.innerHTML = "";
-  if (!pressItems.length) {
-    box.innerHTML = '<p class="muted">No press yet.</p>';
-    return;
-  }
-  var years = [];
-  pressItems.forEach(function (p) {
-    var y = p.year || "No year";
-    if (years.indexOf(y) === -1) years.push(y);
-  });
-  years.sort(function (a, b) {
-    if (a === "No year") return 1;
-    if (b === "No year") return -1;
-    return b - a;
-  });
-  years.forEach(function (y) {
-    var group = document.createElement("div");
-    group.className = "brandlane";
-    var head = document.createElement("h3");
-    head.className = "font-display";
-    head.textContent = y;
-    group.appendChild(head);
-    var g = document.createElement("div");
-    g.className = "grid2";
-    pressItems.filter(function (p) { return (p.year || "No year") === y; })
-      .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
-      .forEach(function (p) {
-        var card = document.createElement("div");
-        card.className = "presscard";
-        card.innerHTML = pressImages(p) + '<span class="mast"><span class="outlet">' + esc(p.outlet) + '</span><span class="yr">' + esc(p.year ? String(p.year) : "") + "</span></span>" +
-          '<span class="cb"><div class="t">' + esc(p.title) + "</div>" +
-          (p.url ? '<div class="lnk">Read / watch ↗</div>' : "") + "</span>";
-        card.addEventListener("click", function () { openPressDetail(p.id); });
-        var wrap=document.createElement('div');wrap.appendChild(card);universalMenu(wrap,[["Edit press content",function(){openPressForm(p);}],["Delete",function(){deleteRecord("press",p,"press item");}]] );g.appendChild(wrap);
-      });
-    group.appendChild(g);
-    box.appendChild(group);
-  });
-}
+var mediaFilter="All";
+function mediaCard(p){var a=pressArtwork[p.id]||{},card=document.createElement("article");card.className="media-entry";card.innerHTML='<div class="media-mast">'+(a.logo?editableArtwork(a.logo):'<span>'+esc(p.outlet)+'</span>')+'</div>'+((a.cover||a.thumbnail)?'<div class="media-art">'+editableArtwork(a.cover||a.thumbnail)+'</div>':'')+'<div class="media-copy"><small>'+esc(a.kind||"Feature")+(p.year?" · "+p.year:"")+'</small><h3>'+esc(p.title)+'</h3><span class="media-link">View feature ↗</span></div>';card.onclick=function(){openPressDetail(p.id);};universalMenu(card,[["Edit media",function(){openPressForm(p);}],["Delete",function(){deleteRecord("press",p,"media feature");}]]);return card;}
+function renderPress(){var box=el("pressGroups");box.innerHTML="";el("pressCounts").textContent=pressItems.length+" archive entries";var nav=document.createElement("div");nav.className="filters";["All","Article","Interview","Television","Feature"].forEach(function(k){var b=document.createElement("button");b.textContent=k;b.classList.toggle("on",mediaFilter===k);b.onclick=function(){mediaFilter=k;renderPress();};nav.appendChild(b);});box.appendChild(nav);var g=document.createElement("div");g.className="media-grid";pressItems.slice().sort(function(a,b){return (b.year||0)-(a.year||0);}).filter(function(p){return mediaFilter==="All"||(pressArtwork[p.id]||{}).kind===mediaFilter||mediaFilter==="Feature"&&!(pressArtwork[p.id]||{}).kind;}).forEach(function(p){g.appendChild(mediaCard(p));});if(!g.children.length)g.textContent="No media in this category yet.";box.appendChild(g);}
+function mediaDestinations(p){var a=p&&pressArtwork[p.id]||{};return '<label>Media type</label><select name="media_kind">'+["Article","Interview","Television","Feature"].map(function(k){return '<option'+((a.kind||"Feature")===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select><label>Associated talent</label><select name="media_person">'+[["","Unassigned"],["jaycie","JAYCIE J"],["jacob","Jacob"],["the-js","The J’s"]].map(function(k){return '<option value="'+k[0]+'"'+((a.person||"")===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select>'+["dossier","credentials","featured"].map(function(k){return '<label><input type="checkbox" name="media_'+k+'"'+(a[k]?" checked":"")+'> '+k.charAt(0).toUpperCase()+k.slice(1)+'</label>';}).join("");}
+function curatedMedia(node,dest,person){var list=pressItems.filter(function(p){var a=pressArtwork[p.id]||{};return a[dest]&&a.person===person;});if(!list.length)return;var section=document.createElement("section");section.className="media-curated";section.innerHTML='<h3 class="font-display">Selected media</h3>';list.forEach(function(p){var a=pressArtwork[p.id]||{},d=document.createElement("div");d.className="media-curated-item";d.innerHTML=(a.logo?editableArtwork(a.logo):'')+'<strong>'+esc(p.outlet)+'</strong><p>'+esc(p.title)+'</p>'+(p.url&&/^https?:\/\//i.test(p.url)?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">View feature ↗</a>':'');section.appendChild(d);});node.appendChild(section);}
 function openPressDetail(id) {
   var p = pressItems.find(function (x) { return x.id === id; });
   if (!p) return;
@@ -1974,7 +1938,7 @@ function openPressForm(p) {
     '<label>Title</label><input name="title" value="' + esc(p ? p.title : "") + '" required />' +
     '<label>Year</label><input name="year" inputmode="numeric" value="' + esc(p && p.year ? String(p.year) : "") + '" placeholder="e.g. 2024" />' +
     '<label>Link</label><input name="url" value="' + esc(p ? p.url : "") + '" placeholder="https://… (only if verified)" />' +
-    pressAssetFields(p) + '<div class="btnrow"><button class="btn" type="submit">Save press</button>' +
+    mediaDestinations(p) + pressAssetFields(p) + '<div class="btnrow"><button class="btn" type="submit">Save press</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -1985,7 +1949,7 @@ function openPressForm(p) {
       year: yearRaw ? parseInt(yearRaw, 10) || null : null,
       url: formVal(form, "url") || null
     };
-    var assets=Object.assign({},p&&pressArtwork[p.id]||{});try{for(var k of ["logo","cover","thumbnail"]){var f=form.elements["asset_"+k].files[0];if(f)assets[k]=await readEditableImage(f);else if(form.elements["remove_"+k].checked)delete assets[k];}}catch(err){showError(err.message);return;}
+    var assets=Object.assign({},p&&pressArtwork[p.id]||{});assets.kind=formVal(form,"media_kind");assets.person=formVal(form,"media_person");["dossier","credentials","featured"].forEach(function(k){assets[k]=form.elements["media_"+k].checked;});try{for(var k of ["logo","cover","thumbnail"]){var f=form.elements["asset_"+k].files[0];if(f)assets[k]=await readEditableImage(f);else if(form.elements["remove_"+k].checked)delete assets[k];}}catch(err){showError(err.message);return;}
     var res = p
       ? await db.from("press").update(payload).eq("id", p.id).select("id").single()
       : await db.from("press").insert(Object.assign(payload, { sort_order: pressItems.length + 1 })).select("id").single();
@@ -2121,7 +2085,7 @@ function renderDossier() {
     }
     html += "</div>";
     div.innerHTML = html;
-    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
+    box.appendChild(div); if(s.section_key==="press_brands")curatedMedia(div,"dossier","jaycie"); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
   });
   /* venue cards, in the Venue Photos Upload look: one expandable card per
      venue, Playfair name, small-caps area/event, photo + one sentence. */
@@ -2306,7 +2270,7 @@ function renderCredentials() {
   if(selected){
     var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ All credentials";
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
-    box.appendChild(back); box.appendChild(credPageBlock(selected)); return;
+    box.appendChild(back); box.appendChild(credPageBlock(selected)); curatedMedia(box,"credentials",selected.person); return;
   }
   var grid=document.createElement("div");grid.className="credential-entrance";
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:auto";
