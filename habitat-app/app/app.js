@@ -1941,7 +1941,7 @@ function renderPress() {
           '<span class="cb"><div class="t">' + esc(p.title) + "</div>" +
           (p.url ? '<div class="lnk">Read / watch ↗</div>' : "") + "</span>";
         card.addEventListener("click", function () { openPressDetail(p.id); });
-        g.appendChild(card);
+        var wrap=document.createElement('div');wrap.appendChild(card);universalMenu(wrap,[["Edit press content",function(){openPressForm(p);}]]);g.appendChild(wrap);
       });
     group.appendChild(g);
     box.appendChild(group);
@@ -2017,6 +2017,23 @@ function dossierSecHead(title, sub) {
     (sub ? '<p class="dossier-tag">' + esc(sub) + "</p>" : "") + "</div>";
 }
 function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/.test(src)?'<img style="display:block;width:100%;max-height:240px;object-fit:contain;margin:10px 0" src="'+esc(src)+'" alt="Artwork">':"";}
+function universalMenu(node,actions){
+ if(!isAdmin)return;
+ var menu=node.querySelector(":scope > .quiet-edit");
+ if(!menu){menu=document.createElement("details");menu.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Edit content");menu.appendChild(t);node.appendChild(menu);}
+ actions.forEach(function(a){var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.textContent=a[0];b.onclick=function(e){e.stopPropagation();menu.open=false;a[1]();};menu.appendChild(b);});
+}
+function editStructuredRecord(table,record,field){
+ var original=record[field]||{},draft=JSON.parse(JSON.stringify(original)),fields=[];
+ function walk(v,path,label){if(v!==null&&typeof v==="object"){return Object.keys(v).map(function(k){return walk(v[k],path.concat(k),label+" / "+(Array.isArray(v)?Number(k)+1:k.replace(/_/g," ")));}).join("");}
+ var i=fields.push({path:path,value:v})-1,asset=typeof v==="string"&&/^data:image\//.test(v)||/image|artwork|thumbnail|logo|photo|cover_image/i.test(String(path[path.length-1]));
+ return '<label>'+esc(label)+'</label>'+(asset?editableArtwork(v)+'<input type="file" name="file_'+i+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+i+'"> Remove image</label>':'<textarea name="value_'+i+'" rows="2">'+esc(v==null?"":String(v))+'</textarea>');}
+ var html='<label>Title</label><input name="record_title" value="'+esc(record.title||"")+'"><label>Subtitle</label><input name="record_subtitle" value="'+esc(record.subtitle||"")+'">'+walk(draft,[],"Content");
+ var form=openForm("Edit content",html+'<div class="btnrow"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();try{for(var i=0;i<fields.length;i++){var f=fields[i],p=draft;for(var k=0;k<f.path.length-1;k++)p=p[f.path[k]];var key=f.path[f.path.length-1],input=form.elements["value_"+i],file=form.elements["file_"+i];if(file){if(file.files[0])p[key]=await readEditableImage(file.files[0]);else if(form.elements["remove_"+i].checked)p[key]=null;}else if(input){var v=input.value;if(typeof f.value==="number"){if(!Number.isFinite(Number(v)))throw Error("Enter a valid number");v=Number(v);}else if(typeof f.value==="boolean"){if(!/^(true|false)$/.test(v))throw Error("Enter true or false");v=v==="true";}else if(f.value===null&&!v)v=null;p[key]=v;}}
+ var patch={title:formVal(form,"record_title"),subtitle:formVal(form,"record_subtitle")||null};patch[field]=draft;var r=await db.from(table).update(patch).eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record updated");closeOv("formOverlay");await loadAll();}catch(err){showError(err.message);}};
+}
 function attachArtworkEditor(node,table,record,key,label){
  if(!isAdmin)return;
  var button=document.createElement("button");button.type="button";button.className="btn small ghost";button.textContent="Edit "+label;
@@ -2102,7 +2119,7 @@ function renderDossier() {
     }
     html += "</div>";
     div.innerHTML = html;
-    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork");
+    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}]]);
   });
   /* venue cards, in the Venue Photos Upload look: one expandable card per
      venue, Playfair name, small-caps area/event, photo + one sentence. */
@@ -2457,7 +2474,7 @@ function renderMusic() {
       if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
       if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
       div.innerHTML = html;
-      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork");
+      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}]]);
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard";
@@ -2489,7 +2506,7 @@ function renderMusic() {
       }
       if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
       card.innerHTML = bhtml;
-      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork");
+      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}]]);
     }
   });
 }
