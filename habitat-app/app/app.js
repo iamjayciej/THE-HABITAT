@@ -209,6 +209,17 @@ function subscribeRealtime() {
 }
 
 /* ---------- render: stats + tabs ---------- */
+function quietActions(root){
+ if(!isAdmin||!root)return;
+ root.querySelectorAll(".shoot-fit-stack").forEach(function(w){
+ if(w.querySelector(".quiet-edit"))return;
+ var actions=Array.from(w.children).slice(1).filter(function(b){return b.tagName==="BUTTON";});
+ if(!actions.length)return;
+ var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label","Edit content");menu.appendChild(toggle);
+ actions.forEach(function(b){b.style.width="100%";menu.appendChild(b);b.addEventListener("click",function(){menu.open=false;});});w.appendChild(menu);
+ });
+ root.querySelectorAll("button[data-edit-item],button[data-edit-idea],button[data-edit-profile],button[data-edit-cred]").forEach(function(b){if(b.closest(".quiet-edit"))return;var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Edit content");m.appendChild(t);b.replaceWith(m);m.appendChild(b);b.addEventListener("click",function(){m.open=false;});});
+}
 function renderAll() {
   var empty = !sections.length && !cards.length && !shoots.length && !equipment.length && !products.length;
   el("emptyState").hidden = !empty;
@@ -223,6 +234,7 @@ function renderAll() {
   var active = document.querySelector(".tab[aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
+  quietActions(el('tab-'+key));
 
 }
 document.querySelectorAll(".tab").forEach(function (t) {
@@ -2008,8 +2020,8 @@ function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/
 function attachArtworkEditor(node,table,record,key,label){
  if(!isAdmin)return;
  var button=document.createElement("button");button.type="button";button.className="btn small ghost";button.textContent="Edit "+label;
- node.appendChild(button);
- button.onclick=function(e){e.stopPropagation();var body=record.body||{};
+ var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label","Edit content");menu.append(toggle,button);node.appendChild(menu);
+ button.onclick=function(e){e.stopPropagation();menu.open=false;var body=record.body||{};
  var form=openForm("Edit "+label,editableArtwork(body[key])+'<label>Upload image</label><input type="file" name="artwork" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_artwork"> Remove image</label><div class="btnrow"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
  form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
  form.onsubmit=async function(e){e.preventDefault();var file=form.elements.artwork.files[0],next=Object.assign({},body);try{if(file)next[key]=await readEditableImage(file);else if(form.elements.remove_artwork.checked)next[key]=null;else return;}catch(err){showError(err.message);return;}
