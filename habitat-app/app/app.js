@@ -1903,14 +1903,15 @@ var pressArtwork={};
 async function loadPressArtwork(){
  var r=await db.from("settings").select("key,value").like("key","press_artwork:%");
  if(r.error){console.warn(r.error.message);return;}
- pressArtwork={};(r.data||[]).forEach(function(x){try{pressArtwork[x.key.slice(14)]=JSON.parse(x.value);}catch(_){}});
+ pressArtwork={};(r.data||[]).forEach(function(x){try{pressArtwork[x.key.slice("press_artwork:".length)]=JSON.parse(x.value);}catch(_){}});
 }
 function pressImages(p){var a=pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return editableArtwork(a[k]);}).join("");}
 function pressAssetFields(p){var a=p&&pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return '<label>'+k.charAt(0).toUpperCase()+k.slice(1)+'</label>'+editableArtwork(a[k])+'<input type="file" name="asset_'+k+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+k+'"> Remove '+k+'</label>';}).join("");}
 var mediaFilter="All";
 function mediaCard(p){var a=pressArtwork[p.id]||{},card=document.createElement("article");card.className="media-entry";card.innerHTML='<div class="media-mast">'+(a.logo?editableArtwork(a.logo):'<span>'+esc(p.outlet)+'</span>')+'</div>'+((a.cover||a.thumbnail)?'<div class="media-art">'+editableArtwork(a.cover||a.thumbnail)+'</div>':'')+'<div class="media-copy"><small>'+esc(a.kind||"Feature")+(p.year?" · "+p.year:"")+'</small><h3>'+esc(p.title)+'</h3><span class="media-link">View feature ↗</span></div>';card.onclick=function(){openPressDetail(p.id);};universalMenu(card,[["Edit media",function(){openPressForm(p);}],["Delete",function(){deleteRecord("press",p,"media feature");}]]);return card;}
-function renderPress(){var box=el("pressGroups");box.innerHTML="";el("pressCounts").textContent=pressItems.length+" archive entries";var nav=document.createElement("div");nav.className="filters";["All","Article","Interview","Television","Feature"].forEach(function(k){var b=document.createElement("button");b.textContent=k;b.classList.toggle("on",mediaFilter===k);b.onclick=function(){mediaFilter=k;renderPress();};nav.appendChild(b);});box.appendChild(nav);var g=document.createElement("div");g.className="media-grid";pressItems.slice().sort(function(a,b){return (b.year||0)-(a.year||0);}).filter(function(p){return mediaFilter==="All"||(pressArtwork[p.id]||{}).kind===mediaFilter||mediaFilter==="Feature"&&!(pressArtwork[p.id]||{}).kind;}).forEach(function(p){g.appendChild(mediaCard(p));});if(!g.children.length)g.textContent="No media in this category yet.";box.appendChild(g);}
+function renderPress(){var box=el("pressGroups");box.innerHTML="";el("pressCounts").textContent=pressItems.length+" archive entries";var nav=document.createElement("div");nav.className="filters";["All","Article","Interview","Television","Feature"].forEach(function(k){var b=document.createElement("button");b.textContent=k;b.classList.toggle("on",mediaFilter===k);b.onclick=function(){mediaFilter=k;renderPress();};nav.appendChild(b);});box.appendChild(nav);var g=document.createElement("div");g.className="media-grid";pressItems.slice().sort(function(a,b){return Number(!!(pressArtwork[b.id]||{}).featured)-Number(!!(pressArtwork[a.id]||{}).featured)||(b.year||0)-(a.year||0);}).filter(function(p){return mediaFilter==="All"||(pressArtwork[p.id]||{}).kind===mediaFilter||mediaFilter==="Feature"&&!(pressArtwork[p.id]||{}).kind;}).forEach(function(p){g.appendChild(mediaCard(p));});if(!g.children.length)g.textContent="No media in this category yet.";box.appendChild(g);}
 function mediaDestinations(p){var a=p&&pressArtwork[p.id]||{};return '<label>Media type</label><select name="media_kind">'+["Article","Interview","Television","Feature"].map(function(k){return '<option'+((a.kind||"Feature")===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select><label>Associated talent</label><select name="media_person">'+[["","Unassigned"],["jaycie","JAYCIE J"],["jacob","Jacob"],["the-js","The J’s"]].map(function(k){return '<option value="'+k[0]+'"'+((a.person||"")===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select>'+["dossier","credentials","featured"].map(function(k){return '<label><input type="checkbox" name="media_'+k+'"'+(a[k]?" checked":"")+'> '+k.charAt(0).toUpperCase()+k.slice(1)+'</label>';}).join("");}
+function legacyMediaVisible(p){return !pressItems.some(function(x){return (pressArtwork[x.id]||{}).person==="jaycie"&&((p.url&&x.url===p.url)||x.title===p.title);});}
 function curatedMedia(node,dest,person){var list=pressItems.filter(function(p){var a=pressArtwork[p.id]||{};return a[dest]&&a.person===person;});if(!list.length)return;var section=document.createElement("section");section.className="media-curated";section.innerHTML='<h3 class="font-display">Selected media</h3>';list.forEach(function(p){var a=pressArtwork[p.id]||{},d=document.createElement("div");d.className="media-curated-item";d.innerHTML=(a.logo?editableArtwork(a.logo):'')+'<strong>'+esc(p.outlet)+'</strong><p>'+esc(p.title)+'</p>'+(p.url&&/^https?:\/\//i.test(p.url)?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">View feature ↗</a>':'');section.appendChild(d);});node.appendChild(section);}
 function openPressDetail(id) {
   var p = pressItems.find(function (x) { return x.id === id; });
@@ -2065,7 +2066,7 @@ function renderDossier() {
       if ((d.auditions || []).length) html += '<h4 class="dossier-h4">Auditions</h4><ul class="dossier-ul">' + d.auditions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
       if ((d.background || []).length) html += '<h4 class="dossier-h4">Background</h4><ul class="dossier-ul">' + d.background.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
     } else if (s.section_key === "press_brands") {
-      (d.press || []).forEach(function (p) {
+      (d.press || []).filter(legacyMediaVisible).forEach(function (p) {
         html += '<p class="dossier-p"><b>' + esc(p.outlet) + "</b> — " + esc(p.title) +
           (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
       });
@@ -2217,7 +2218,7 @@ function credPageBlock(page) {
       ((d.music || {}).featured_video ? '<p><b>' + esc(d.music.featured_video.title) + "</b> — " + esc(d.music.featured_video.label || "") +
         '</p>' + credentialVideo(d.music.featured_video.url,d.music.featured_video.title) : "") +
       original(4) + '<h4 class="cred-h2">Press</h4>' + original(5) +
-      ((d.press || []).map(function (p) {
+      ((d.press || []).filter(legacyMediaVisible).map(function (p) {
         return '<p><b>' + esc(p.year ? String(p.year) : "") + "</b> — " + esc(p.outlet) + " — " + esc(p.title) +
           (p.note ? " — " + esc(p.note) : "") +
           (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
