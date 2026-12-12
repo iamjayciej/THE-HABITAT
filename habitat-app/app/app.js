@@ -2220,6 +2220,7 @@ function credPageBlock(page) {
   div.querySelectorAll("[data-goto-cred]").forEach(function (b) {
     b.addEventListener("click", function () {
       var t = el("cred-" + b.getAttribute("data-goto-cred"));
+      if (t && t.closest("details")) t.closest("details").open = true;
       if (t) t.scrollIntoView({ behavior: "smooth" });
     });
   });
