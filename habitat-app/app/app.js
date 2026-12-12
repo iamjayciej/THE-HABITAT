@@ -2217,7 +2217,8 @@ function credPageBlock(page) {
       (jf.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(jf.email) + '">' + esc(jf.email) + "</a></dd>" : "") +
       (jf.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(jf.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(jf.instagram) + "</a></dd>" : "") + "</dl>" +
       ((d.sections || []).map(function (s) {
-        return '<h4 class="cred-h2">' + esc(s.heading) + "</h4>" +
+        var words=[s.heading,s.title,s.meta].join(" "); var logo=/\brbln\b/i.test(words)?0:/american dream/i.test(words)?1:/\bexp\b/i.test(words)?2:/music\s*(?:&|and)\s*lights/i.test(words)?3:-1;
+        return '<h4 class="cred-h2">' + esc(s.heading) + "</h4>" + (logo>=0?original("logo"+logo,"display:block;width:auto;max-width:160px;max-height:64px;object-fit:contain;margin:8px 0 12px"):"") +
           (s.meta ? '<p class="cred-sub">' + esc(s.meta) + "</p>" : "") +
           "<p><b>" + esc(s.title) + "</b></p>" +
           (s.body ? "<p>" + esc(s.body) + "</p>" : "") +
@@ -2254,7 +2255,7 @@ function renderCredentials() {
     card.style.cssText="display:block;min-width:0;width:100%;padding:12px;background:#f7f1e5;color:#30271f;border:1px solid #b49a63;text-align:center;cursor:pointer";
     if(person==="the-js")card.style.gridColumn="1 / -1";
     var images=(p.details||{}).original_images||{};
-    var photo=person==="the-js"?(images[5]||images[0]):images[0];
+    var photo=images.cover||(person==="the-js"?(images[5]||images[0]):images[0]);
     if(photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo.src)){
       var img=document.createElement("img");img.src=photo.src;img.alt=photo.alt||p.name;
       img.style.cssText="display:block;width:100%;object-fit:cover;aspect-ratio:"+(person==="the-js"?"2.4":"1")+";max-height:180px";
@@ -2295,7 +2296,16 @@ function openCredPageForm(page) {
       '<label>Instagram</label><input name="instagram" value="' + esc(f.instagram || "") + '" />' +
       '<label>Sections (one per line: Heading | Meta | Title | Body | Link label | Link URL | Video URL)</label><textarea name="sections">' + esc(secText) + "</textarea>";
   }
-  if (page.person !== "the-js") inner += '<label>Replace headshot (JPEG, PNG or WebP)</label><input type="file" name="headshot" accept="image/jpeg,image/png,image/webp" />';
+  var assetSlots = page.person==="the-js"?["Shared photo 1","Shared photo 2","Shared photo 3","Jaycie portrait","Jacob portrait","Together photo"]:page.person==="jaycie"?["Headshot","Spotify logo","Apple Music logo","YouTube logo","Featured image","Press image","Universal Pictures logo","VH1 logo","Netflix logo","JACK TV logo"]:["Headshot"];
+  var logoNames=["RBLN","The American Dream","eXp Realty","Music & Lights Entertainment"];
+  var assetFields=assetSlots.map(function(label,i){return {key:String(i),label:label};});
+  if(page.person==="jacob")logoNames.forEach(function(label,i){assetFields.push({key:"logo"+i,label:label+" logo"});});
+  assetFields.push({key:"cover",label:"Credentials cover"});
+  inner+='<h3>Images &amp; logos</h3>'+assetFields.map(function(a){
+    var img=(d.original_images||{})[a.key];
+    return '<div style="border-top:1px solid #b49a63;padding:10px 0"><label>'+esc(a.label)+'</label>'+(img&&/^data:image\/(jpeg|png|webp);base64,/.test(img.src)?'<img style="display:block;max-width:120px;max-height:70px;object-fit:contain;margin:6px 0" src="'+esc(img.src)+'" alt="">':'')+'<input type="file" name="asset_'+a.key+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+a.key+'"> Remove image</label></div>';
+  }).join("");
+
   var form = openForm("Edit credentials — " + page.name, inner +
     '<div class="btnrow"><button class="btn" type="submit">Save credentials</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
@@ -2331,15 +2341,18 @@ function openCredPageForm(page) {
         return { heading: p[0], meta: p[1] || null, title: p[2] || null, body: p[3] || null, link_label: p[4] || null, link_url: p[5] || null, video_url: p[6] || null };
       }).filter(Boolean);
     }
-    var fileInput = form.querySelector('[name="headshot"]');
-    var file = fileInput && fileInput.files[0];
-    if (file) {
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5000000) { showError("Choose a JPEG, PNG or WebP under 5 MB."); return; }
-      try {
-        var src = await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(reader.result);};reader.onerror=reject;reader.readAsDataURL(file);});
-        details.original_images = Object.assign({}, details.original_images, {"0": {src:src,alt:page.name + " headshot"}});
-      } catch(err) { showError("Could not read headshot. Please try again."); return; }
-    }
+    details.original_images=Object.assign({},details.original_images);
+    try{
+      for(var asset of assetFields){
+        var input=form.querySelector('[name="asset_'+asset.key+'"]'), file=input&&input.files[0];
+        if(form.querySelector('[name="remove_'+asset.key+'"]').checked)delete details.original_images[asset.key];
+        if(file){
+          if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5000000)throw Error("Choose JPEG, PNG or WebP under 5 MB.");
+          var src=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(reader.result);};reader.onerror=reject;reader.readAsDataURL(file);});
+          details.original_images[asset.key]={src:src,alt:asset.label};
+        }
+      }
+    }catch(err){showError(err.message||"Could not read image.");return;}
     var res = await db.from("credentials").update({ details: details }).eq("id", page.id);
     if (res.error) { showError("Could not save credentials: " + res.error.message); return; }
     closeOv("formOverlay");
