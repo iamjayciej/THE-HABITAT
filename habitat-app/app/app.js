@@ -1885,6 +1885,14 @@ function openResourceForm(r) {
 el("addResourceBtn").addEventListener("click", function () { openResourceForm(null); });
 
 /* ---------- press ---------- */
+var pressArtwork={};
+async function loadPressArtwork(){
+ var r=await db.from("settings").select("key,value").like("key","press_artwork:%");
+ if(r.error){console.warn(r.error.message);return;}
+ pressArtwork={};(r.data||[]).forEach(function(x){try{pressArtwork[x.key.slice(14)]=JSON.parse(x.value);}catch(_){}});
+}
+function pressImages(p){var a=pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return editableArtwork(a[k]);}).join("");}
+function pressAssetFields(p){var a=p&&pressArtwork[p.id]||{};return ["logo","cover","thumbnail"].map(function(k){return '<label>'+k.charAt(0).toUpperCase()+k.slice(1)+'</label>'+editableArtwork(a[k])+'<input type="file" name="asset_'+k+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+k+'"> Remove '+k+'</label>';}).join("");}
 function renderPress() {
   el("pressCounts").textContent = pressItems.length + " feature" + (pressItems.length === 1 ? "" : "s");
   var box = el("pressGroups"); box.innerHTML = "";
@@ -1916,7 +1924,7 @@ function renderPress() {
       .forEach(function (p) {
         var card = document.createElement("div");
         card.className = "presscard";
-        card.innerHTML = '<span class="mast"><span class="outlet">' + esc(p.outlet) + '</span><span class="yr">' + esc(p.year ? String(p.year) : "") + "</span></span>" +
+        card.innerHTML = pressImages(p) + '<span class="mast"><span class="outlet">' + esc(p.outlet) + '</span><span class="yr">' + esc(p.year ? String(p.year) : "") + "</span></span>" +
           '<span class="cb"><div class="t">' + esc(p.title) + "</div>" +
           (p.url ? '<div class="lnk">Read / watch ↗</div>' : "") + "</span>";
         card.addEventListener("click", function () { openPressDetail(p.id); });
@@ -1932,7 +1940,7 @@ function openPressDetail(id) {
   curPress = p;
   el("pressTitle").textContent = p.outlet;
   el("pressMeta").textContent = p.title + (p.year ? " · " + p.year : "");
-  el("pressFields").innerHTML = fieldRow("Outlet", p.outlet) + fieldRow("Title", p.title) + fieldRow("Year", p.year ? String(p.year) : null) + fieldRow("Link", p.url, true);
+  el("pressFields").innerHTML = pressImages(p) + fieldRow("Outlet", p.outlet) + fieldRow("Title", p.title) + fieldRow("Year", p.year ? String(p.year) : null) + fieldRow("Link", p.url, true);
   el("pressLinks").innerHTML = p.url
     ? '<a class="btn" href="' + esc(p.url) + '" target="_blank" rel="noopener">Read / watch ↗</a>'
     : "";
@@ -1952,7 +1960,7 @@ function openPressForm(p) {
     '<label>Title</label><input name="title" value="' + esc(p ? p.title : "") + '" required />' +
     '<label>Year</label><input name="year" inputmode="numeric" value="' + esc(p && p.year ? String(p.year) : "") + '" placeholder="e.g. 2024" />' +
     '<label>Link</label><input name="url" value="' + esc(p ? p.url : "") + '" placeholder="https://… (only if verified)" />' +
-    '<div class="btnrow"><button class="btn" type="submit">Save press</button>' +
+    pressAssetFields(p) + '<div class="btnrow"><button class="btn" type="submit">Save press</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -1963,10 +1971,13 @@ function openPressForm(p) {
       year: yearRaw ? parseInt(yearRaw, 10) || null : null,
       url: formVal(form, "url") || null
     };
+    var assets=Object.assign({},p&&pressArtwork[p.id]||{});try{for(var k of ["logo","cover","thumbnail"]){var f=form.elements["asset_"+k].files[0];if(f)assets[k]=await readEditableImage(f);else if(form.elements["remove_"+k].checked)delete assets[k];}}catch(err){showError(err.message);return;}
     var res = p
-      ? await db.from("press").update(payload).eq("id", p.id)
-      : await db.from("press").insert(Object.assign(payload, { sort_order: pressItems.length + 1 }));
+      ? await db.from("press").update(payload).eq("id", p.id).select("id").single()
+      : await db.from("press").insert(Object.assign(payload, { sort_order: pressItems.length + 1 })).select("id").single();
     if (res.error) { showError("Could not save press: " + res.error.message); return; }
+    var ar=await db.from("settings").upsert({key:"press_artwork:"+res.data.id,value:JSON.stringify(assets)});if(ar.error){showError("Press text saved, artwork failed: "+ar.error.message);return;}
+    await loadPressArtwork();
     closeOv("formOverlay");
     await loadAll();
     if (p) openPressDetail(p.id);
