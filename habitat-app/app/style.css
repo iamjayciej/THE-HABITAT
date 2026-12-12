@@ -598,3 +598,8 @@ body.role-team .admin-only{display:none !important}
 .quiet-edit summary{width:32px;min-width:32px;height:32px;min-height:32px;border-radius:50%;background:#faf6edeb;color:#30281e;opacity:1;font-size:22px;box-shadow:0 1px 4px #0002}
 .quiet-edit[open]{width: min(210px,calc(100% - 12px));z-index:30;box-shadow:0 4px 16px #0003}
 .quiet-edit[open] summary{margin-left:auto;box-shadow:none}
+
+/* Consistent ivory navigation and filter controls in every department, including dark mode. */
+#appView .tab,#appView .filters button,#appView .pill,#appView .venue-chip{background:#faf6ed!important;color:#30281e!important;border:1px solid #c9b58a!important}
+#appView .tab[aria-selected="true"],#appView .filters button.on,#appView .pill.on,#appView .venue-chip.on{background:#faf6ed!important;color:#30281e!important;border-color:#a88a48!important;box-shadow:inset 0 0 0 1px #a88a48;font-weight:700}
+#appView .pill:disabled{opacity:1;color:#625747!important}
