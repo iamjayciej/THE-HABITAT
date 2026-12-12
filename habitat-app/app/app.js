@@ -597,7 +597,7 @@ function renderCal() {
     b.type = "button"; b.className = "linkbtn"; b.style.margin = "4px 6px 0 0";
     b.textContent = s.title + (s.call_time ? " · " + s.call_time : "");
     b.addEventListener("click", function () { openShoot(s); });
-    body.appendChild(b);
+    var wrap=document.createElement("div");wrap.appendChild(b);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}]]);body.appendChild(wrap);
   });
 }
 el("calPrev").addEventListener("click", function () { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); renderCal(); });
@@ -618,7 +618,7 @@ function renderTray() {
       '<span class="fc">' + esc(card ? card.meta : (fl.length + " frame" + (fl.length === 1 ? "" : "s") + " · " + (s.status || "Planning"))) + "</span>" +
       '<span class="openrow"><span class="disc" aria-hidden="true">&rarr;</span> ' + esc(card ? card.cta : "Open the call sheet") + "</span>";
     btn.addEventListener("click", function () { openShoot(s); });
-    g.appendChild(btn);
+    var wrap=document.createElement("div");wrap.appendChild(btn);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}]]);g.appendChild(wrap);
   });
   if (!tray.length) g.innerHTML = '<p class="muted">Every shoot has a date.</p>';
 }
@@ -1059,7 +1059,7 @@ function renderPartnerships() {
       if (e.target.closest(".pill")) return;
       openProductDetail(p.id);
     });
-    g.appendChild(card);
+    var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit product",function(){openProductForm(p);}]]);g.appendChild(wrap);
   });
   if (!products.length) g.innerHTML = '<p class="muted">No products yet. Run the migration to load the TikTok Shop products.</p>';
   else if (!shown) g.innerHTML = '<p class="muted">Nothing matches this filter.</p>';
@@ -1355,7 +1355,7 @@ function renderBrandBoard() {
           (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
         card.addEventListener("click", function () { openBrandDetail(b.id); });
         grid.appendChild(card);
-        if (isAdmin) { var edit = document.createElement("button"); edit.type="button"; edit.className="btn small ghost"; edit.textContent="Edit "+b.name; edit.addEventListener("click",function(){openBrandForm(b);}); var wrap=document.createElement("div"); card.replaceWith(wrap); wrap.append(card,edit); }
+        if (isAdmin) { var edit = document.createElement("button"); edit.type="button"; edit.className="btn small ghost"; edit.textContent="Edit "+b.name; edit.addEventListener("click",function(){openBrandForm(b);}); var wrap=document.createElement("div"); card.replaceWith(wrap); wrap.append(card);universalMenu(wrap,[["Edit brand",function(){openBrandForm(b);}]]); }
       });
       div.appendChild(grid);
     }
@@ -1511,7 +1511,7 @@ function renderCastingRoom() {
     div.innerHTML = '<span class="ph"><span class="sub">' + esc(c.person === "jaycie" ? "Jaycie J · The Performer" : "Jacob Martinolich · The Social Strategist") + '</span><span class="nm">' + esc(c.name) + "</span></span>" +
       '<span class="cb">' + lines + "</span>";
     div.addEventListener("click", function () { openCredentialDetail(c.id); });
-    credBox.appendChild(div);
+    credBox.appendChild(div);universalMenu(div,[["Edit credit",function(){openCredentialForm(c);}]]);
   });
   /* pipeline */
   var grid = el("castGrid"); grid.className = "grid2"; grid.innerHTML = "";
@@ -1530,7 +1530,7 @@ function renderCastingRoom() {
         return '<span class="pill static' + (s.hot === w ? " on" : "") + '">' + esc(castWhoLabel(s, i)) + "</span>";
       }).join("") + "</div></span>";
     row.addEventListener("click", function () { openCastingDetail(s.id); });
-    grid.appendChild(row);
+    grid.appendChild(row);universalMenu(row,[["Edit opportunity",function(){openShowForm(s);}]]);
   });
   /* tapes */
   var tapeBox = el("castTapes"); tapeBox.className = "grid2"; tapeBox.innerHTML = "";
@@ -1810,7 +1810,7 @@ function renderResources() {
         '<span class="cb"><h4>' + esc(r.name) + "</h4>" +
         '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></span>";
       card.addEventListener("click", function () { openResourceDetail(r.id); });
-      g.appendChild(card);
+      var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit resource",function(){openResourceForm(r);}]]);g.appendChild(wrap);
     });
     group.appendChild(g);
     grid.appendChild(group);
@@ -2020,7 +2020,7 @@ function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/
 function universalMenu(node,actions){
  if(!isAdmin)return;
  var menu=node.querySelector(":scope > .quiet-edit");
- if(!menu){menu=document.createElement("details");menu.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Edit content");menu.appendChild(t);node.appendChild(menu);}
+ if(!menu){menu=document.createElement("details");menu.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Edit content");menu.addEventListener("click",function(e){e.stopPropagation();});menu.appendChild(t);node.appendChild(menu);}
  actions.forEach(function(a){var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.textContent=a[0];b.onclick=function(e){e.stopPropagation();menu.open=false;a[1]();};menu.appendChild(b);});
 }
 function editStructuredRecord(table,record,field){
@@ -2322,7 +2322,7 @@ function renderCredentials() {
     }
     var name=document.createElement("h3");name.className="font-display";name.style.cssText="font-size:clamp(18px,4vw,26px);margin:10px 0 4px";name.textContent=p.name;card.appendChild(name);
     var link=document.createElement("span");link.style.cssText="font-size:11px;letter-spacing:.12em;text-transform:uppercase";link.textContent="Credentials ↗";card.appendChild(link);
-    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};grid.appendChild(card);
+    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}]]);grid.appendChild(wrap);
   });
   box.appendChild(grid);
 }
