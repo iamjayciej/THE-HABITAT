@@ -2235,7 +2235,23 @@ function renderCredentials() {
     return;
   }
   credentialPages.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (p) {
-    box.appendChild(credPageBlock(p));
+    var card = document.createElement("details");
+    card.className = "credential-volume";
+    card.style.cssText = "margin:0 0 16px;border:1px solid #b49a63;border-radius:4px;overflow:hidden";
+    var cover = document.createElement("summary");
+    cover.style.cssText = "cursor:pointer;display:flex;align-items:center;gap:18px;padding:14px;list-style:none";
+    var photo = ((p.details || {}).original_images || {})[0];
+    if (photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo.src)) {
+      var img = document.createElement("img"); img.src=photo.src; img.alt=photo.alt || p.name;
+      img.style.cssText="width:92px;height:112px;object-fit:cover;flex:none"; cover.appendChild(img);
+    }
+    var label=document.createElement("div"); label.style.flex="1";
+    var name=document.createElement("h3"); name.className="font-display"; name.style.cssText="font-size:26px;margin:0 0 5px"; name.textContent=p.name;
+    label.appendChild(name);
+    var subtitle=document.createElement("p"); subtitle.style.cssText="margin:0;font-size:13px"; subtitle.textContent=p.title || "Credentials"; label.appendChild(subtitle);
+    cover.appendChild(label); var arrow=document.createElement("span"); arrow.textContent="›"; arrow.setAttribute("aria-hidden","true"); cover.appendChild(arrow);
+    card.appendChild(cover); card.appendChild(credPageBlock(p)); box.appendChild(card);
+    card.addEventListener("toggle",function(){if(card.open) box.querySelectorAll("details.credential-volume").forEach(function(other){if(other!==card)other.open=false;});});
   });
 }
 function openCredPageForm(page) {
