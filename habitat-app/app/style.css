@@ -589,3 +589,5 @@ body.role-team .admin-only{display:none !important}
 .cred-page .cred-links{align-items:center}
 .cred-page .cred-links img{max-height:22px}
 .cred-page .cred-frame.wide{max-width:360px;margin:0 auto 12px}
+
+.quiet-edit{position:relative;align-self:flex-end;width:max-content;max-width:100%;margin:2px 0 2px auto;color:inherit}.quiet-edit summary{list-style:none;cursor:pointer;font-size:23px;line-height:1;min-width:40px;min-height:32px;display:grid;place-items:center;opacity:.75}.quiet-edit summary::-webkit-details-marker{display:none}.quiet-edit[open]{width:min(210px,100%);padding:4px;background:#faf6ed;color:#30281e;border:1px solid #b9974f;border-radius:6px}.quiet-edit .btn{display:block;width:100%;margin:4px 0;color:#30281e}.shoot-fit-stack .quiet-edit{margin-top:0}
