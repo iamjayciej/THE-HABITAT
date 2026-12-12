@@ -591,3 +591,10 @@ body.role-team .admin-only{display:none !important}
 .cred-page .cred-frame.wide{max-width:360px;margin:0 auto 12px}
 
 .quiet-edit{position:relative;align-self:flex-end;width:max-content;max-width:100%;margin:2px 0 2px auto;color:inherit}.quiet-edit summary{list-style:none;cursor:pointer;font-size:23px;line-height:1;min-width:40px;min-height:32px;display:grid;place-items:center;opacity:.75}.quiet-edit summary::-webkit-details-marker{display:none}.quiet-edit[open]{width:min(210px,100%);padding:4px;background:#faf6ed;color:#30281e;border:1px solid #b9974f;border-radius:6px}.quiet-edit .btn{display:block;width:100%;margin:4px 0;color:#30281e}.shoot-fit-stack .quiet-edit{margin-top:0}
+
+/* Overflow actions sit on the card, not in a separate row. */
+:has(> .quiet-edit){position:relative}
+.quiet-edit,.shoot-fit-stack .quiet-edit{position:absolute;top:6px;right:6px;z-index:5;margin:0;width:auto;max-width:calc(100% - 12px)}
+.quiet-edit summary{width:32px;min-width:32px;height:32px;min-height:32px;border-radius:50%;background:#faf6edeb;color:#30281e;opacity:1;font-size:22px;box-shadow:0 1px 4px #0002}
+.quiet-edit[open]{width: min(210px,calc(100% - 12px));z-index:30;box-shadow:0 4px 16px #0003}
+.quiet-edit[open] summary{margin-left:auto;box-shadow:none}
