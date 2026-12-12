@@ -568,3 +568,24 @@ body.role-team .admin-only{display:none !important}
 
 /* Compact department navigation */
 #appView{position:relative}#departmentToggle{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:6px;cursor:pointer}#departmentMenu[hidden]{display:none!important}#departmentMenu{position:absolute;top:76px;right:16px;left:auto;z-index:60;width:min(280px,calc(100% - 32px));display:grid;grid-template-columns:1fr;gap:0;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 12px 32px #0003;max-height:70vh;overflow:auto}#departmentMenu .tab{border:0;border-radius:4px;text-align:left;min-height:40px;padding:10px 14px;font-size:14px;flex:none}#departmentMenu .tab[hidden]{display:none!important}#appView>.toprow{margin-bottom:24px}#appView>.toprow .headline{min-width:0;font-size:clamp(30px,7vw,72px)!important}
+
+/* Credentials: compact editorial interiors, independent of hub theme. */
+.cred-page{background:#fffdf9;color:#191713;padding:18px 14px;border:0;font-size:13px}
+.cred-page p{font-size:13px;line-height:1.55}
+.cred-page .cred-h1{font-size:28px;font-weight:500}
+.cred-page .cred-h2{font-family:inherit;font-size:10px;letter-spacing:.19em;border-top:1px solid #aaa399;padding-top:14px;margin:20px 0 12px}
+.cred-page .cred-h3{font-size:18px;font-weight:500}
+.cred-page .cred-half{display:flow-root;margin:0 0 18px}
+.cred-page .cred-half>img{float:left;width:30%!important;max-width:112px;height:auto!important;margin:0 12px 8px 0;border:3px double #aaa399;padding:2px}
+.cred-page .cred-half .cred-role{font-size:9px;letter-spacing:.08em}
+.cred-page .cred-half .btn{font-size:10px;padding:5px 8px}
+.cred-page .cred-frame.head{width:30%;max-width:116px;float:left;margin:0 14px 10px 0;aspect-ratio:3/4;border:3px double #aaa399;padding:2px}
+.cred-page .cred-facts{font-size:12px;line-height:1.65;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px}
+.cred-page .cred-facts dt,.cred-page .cred-facts dd{display:block}
+.cred-page .cred-facts dt{font-size:9px}
+.cred-page .cred-facts dt::after,.cred-page .cred-facts dd::after{content:none}
+.cred-page .cred-h2{clear:both}
+.cred-page>img{width:auto!important;max-width:100%;max-height:220px;object-fit:contain;margin:10px 0;border:1px solid #b9b1a5;padding:3px}
+.cred-page .cred-links{align-items:center}
+.cred-page .cred-links img{max-height:22px}
+.cred-page .cred-frame.wide{max-width:360px;margin:0 auto 12px}
