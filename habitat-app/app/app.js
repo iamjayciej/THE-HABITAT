@@ -1194,7 +1194,7 @@ function productFormHtml(p) {
 }
 function openProductForm(p) {
   nextEditor={kind:"product",args:[p&&p.id]};
-  var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p));
+  var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p).replace('<div class="btnrow">','<label><input type="checkbox" name="remove_image"> Remove product image</label><div class="btnrow">'));
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["photo"] && form.elements["photo"].files[0];
@@ -1208,6 +1208,7 @@ function openProductForm(p) {
         notes: formVal(form, "notes") || null
       };
       if (photoDataUri) payload.image_data_uri = photoDataUri;
+      else if(form.elements.remove_image && form.elements.remove_image.checked)payload.image_data_uri=null;
       else if (formVal(form, "image_data_uri")) payload.image_data_uri = formVal(form, "image_data_uri");
       var req = p
         ? db.from("products").update(payload).eq("id", p.id)
@@ -1408,7 +1409,7 @@ function brandFormHtml(b) {
 }
 function openBrandForm(b) {
   nextEditor={kind:"brand",args:[b&&b.id]};
-  var form = openForm(b ? "Edit brand" : "Add a brand", brandFormHtml(b));
+  var form = openForm(b ? "Edit brand" : "Add a brand", brandFormHtml(b).replace('<div class="btnrow">','<label><input type="checkbox" name="remove_logo"> Remove logo</label><div class="btnrow">'));
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["logo"] && form.elements["logo"].files[0];
@@ -1419,6 +1420,7 @@ function openBrandForm(b) {
         notes: formVal(form, "notes") || null
       };
       if (logoDataUri) payload.logo_data_uri = logoDataUri;
+      else if(form.elements.remove_logo && form.elements.remove_logo.checked)payload.logo_data_uri=null;
       else if (/^https:\/\//i.test(formVal(form,"logo_url"))) payload.logo_data_uri = formVal(form,"logo_url");
       var req = b
         ? db.from("brands").update(payload).eq("id", b.id)
@@ -1848,9 +1850,10 @@ function resourceFormHtml(r) {
     '<div class="btnrow"><button class="btn" type="submit">Save resource</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
+function readEditableImage(file){return new Promise(function(resolve,reject){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5000000){reject(new Error("Choose JPEG, PNG or WebP under 5 MB."));return;}var reader=new FileReader();reader.onload=function(){resolve(reader.result);};reader.onerror=function(){reject(new Error("Could not read image."));};reader.readAsDataURL(file);});}
 function openResourceForm(r) {
   nextEditor={kind:"resource",args:[r&&r.id]};
-  var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r));
+  var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r).replace('<div class="btnrow">','<label>Upload resource photo</label><input type="file" name="resource_photo" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_photo"> Remove photo</label><div class="btnrow">'));
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var payload = {
@@ -1866,6 +1869,9 @@ function openResourceForm(r) {
       notes: formVal(form, "notes") || null,
       photo_url: formVal(form, "photo_url") || null
     };
+    var photo=form.elements.resource_photo && form.elements.resource_photo.files[0];
+    if(form.elements.remove_photo && form.elements.remove_photo.checked)payload.photo_url=null;
+    if(photo){try{payload.photo_url=await readEditableImage(photo);}catch(err){showError(err.message);return;}}
     var res = r
       ? await db.from("resources").update(payload).eq("id", r.id)
       : await db.from("resources").insert(Object.assign(payload, { sort_order: resources.length + 1 }));
