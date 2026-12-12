@@ -222,7 +222,7 @@ function quietActions(root){
 }
 function renderAll() {
   var empty = !sections.length && !cards.length && !shoots.length && !equipment.length && !products.length;
-  el("emptyState").hidden = !empty;
+  el("emptyState").hidden = true;
   /* stats are computed from shoot frames */
   var ready = frames.filter(function (f) { return !f.shot; }).length;
   var shot = frames.filter(function (f) { return f.shot; }).length;
@@ -419,7 +419,8 @@ function openForm(title, innerHtml) {
   var form = oldForm.cloneNode(false);
   oldForm.replaceWith(form);
   form.innerHTML = innerHtml;
-  form.querySelectorAll("button[type=submit]").forEach(function(b){b.type="button";b.dataset.editorSave="1";b.addEventListener("click",function(e){e.preventDefault();if(form._saving)return;if(!form.checkValidity()){form.reportValidity();showError("Please check the highlighted fields before saving.");return;}form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});});
+  form.noValidate=true;
+  form.querySelectorAll("button[type=submit]").forEach(function(b){b.type="button";b.dataset.editorSave="1";b.addEventListener("click",function(e){e.preventDefault();if(form._saving)return;if(!form.checkValidity()){var invalid=form.querySelector(":invalid");if(invalid){invalid.scrollIntoView({block:"center"});invalid.focus();}form.reportValidity();showError("Please check "+(invalid&&(invalid.name||invalid.getAttribute("placeholder"))||"the highlighted field")+" before saving.");return;}form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});});
   form._draftBaseline=formFingerprint(form);
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
   draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+(currentEditor?JSON.stringify(currentEditor):signature);
@@ -597,7 +598,7 @@ function renderCal() {
     b.type = "button"; b.className = "linkbtn"; b.style.margin = "4px 6px 0 0";
     b.textContent = s.title + (s.call_time ? " · " + s.call_time : "");
     b.addEventListener("click", function () { openShoot(s); });
-    var wrap=document.createElement("div");wrap.appendChild(b);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}]]);body.appendChild(wrap);
+    var wrap=document.createElement("div");wrap.appendChild(b);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}],["Delete",function(){deleteRecord("shoots",s,"shoots item");}]] );body.appendChild(wrap);
   });
 }
 el("calPrev").addEventListener("click", function () { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1); renderCal(); });
@@ -618,7 +619,7 @@ function renderTray() {
       '<span class="fc">' + esc(card ? card.meta : (fl.length + " frame" + (fl.length === 1 ? "" : "s") + " · " + (s.status || "Planning"))) + "</span>" +
       '<span class="openrow"><span class="disc" aria-hidden="true">&rarr;</span> ' + esc(card ? card.cta : "Open the call sheet") + "</span>";
     btn.addEventListener("click", function () { openShoot(s); });
-    var wrap=document.createElement("div");wrap.appendChild(btn);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}]]);g.appendChild(wrap);
+    var wrap=document.createElement("div");wrap.appendChild(btn);universalMenu(wrap,[["Edit production",function(){openShootForm(s);}],["Delete",function(){deleteRecord("shoots",s,"shoots item");}]] );g.appendChild(wrap);
   });
   if (!tray.length) g.innerHTML = '<p class="muted">Every shoot has a date.</p>';
 }
@@ -1059,9 +1060,9 @@ function renderPartnerships() {
       if (e.target.closest(".pill")) return;
       openProductDetail(p.id);
     });
-    var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit product",function(){openProductForm(p);}]]);g.appendChild(wrap);
+    var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit product",function(){openProductForm(p);}],["Delete",function(){deleteRecord("products",p,"products item");}]] );g.appendChild(wrap);
   });
-  if (!products.length) g.innerHTML = '<p class="muted">No products yet. Run the migration to load the TikTok Shop products.</p>';
+  if (!products.length) g.innerHTML = '<p class="muted">No products yet.</p>';
   else if (!shown) g.innerHTML = '<p class="muted">Nothing matches this filter.</p>';
   bindPills(g);
 }
@@ -1322,7 +1323,7 @@ function renderBrandBoard() {
     counts.map(function (n, i) { return n + " " + BRAND_LANES[i].label.toLowerCase(); }).join(" · ");
   box.innerHTML = "";
   if (!brands.length) {
-    box.innerHTML = '<p class="muted">No brands yet. Run the migration to load the board.</p>';
+    box.innerHTML = '<p class="muted">No brands yet.</p>';
     return;
   }
   BRAND_LANES.forEach(function (lane) {
@@ -1355,7 +1356,7 @@ function renderBrandBoard() {
           (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
         card.addEventListener("click", function () { openBrandDetail(b.id); });
         grid.appendChild(card);
-        if (isAdmin) { var edit = document.createElement("button"); edit.type="button"; edit.className="btn small ghost"; edit.textContent="Edit "+b.name; edit.addEventListener("click",function(){openBrandForm(b);}); var wrap=document.createElement("div"); card.replaceWith(wrap); wrap.append(card);universalMenu(wrap,[["Edit brand",function(){openBrandForm(b);}]]); }
+        if (isAdmin) { var edit = document.createElement("button"); edit.type="button"; edit.className="btn small ghost"; edit.textContent="Edit "+b.name; edit.addEventListener("click",function(){openBrandForm(b);}); var wrap=document.createElement("div"); card.replaceWith(wrap); wrap.append(card);universalMenu(wrap,[["Edit brand",function(){openBrandForm(b);}],["Delete",function(){deleteRecord("brands",b,"brands item");}]] ); }
       });
       div.appendChild(grid);
     }
@@ -1479,7 +1480,7 @@ function renderCastingRoom() {
   var profBox = el("castProfiles"); profBox.className = "grid2"; profBox.innerHTML = "";
   var profs = castingProfiles.filter(function (p) { return p.kind === "profile"; })
     .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
-  if (!profs.length) profBox.innerHTML = '<p class="muted">No profiles yet. Run the migration to load the Casting Room.</p>';
+  if (!profs.length) profBox.innerHTML = '<p class="muted">No profiles yet.</p>';
   profs.forEach(function (p) {
     var div = document.createElement("div");
     div.className = "typecard noclick";
@@ -1496,7 +1497,7 @@ function renderCastingRoom() {
   });
   /* credentials */
   var credBox = el("castCredentials"); credBox.className = "grid2"; credBox.innerHTML = "";
-  if (!castingCreds.length) credBox.innerHTML = '<p class="muted">No credentials yet. Run the migration to load the Casting Room.</p>';
+  if (!castingCreds.length) credBox.innerHTML = '<p class="muted">No credentials yet.</p>';
   castingCreds.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (c) {
     var d = c.details || {};
     var div = document.createElement("div");
@@ -1511,14 +1512,14 @@ function renderCastingRoom() {
     div.innerHTML = '<span class="ph"><span class="sub">' + esc(c.person === "jaycie" ? "Jaycie J · The Performer" : "Jacob Martinolich · The Social Strategist") + '</span><span class="nm">' + esc(c.name) + "</span></span>" +
       '<span class="cb">' + lines + "</span>";
     div.addEventListener("click", function () { openCredentialDetail(c.id); });
-    credBox.appendChild(div);universalMenu(div,[["Edit credit",function(){openCredentialForm(c);}]]);
+    credBox.appendChild(div);universalMenu(div,[["Edit credit",function(){openCredentialForm(c);}],["Delete",function(){deleteRecord("casting_credentials",c,"casting credentials item");}]] );
   });
   /* pipeline */
   var grid = el("castGrid"); grid.className = "grid2"; grid.innerHTML = "";
   var list = castings.filter(castMatchesFilter)
     .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   if (!castings.length) {
-    grid.innerHTML = '<p class="muted">No shows yet. Run the migration to load the Casting Room.</p>';
+    grid.innerHTML = '<p class="muted">No shows yet.</p>';
   } else if (!list.length) {
     grid.innerHTML = '<p class="muted">Nothing matches that filter.</p>';
   }
@@ -1530,7 +1531,7 @@ function renderCastingRoom() {
         return '<span class="pill static' + (s.hot === w ? " on" : "") + '">' + esc(castWhoLabel(s, i)) + "</span>";
       }).join("") + "</div></span>";
     row.addEventListener("click", function () { openCastingDetail(s.id); });
-    grid.appendChild(row);universalMenu(row,[["Edit opportunity",function(){openShowForm(s);}]]);
+    grid.appendChild(row);universalMenu(row,[["Edit opportunity",function(){openShowForm(s);}],["Delete",function(){deleteRecord("castings",s,"castings item");}]] );
   });
   /* tapes */
   var tapeBox = el("castTapes"); tapeBox.className = "grid2"; tapeBox.innerHTML = "";
@@ -1784,7 +1785,7 @@ function renderResources() {
   el("resLine").textContent = resFilter === "all" ? "Showing all categories" : resFilter + " · " + list.length + " people";
   var grid = el("resGrid"); grid.innerHTML = "";
   if (!resources.length) {
-    grid.innerHTML = '<p class="muted">No resources yet. Run the migration to load the Directory.</p>';
+    grid.innerHTML = '<p class="muted">No resources yet.</p>';
     return;
   }
   if (!list.length) { grid.innerHTML = '<p class="muted">Nobody in this category yet.</p>'; return; }
@@ -1810,7 +1811,7 @@ function renderResources() {
         '<span class="cb"><h4>' + esc(r.name) + "</h4>" +
         '<p class="meta">' + esc([r.profession, r.city, r.state].filter(Boolean).join(" · ") || r.category) + "</p></span>";
       card.addEventListener("click", function () { openResourceDetail(r.id); });
-      var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit resource",function(){openResourceForm(r);}]]);g.appendChild(wrap);
+      var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit resource",function(){openResourceForm(r);}],["Delete",function(){deleteRecord("resources",r,"resources item");}]] );g.appendChild(wrap);
     });
     group.appendChild(g);
     grid.appendChild(group);
@@ -1910,7 +1911,7 @@ function renderPress() {
   el("pressCounts").textContent = pressItems.length + " feature" + (pressItems.length === 1 ? "" : "s");
   var box = el("pressGroups"); box.innerHTML = "";
   if (!pressItems.length) {
-    box.innerHTML = '<p class="muted">No press yet. Run the migration to load the Press tab.</p>';
+    box.innerHTML = '<p class="muted">No press yet.</p>';
     return;
   }
   var years = [];
@@ -1941,7 +1942,7 @@ function renderPress() {
           '<span class="cb"><div class="t">' + esc(p.title) + "</div>" +
           (p.url ? '<div class="lnk">Read / watch ↗</div>' : "") + "</span>";
         card.addEventListener("click", function () { openPressDetail(p.id); });
-        var wrap=document.createElement('div');wrap.appendChild(card);universalMenu(wrap,[["Edit press content",function(){openPressForm(p);}]]);g.appendChild(wrap);
+        var wrap=document.createElement('div');wrap.appendChild(card);universalMenu(wrap,[["Edit press content",function(){openPressForm(p);}],["Delete",function(){deleteRecord("press",p,"press item");}]] );g.appendChild(wrap);
       });
     group.appendChild(g);
     box.appendChild(group);
@@ -2017,6 +2018,7 @@ function dossierSecHead(title, sub) {
     (sub ? '<p class="dossier-tag">' + esc(sub) + "</p>" : "") + "</div>";
 }
 function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/.test(src)?'<img style="display:block;width:100%;max-height:240px;object-fit:contain;margin:10px 0" src="'+esc(src)+'" alt="Artwork">':"";}
+async function deleteRecord(table,record,label){if(!isAdmin||!record||!confirm("Delete "+label+"? This cannot be undone."))return;try{var r=await db.from(table).delete().eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record deleted");await loadAll();}catch(e){showError("Could not delete: "+e.message);}}
 function universalMenu(node,actions){
  if(!isAdmin)return;
  var menu=node.querySelector(":scope > .quiet-edit");
@@ -2051,7 +2053,7 @@ function renderDossier() {
   el("dossierCounts").textContent = dossierSections.length + " sections · " + venues.length + " venues · " +
     venues.filter(function (v) { return v.photo_url; }).length + " with photos";
   if (!dossierSections.length) {
-    box.innerHTML = '<p class="muted">No dossier yet. Run the migration to load the Dossier tab.</p>';
+    box.innerHTML = '<p class="muted">No dossier yet.</p>';
     return;
   }
   dossierSections.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (s) {
@@ -2119,7 +2121,7 @@ function renderDossier() {
     }
     html += "</div>";
     div.innerHTML = html;
-    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}]]);
+    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
   });
   /* venue cards, in the Venue Photos Upload look: one expandable card per
      venue, Playfair name, small-caps area/event, photo + one sentence. */
@@ -2322,7 +2324,7 @@ function renderCredentials() {
     }
     var name=document.createElement("h3");name.className="font-display";name.style.cssText="font-size:clamp(18px,4vw,26px);margin:10px 0 4px";name.textContent=p.name;card.appendChild(name);
     var link=document.createElement("span");link.style.cssText="font-size:11px;letter-spacing:.12em;text-transform:uppercase";link.textContent="Credentials ↗";card.appendChild(link);
-    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}]]);grid.appendChild(wrap);
+    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}],["Delete",function(){deleteRecord("credentials",p,"credentials item");}]] );grid.appendChild(wrap);
   });
   box.appendChild(grid);
 }
@@ -2431,7 +2433,7 @@ function renderMusic() {
   el("musicCounts").textContent = musicItems.length + " items · EP sonic mockup + beat card";
   var box = el("musicItems"); box.innerHTML = "";
   if (!musicItems.length) {
-    box.innerHTML = '<p class="muted">No music yet. Run the migration to load the Music tab.</p>';
+    box.innerHTML = '<p class="muted">No music yet.</p>';
     return;
   }
   musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (m) {
@@ -2474,7 +2476,7 @@ function renderMusic() {
       if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
       if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
       div.innerHTML = html;
-      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}]]);
+      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard";
@@ -2506,7 +2508,7 @@ function renderMusic() {
       }
       if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
       card.innerHTML = bhtml;
-      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}]]);
+      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     }
   });
 }
