@@ -2136,6 +2136,16 @@ function renderDossier() {
    Georgia serif headings, Helvetica body, black rules, small uppercase
    letter-spaced section labels. The J's first as the intro, then
    JAYCIE J, then Jacob. Photos are uploaded in-app where missing. */
+function credentialVideo(url,title) {
+  if(!url)return "";
+  var u;try{u=new URL(url);}catch(e){return "";}
+  if(u.protocol!=="https:" && u.protocol!=="http:")return "";
+  var id="";
+  if(u.hostname==="youtu.be")id=u.pathname.split("/")[1];
+  else if(/^(www\.|m\.)?youtube\.com$/.test(u.hostname))id=u.searchParams.get("v")||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||"";
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener">Watch ↗</a>';
+  return '<a class="cred-video-preview" style="display:block;position:relative;max-width:420px;margin:10px 0 16px;text-decoration:none" href="'+esc(u.href)+'" target="_blank" rel="noopener"><img loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="'+esc(title||"Video preview")+'"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#191713dd;color:white;border-radius:50%;padding:12px 16px">▶</span></a>';
+}
 function credPageBlock(page) {
   var d = page.details || {};
   var div = document.createElement("div");
@@ -2180,7 +2190,7 @@ function credPageBlock(page) {
       ((d.music || {}).youtube ? '<a href="' + esc(d.music.youtube) + '" target="_blank" rel="noopener">' + (original(3,'height:28px;width:auto;max-width:100%') || 'YouTube ↗') + '</a>' : "") + "</p>" +
       "<p>" + esc((d.music || {}).tidbit || "") + "</p>" +
       ((d.music || {}).featured_video ? '<p><b>' + esc(d.music.featured_video.title) + "</b> — " + esc(d.music.featured_video.label || "") +
-        ' <a href="' + esc(d.music.featured_video.url) + '" target="_blank" rel="noopener">Watch ↗</a></p>' : "") +
+        '</p>' + credentialVideo(d.music.featured_video.url,d.music.featured_video.title) : "") +
       original(4) + '<h4 class="cred-h2">Press</h4>' + original(5) +
       ((d.press || []).map(function (p) {
         return '<p><b>' + esc(p.year ? String(p.year) : "") + "</b> — " + esc(p.outlet) + " — " + esc(p.title) +
@@ -2191,7 +2201,7 @@ function credPageBlock(page) {
       ((d.tv_film || []).map(function (t) {
         return "<p><b>" + esc(t.title) + "</b> — " + esc(t.network) + (t.year ? " · " + esc(t.year) : "") +
           (t.detail ? " — " + esc(t.detail) : "") +
-          (t.url ? ' <a href="' + esc(t.url) + '" target="_blank" rel="noopener">Watch ↗</a>' : "") + "</p>";
+          "</p>" + credentialVideo(t.url,t.title);
       }).join(""));
   } else if (page.person === "jacob") {
     var jf = d.facts || {};
@@ -2211,7 +2221,7 @@ function credPageBlock(page) {
           (s.meta ? '<p class="cred-sub">' + esc(s.meta) + "</p>" : "") +
           "<p><b>" + esc(s.title) + "</b></p>" +
           (s.body ? "<p>" + esc(s.body) + "</p>" : "") +
-          (s.video_url ? '<p><a href="' + esc(s.video_url) + '" target="_blank" rel="noopener">Watch ↗</a></p>' : "") +
+          credentialVideo(s.video_url,s.title) +
           (s.link_url ? '<p><a href="' + esc(s.link_url) + '" target="_blank" rel="noopener">' + esc(s.link_label || "Link") + " ↗</a></p>" : "");
       }).join(""));
   }
