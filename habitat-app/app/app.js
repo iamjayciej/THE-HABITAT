@@ -191,6 +191,7 @@ case 14: dossierSections = data; break;
 case 15: dossierVenues = data; break;
 case 16: credentialPages = data; break;
 case 17: musicItems = data; break;}});
+  if(key==="press"){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
   renderAll();
 }
