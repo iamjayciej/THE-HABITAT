@@ -2219,41 +2219,42 @@ function credPageBlock(page) {
   div.innerHTML = html;
   div.querySelectorAll("[data-goto-cred]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var t = el("cred-" + b.getAttribute("data-goto-cred"));
-      if (t && t.closest("details")) t.closest("details").open = true;
-      if (t) t.scrollIntoView({ behavior: "smooth" });
+      selectedCredential = b.getAttribute("data-goto-cred"); renderCredentials(); el("credPages").scrollIntoView({block:"start"});
     });
   });
   var eb = div.querySelector("[data-edit-cred]");
   if (eb) eb.addEventListener("click", function () { openCredPageForm(page); });
   return div;
 }
+var selectedCredential = null;
 function renderCredentials() {
-  el("credCounts").textContent = credentialPages.length + " pages · The J's, JAYCIE J, Jacob";
   var box = el("credPages"); box.innerHTML = "";
-  if (!credentialPages.length) {
-    box.innerHTML = '<p class="muted">No credentials yet. Run the migration to load the Credentials tab.</p>';
-    return;
+  el("credCounts").textContent = "";
+  var selected = credentialPages.find(function(p){return p.person === selectedCredential;});
+  if(selected){
+    var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ All credentials";
+    back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
+    box.appendChild(back); box.appendChild(credPageBlock(selected)); return;
   }
-  credentialPages.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (p) {
-    var card = document.createElement("details");
-    card.className = "credential-volume";
-    card.style.cssText = "margin:0 0 16px;border:1px solid #b49a63;border-radius:4px;overflow:hidden";
-    var cover = document.createElement("summary");
-    cover.style.cssText = "cursor:pointer;display:flex;align-items:center;gap:18px;padding:14px;list-style:none";
-    var photo = ((p.details || {}).original_images || {})[0];
-    if (photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo.src)) {
-      var img = document.createElement("img"); img.src=photo.src; img.alt=photo.alt || p.name;
-      img.style.cssText="width:92px;height:112px;object-fit:cover;flex:none"; cover.appendChild(img);
+  var grid=document.createElement("div");grid.className="credential-entrance";
+  grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:auto";
+  ["the-js","jaycie","jacob"].forEach(function(person){
+    var p=credentialPages.find(function(x){return x.person===person;});if(!p)return;
+    var card=document.createElement("button");card.type="button";
+    card.style.cssText="display:block;min-width:0;width:100%;padding:12px;background:#f7f1e5;color:#30271f;border:1px solid #b49a63;text-align:center;cursor:pointer";
+    if(person==="the-js")card.style.gridColumn="1 / -1";
+    var images=(p.details||{}).original_images||{};
+    var photo=person==="the-js"?(images[5]||images[0]):images[0];
+    if(photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo.src)){
+      var img=document.createElement("img");img.src=photo.src;img.alt=photo.alt||p.name;
+      img.style.cssText="display:block;width:100%;object-fit:cover;aspect-ratio:"+(person==="the-js"?"2.4":"1")+";max-height:180px";
+      card.appendChild(img);
     }
-    var label=document.createElement("div"); label.style.flex="1";
-    var name=document.createElement("h3"); name.className="font-display"; name.style.cssText="font-size:26px;margin:0 0 5px"; name.textContent=p.name;
-    label.appendChild(name);
-    var subtitle=document.createElement("p"); subtitle.style.cssText="margin:0;font-size:13px"; subtitle.textContent=p.title || "Credentials"; label.appendChild(subtitle);
-    cover.appendChild(label); var arrow=document.createElement("span"); arrow.textContent="›"; arrow.setAttribute("aria-hidden","true"); cover.appendChild(arrow);
-    card.appendChild(cover); card.appendChild(credPageBlock(p)); box.appendChild(card);
-    card.addEventListener("toggle",function(){if(card.open) box.querySelectorAll("details.credential-volume").forEach(function(other){if(other!==card)other.open=false;});});
+    var name=document.createElement("h3");name.className="font-display";name.style.cssText="font-size:clamp(18px,4vw,26px);margin:10px 0 4px";name.textContent=p.name;card.appendChild(name);
+    var link=document.createElement("span");link.style.cssText="font-size:11px;letter-spacing:.12em;text-transform:uppercase";link.textContent="Credentials ↗";card.appendChild(link);
+    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};grid.appendChild(card);
   });
+  box.appendChild(grid);
 }
 function openCredPageForm(page) {
   nextEditor={kind:"credPage",args:[page.person]};
