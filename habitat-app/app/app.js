@@ -1992,6 +1992,18 @@ function dossierSecHead(title, sub) {
   return '<div class="dossier-cover"><span class="dossier-icon" aria-hidden="true">&#10022;</span><h3 class="font-display">' + esc(title) + "</h3>" +
     (sub ? '<p class="dossier-tag">' + esc(sub) + "</p>" : "") + "</div>";
 }
+function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/.test(src)?'<img style="display:block;width:100%;max-height:240px;object-fit:contain;margin:10px 0" src="'+esc(src)+'" alt="Artwork">':"";}
+function attachArtworkEditor(node,table,record,key,label){
+ if(!isAdmin)return;
+ var button=document.createElement("button");button.type="button";button.className="btn small ghost";button.textContent="Edit "+label;
+ node.appendChild(button);
+ button.onclick=function(e){e.stopPropagation();var body=record.body||{};
+ var form=openForm("Edit "+label,editableArtwork(body[key])+'<label>Upload image</label><input type="file" name="artwork" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_artwork"> Remove image</label><div class="btnrow"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();var file=form.elements.artwork.files[0],next=Object.assign({},body);try{if(file)next[key]=await readEditableImage(file);else if(form.elements.remove_artwork.checked)next[key]=null;else return;}catch(err){showError(err.message);return;}
+ var res=await db.from(table).update({body:next}).eq("id",record.id).select("id");if(res.error||!res.data||!res.data.length){showError("Could not save artwork: "+(res.error?res.error.message:"No record updated"));return;}closeOv("formOverlay");await loadAll();};
+ };
+}
 function renderDossier() {
   var box = el("dossierSections"); box.innerHTML = "";
   var venues = dossierVenues.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
@@ -2006,7 +2018,7 @@ function renderDossier() {
     var div = document.createElement("div");
     div.className = "dossier-sec";
     var html = dossierSecHead(s.title, s.subtitle);
-    html += '<div class="dossier-body">';
+    html += '<div class="dossier-body">' + editableArtwork(d.section_artwork);
     if (s.section_key === "snapshot") {
       html += '<p class="dossier-facts">' +
         (d.based ? "<b>Based</b> " + esc(d.based) + "<br>" : "") +
@@ -2066,7 +2078,7 @@ function renderDossier() {
     }
     html += "</div>";
     div.innerHTML = html;
-    box.appendChild(div);
+    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork");
   });
   /* venue cards, in the Venue Photos Upload look: one expandable card per
      venue, Playfair name, small-caps area/event, photo + one sentence. */
@@ -2421,7 +2433,7 @@ function renderMusic() {
       if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
       if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
       div.innerHTML = html;
-      box.appendChild(div);
+      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork");
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard";
@@ -2453,7 +2465,7 @@ function renderMusic() {
       }
       if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
       card.innerHTML = bhtml;
-      box.appendChild(card);
+      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork");
     }
   });
 }
