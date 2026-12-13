@@ -105,6 +105,7 @@ async function loadProfile() {
 }
 async function setSession(session, freshLogin) {
   loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedPartnershipIndustry=null;prodFilter="all";selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
+  if(el("privateSpacesList")){el("privateSpacesList").replaceChildren();var pf=el("privateSpaceForm");pf.reset();delete pf.dataset.spaceId;pf.querySelector("[type=submit]").textContent="Create private space";el("privateSpaceStatus").textContent="";}
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -142,6 +143,7 @@ async function loadAll() {
   if (!user) return;
   var key=activeTab(), generation=++loadGeneration, uid=user.id;
   if(key==="music"&&!isAdmin)return;
+  if(key==="settings"){await renderPrivateSettings();return;}
   var requests=[function(){return db.from("sections").select("*").order("sort_order", { ascending: true });},
 function(){return (async function () {
       var all = [], offset = 0, size = 500;
@@ -235,7 +237,7 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic};
+  var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic,settings:renderPrivateSettings};
   var active = document.querySelector(".tab[aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
@@ -247,7 +249,7 @@ document.querySelectorAll(".tab").forEach(function (t) {
     if(editorHasChanges()&&!navRestoring&&!navBack&&!el("appView").hidden){requestEditorExit(function(){t.click();});return;}
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music"].forEach(function (k) { el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { history[navBack||el("appView").hidden||location.hash==="#"+t.getAttribute("data-tab")?"replaceState":"pushState"](null, "", "#" + t.getAttribute("data-tab")); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(); }
@@ -2658,3 +2660,15 @@ function editDiscovery(x){
  form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var p={};["category","kind","status","deadline","project_id"].concat(fields.map(function(f){return f[0];})).forEach(function(k){p[k]=formVal(form,k)||null;});p.lead=p.lead||"Both";var r=await(x?db.from("opportunities").update(p).eq("id",x.id):db.from("opportunities").insert(p)).select("id").single();if(r.error)throw r.error;discoveryCategory=p.category;closeOv("formOverlay");await loadAll();}catch(err){showError(err.message||String(err));}finally{form._saving=false;}};
 }
 function renderLinkedOpportunities(root,p){var items=discoveryItems.filter(function(x){return x.project_id===p.id;}),shows=castings.filter(function(x){return x.project_id===p.id;});if(!items.length&&!shows.length)return;var d=document.createElement("details");var h=document.createElement("summary");h.textContent="Opportunities · "+(items.length+shows.length);d.appendChild(h);root.appendChild(d);items.forEach(function(x){var n=document.createElement("div");n.innerHTML=fieldRow(x.title,opportunityStatusLabel(x.status));d.appendChild(n);});shows.forEach(function(x){var n=document.createElement("div");n.innerHTML=fieldRow(x.name,opportunityStatusLabel(x.pipeline_status));d.appendChild(n);});}
+
+/* Owner-only private-space settings; no private data is kept in browser storage. */
+async function renderPrivateSettings(){
+ var root=el("privateSpacesList"), form=el("privateSpaceForm"), status=el("privateSpaceStatus"); if(!root||!user||activeTab()!=="settings")return;
+ var uid=user.id, generation=loadGeneration;
+ function current(){return user&&user.id===uid&&generation===loadGeneration&&activeTab()==="settings";}
+ root.replaceChildren(); status.textContent="Loading private spaces…";
+ var res=await db.from("private_spaces").select("id,title").eq("owner_id",uid).order("title"); if(!current())return;
+ if(res.error){status.textContent="Could not load private spaces.";return;} status.textContent=res.data.length?"":"No private spaces yet.";
+ res.data.forEach(function(space){var card=document.createElement("article");card.className="typecard";var body=document.createElement("div");body.className="cb";var title=document.createElement("h3");title.textContent=space.title;var label=document.createElement("p");label.textContent="Owner only";var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label","Private space options");var rename=document.createElement("button");rename.className="btn ghost";rename.type="button";rename.textContent="Rename";rename.onclick=function(){menu.open=false;form.elements.title.value=space.title;form.dataset.spaceId=space.id;form.querySelector("[type=submit]").textContent="Save name";form.elements.title.focus();};menu.append(toggle,rename);body.append(title,label,menu);card.append(body);root.append(card);});
+ form.onsubmit=async function(e){e.preventDefault();if(!current())return;var title=form.elements.title.value.trim();if(!title)return;var id=form.dataset.spaceId,btn=form.querySelector("[type=submit]");btn.disabled=true;var write=id?await db.from("private_spaces").update({title:title}).eq("id",id).eq("owner_id",uid).select("id").single():await db.from("private_spaces").insert({title:title,owner_id:uid}).select("id").single();btn.disabled=false;if(!current())return;if(write.error){status.textContent="Could not save private space.";return;}form.reset();delete form.dataset.spaceId;btn.textContent="Create private space";renderPrivateSettings();};
+}
