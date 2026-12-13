@@ -134,7 +134,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15],credentials:[8,13,14,15,16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
@@ -1995,6 +1995,7 @@ function editStructuredRecord(table,record,field){
  function walk(v,path,label){if(v!==null&&typeof v==="object"){return Object.keys(v).map(function(k){return walk(v[k],path.concat(k),label+" / "+(Array.isArray(v)?Number(k)+1:k.replace(/_/g," ")));}).join("");}
  var i=fields.push({path:path,value:v})-1,asset=typeof v==="string"&&/^data:image\//.test(v)||/image|artwork|thumbnail|logo|photo|cover_image/i.test(String(path[path.length-1]));
  return '<label>'+esc(label)+'</label>'+(asset?editableArtwork(v)+'<input type="file" name="file_'+i+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+i+'"> Remove image</label>':'<textarea name="value_'+i+'" rows="2">'+esc(v==null?"":String(v))+'</textarea>');}
+ if(table==='dossier_sections'&&record.section_key==='snapshot'){['based','from','booking','instagram','instagram_url'].forEach(function(k){delete draft[k];});}
  var html='<label>Title</label><input name="record_title" value="'+esc(record.title||"")+'"><label>Subtitle</label><input name="record_subtitle" value="'+esc(record.subtitle||"")+'">'+walk(draft,[],"Content");
  var form=openForm("Edit content",html+'<div class="btnrow"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
  form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
@@ -2029,6 +2030,8 @@ function renderDossier() {
     var html = dossierSecHead(s.title, s.subtitle);
     html += '<div class="dossier-body">' + editableArtwork(d.section_artwork);
     if (s.section_key === "snapshot") {
+      var identity=credentialPages.find(function(p){return p.person==="jaycie";});
+      d=Object.assign({},d,identity&&identity.details&&identity.details.facts||{});
       html += '<p class="dossier-facts">' +
         (d.based ? "<b>Based</b> " + esc(d.based) + "<br>" : "") +
         (d.from ? "<b>From</b> " + esc(d.from) + "<br>" : "") +
@@ -2260,6 +2263,7 @@ function renderCredentials() {
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
     box.appendChild(back);
     var modes=document.createElement("div");modes.className="btnrow";box.appendChild(modes);
+    if(isAdmin){var identityEdit=document.createElement("button");identityEdit.type="button";identityEdit.className="btn small ghost";identityEdit.textContent="Edit identity";identityEdit.onclick=function(){openCredPageForm(selected);};box.appendChild(identityEdit);}
     var choices=selected.person==="jaycie"?["Music","Casting","Brand","Press"]:selected.person==="the-js"?["Casting","Brand","Press"]:["Professional","Casting","Brand","Press"];
     if(!choices.includes(representationMode))representationMode=choices[0];
     choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="btn small "+(representationMode===mode?"":"ghost");b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
@@ -2317,7 +2321,7 @@ function openCredPageForm(page) {
       return [s.heading, s.meta, s.title, s.body, s.link_label, s.link_url, s.video_url].map(function (x) { return x == null ? "" : x; }).join(" | ");
     }).join("\n");
     var f = d.facts || {};
-    inner = '<label>Education</label><input name="education" value="' + esc(f.education || "") + '" />' +
+    inner = '<label>Based</label><input name="based" value="'+esc(f.based||'')+'"><label>Instagram URL</label><input name="instagram_url" value="'+esc(f.instagram_url||'')+'"><label>Education</label><input name="education" value="' + esc(f.education || "") + '" />' +
       '<label>Language</label><input name="language" value="' + esc(f.language || "") + '" />' +
       '<label>Email</label><input name="email" value="' + esc(f.email || "") + '" />' +
       '<label>Instagram</label><input name="instagram" value="' + esc(f.instagram || "") + '" />' +
@@ -2348,6 +2352,8 @@ function openCredPageForm(page) {
       ["based","from","booking","instagram","instagram_url"].forEach(function(k){details.facts[k]=formVal(form,k)||null;});
     } else {
       details.facts = Object.assign({}, details.facts, {
+        based: formVal(form,"based")||null,
+        instagram_url: formVal(form,"instagram_url")||null,
         education: formVal(form, "education") || null,
         language: formVal(form, "language") || null,
         email: formVal(form, "email") || null,
