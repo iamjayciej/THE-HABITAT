@@ -272,6 +272,7 @@ function adjustImageFit(c,sectionMode){
 function sectionCards(id) { return cards.filter(function (c) { return c.section_id === id; }); }
 function renderSections() {
   var g = el("sectionGrid"); g.innerHTML = "";
+  addAdminAction(g,"+ Add section",function(){adminSection(null);});
   sections.forEach(function (s) {
     var list = sectionCards(s.id);
     var btn = document.createElement("button");
@@ -284,7 +285,7 @@ function renderSections() {
       '<span class="rule" style="display:block"></span>' +
       '<span class="foot"><span class="nm">' + esc(s.label) + '<span style="display:block;font-size:11px;color:#b49a63;font-weight:400;margin-top:4px;letter-spacing:normal">' + list.length + ' cards</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
     btn.addEventListener("click", function () { openCollection(s); });
-    if(isAdmin){var wrap=document.createElement("div"),fit=document.createElement("button");fit.className="btn ghost";fit.type="button";fit.textContent="Adjust image fit";fit.style.width="100%";fit.onclick=function(){adjustImageFit(s,true);};wrap.classList.add("shoot-fit-stack");var change=document.createElement("button");change.type="button";change.className="btn ghost";change.textContent="Change cover";change.onclick=function(){chooseSectionCover(s);};wrap.append(btn,change);if(s.cover_url)wrap.append(fit);g.appendChild(wrap);}else g.appendChild(btn);
+    if(isAdmin){var wrap=document.createElement("div"),fit=document.createElement("button");fit.className="btn ghost";fit.type="button";fit.textContent="Adjust image fit";fit.style.width="100%";fit.onclick=function(){adjustImageFit(s,true);};wrap.classList.add("shoot-fit-stack");var change=document.createElement("button");change.type="button";change.className="btn ghost";change.textContent="Change cover";change.onclick=function(){chooseSectionCover(s);};wrap.append(btn);universalMenu(wrap,[["Edit section",function(){adminSection(s);}],["Change cover",function(){chooseSectionCover(s);}],["Adjust image fit",function(){adjustImageFit(s,true);}]]);g.appendChild(wrap);}else g.appendChild(btn);
   });
 }
 
@@ -719,6 +720,7 @@ function renderGenericShoot(s) {
       "</div></div>";
   });
   body.innerHTML = html;
+  body.querySelectorAll(".framerow").forEach(function(node,i){var f=fl[i];if(f)universalMenu(node,[["Edit look",function(){adminLook(s,f);}],["Delete look",function(){deleteRecord("shoot_frames",f,"look").then(function(){openShoot(s);});}]]);});
   bindMarkButtons(body); bindChecklist(body);
   body.querySelectorAll("[data-move]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -817,6 +819,7 @@ function renderHeadshots(s) {
     sectionsHtml() +
     '<p class="footline">' + esc(d.footline || "Headshots \u00b7 JAYCIE J") + "</p></div>";
   body.innerHTML = html;
+  if(isAdmin){var inner=body.querySelector(".hs-inner");universalMenu(inner,[["Edit call sheet details",function(){adminHeadshots(s);}],["Add look",function(){adminLook(s,null);}]]);body.querySelectorAll(".look").forEach(function(node,i){var f=fl[i];if(f)universalMenu(node,[["Edit look",function(){adminLook(s,f);}],["Delete look",function(){deleteRecord("shoot_frames",f,"look").then(function(){openShoot(s);});}]]);});}
   bindMarkButtons(body);
   var eb = el("shootEditBtn"); if (eb) eb.addEventListener("click", function () { openShootForm(s); });
 }
@@ -890,7 +893,7 @@ function renderEquipment() {
       '<span class="rule" style="display:block"></span>' +
       '<span class="foot"><span class="nm">' + esc(dept) + '<span class="countpill">' + items.length + ' items</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
     btn.addEventListener("click", function () { openEquip(dept); });
-    g.appendChild(btn);
+    var wrap=document.createElement("div");wrap.appendChild(btn);universalMenu(wrap,[["Edit board artwork",function(){adminBoard(dept);}]]);g.appendChild(wrap);
   });
 }
 function openEquip(dept) {
@@ -960,7 +963,7 @@ function openItemForm(dept, item) {
     (item && item.photo_data_uri ? '<p class="hint">A photo is already saved on this item.</p>' : "") +
     '<div class="btnrow"><button class="btn" type="submit">Save item</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
-  if(presetBrand&&!p)form.elements.shop.value=presetBrand;
+  
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["photo"] && form.elements["photo"].files[0];
@@ -1516,10 +1519,10 @@ function renderCastingRoom() {
       ((p.best_rooms || []).length ? '<div class="pills">' + p.best_rooms.map(function (r) { return '<span class="pill static">' + esc(r) + "</span>"; }).join("") + "</div>" : "") +
       (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "") +
       "</span>";
-    profBox.appendChild(div);
-    var eb = div.querySelector("[data-edit-profile]");
-    if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
+    profBox.appendChild(div);universalMenu(div,[["Edit profile",function(){adminCastingMaterial(p,"profile");}],["Delete profile",function(){deleteRecord("casting_profiles",p,"profile");}]]);
+    var eb = div.querySelector("[data-edit-profile]");if(eb)eb.remove();
   });
+  addAdminAction(profBox,"+ Add profile",function(){adminCastingMaterial(null,"profile");});
   /* credentials */
   var credBox = el("castCredentials"); credBox.className = "grid2"; credBox.innerHTML = "";
   if (!castingCreds.length) credBox.innerHTML = '<p class="muted">No credentials yet.</p>';
@@ -1572,10 +1575,10 @@ function renderCastingRoom() {
       (p.reuse ? '<p class="meta"><b>Reuse:</b> ' + esc(p.reuse) + "</p>" : "") +
       (isAdmin ? '<div class="row"><span class="mini"><button type="button" class="btn small ghost" data-edit-profile="' + p.id + '">Edit</button></span></div>' : "") +
       "</span>";
-    tapeBox.appendChild(div);
-    var eb = div.querySelector("[data-edit-profile]");
-    if (eb) eb.addEventListener("click", function () { openProfileForm(p); });
+    tapeBox.appendChild(div);universalMenu(div,[["Edit tape",function(){adminCastingMaterial(p,"tape");}],["Delete tape",function(){deleteRecord("casting_profiles",p,"tape");}]]);
+    var eb = div.querySelector("[data-edit-profile]");if(eb)eb.remove();
   });
+  addAdminAction(tapeBox,"+ Add audition tape",function(){adminCastingMaterial(null,"tape");});
 }
 el("castFilters").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-f]");
@@ -2008,6 +2011,41 @@ function dossierSecHead(title, sub) {
 }
 function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/.test(src)?'<img style="display:block;width:100%;max-height:240px;object-fit:contain;margin:10px 0" src="'+esc(src)+'" alt="Artwork">':"";}
 async function deleteRecord(table,record,label){if(!isAdmin||!record||!confirm("Delete "+label+"? This cannot be undone."))return;try{var r=await db.from(table).delete().eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record deleted");await loadAll();}catch(e){showError("Could not delete: "+e.message);}}
+
+// Admin editors use the existing form overlay and quiet three-dot menus.
+function adminFields(table,record,fields,defaults,after){
+ if(!isAdmin)return;
+ var row=Object.assign({},defaults||{},record||{});
+ var html=fields.map(function(f){var k=f[0],label=f[1],kind=f[2]||"text",v=row[k],req=f[3]?" required":"";
+ if(kind==="image")return '<label>'+esc(label)+'</label>'+editableArtwork(v)+'<input type="file" name="file_'+k+'" accept="image/jpeg,image/png,image/webp"><label>Image URL</label><input name="'+k+'" value="'+esc(v&&/^https?:/i.test(v)?v:"")+'"><label><input type="checkbox" name="remove_'+k+'"> Remove image</label>';
+ if(kind==="bool")return '<label><input type="checkbox" name="'+k+'"'+(v?" checked":"")+'> '+esc(label)+'</label>';
+ if(kind==="lines")v=(v||[]).map(function(x){return typeof x==="object"?x.text:x;}).join("\n");
+ if(kind==="json")v=JSON.stringify(v||{},null,2);
+ return '<label>'+esc(label)+'</label>'+(/^(long|lines|json)$/.test(kind)?'<textarea name="'+k+'"'+req+'>'+esc(v==null?"":String(v))+'</textarea>':'<input name="'+k+'" type="'+(kind==="number"?"number":"text")+'" value="'+esc(v==null?"":String(v))+'"'+req+'>');
+ }).join("");
+ var form=openForm(record?"Edit "+(row.name||row.title||row.look_name||"content"):"Add content",html+'<div class="btnrow"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var patch=Object.assign({},defaults||{});
+ for(var f of fields){var k=f[0],kind=f[2]||"text",v=formVal(form,k);
+ if(kind==="image"){var file=form.elements["file_"+k].files[0];if(file)patch[k]=await readEditableImage(file);else if(form.elements["remove_"+k].checked)patch[k]=null;else if(v){if(!/^https?:\/\//i.test(v))throw Error("Enter a valid image URL");patch[k]=v;}else if(!record)patch[k]=null;}
+ else if(kind==="bool")patch[k]=form.elements[k].checked;
+ else if(kind==="number"){if(!Number.isInteger(Number(v)))throw Error("Enter a whole number");patch[k]=Number(v);}
+ else if(kind==="json")patch[k]=JSON.parse(v);
+ else if(kind==="lines"){var existing=row[k]||[];patch[k]=v.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){return existing.find(function(y){return (typeof y==="object"?y.text:y)===x;})||x;});}
+ else patch[k]=v||null;
+ }
+ var res=await (record?db.from(table).update(patch).eq("id",record.id):db.from(table).insert(patch)).select("id");if(res.error||!res.data||!res.data.length)throw Error(res.error?res.error.message:"No record saved");
+ closeOv("formOverlay");await loadAll();if(after)after();
+ }catch(err){showError(err.message||String(err));}finally{form._saving=false;}};
+}
+function addAdminAction(root,label,fn){if(!isAdmin)return;var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.textContent=label;b.onclick=fn;root.appendChild(b);}
+function adminSection(s){adminFields("sections",s,[["label","Section title","text",true],["sort_order","Display order","number"],["cover_url","Cover image","image"]],s?{}:{name:"section-"+Date.now(),sort_order:sections.length},null);}
+function adminVenue(v){adminFields("dossier_venues",v,[["name","Venue name","text",true],["city","City"],["event","Event"],["event_date","Date"],["description","Description","long"],["photo_url","Photo","image"],["sort_order","Display order","number"]],v?{}:{sort_order:dossierVenues.length},null);}
+function adminLook(shoot,f){adminFields("shoot_frames",f,[["look_name","Look name","text",true],["notes","Notes","long"],["checklist","Checklist (one item per line)","lines"],["look_order","Display order","number"],["shot","Shot","bool"],["posted","Posted","bool"]],f?{}:{shoot_id:shoot.id,look_order:shootFrames(shoot.id).length+1},function(){openShoot(shoot);});}
+function adminBoard(dept){adminFields("board_covers",covers[dept]||null,[["cover_data_uri","Board cover","image"],["banner_data_uri","Board banner","image"]],covers[dept]?{}:{dept:dept},null);}
+function adminCastingMaterial(p,kind){adminFields("casting_profiles",p,[["title","Title","text",true],["person","Associated person"],["role","Role"],["body","About","long"],["quote","Quote","long"],["best_rooms","Best rooms (one per line)","lines"],["reuse","Reuse notes","long"],["sort_order","Display order","number"]],p?{}:{kind:kind,person:"jaycie",sort_order:castingProfiles.length},null);}
+function adminHeadshots(s){adminFields("shoots",s,[["details","Call sheet details","json"]],{},function(){openShoot(s);});}
+
 function universalMenu(node,actions){
  if(!isAdmin)return;
  var menu=node.querySelector(":scope > .quiet-edit");
@@ -2020,16 +2058,16 @@ function editStructuredRecord(table,record,field){
  var i=fields.push({path:path,value:v})-1,asset=typeof v==="string"&&/^data:image\//.test(v)||/image|artwork|thumbnail|logo|photo|cover_image/i.test(String(path[path.length-1]));
  return '<label>'+esc(label)+'</label>'+(asset?editableArtwork(v)+'<input type="file" name="file_'+i+'" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_'+i+'"> Remove image</label>':'<textarea name="value_'+i+'" rows="2">'+esc(v==null?"":String(v))+'</textarea>');}
  if(table==='dossier_sections'&&record.section_key==='snapshot'){['based','from','booking','instagram','instagram_url'].forEach(function(k){delete draft[k];});}
- var html='<label>Title</label><input name="record_title" value="'+esc(record.title||"")+'"><label>Subtitle</label><input name="record_subtitle" value="'+esc(record.subtitle||"")+'">'+walk(draft,[],"Content");
+ var html='<label>Title</label><input name="record_title" value="'+esc(record.title||"")+'"><label>Subtitle</label><input name="record_subtitle" value="'+esc(record.subtitle||"")+'"><label>Display order</label><input type="number" name="record_order" value="'+esc(record.sort_order||0)+'">'+walk(draft,[],"Content");
  var form=openForm("Edit content",html+'<div class="btnrow"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
  form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
  form.onsubmit=async function(e){e.preventDefault();try{for(var i=0;i<fields.length;i++){var f=fields[i],p=draft;for(var k=0;k<f.path.length-1;k++)p=p[f.path[k]];var key=f.path[f.path.length-1],input=form.elements["value_"+i],file=form.elements["file_"+i];if(file){if(file.files[0])p[key]=await readEditableImage(file.files[0]);else if(form.elements["remove_"+i].checked)p[key]=null;}else if(input){var v=input.value;if(typeof f.value==="number"){if(!Number.isFinite(Number(v)))throw Error("Enter a valid number");v=Number(v);}else if(typeof f.value==="boolean"){if(!/^(true|false)$/.test(v))throw Error("Enter true or false");v=v==="true";}else if(f.value===null&&!v)v=null;p[key]=v;}}
- var patch={title:formVal(form,"record_title"),subtitle:formVal(form,"record_subtitle")||null};patch[field]=draft;var r=await db.from(table).update(patch).eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record updated");closeOv("formOverlay");await loadAll();}catch(err){showError(err.message);}};
+ var patch={title:formVal(form,"record_title"),subtitle:formVal(form,"record_subtitle")||null,sort_order:Number(formVal(form,"record_order"))||0};patch[field]=draft;var r=await db.from(table).update(patch).eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record updated");closeOv("formOverlay");await loadAll();}catch(err){showError(err.message);}};
 }
 function attachArtworkEditor(node,table,record,key,label){
  if(!isAdmin)return;
  var button=document.createElement("button");button.type="button";button.className="btn small ghost";button.textContent="Edit "+label;
- var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label","Edit content");menu.append(toggle,button);node.appendChild(menu);
+ var menu=node.querySelector(":scope > .quiet-edit");if(!menu){menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label","Edit content");menu.append(toggle);node.appendChild(menu);}menu.appendChild(button);
  button.onclick=function(e){e.stopPropagation();menu.open=false;var body=record.body||{};
  var form=openForm("Edit "+label,editableArtwork(body[key])+'<label>Upload image</label><input type="file" name="artwork" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_artwork"> Remove image</label><div class="btnrow"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
  form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
@@ -2120,6 +2158,7 @@ function renderDossier() {
      venue, Playfair name, small-caps area/event, photo + one sentence. */
   var list = el("venueList");
   if (list) {
+    addAdminAction(list,"+ Add venue",function(){adminVenue(null);});
     venues.forEach(function (v) {
       var card = document.createElement("div");
       card.className = "venue-card";
@@ -2139,37 +2178,16 @@ function renderDossier() {
       body.innerHTML = photoHtml +
         '<p class="muted" style="margin:10px 0 4px">That night, in a sentence or two</p>' +
         '<p class="dossier-p" style="margin:0 0 10px">' + esc(v.description || "No description yet.") + "</p>" +
-        (isAdmin
-          ? '<label class="venue-lab">Photo</label><input type="file" accept="image/*" class="venue-file" />' +
-            '<label class="venue-lab">Or photo URL</label><input type="url" class="venue-url" value="' + esc(v.photo_url || "") + '" placeholder="https://…" />' +
-            '<label class="venue-lab">Description (600 characters max)</label><textarea class="venue-desc" maxlength="600">' + esc(v.description || "") + "</textarea>" +
-            '<div class="btnrow"><button type="button" class="btn small venue-save">Save</button></div>'
-          : "");
+        "";
       head.addEventListener("click", function () {
         body.hidden = !body.hidden;
         head.querySelector(".vtg").textContent = body.hidden ? "+" : "−";
       });
       var img = body.querySelector(".venue-photo img");
       if (img) img.addEventListener("click", function () { viewPhoto(v.photo_url); });
-      var saveBtn = body.querySelector(".venue-save");
-      if (saveBtn) saveBtn.addEventListener("click", async function () {
-        saveBtn.disabled = true;
-        try {
-          var file = body.querySelector(".venue-file").files[0];
-          var url = body.querySelector(".venue-url").value.trim();
-          var photoUrl = v.photo_url;
-          if (file) photoUrl = await uploadMedia(file);
-          else if (url) photoUrl = url;
-          var desc = body.querySelector(".venue-desc").value.trim();
-          var res = await db.from("dossier_venues").update({ photo_url: photoUrl || null, description: desc || null }).eq("id", v.id);
-          if (res.error) { showError("Could not save venue: " + res.error.message); return; }
-          await loadAll();
-        } catch (e) { showError("Could not save venue photo: " + e.message); }
-        saveBtn.disabled = false;
-      });
       card.appendChild(head);
       card.appendChild(body);
-      list.appendChild(card);
+      universalMenu(card,[["Edit venue",function(){adminVenue(v);}],["Delete venue",function(){deleteRecord("dossier_venues",v,"venue");}]]);list.appendChild(card);
     });
     /* name chips scroll to the matching card and open it */
     box.querySelectorAll(".venue-chip").forEach(function (chip) {
