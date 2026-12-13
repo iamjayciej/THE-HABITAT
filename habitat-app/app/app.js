@@ -2701,17 +2701,29 @@ async function renderResidence(){
  if(!current())return;
  if(res.error){status.textContent="Could not load privacy status.";return;}
  var existing=res.data;
- status.textContent=existing?(shared?"Shared household space":""):(shared?"Shared space unavailable.":"Create a private space to begin adding records.");
- var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label",area[1]+" options");var action=document.createElement("button");action.type="button";action.className="btn ghost";action.textContent=shared?"Access & permissions":existing?"Privacy settings":"Create private space";
- action.onclick=async function(){if(!current())return;menu.open=false;if(shared||existing){el("tabbtn-settings").click();return;}action.disabled=true;var write=await db.from("private_spaces").insert({owner_id:uid,title:area[1],residence_area:area[0]}).select("id").single();if(!current())return;if(write.error){action.disabled=false;status.textContent="Could not create space. Try refreshing.";return;}renderResidence();};
- menu.append(toggle,action);root.prepend(menu);
- if(!existing)return;
- var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add a record";add.onclick=function(){if(current())editResidenceRecord(existing.id,null,uid,tab);};root.append(add);
+ if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
+ status.textContent="";
+ var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
+ var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add "+labels[area[0]];
+ add.onclick=async function(){
+ if(!current())return;
+ if(existing){editResidenceRecord(existing.id,null,uid,tab);return;}
+ add.disabled=true;
+ var write=await db.from("private_spaces").upsert({owner_id:uid,title:area[1],residence_area:area[0]},{onConflict:"owner_id,residence_area",ignoreDuplicates:true}).select("id").maybeSingle();
+ if(!current())return;
+ if(!write.error&&!write.data)write=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area",area[0]).single();
+ if(!current())return;
+ add.disabled=false;
+ if(write.error||!write.data){status.textContent="Could not start this entry. Please try again.";return;}
+ existing=write.data;editResidenceRecord(existing.id,null,uid,tab);
+ };
+ root.append(add);
+ if(!existing){status.textContent="No entries yet.";return;}
  var records=await db.from("private_space_records").select("id,title,content").eq("space_id",existing.id).order("created_at",{ascending:false});
  if(!current())return;if(records.error){status.textContent="Could not load records.";return;}
- if(!records.data.length){status.textContent=shared?"Shared with both household admins. No records yet.":"No records yet.";return;}
+ if(!records.data.length){status.textContent="No entries yet.";return;}
  var grid=document.createElement("div");grid.style.cssText="display:grid;gap:12px;margin-top:16px";root.append(grid);
- records.data.forEach(function(record){var card=document.createElement("article");card.className="typecard";var b=document.createElement("div");b.className="cb";var h=document.createElement("h3");h.textContent=record.title;var category=document.createElement("p");category.textContent=(record.content&&record.content.category)||"";var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Record options");var edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Edit";edit.onclick=function(){m.open=false;if(current())editResidenceRecord(existing.id,record,uid,tab);};var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Delete";del.onclick=async function(){m.open=false;if(!current()||!window.confirm("Delete this record?"))return;var r=await db.from("private_space_records").delete().eq("id",record.id).eq("space_id",existing.id).select("id").single();if(!current())return;if(r.error){status.textContent="Could not delete record.";return;}renderResidence();};m.append(t,edit,del);var open=document.createElement("button");open.type="button";open.className="btn ghost";open.textContent="Open";open.onclick=edit.onclick;b.append(h,category,open,m);card.append(b);grid.append(card);});
+ records.data.forEach(function(record){var card=document.createElement("article");card.className="typecard";var b=document.createElement("div");b.className="cb";var h=document.createElement("h3");var titleButton=document.createElement("button");titleButton.type="button";titleButton.style.cssText="font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer";titleButton.textContent=record.title;h.append(titleButton);var category=document.createElement("p");category.textContent=(record.content&&record.content.category)||"";var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Record options");var edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Edit";edit.onclick=function(){m.open=false;if(current())editResidenceRecord(existing.id,record,uid,tab);};var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Delete";del.onclick=async function(){m.open=false;if(!current()||!window.confirm("Delete this record?"))return;var r=await db.from("private_space_records").delete().eq("id",record.id).eq("space_id",existing.id).select("id").single();if(!current())return;if(r.error){status.textContent="Could not delete record.";return;}renderResidence();};m.append(t,edit,del);titleButton.onclick=edit.onclick;b.append(h);if(category.textContent)b.append(category);b.append(m);card.append(b);grid.append(card);});
 }
 function editResidenceRecord(space,record,uid,tab){
  if(!user||user.id!==uid||activeTab()!==tab)return;
