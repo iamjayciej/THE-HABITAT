@@ -134,7 +134,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7,8],brands:[6,7,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
@@ -960,6 +960,7 @@ function openItemForm(dept, item) {
     (item && item.photo_data_uri ? '<p class="hint">A photo is already saved on this item.</p>' : "") +
     '<div class="btnrow"><button class="btn" type="submit">Save item</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+  if(presetBrand&&!p)form.elements.shop.value=presetBrand;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["photo"] && form.elements["photo"].files[0];
@@ -1093,6 +1094,8 @@ function openProductDetail(id) {
   html += fieldRow("Price", p.price);
   html += fieldRow("Notes", p.notes);
   el("prodFields").innerHTML = html;
+  var linked=brands.filter(function(b){return brandProducts(b.name).some(function(x){return x.id===p.id;});});
+  if(linked.length===1){var link=document.createElement("button");link.type="button";link.className="btn small ghost";link.textContent="View brand: "+linked[0].name+" ↗";link.onclick=function(){openBrandDetail(linked[0].id);};el("prodFields").appendChild(link);}
   renderProdIdeas(p);
   openOv("productOverlay");
 }
@@ -1197,7 +1200,7 @@ function productFormHtml(p) {
   var imgField = (p && p.image_data_uri && p.image_data_uri.indexOf("data:") === 0) ? "" : (p ? p.image_data_uri : "");
   return "" +
     '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
-    '<label>Shop</label><input name="shop" value="' + esc(p ? p.shop : "") + '" required />' +
+    '<label>Brand / shop</label><input name="shop" list="existingBrands" value="' + esc(p ? p.shop : "") + '" required /><datalist id="existingBrands">'+brands.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(b){return '<option value="'+esc(b.name)+'"></option>';}).join('')+'</datalist>' +
     '<label>Product / shop link</label><input type="url" name="product_url" value="' + esc(p ? p.product_url : '') + '" placeholder="https://…" />' +
     '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
     '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
@@ -1207,7 +1210,7 @@ function productFormHtml(p) {
     '<div class="btnrow"><button class="btn" type="submit">Save product</button>' +
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
-function openProductForm(p) {
+function openProductForm(p, presetBrand) {
   nextEditor={kind:"product",args:[p&&p.id]};
   var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p).replace('<div class="btnrow">','<label><input type="checkbox" name="remove_image"> Remove product image</label><div class="btnrow">'));
   form.addEventListener("submit", function (e) {
@@ -1306,7 +1309,7 @@ function laneLabel(k) {
   return lane ? lane.label : k;
 }
 function brandProducts(name) {
-  return products.filter(function (p) { return p.shop === name; });
+  return products.filter(function (p) { return String(p.shop||"").trim().toLowerCase() === String(name||"").trim().toLowerCase(); });
 }
 function brandLogoHtml(b, size) {
   if (b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="">';
@@ -1399,6 +1402,7 @@ function openBrandDetail(id) {
     });
     box.appendChild(g2);
   }
+  if(isAdmin){var add=document.createElement("button");add.type="button";add.className="btn small ghost";add.textContent="+ Add product for "+b.name;add.onclick=function(){openProductForm(null,b.name);};box.appendChild(add);}
   openOv("brandOverlay");
 }
 el("brandEditBtn").addEventListener("click", function () { if (curBrand) openBrandForm(curBrand); });
