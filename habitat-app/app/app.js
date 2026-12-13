@@ -104,11 +104,11 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session, freshLogin) {
-  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[]; loadGeneration++;
+  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
-  if (!user) { profile = null; navRestoring=true; try{navStack.slice().reverse().forEach(function(id){closeOv(id,true);});history.replaceState(null,"",location.pathname+location.search);}finally{navRestoring=false;} return; }
+  if (!user) { profile = null; if(realtimeChannel&&db){db.removeChannel(realtimeChannel);realtimeChannel=null;realtimeOn=false;}navRestoring=true; try{navStack.slice().reverse().forEach(function(id){closeOv(id,true);});history.replaceState(null,"",location.pathname+location.search);}finally{navRestoring=false;} return; }
   await loadProfile();
   applyRole();
   var navigationEntry=performance.getEntriesByType("navigation")[0];
@@ -199,13 +199,16 @@ case 17: musicItems = data; break;case 18: discoveryItems=data;break;case 19: cr
 }
 
 /* Realtime: Jacob sees Jaycie's edits instantly, no refresh. */
-var realtimeOn = false;
+var realtimeOn = false, realtimeChannel=null, workspaceRefreshTimer=null;
+function refreshWorkspaceSoon(){if(!user||el("appView").hidden)return;clearTimeout(workspaceRefreshTimer);workspaceRefreshTimer=setTimeout(function(){if(user&&!el("appView").hidden&&!editorHasChanges())loadAll();},200);}
+window.addEventListener("focus",refreshWorkspaceSoon);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshWorkspaceSoon();});
 function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
-  var ch = db.channel("habitat-book");
+  var ch = realtimeChannel = db.channel("habitat-book");
   ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear","project_sources","opportunities"].forEach(function (t) {
-    ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
+    ch.on("postgres_changes", { event: "*", schema: "public", table: t }, refreshWorkspaceSoon);
   });
   ch.subscribe();
 }
@@ -350,12 +353,13 @@ function openCollection(s) {
 /* ---------- card detail ---------- */
 function fieldRow(label, value, isLink) {
   if (!value) return '<div class="field"><div class="fl">' + esc(label) + '</div><div class="fv notset">Not set yet</div></div>';
-  var v = isLink ? '<a href="' + esc(value) + '" target="_blank" rel="noopener">' + esc(value) + "</a>" : esc(value);
+  var v = isLink && /^https?:\/\//i.test(String(value)) ? '<a href="' + esc(value) + '" target="_blank" rel="noopener">' + esc(value) + "</a>" : esc(value);
   return '<div class="field"><div class="fl">' + esc(label) + '</div><div class="fv">' + v + "</div></div>";
 }
 function openDetail(i) {
   var list = sectionCards(curSection.id);
   curIndex = i; curCard = list[i];
+  if(!curCard){closeOv("detailOverlay");return;}
   var c = curCard, parsed = parseExtras(c.notes);
   el("detailBackName").textContent = curSection.label;
   el("detailTitle").textContent = c.title || curSection.label;
@@ -399,7 +403,7 @@ function recoverAttachments(form,key){return draftFiles("get",key).then(function
 function setupCoverPreview(form){var f=form.elements.cover,u=form.elements.image_url;if(!f||!u)return;var img=document.createElement("img");img.style.cssText="display:block;max-width:100%;max-height:240px;object-fit:contain;margin:8px 0";var note=document.createElement("p");note.className="hint";f.before(img,note);var objectUrl;form._updateCoverPreview=function(){if(objectUrl)URL.revokeObjectURL(objectUrl);var file=f.files[0]||(form._recoveredFiles&&form._recoveredFiles.cover||[])[0];objectUrl=file?URL.createObjectURL(file):null;var src=objectUrl||u.value;img.hidden=!src;if(src)img.src=src;note.textContent=file?"Draft image attached: "+file.name:src?"Existing image retained":"No image attached";};f.addEventListener("change",function(){if(form._recoveredFiles)delete form._recoveredFiles.cover;form._updateCoverPreview();});u.addEventListener("input",form._updateCoverPreview);form._updateCoverPreview();}
 
 function saveDraft(){if(!user||!draftKey||el("formOverlay").hidden)return;try{var values={};Array.from(el("formBody").elements).forEach(function(f){if(f.name&&f.type!=="file"&&f.type!=="submit"&&f.type!=="button"&&f.type!=="password")values[f.name]={value:f.value,checked:f.checked};});localStorage.setItem(draftKey,JSON.stringify(values));}catch(_){}}
-function restoreEditor(ref){var a=ref.args||[],id=a[0],extra=a[1];function find(list,key){return list.find(function(x){return x.id===key;});}function optional(list,key,fn){var x=find(list,key);if(key==null||x)fn(x||null);}switch(ref.kind){case "shoot":optional(shoots,id,openShootForm);break;case "frame":var s=find(shoots,id);if(s)openFrameForm(s);break;case "item":optional(equipment,id,function(x){openItemForm(extra,x);});break;case "product":optional(products,id,openProductForm);break;case "idea":optional(ideas,id,function(x){var p=find(products,extra);if(!extra||p)openIdeaForm(x,p||null);});break;case "brand":optional(brands,id,openBrandForm);break;case "show":optional(castings,id,openShowForm);break;case "profile":var p=find(castingProfiles,id);if(p)openProfileForm(p);break;case "castingCred":var cr=find(castingCreds,id);if(cr)openCredentialForm(cr);break;case "resource":optional(resources,id,openResourceForm);break;case "press":optional(pressItems,id,openPressForm);break;case "credPage":var pg=credentialPages.find(function(x){return x.person===id;});if(pg)openCredPageForm(pg);break;case "addCard":if(curSection&&curSection.id===id)el("addCardBtn").click();break;case "editCard":if(curCard&&curCard.id===id)el("editCardBtn").click();break;case "addToShoot":if(curCard&&curCard.id===id)el("addToShootBtn").click();break;}}
+function restoreEditor(ref){var a=ref.args||[],id=a[0],extra=a[1];function find(list,key){return list.find(function(x){return x.id===key;});}function optional(list,key,fn){var x=find(list,key);if(key==null||x)fn(x||null);}switch(ref.kind){case "shoot":optional(shoots,id,openShootForm);break;case "frame":var s=find(shoots,id);if(s)openFrameForm(s);break;case "item":optional(equipment,id,function(x){openItemForm(extra,x);});break;case "product":optional(products,id,function(x){openProductForm(x,extra);});break;case "idea":optional(ideas,id,function(x){var p=find(products,extra);if(!extra||p)openIdeaForm(x,p||null);});break;case "brand":optional(brands,id,openBrandForm);break;case "show":optional(castings,id,openShowForm);break;case "profile":var p=find(castingProfiles,id);if(p)openProfileForm(p);break;case "castingCred":var cr=find(castingCreds,id);if(cr)openCredentialForm(cr);break;case "resource":optional(resources,id,openResourceForm);break;case "press":optional(pressItems,id,openPressForm);break;case "credPage":var pg=credentialPages.find(function(x){return x.person===id;});if(pg)openCredPageForm(pg);break;case "addCard":if(curSection&&curSection.id===id)el("addCardBtn").click();break;case "editCard":if(curCard&&curCard.id===id)el("editCardBtn").click();break;case "addToShoot":if(curCard&&curCard.id===id)el("addToShootBtn").click();break;}}
 function formFingerprint(form){return JSON.stringify(Array.from(form.elements).filter(function(f){return f.name&&f.type!=="password"&&f.type!=="submit"&&f.type!=="button";}).map(function(f){return [f.name,f.type==="file"?Array.from(f.files||[]).map(function(x){return [x.name,x.size,x.lastModified];}):f.value,!!f.checked];}));}
 function editorHasChanges(){var f=el("formBody");return !el("formOverlay").hidden&&!!f&&(!!f._draftDirty||formFingerprint(f)!==f._draftBaseline);}
 function requestEditorExit(afterExit){
@@ -1177,7 +1181,7 @@ function openProductDetail(id) {
   html += fieldRow("Notes", p.notes);
   el("prodFields").innerHTML = html;
   attachProjectSource(el("prodFields"),"product_id",p,function(){if(!el("productOverlay").hidden)openProductDetail(p.id);});
-  var linked=brands.filter(function(b){return brandProducts(b.name).some(function(x){return x.id===p.id;});});
+  var linked=brands.filter(function(b){return brandProducts(b.id).some(function(x){return x.id===p.id;});});
   if(linked.length===1){var link=document.createElement("button");link.type="button";link.className="btn small ghost";link.textContent="View brand: "+linked[0].name+" ↗";link.onclick=function(){openBrandDetail(linked[0].id);};el("prodFields").appendChild(link);}
   renderProdIdeas(p);
   openOv("productOverlay");
@@ -1286,7 +1290,8 @@ function productFormHtml(p) {
   var imgField = (p && p.image_data_uri && p.image_data_uri.indexOf("data:") === 0) ? "" : (p ? p.image_data_uri : "");
   return "" +
     '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
-    '<label>Brand / shop</label><input name="shop" list="existingBrands" value="' + esc(p ? ((brands.find(function(b){return b.id===p.brand_id;})||{}).name||p.shop) : "") + '" required /><datalist id="existingBrands">'+brands.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(b){return '<option value="'+esc(b.name)+'"></option>';}).join('')+'</datalist>' +
+    '<label>Shop / seller</label><input name="shop" value="'+esc(p?p.shop:"")+'" required />'+
+    '<label>Linked brand</label><select name="brand_id" required><option value="">Select brand</option>'+projectOptionRows(brands.slice().sort(function(a,b){return a.name.localeCompare(b.name);}),p&&p.brand_id,"name")+'</select>'+
     '<label>Product / shop link</label><input type="url" name="product_url" value="' + esc(p ? p.product_url : '') + '" placeholder="https://…" />' +
     '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
     '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
@@ -1297,9 +1302,9 @@ function productFormHtml(p) {
     '<button class="btn ghost" type="button" data-close-form>Cancel</button></div>';
 }
 function openProductForm(p, presetBrand) {
-  nextEditor={kind:"product",args:[p&&p.id]};
+  nextEditor={kind:"product",args:[p&&p.id,presetBrand||null]};
   var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p).replace('<div class="btnrow">','<label><input type="checkbox" name="remove_image"> Remove product image</label><div class="btnrow">'));
-  if(presetBrand&&!p)form.elements.shop.value=presetBrand;
+  if(presetBrand&&!p){var brand=brands.find(function(b){return b.id===presetBrand;});if(brand){form.elements.shop.value=brand.name;form.elements.brand_id.value=brand.id;}}
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["photo"] && form.elements["photo"].files[0];
@@ -1307,7 +1312,7 @@ function openProductForm(p, presetBrand) {
       var payload = {
         name: formVal(form, "name"),
         shop: formVal(form, "shop"),
-        brand_id: (brands.find(function(b){return b.name===formVal(form,"shop");})||{}).id||null,
+        brand_id: formVal(form,"brand_id")||null,
         product_url: /^https?:\/\//i.test(formVal(form,"product_url")) ? formVal(form,"product_url") : null,
         price: formVal(form, "price") || null,
         post_by: formVal(form, "post_by") || null,
@@ -1396,8 +1401,8 @@ function laneLabel(k) {
   var lane = BRAND_LANES.find(function (l) { return l.k === (k==="worked"?"partnered":k); });
   return lane ? lane.label : k;
 }
-function brandProducts(name) {
-  var b=brands.find(function(b){return b.name===name;});return products.filter(function(p){return p.brand_id?!!b&&p.brand_id===b.id:String(p.shop||"").trim().toLowerCase()===String(name||"").trim().toLowerCase();});
+function brandProducts(id) {
+  var b=brands.find(function(b){return b.id===id;});return products.filter(function(p){return p.brand_id?p.brand_id===id:!!b&&String(p.shop||"").trim().toLowerCase()===String(b.name||"").trim().toLowerCase();});
 }
 function brandLogoHtml(b, size) {
   if (b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="">';
@@ -1506,7 +1511,7 @@ function openBrandDetail(id) {
     });
     box.appendChild(g2);
   }
-  if(isAdmin){var add=document.createElement("button");add.type="button";add.className="btn small ghost";add.textContent="+ Add product for "+b.name;add.onclick=function(){openProductForm(null,b.name);};box.appendChild(add);}
+  if(isAdmin){var add=document.createElement("button");add.type="button";add.className="btn small ghost";add.textContent="+ Add product for "+b.name;add.onclick=function(){openProductForm(null,b.id);};box.appendChild(add);}
   openOv("brandOverlay");
 }
 el("brandEditBtn").addEventListener("click", function () { if (curBrand) openBrandForm(curBrand); });
