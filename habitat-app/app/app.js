@@ -327,7 +327,7 @@ function openCollection(s) {
   el("colSub").textContent = list.length + " cards · tap a card to see it up close";
   var g = el("colGrid"); g.innerHTML = "";
   var exportBtn=el("storyboardExportBtn");if(!exportBtn){exportBtn=document.createElement("button");exportBtn.id="storyboardExportBtn";exportBtn.type="button";exportBtn.className="btn ghost";exportBtn.style.cssText="font-size:11px;padding:6px 10px;align-self:flex-end;width:auto;margin:4px 0 10px";exportBtn.textContent="Export PDF";exportBtn.setAttribute("aria-label","Export contact sheet");g.parentNode.insertBefore(exportBtn,g);}exportBtn.onclick=function(){exportStoryboard(s);};
-  var addPhotos=el("collectionAddPhotos");if(!addPhotos){addPhotos=document.createElement("button");addPhotos.id="collectionAddPhotos";addPhotos.type="button";addPhotos.className="btn";addPhotos.textContent="+ Add photos";g.parentNode.insertBefore(addPhotos,exportBtn);}addPhotos.onclick=function(){el("addCardBtn").click();};
+  var addPhotos=el("collectionAddPhotos");if(!addPhotos){addPhotos=document.createElement("button");addPhotos.id="collectionAddPhotos";addPhotos.type="button";addPhotos.className="btn";addPhotos.textContent="+ Add photos";g.parentNode.insertBefore(addPhotos,exportBtn);}addPhotos.hidden=!isAdmin;addPhotos.classList.add("admin-only");addPhotos.onclick=function(){if(isAdmin)el("addCardBtn").click();};
   var grouped = list.some(function(c){return !!c.primary_group;});
   var buckets = new Map();
   list.forEach(function(c,i){var key=c.primary_group||"Ungrouped";if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({c:c,i:i});});
@@ -469,6 +469,7 @@ function cardFormHtml(c) {
     '<label>Title</label><input name="title" value="' + esc(c ? c.title : "") + '" />' +
     '<label>Section</label><select name="section_id">' + opts + "</select>" +
     '<label>Group</label><input name="primary_group" list="cardGroupOptions" value="' + esc(c ? c.primary_group : (curCollectionGroup==="Ungrouped"?"":curCollectionGroup||"")) + '" placeholder="Choose or type a group" /><datalist id="cardGroupOptions">' + Array.from(new Set(cards.map(function(x){return x.primary_group;}).filter(Boolean))).sort().map(function(v){return '<option value="'+esc(v)+'"></option>';}).join("") + '</datalist>' +
+    '<label>Creative tags</label><input name="creative_tags" value="'+esc(c?(c.creative_tags||[]).filter(function(t){return !t.startsWith("__");}).join(", "):"")+'" placeholder="Vintage, Cinematic, Dramatic" />' +
     '<label>Image URL</label><input name="image_url" value="' + esc(c ? c.image_url : "") + '" placeholder="https://…" />' +
     '<label>Cover upload</label><input type="file" name="cover" accept="image/*" /><p class="hint">Uploads to the covers bucket and replaces the image above.</p>' +
     '<label>Video upload</label><input type="file" name="video" accept="video/*" /><p class="hint">Optional. A short clip that plays on this card.</p>' +
@@ -516,7 +517,7 @@ async function saveCard(form, existing) {
       nails: formVal(form, "nails"), pose: formVal(form, "pose"), set: formVal(form, "set")
     }) || null
   };
-  if(existing&&(existing.primary_group!==payload.primary_group||existing.section_id!==payload.section_id))payload.creative_tags=(existing.creative_tags||[]).filter(function(t){return t.indexOf("__group_cover:")!==0;});
+  var changedGroup=existing&&(existing.primary_group!==payload.primary_group||existing.section_id!==payload.section_id);var internal=(existing&&existing.creative_tags||[]).filter(function(t){return t.startsWith("__")&&(!changedGroup||!t.startsWith("__group_cover:"));});var visible=Array.from(new Set(formVal(form,"creative_tags").split(",").map(function(t){return t.trim();}).filter(function(t){return t&&!t.startsWith("__");})));payload.creative_tags=internal.concat(visible);
   var res = existing
     ? await db.from("cards").update(payload).eq("id", existing.id).select("id").single()
     : await db.from("cards").insert(Object.assign(payload, { sort_order: cards.length + 1 })).select("id").single();
@@ -527,6 +528,7 @@ async function saveCard(form, existing) {
   } catch(e){showError("Could not save card: "+(e.message||String(e)));} finally {form._saving=false;if(submit){submit.disabled=false;submit.textContent=oldLabel;}}
 }
 el("addCardBtn").addEventListener("click", function () {
+  if(!isAdmin)return;
   nextEditor={kind:"addCard",args:[curSection&&curSection.id]};
   var form = openForm("Add a card", cardFormHtml(null));
   if(curSection&&form.elements.section_id){form.elements.section_id.value=curSection.id;form._draftBaseline=formFingerprint(form);}
@@ -534,14 +536,14 @@ el("addCardBtn").addEventListener("click", function () {
   form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 el("editCardBtn").addEventListener("click", function () {
-  if (!curCard) return;
+  if (!isAdmin || !curCard) return;
   nextEditor={kind:"editCard",args:[curCard&&curCard.id]};
   var form = openForm("Edit card", cardFormHtml(curCard));
   form.addEventListener("submit", function (e) { e.preventDefault(); saveCard(form, curCard); });
   form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 el("deleteCardBtn").addEventListener("click", async function () {
-  if (!curCard || !confirm("Delete this card?")) return;
+  if (!isAdmin || !curCard || !confirm("Delete this card?")) return;
   var res = await db.from("cards").delete().eq("id", curCard.id);
   if (res.error) { showError("Could not delete card: " + res.error.message); return; }
   closeOv("detailOverlay"); curCard = null; await loadAll();
@@ -2107,9 +2109,9 @@ el("addPressBtn").addEventListener("click", function () { openPressForm(null); }
    one photo + one short description per venue, tap a venue to open it. */
 var originalDossierLogos={"Medicube":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA2AGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6fooooAKKKKACiiigAooooAKKKKACiiigAoorj/iHf6jFJ4e0nSb1tPl1jUPssl5GivJFGsTyNsDAjcdgGSDjJoA6+ivFbq68X2dj41vP+EvuZT4TfbbxtaQ7btREsx+0YXLEhtmV24xnrVLVPGPibXdZ1pdC1K8sLvTpgkdsIoo7G0iCK3nXk0oO4PlsKvOBx60Ae7OyorM5AVQST6AVmaR4g0rWGjXTL2O5MltHeJsB+aFyQr8joSp9+K89judX8Tv4nudQ8Vy6Ha6LI1s1tpwiVcLErmaR5FYlXLEr0G0Dqa4vw/r+q+G/DUL2k5gkj8LaQiG4y0VqZrh0adkPHyqwJ+gzxQB9FVU1fUrPR9Onv9TuEtrOBd0kr5woyBk49yK8x8XnWvBuhX9zD45ub9vJhnMN6sJmQfaI1eZCoGItrMCCCBkYIqv+0Dqd01k2l2NyTaz6NfXdzDFhsqjwbJD3AGXweh560Aew1i+Ltcj8PaR9unkgiiE0cbyT7tiBjjJ28muA17VdY8CzaXd2niG78UWmoxzlbK7ETSNsgeVZYnjUHb8oDdRhvWs3wLq3iHxDq2i3curnUdDvQTdnVYIYba5fbu2WMW3zG2HPzNwQp60n5F03GM05q6Oo+HfxFXxdfi1ZLOKfErNDEzs6qhUK+SMYbPTqK9Erk/CPgex8MTK9lcSyqplYCSNAcyEZ+YAEgY4FdZSje3vHTjpYeVVvDK0QqtdWNrdz2k1zbxyzWkhlgd1yYnKlSy+hwSPxqzRVHGZ8ujabLDqUUljbtHqRJvFKcXHyhPn9flAH0FZer+BfC+sX8N7qehWNzcwqqK7x9VX7oYZwwHbcDXSUUAc5rfgjwzrmoxX+r6HY3d3GFUSSR9VX7oYDhgOwbOK05dF0ya5uZ5rC2klurcWk7PGD5kIziNgeCvzHj3rQooA5zQ/A/hnQku00rQ7G3W7j8qf93u8yP+4d2fl/2entUnh3wd4e8OC5GiaRaWf2ldkxRcl1/uksT8v+z09q36KAOd8P+CvDfh6+lvNE0WysrmVShkjTkKTkquSdq+wwKTSfBHhnR9XfVNM0Sxtr9t375I+V3fe2joue+0CujooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z","Black Girl Vitamins":"data:image/jpeg;base64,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"};
 function brandLogoFor(name) {
-  if(originalDossierLogos[name])return '<img loading="lazy" src="'+esc(originalDossierLogos[name])+'" alt="'+esc(name)+'">';
   var b = brands.find(function (x) { return String(x.name).trim().toLowerCase() === String(name).trim().toLowerCase(); });
   if (b && b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="' + esc(name) + '">';
+  if(!b&&originalDossierLogos[name])return '<img loading="lazy" src="'+esc(originalDossierLogos[name])+'" alt="'+esc(name)+'">';
   return '<span class="blogo-name">' + esc(name) + "</span>";
 }
 function dossierSecHead(title, sub) {
