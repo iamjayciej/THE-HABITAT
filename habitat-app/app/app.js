@@ -134,7 +134,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[8,13,14,15],credentials:[13,16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7],brands:[6,8],casting:[9,10,11],resources:[12],press:[13],dossier:[8,13,14,15],credentials:[8,13,14,15,16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
@@ -2013,6 +2013,7 @@ function attachArtworkEditor(node,table,record,key,label){
  };
 }
 function renderDossier() {
+  if(activeTab()==="dossier"&&el("dossierSections").parentNode!==el("tab-dossier"))el("tab-dossier").appendChild(el("dossierSections"));
   var box = el("dossierSections"); box.innerHTML = "";
   var venues = dossierVenues.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
   el("dossierCounts").textContent = dossierSections.length + " sections · " + venues.length + " venues · " +
@@ -2263,15 +2264,23 @@ function credPageBlock(page) {
   if (eb) eb.addEventListener("click", function () { openCredPageForm(page); });
   return div;
 }
-var selectedCredential = null;
+var selectedCredential = null, representationMode = "Music";
 function renderCredentials() {
-  var box = el("credPages"); box.innerHTML = "";
+  var box = el("credPages"); var ds=el("dossierSections");if(ds&&box.contains(ds))el("tab-dossier").appendChild(ds); box.innerHTML = "";
   el("credCounts").textContent = "";
   var selected = credentialPages.find(function(p){return p.person === selectedCredential;});
   if(selected){
-    var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ All credentials";
+    var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ Talent & Representation";
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
-    box.appendChild(back); box.appendChild(credPageBlock(selected)); curatedMedia(box,"credentials",selected.person); return;
+    box.appendChild(back);
+    var modes=document.createElement("div");modes.className="btnrow";box.appendChild(modes);
+    var choices=selected.person==="jaycie"?["Music","Casting"]:["Professional"];
+    if(!choices.includes(representationMode))representationMode=choices[0];
+    choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="btn small "+(representationMode===mode?"":"ghost");b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
+    if(representationMode==="Music"&&selected.person==="jaycie"){
+      renderDossier();box.appendChild(el("dossierSections"));el("dossierSections").hidden=false;
+    }else{box.appendChild(credPageBlock(selected));curatedMedia(box,"credentials",selected.person);}
+    return;
   }
   var grid=document.createElement("div");grid.className="credential-entrance";
   grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:auto";
@@ -2288,8 +2297,8 @@ function renderCredentials() {
       card.appendChild(img);
     }
     var name=document.createElement("h3");name.className="font-display";name.style.cssText="font-size:clamp(18px,4vw,26px);margin:10px 0 4px";name.textContent=p.name;card.appendChild(name);
-    var link=document.createElement("span");link.style.cssText="font-size:11px;letter-spacing:.12em;text-transform:uppercase";link.textContent="Credentials ↗";card.appendChild(link);
-    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}],["Delete",function(){deleteRecord("credentials",p,"credentials item");}]] );grid.appendChild(wrap);
+    var link=document.createElement("span");link.style.cssText="font-size:11px;letter-spacing:.12em;text-transform:uppercase";link.textContent="Explore identity ↗";card.appendChild(link);
+    card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");if(person==="the-js")wrap.style.gridColumn="1 / -1";wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}],["Delete",function(){deleteRecord("credentials",p,"credentials item");}]] );grid.appendChild(wrap);
   });
   box.appendChild(grid);
 }
