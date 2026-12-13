@@ -256,8 +256,9 @@ document.querySelectorAll(".tab").forEach(function (t) {
     if(editorHasChanges()&&!navRestoring&&!navBack&&!el("appView").hidden){requestEditorExit(function(){t.click();});return;}
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+    if(el("habitatBack"))el("habitatBack").hidden=t.getAttribute("data-tab")==="home";
     ["home", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
-    try { if (user) { history[navBack||el("appView").hidden||location.hash==="#"+t.getAttribute("data-tab")?"replaceState":"pushState"](null, "", "#" + t.getAttribute("data-tab")); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
+    try { if (user) { var dest=t.getAttribute("data-tab"),same=location.hash==="#"+dest,replace=navBack||el("appView").hidden||same;var canBack=replace?(!el("appView").hidden&&!!(history.state&&history.state.habitatTabBack)):true;history[replace?"replaceState":"pushState"]({habitatTabBack:canBack}, "", "#" + dest); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(); }
   });
@@ -2761,3 +2762,5 @@ async function renderResidencePrivacy(){
 
 /* Home uses the same navigation path as all department pages. */
 document.addEventListener("click",function(e){var b=e.target.closest("[data-home-target]");if(!b||!user)return;var t=el("tabbtn-"+b.dataset.homeTarget);if(t&&!t.hidden){e.preventDefault();t.click();var menu=el("departmentMenu");if(menu){menu.hidden=true;el("departmentToggle").setAttribute("aria-expanded","false");}}});
+
+if(el("habitatBack"))el("habitatBack").addEventListener("click",function(){if(!user||activeTab()==="home")return;function go(){if(navStack.length){closeOv(navStack[navStack.length-1]);return;}if(history.state&&history.state.habitatTabBack){history.back();return;}var home=el("tabbtn-home");if(home)home.click();}if(editorHasChanges()){requestEditorExit(go);return;}go();});
