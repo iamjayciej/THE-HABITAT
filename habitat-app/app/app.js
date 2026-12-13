@@ -1322,13 +1322,16 @@ function brandLogoHtml(b, size) {
     .map(function (w) { return w[0].toUpperCase(); }).join("");
   return "<span>" + esc(initials || "?") + "</span>";
 }
-var selectedBrandLane = null;
+var BRAND_INDUSTRIES = ["Beauty & Skincare","Hair","Fashion & Activewear","Jewelry & Accessories","Technology & Creative Equipment","Food & Beverage","Health & Wellness","Home & Lifestyle","Travel & Hospitality","Entertainment & Digital Platforms","Business & Education","Media & Publications","Needs Review"];
+var selectedBrandLane = null, brandGroupMode = "industry";
+function brandIndustry(b){return b.industry||"Needs Review";}
+function brandRelationship(b){return b.lane==="magazine"?"Not specified":laneLabel(b.lane);}
 function renderBrandBoard() {
   var box = el("brandLanes");
   if (!box) return;
-  var counts = BRAND_LANES.map(function (l) {
-    return brands.filter(function (b) { return b.lane === l.k; }).length;
-  });
+  var groups=brandGroupMode==="industry"?BRAND_INDUSTRIES.filter(function(k){return k!=="Needs Review"||brands.some(function(b){return brandIndustry(b)===k;});}).map(function(k){return {k:k,label:k};}):BRAND_LANES.map(function(l){return {k:l.k,label:l.k==="magazine"?"Not specified":l.label};});
+  function inGroup(b,k){return (brandGroupMode==="industry"?brandIndustry(b):b.lane)===k;}
+  var counts=groups.map(function(l){return brands.filter(function(b){return inGroup(b,l.k);}).length;});
   el("brandCounts").textContent = brands.length + " brands";
   box.innerHTML = "";
   if (!brands.length) {
@@ -1336,8 +1339,9 @@ function renderBrandBoard() {
     return;
   }
   if (!selectedBrandLane) {
+    var chooser=document.createElement("select");chooser.setAttribute("aria-label","Group brands by");chooser.innerHTML='<option value="industry">By industry</option><option value="relationship">By relationship</option>';chooser.value=brandGroupMode;chooser.onchange=function(){brandGroupMode=chooser.value;selectedBrandLane=null;renderBrandBoard();};box.appendChild(chooser);
     var entrance=document.createElement("div"); entrance.className="grid2";
-    BRAND_LANES.forEach(function(lane,i){
+    groups.forEach(function(lane,i){
       var card=document.createElement("button");card.type="button";card.className="typecard";
       card.style.cssText="padding:20px 12px;text-align:left";
       card.innerHTML='<span class="cb"><strong class="font-display" style="font-size:20px">'+esc(lane.label)+'</strong><span class="meta" style="display:block;margin-top:8px">'+counts[i]+' brands</span></span>';
@@ -1347,8 +1351,8 @@ function renderBrandBoard() {
     box.appendChild(entrance);return;
   }
   var back=document.createElement("button");back.type="button";back.className="btn ghost";back.textContent="‹ Brand Board";back.onclick=function(){selectedBrandLane=null;renderBrandBoard();box.scrollIntoView({block:"start"});};box.appendChild(back);
-  BRAND_LANES.filter(function(lane){return lane.k===selectedBrandLane;}).forEach(function (lane) {
-    var list = brands.filter(function (b) { return b.lane === lane.k; })
+  groups.filter(function(lane){return lane.k===selectedBrandLane;}).forEach(function (lane) {
+    var list = brands.filter(function (b) { return inGroup(b,lane.k); })
       .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
     var div = document.createElement("div");
     div.className = "brandlane";
@@ -1374,6 +1378,7 @@ function renderBrandBoard() {
         card.type = "button"; card.className = "brandcard";
         card.setAttribute("aria-label", "View " + b.name);
         card.innerHTML = '<span class="logo">' + brandLogoHtml(b) + '</span><span class="bbody"><span class="nm">' + esc(b.name) + "</span>" +
+          '<span class="ct">'+esc(brandGroupMode==="industry"?brandRelationship(b):brandIndustry(b))+"</span>"+
           (prods.length ? '<span class="ct">' + prods.length + " product" + (prods.length === 1 ? "" : "s") + "</span>" : "") + "</span>";
         card.addEventListener("click", function () { openBrandDetail(b.id); });
         grid.appendChild(card);
@@ -1389,12 +1394,12 @@ function openBrandDetail(id) {
   if (!b) return;
   curBrand = b;
   el("brandTitle").textContent = b.name;
-  el("brandMeta").textContent = laneLabel(b.lane);
+  el("brandMeta").textContent = brandIndustry(b);
   el("brandFrames").innerHTML = b.logo_data_uri
     ? '<div class="frame"><button type="button" id="brandPhotoBtn" aria-label="View this brand logo full screen"><img src="' + esc(b.logo_data_uri) + '" alt="Logo for ' + esc(b.name) + '"></button><div class="cap">Logo</div></div>'
     : "";
   var pb = el("brandPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(b.logo_data_uri); });
-  var html = fieldRow("Lane", laneLabel(b.lane));
+  var html = fieldRow("Industry", brandIndustry(b)) + fieldRow("Relationship", brandRelationship(b));
   html += fieldRow("Notes", b.notes);
   el("brandFields").innerHTML = html;
   var prods = brandProducts(b.name);
@@ -1432,11 +1437,11 @@ el("brandDeleteBtn").addEventListener("click", async function () {
 
 function brandFormHtml(b) {
   var laneOpts = BRAND_LANES.map(function (l) {
-    return '<option value="' + l.k + '"' + (b && b.lane === l.k ? " selected" : "") + ">" + l.label + "</option>";
+    return '<option value="' + l.k + '"' + (b && b.lane === l.k ? " selected" : "") + ">" + (l.k==="magazine"?"Not specified":l.label) + "</option>";
   }).join("");
   return "" +
     '<label>Name</label><input name="name" value="' + esc(b ? b.name : "") + '" required />' +
-    '<label>Lane</label><select name="lane">' + laneOpts + "</select>" +
+    '<label>Industry</label><select name="industry">'+BRAND_INDUSTRIES.map(function(k){return '<option value="'+esc(k)+'"'+((b?brandIndustry(b):"Needs Review")===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>' + '<label>Relationship</label><select name="lane">' + laneOpts + "</select>" +
     '<label>Logo image URL (optional)</label><input name="logo_url" type="url" placeholder="https://…" /><label>Logo upload</label><input type="file" name="logo" accept="image/*" /><p class="hint">Optional. Saved with the brand. Leave blank to keep the current logo.</p>' +
     (b && b.logo_data_uri ? '<p class="hint">A logo is already saved on this brand.</p>' : "") +
     '<label>Notes</label><textarea name="notes">' + esc(b ? b.notes : "") + "</textarea>" +
@@ -1453,6 +1458,7 @@ function openBrandForm(b) {
       var payload = {
         name: formVal(form, "name"),
         lane: formVal(form, "lane") || "dream",
+        industry: formVal(form,"industry") || "Needs Review",
         notes: formVal(form, "notes") || null
       };
       if (logoDataUri) payload.logo_data_uri = logoDataUri;
