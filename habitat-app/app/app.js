@@ -276,7 +276,6 @@ function adjustImageFit(c,sectionMode){
 function sectionCards(id) { return cards.filter(function (c) { return c.section_id === id; }); }
 function renderSections() {
   var g = el("sectionGrid"); g.innerHTML = "";
-  addAdminAction(g,"+ Add section",function(){adminSection(null);});
   sections.forEach(function (s) {
     var list = sectionCards(s.id);
     var btn = document.createElement("button");
