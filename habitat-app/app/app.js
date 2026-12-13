@@ -1830,7 +1830,7 @@ el("resDeleteBtn").addEventListener("click", async function () {
   closeOv("resourceOverlay"); curResource = null; await loadAll();
 });
 function resourceFormHtml(r) {
-  var catOpts = RES_CATEGORIES.map(function (c) {
+  var catOpts = Array.from(new Set(RES_CATEGORIES.concat(resources.map(function(x){return x.category;}).filter(Boolean),r&&r.category?[r.category]:[]))).map(function (c) {
     return '<option value="' + esc(c) + '"' + (r && r.category === c ? " selected" : "") + ">" + esc(c) + "</option>";
   }).join("");
   return "" +
@@ -1851,9 +1851,12 @@ function resourceFormHtml(r) {
 function readEditableImage(file){return new Promise(function(resolve,reject){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5000000){reject(new Error("Choose JPEG, PNG or WebP under 5 MB."));return;}var reader=new FileReader();reader.onload=function(){resolve(reader.result);};reader.onerror=function(){reject(new Error("Could not read image."));};reader.readAsDataURL(file);});}
 function openResourceForm(r) {
   nextEditor={kind:"resource",args:[r&&r.id]};
-  var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r).replace('<div class="btnrow">','<label>Upload resource photo</label><input type="file" name="resource_photo" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_photo"> Remove photo</label><div class="btnrow">'));
+  var form = openForm(r ? "Edit resource" : "Add a resource", resourceFormHtml(r).replace('<div class="btnrow">',(r&&r.photo_url?'<img class="resource-edit-preview" src="'+esc(r.photo_url)+'" alt="Current profile photo">':'')+'<label>Upload resource photo</label><input type="file" name="resource_photo" accept="image/jpeg,image/png,image/webp"><label><input type="checkbox" name="remove_photo"> Remove photo</label><div class="btnrow">'));
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
+    if(form._saving)return;form._saving=true;
+    var save=form.querySelector("[data-editor-save]");if(save)save.disabled=true;
+    try{
     var payload = {
       name: formVal(form, "name"),
       category: formVal(form, "category") || "Other Resources",
@@ -1871,12 +1874,13 @@ function openResourceForm(r) {
     if(form.elements.remove_photo && form.elements.remove_photo.checked)payload.photo_url=null;
     if(photo){try{payload.photo_url=await readEditableImage(photo);}catch(err){showError(err.message);return;}}
     var res = r
-      ? await db.from("resources").update(payload).eq("id", r.id)
-      : await db.from("resources").insert(Object.assign(payload, { sort_order: resources.length + 1 }));
+      ? await db.from("resources").update(payload).eq("id", r.id).select("id").single()
+      : await db.from("resources").insert(Object.assign(payload, { sort_order: resources.length + 1 })).select("id").single();
     if (res.error) { showError("Could not save resource: " + res.error.message); return; }
     closeOv("formOverlay");
     await loadAll();
     if (r) openResourceDetail(r.id);
+    }catch(err){showError("Could not save resource: "+err.message);}finally{form._saving=false;if(save)save.disabled=false;}
   });
   form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 }
