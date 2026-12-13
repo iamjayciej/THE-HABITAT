@@ -108,6 +108,7 @@ async function setSession(session, freshLogin) {
   if(el("privateSpacesList")){el("privateSpacesList").replaceChildren();var pf=el("privateSpaceForm");pf.reset();delete pf.dataset.spaceId;pf.querySelector("[type=submit]").textContent="Create private space";el("privateSpaceStatus").textContent="";}
   document.querySelectorAll("[data-residence-content]").forEach(function(n){n.replaceChildren();}); if(el("residenceAreas")){el("residenceAreas").replaceChildren();el("residenceStatus").textContent="";}
   if(el("settingsAccountForm")){el("settingsAccountForm").reset();el("settingsPasswordForm").reset();el("settingsAccountEmail").textContent="";el("settingsRole").textContent="";el("settingsAccountStatus").textContent="";el("settingsPasswordStatus").textContent="";el("settingsExportStatus").textContent="";}
+  residenceChoice={};if(el("residencePrivacyList"))el("residencePrivacyList").replaceChildren();
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -2672,7 +2673,7 @@ function renderLinkedOpportunities(root,p){var items=discoveryItems.filter(funct
 /* Owner-only private-space settings; no private data is kept in browser storage. */
 async function renderPrivateSettings(){
  var root=el("privateSpacesList"), form=el("privateSpaceForm"), status=el("privateSpaceStatus"); if(!root||!user||activeTab()!=="settings")return;
- renderSettingsControls();
+ renderSettingsControls();renderResidencePrivacy();
  var uid=user.id, generation=loadGeneration;
  function current(){return user&&user.id===uid&&generation===loadGeneration&&activeTab()==="settings";}
  root.replaceChildren(); status.textContent="Loading private spaces…";
@@ -2690,6 +2691,7 @@ var residenceAreas=[
  ["home-management","Home Management","Household organization"],
  ["personal-routines","Personal Care & Routines","Skincare · haircare · daily routines"]
 ];
+var residenceChoice={};
 async function renderResidence(){
  var tab=activeTab(), area=residenceAreas.find(function(x){return tab==="residence-"+x[0];});
  if(!area||!user)return;
@@ -2697,10 +2699,11 @@ async function renderResidence(){
  var uid=user.id,generation=loadGeneration;
  function current(){return user&&user.id===uid&&generation===loadGeneration&&activeTab()===tab;}
  root.replaceChildren();var status=document.createElement("p");status.setAttribute("role","status");status.textContent="Loading…";root.append(status);
- var shared=["bayou-blend","home-management"].includes(area[0]);var query=db.from("private_spaces").select("id").eq("residence_area",area[0]); if(!shared)query=query.eq("owner_id",uid);var res=await query.maybeSingle();
+ var shared=["bayou-blend","home-management"].includes(area[0]);var res=await db.from("private_spaces").select("id,owner_id").eq("residence_area",area[0]);
  if(!current())return;
  if(res.error){status.textContent="Could not load privacy status.";return;}
- var existing=res.data;
+ var own=res.data.find(function(x){return x.owner_id===uid;}),peer=res.data.find(function(x){return x.owner_id!==uid;});var existing=shared?(own||peer):residenceChoice[tab]==="own"?own:residenceChoice[tab]==="peer"?peer:(own||peer);
+ if(!shared&&peer){var select=document.createElement("select");select.setAttribute("aria-label","Choose space");[["own","My space"],["peer","Shared with me"]].forEach(function(o){var option=document.createElement("option");option.value=o[0];option.textContent=o[1];select.append(option);});select.value=existing&&existing.owner_id!==uid?"peer":"own";select.onchange=function(){residenceChoice[tab]=select.value;renderResidence();};root.append(select);}
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
  var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
@@ -2715,7 +2718,7 @@ async function renderResidence(){
  if(!current())return;
  add.disabled=false;
  if(write.error||!write.data){status.textContent="Could not start this entry. Please try again.";return;}
- existing=write.data;editResidenceRecord(existing.id,null,uid,tab);
+ existing=write.data;residenceChoice[tab]="own";editResidenceRecord(existing.id,null,uid,tab);
  };
  root.append(add);
  if(!existing){status.textContent="No entries yet.";return;}
@@ -2743,4 +2746,13 @@ function renderSettingsControls(){
  var password=el("settingsPasswordForm");password.onsubmit=async function(e){e.preventDefault();if(!current())return;var status=el("settingsPasswordStatus"),btn=password.querySelector("button");if(password.elements.newPassword.value!==password.elements.confirmPassword.value){status.textContent="Passwords do not match.";return;}btn.disabled=true;var r=await db.auth.updateUser({password:password.elements.newPassword.value});password.reset();btn.disabled=false;if(!current())return;status.textContent=r.error?"Password could not be changed. You may need to sign in again.":"Password updated.";};
  var resume=el("settingsResume");try{resume.checked=localStorage.getItem("habitat-resume:"+uid)!=="off";}catch(_){resume.checked=true;}resume.onchange=function(){try{localStorage.setItem("habitat-resume:"+uid,resume.checked?"on":"off");el("settingsPreferenceStatus").textContent="Saved on this device.";}catch(_){el("settingsPreferenceStatus").textContent="Could not save preference.";}}; 
  var exportBtn=el("settingsExport");exportBtn.onclick=async function(){if(!current())return;var status=el("settingsExportStatus");exportBtn.disabled=true;var r=await db.from("private_spaces").select("title,residence_area,created_at,updated_at").eq("owner_id",uid);exportBtn.disabled=false;if(!current())return;if(r.error){status.textContent="Could not export private-space index.";return;}var url=URL.createObjectURL(new Blob([JSON.stringify({spaces:r.data.filter(function(x){return !["bayou-blend","home-management"].includes(x.residence_area);})},null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="habitat-private-space-index.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);status.textContent="Private-space index exported.";};
+}
+
+async function renderResidencePrivacy(){
+ var root=el("residencePrivacyList");if(!root||!user)return;
+ var uid=user.id;root.replaceChildren();var r=await db.rpc("residence_privacy_status");if(!user||user.id!==uid||activeTab()!=="settings")return;
+ if(r.error){root.textContent="Could not load privacy settings.";return;}
+ var items=r.data.slice();residenceAreas.forEach(function(a){if(!items.some(function(x){return x.residence_area===a[0];}))items.push({space_id:null,title:a[1],residence_area:a[0],shared:false});});
+ items.forEach(function(item){var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #75634655";var name=document.createElement("span");name.textContent=item.title;var btn=document.createElement("button");btn.type="button";btn.className="btn ghost";var managed=!item.space_id&&["bayou-blend","home-management"].includes(item.residence_area);btn.textContent=managed?"Managed by owner":item.shared?"Shared · Make private":"Private · Share";btn.disabled=managed;
+ btn.onclick=async function(){if(!user||user.id!==uid)return;if(!window.confirm(item.shared?"Remove household access to this space?":"Share all current and future records in this space with your household account?"))return;btn.disabled=true;var id=item.space_id;if(!id){var create=await db.from("private_spaces").upsert({owner_id:uid,title:item.title,residence_area:item.residence_area},{onConflict:"owner_id,residence_area",ignoreDuplicates:true}).select("id").maybeSingle();if(!create.error&&!create.data)create=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area",item.residence_area).single();if(create.error||!create.data){btn.disabled=false;showError("Could not create space.");return;}id=create.data.id;}var result=await db.rpc("set_residence_privacy",{p_space_id:id,p_shared:!item.shared});if(!user||user.id!==uid)return;if(result.error){btn.disabled=false;showError("Could not update privacy.");return;}showError("");renderResidencePrivacy();};row.append(name,btn);root.append(row);});
 }
