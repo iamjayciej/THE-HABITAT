@@ -104,7 +104,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session, freshLogin) {
-  loadedTabs = {}; shootProductCatalog=[]; loadGeneration++;
+  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[]; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -134,8 +134,9 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3],callsheets:[2,3,4],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7,8],brands:[6,7,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,19,20,21,22,23,24],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7,8],brands:[6,7,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
+var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
   if (!user) return;
@@ -167,7 +168,7 @@ function(){return db.from("press").select("*").order("year", { ascending: false,
 function(){return db.from("dossier_sections").select("*").order("sort_order", { ascending: true });},
 function(){return db.from("dossier_venues").select("*").order("sort_order", { ascending: true });},
 function(){return db.from("credentials").select("*").order("sort_order", { ascending: true });},
-function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });},function(){return db.from("opportunities").select("*").order("created_at",{ascending:false});}];
+function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });},function(){return db.from("opportunities").select("*").order("created_at",{ascending:false});},function(){return db.from("projects").select("*").order("created_at");},function(){return db.from("project_cards").select("project_id,card_id,cards(id,title,image_url)");},function(){return db.from("sessions").select("*").order("session_date");},function(){return db.from("versions").select("*").order("created_at");},function(){return db.from("posts").select("*").order("post_date");},function(){return db.from("shoot_gear").select("*");}];
   var ids=Array.from(new Set((tabDatasets[key]||[]).concat([3])));
   if(key==="storyboard"&&isAdmin){var catalog=await db.from("products").select("id,name,shop,product_url").order("name");if(!catalog.error&&generation===loadGeneration&&user&&user.id===uid) shootProductCatalog=catalog.data||[];}
   var results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));
@@ -190,7 +191,7 @@ case 13: pressItems = data; break;
 case 14: dossierSections = data; break;
 case 15: dossierVenues = data; break;
 case 16: credentialPages = data; break;
-case 17: musicItems = data; break;case 18: discoveryItems=data;break;}});
+case 17: musicItems = data; break;case 18: discoveryItems=data;break;case 19: creativeProjects=data;break;case 20: projectReferences=data;break;case 21: projectSessions=data;break;case 22: projectVersions=data;break;case 23: projectPosts=data;break;case 24: shootGear=data;break;}});
   if(["press","dossier","credentials"].includes(key)){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(key==="resources"){await loadDirectoryCovers();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
@@ -203,7 +204,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -231,7 +232,7 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  var jobs = {storyboard:renderSections,callsheets:function(){renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic};
+  var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic};
   var active = document.querySelector(".tab[aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
@@ -384,6 +385,7 @@ function openDetail(i) {
   var linked = isAdmin && shootProductCatalog.find(function(p){return p.id===c.product_id;});
   if(linked){html+=fieldRow("Linked product",linked.name);if(/^https?:\/\//i.test(linked.product_url||""))html+=fieldRow("Shop product",linked.product_url,true);}
   el("detailFields").innerHTML = html;
+  var linkedProjects=creativeProjects.filter(function(p){return projectReferences.some(function(r){return r.project_id===p.id&&r.card_id===c.id;});});if(linkedProjects.length)el("detailFields").insertAdjacentHTML("beforeend",fieldRow("Projects",linkedProjects.map(function(p){return p.title;}).join(", ")));universalMenu(el("detailFields"),[["Link to project",function(){linkReference(c);}]]);
   openOv("detailOverlay");
 }
 el("flipPrev").addEventListener("click", function () { if (curIndex > 0) openDetail(curIndex - 1); });
@@ -551,6 +553,49 @@ el("addToShootBtn").addEventListener("click", function () {
   form.querySelector("[data-close-form]").addEventListener("click", function () { requestEditorExit(); });
 });
 
+
+/* Existing project records connect planning, production, and deliverables. */
+function projectOptionRows(rows,value,label){return rows.map(function(r){return '<option value="'+esc(r.id)+'"'+(r.id===value?" selected":"")+'>'+esc(r[label||"title"])+'</option>';}).join("");}
+function editCreativeProject(p){
+ if(!isAdmin)return;
+ var form=openForm(p?"Edit project":"New project",'<label>Project title</label><input name="title" required value="'+esc(p?p.title:"")+'"><label>Project type</label><select name="kind">'+["song","video","shoot","campaign"].map(function(k){return '<option'+(p&&p.kind===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select><label>Stage</label><input name="stage" value="'+esc(p?p.stage:"idea")+'"><label>Lead</label><input name="lead" value="'+esc(p?p.lead:"Both")+'"><label>Target date</label><input type="date" name="target_date" value="'+esc(p?p.target_date:"")+'"><label>Call sheet</label><select name="shoot_id"><option value="">Not linked</option>'+projectOptionRows(shoots,p&&p.shoot_id)+'</select><label>Summary</label><textarea name="summary">'+esc(p?p.summary:"")+'</textarea><label>Notes</label><textarea name="notes">'+esc(p?p.notes:"")+'</textarea><label><input name="archived" type="checkbox"'+(p&&p.archived?" checked":"")+'> Archived</label><div class="btnrow"><button type="submit" class="btn">Save project</button><button type="button" class="btn ghost" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();if(form._saving||!isAdmin)return;form._saving=true;try{var payload={};["title","kind","stage","lead","target_date","shoot_id","summary","notes"].forEach(function(k){payload[k]=formVal(form,k)||null;});payload.stage=payload.stage||"idea";payload.lead=payload.lead||"Both";payload.archived=form.elements.archived.checked;
+ var r=await (p?db.from("projects").update(payload).eq("id",p.id):db.from("projects").insert(payload)).select("id");if(r.error||!r.data.length)throw Error(r.error?r.error.message:"No project saved");closeOv("formOverlay");await loadAll();}catch(err){showError(err.message);}finally{form._saving=false;}};
+}
+async function linkReference(card){
+ if(!isAdmin)return;var available=creativeProjects.filter(function(p){return !p.archived&&!projectReferences.some(function(r){return r.project_id===p.id&&r.card_id===card.id;});});
+ if(!available.length){showError("No unlinked active projects. Create one in Productions first.");return;}
+ var form=openForm("Link reference to project",'<label>Project</label><select name="project_id">'+projectOptionRows(available)+'</select><div class="btnrow"><button class="btn" type="submit">Link reference</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var r=await db.from("project_cards").upsert({project_id:formVal(form,"project_id"),card_id:card.id},{onConflict:"project_id,card_id",ignoreDuplicates:true});if(r.error)throw r.error;closeOv("formOverlay");await loadAll();if(curSection&&curCard&&curCard.id===card.id)openDetail(sectionCards(curSection.id).findIndex(function(c){return c.id===card.id;}));}catch(err){showError(err.message);}finally{form._saving=false;}};
+}
+async function unlinkCreative(table,keys,label,after){if(!isAdmin||!confirm("Remove this "+label+" link? The original record will remain."))return;try{var q=db.from(table).delete();Object.keys(keys).forEach(function(k){q=q.eq(k,keys[k]);});var r=await q;if(r.error)throw r.error;await loadAll();if(after)after();}catch(e){showError(e.message);}}
+function renderCreativeProjects(){
+ var host=el("creativeProjects");if(!host)return;var expanded=Array.from(host.querySelectorAll("details[data-project][open]")).map(function(n){return n.dataset.project;});host.innerHTML="";
+ var toolbar=document.createElement("div");toolbar.className="toolbar";toolbar.innerHTML='<h3 class="font-display" style="margin:0">Projects</h3>';addAdminAction(toolbar,"+ New project",function(){editCreativeProject(null);});host.appendChild(toolbar);
+ creativeProjects.forEach(function(p){var group=document.createElement("details");group.dataset.project=p.id;group.open=expanded.includes(p.id);group.style.cssText="border-bottom:1px solid #b49a6355;padding:12px 0";var summary=document.createElement("summary");summary.className="font-display";summary.style.cursor="pointer";summary.textContent=p.title+(p.archived?" · Archived":"");group.appendChild(summary);
+ var body=document.createElement("div");body.style.padding="12px 0";body.innerHTML=fieldRow("Type",p.kind)+fieldRow("Stage",p.stage)+fieldRow("Lead",p.lead)+fieldRow("Target",p.target_date)+fieldRow("Summary",p.summary)+fieldRow("Notes",p.notes);group.appendChild(body);
+ var shoot=shoots.find(function(s){return s.id===p.shoot_id;});if(shoot){var button=document.createElement("button");button.className="btn ghost";button.type="button";button.textContent="Open call sheet: "+shoot.title;button.onclick=function(){openShoot(shoot);};body.appendChild(button);}
+ var refs=projectReferences.filter(function(r){return r.project_id===p.id;});var h=document.createElement("h4");h.textContent="Visual references · "+refs.length;body.appendChild(h);var grid=document.createElement("div");grid.className="grid2";refs.forEach(function(r){var c=r.cards;if(!c)return;var wrap=document.createElement("div");var btn=document.createElement("button");btn.type="button";btn.className="seccard";btn.innerHTML='<span class="ph"><img loading="lazy" src="'+esc(c.image_url)+'" alt=""></span><span class="foot"><span class="nm">'+esc(c.title||"Reference")+'</span></span>';btn.onclick=function(){viewPhoto(c.image_url);};wrap.appendChild(btn);universalMenu(wrap,[["Unlink reference",function(){unlinkCreative("project_cards",{project_id:p.id,card_id:r.card_id},"reference");}]]);grid.appendChild(wrap);});body.appendChild(grid);
+ projectChildList(body,p,"sessions",projectSessions,"Sessions",[["kind","Type","text",true,["writing","recording","mix","master","rehearsal","other"]],["session_date","Date"],["start_time","Time"],["place","Place"],["people","People"],["notes","Notes","long"],["status","Status","text",true,["planned","done","cancelled"]]],{kind:"recording",status:"planned"});
+ projectChildList(body,p,"versions",projectVersions,"Deliverables",[["label","Name","text",true],["kind","Type","text",true,["demo","mix","master","instrumental","stems","rough_cut","final_cut","cutdown","selects","cover","clip","other"]],["link","Link"],["notes","Notes","long"],["status","Status","text",true,["in_review","changes","approved"]]],{kind:"other",status:"in_review"});
+ projectChildList(body,p,"posts",projectPosts,"Publishing",[["what","Description"],["post_date","Date","text",true],["platform","Platform"],["caption","Caption","long"],["link","Link"],["status","Status","text",true,["idea","drafted","approved","scheduled","posted"]]],{platform:"Instagram",status:"idea"});
+ universalMenu(body,[["Edit project",function(){editCreativeProject(p);}],["Delete project",function(){deleteRecord("projects",p,"project and associated workflow records");}]]);host.appendChild(group);});
+}
+function projectChildList(root,p,table,records,label,fields,defaults){
+ var block=document.createElement("details");block.style.cssText="margin:12px 0";var title=document.createElement("summary");var rows=records.filter(function(r){return r.project_id===p.id;});title.textContent=label+" · "+rows.length;block.appendChild(title);root.appendChild(block);
+ rows.forEach(function(r){var node=document.createElement("div");node.className="typecard";node.style.padding="10px";node.innerHTML=fields.map(function(f){return fieldRow(f[1],r[f[0]],f[0]==="link");}).join("");block.appendChild(node);universalMenu(node,[["Edit",function(){adminFields(table,r,fields,{},null);}],["Delete",function(){deleteRecord(table,r,label.toLowerCase()+" entry");}]]);});
+ addAdminAction(block,"+ Add "+label.toLowerCase()+" entry",function(){adminFields(table,null,fields,Object.assign({project_id:p.id},defaults),null);});
+}
+function renderShootConnections(shoot){
+ var root=el("shootBody"),block=document.createElement("div");block.style.cssText="margin-top:20px;padding:12px;border-top:1px solid #b49a6355";var projects=creativeProjects.filter(function(p){return p.shoot_id===shoot.id;});if(projects.length)block.innerHTML=fieldRow("Linked projects",projects.map(function(p){return p.title;}).join(", "));
+ if(activeTab()!=="callsheets"){root.appendChild(block);return;}
+ var h=document.createElement("h3");h.className="font-display";h.textContent="Equipment";block.appendChild(h);
+ shootGear.filter(function(g){return g.shoot_id===shoot.id;}).forEach(function(g){var item=equipment.find(function(e){return e.id===g.equipment_id;});if(!item)return;var d=document.createElement("div");d.textContent=item.name;universalMenu(d,[["Unlink equipment",function(){unlinkCreative("shoot_gear",{shoot_id:shoot.id,equipment_id:item.id},"equipment",function(){openShoot(shoot);});}]]);block.appendChild(d);});
+ addAdminAction(block,"+ Link equipment",function(){var available=equipment.filter(function(e){return !shootGear.some(function(g){return g.shoot_id===shoot.id&&g.equipment_id===e.id;});});if(!available.length){showError("All equipment is already linked.");return;}var form=openForm("Link equipment",'<label>Equipment</label><select name="equipment_id">'+projectOptionRows(available,null,"name")+'</select><div class="btnrow"><button class="btn" type="submit">Link</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var r=await db.from("shoot_gear").upsert({shoot_id:shoot.id,equipment_id:formVal(form,"equipment_id")},{onConflict:"shoot_id,equipment_id",ignoreDuplicates:true});if(r.error)throw r.error;closeOv("formOverlay");await loadAll();openShoot(shoot);}catch(err){showError(err.message);}finally{form._saving=false;}};});root.appendChild(block);
+}
+
 /* ---------- call sheets: calendar + tray ---------- */
 function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
 function shootDate(s) { return s.shoot_date ? new Date(s.shoot_date + "T12:00:00") : null; }
@@ -689,6 +734,7 @@ function openShoot(s) {
   curShoot = shoots.find(function (x) { return x.id === s.id; }) || s;
   if (curShoot.is_headshots) renderHeadshots(curShoot);
   else renderGenericShoot(curShoot);
+  renderShootConnections(curShoot);
   openOv("shootOverlay");
 }
 
@@ -2019,6 +2065,7 @@ function adminFields(table,record,fields,defaults,after){
  var html=fields.map(function(f){var k=f[0],label=f[1],kind=f[2]||"text",v=row[k],req=f[3]?" required":"";
  if(kind==="image")return '<label>'+esc(label)+'</label>'+editableArtwork(v)+'<input type="file" name="file_'+k+'" accept="image/jpeg,image/png,image/webp"><label>Image URL</label><input name="'+k+'" value="'+esc(v&&/^https?:/i.test(v)?v:"")+'"><label><input type="checkbox" name="remove_'+k+'"> Remove image</label>';
  if(kind==="bool")return '<label><input type="checkbox" name="'+k+'"'+(v?" checked":"")+'> '+esc(label)+'</label>';
+ if(Array.isArray(f[4]))return '<label>'+esc(label)+'</label><select name="'+k+'">'+f[4].map(function(x){return '<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(x)+'</option>';}).join("")+'</select>';
  if(kind==="lines")v=(v||[]).map(function(x){return typeof x==="object"?x.text:x;}).join("\n");
  if(kind==="json")v=JSON.stringify(v||{},null,2);
  return '<label>'+esc(label)+'</label>'+(/^(long|lines|json)$/.test(kind)?'<textarea name="'+k+'"'+req+'>'+esc(v==null?"":String(v))+'</textarea>':'<input name="'+k+'" type="'+(kind==="number"?"number":"text")+'" value="'+esc(v==null?"":String(v))+'"'+req+'>');
