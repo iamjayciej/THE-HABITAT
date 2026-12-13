@@ -1755,41 +1755,25 @@ function openCredentialForm(c) {
 
 /* ---------- resource directory ---------- */
 var RES_CATEGORIES = ["Photographers", "Videographers + Film", "Makeup + Beauty", "Media + Podcasts", "Music + Producers", "Fashion + Styling", "Venues + Events", "Other Resources", "Dancers + Choreographers"];
+var resourceQuery="";
 function renderResources() {
-  var box = el("resFilters");
-  if (!box.dataset.built) {
-    box.dataset.built = "1";
-    var all = document.createElement("button");
-    all.type = "button"; all.setAttribute("data-f", "all"); all.className = "on"; all.textContent = "All";
-    box.appendChild(all);
-    RES_CATEGORIES.forEach(function (cat) {
-      var b = document.createElement("button");
-      b.type = "button"; b.setAttribute("data-f", cat); b.textContent = cat;
-      box.appendChild(b);
-    });
-    box.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-f]");
-      if (!b) return;
-      resFilter = b.getAttribute("data-f");
-      box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      renderResources();
-    });
+  var box=el("resFilters");box.innerHTML="";
+  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.textContent="‹ Directory";back.hidden=resFilter==="all"&&!resourceQuery;back.onclick=function(){resFilter="all";resourceQuery="";renderResources();};box.appendChild(back);
+  var search=document.createElement("input");search.type="search";search.className="directory-search";search.placeholder="Search the directory";search.setAttribute("aria-label","Search resources");search.value=resourceQuery;box.appendChild(search);
+  search.oninput=function(){resourceQuery=search.value;var pos=search.selectionStart;renderResources();var next=el("resFilters").querySelector("input");next.focus();try{next.setSelectionRange(pos,pos);}catch(_){}};
+  el("resCounts").textContent=resources.length+" resources";
+  var grid=el("resGrid");grid.innerHTML="";
+  var categories=Array.from(new Set(RES_CATEGORIES.concat(resources.map(function(r){return r.category;}).filter(Boolean))));
+  if(resFilter==="all"&&!resourceQuery.trim()){
+    el("resLine").textContent="Explore the directory";
+    var entrance=document.createElement("div");entrance.className="directory-entrance";
+    categories.forEach(function(cat){var members=resources.filter(function(r){return r.category===cat;});if(!members.length)return;var cover=members.find(function(r){return r.photo_url;});var button=document.createElement("button");button.type="button";button.className="directory-category";button.innerHTML=(cover?'<img loading="lazy" src="'+esc(cover.photo_url)+'" alt="" onerror="this.remove()">':'')+'<span class="directory-category-caption"><strong>'+esc(cat)+'</strong><small>'+members.length+' resources</small></span>';button.onclick=function(){resFilter=cat;renderResources();};entrance.appendChild(button);});grid.appendChild(entrance);return;
   }
-  var cats = RES_CATEGORIES.map(function (cat) {
-    return resources.filter(function (r) { return r.category === cat; }).length;
-  });
-  el("resCounts").textContent = resources.length + " people · " +
-    cats.map(function (n, i) { return n + " " + RES_CATEGORIES[i].toLowerCase(); }).join(" · ");
-  var list = resources.filter(function (r) { return resFilter === "all" || r.category === resFilter; })
-    .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
-  el("resLine").textContent = resFilter === "all" ? "Showing all categories" : resFilter + " · " + list.length + " people";
-  var grid = el("resGrid"); grid.innerHTML = "";
-  if (!resources.length) {
-    grid.innerHTML = '<p class="muted">No resources yet.</p>';
-    return;
-  }
-  if (!list.length) { grid.innerHTML = '<p class="muted">Nobody in this category yet.</p>'; return; }
-  var cats = resFilter === "all" ? RES_CATEGORIES : [resFilter];
+  var q=resourceQuery.trim().toLowerCase();
+  var list=resources.filter(function(r){return (resFilter==="all"||r.category===resFilter)&&(!q||[r.name,r.profession,r.city,r.state,r.category,r.specialty].filter(Boolean).join(" ").toLowerCase().includes(q));}).sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
+  el("resLine").textContent=(resFilter==="all"?"Search results":resFilter)+" · "+list.length+" resources";
+  if(!list.length){grid.innerHTML='<p class="muted">No matching resources.</p>';return;}
+  var cats = Array.from(new Set(list.map(function(r){return r.category;})));
   cats.forEach(function (cat) {
     var catList = list.filter(function (r) { return r.category === cat; });
     if (!catList.length) return;
