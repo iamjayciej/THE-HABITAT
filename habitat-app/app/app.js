@@ -107,6 +107,7 @@ async function setSession(session, freshLogin) {
   loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedPartnershipIndustry=null;prodFilter="all";selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
   if(el("privateSpacesList")){el("privateSpacesList").replaceChildren();var pf=el("privateSpaceForm");pf.reset();delete pf.dataset.spaceId;pf.querySelector("[type=submit]").textContent="Create private space";el("privateSpaceStatus").textContent="";}
   if(el("residenceAreas")){el("residenceAreas").replaceChildren();el("residenceStatus").textContent="";}
+  if(el("settingsAccountForm")){el("settingsAccountForm").reset();el("settingsPasswordForm").reset();el("settingsAccountEmail").textContent="";el("settingsRole").textContent="";el("settingsAccountStatus").textContent="";el("settingsPasswordStatus").textContent="";el("settingsExportStatus").textContent="";}
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -115,6 +116,7 @@ async function setSession(session, freshLogin) {
   applyRole();
   var navigationEntry=performance.getEntriesByType("navigation")[0];
   var resumeNavigation=!freshLogin&&navigationEntry&&["reload","back_forward"].includes(navigationEntry.type);
+  try{if(localStorage.getItem("habitat-resume:"+user.id)==="off")resumeNavigation=false;}catch(_){}
   var savedPage=null;
   try{if(resumeNavigation)savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||localStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
   try{var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||"storyboard"):"storyboard";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-storyboard");tab.click();}catch(_){} 
@@ -2666,6 +2668,7 @@ function renderLinkedOpportunities(root,p){var items=discoveryItems.filter(funct
 /* Owner-only private-space settings; no private data is kept in browser storage. */
 async function renderPrivateSettings(){
  var root=el("privateSpacesList"), form=el("privateSpaceForm"), status=el("privateSpaceStatus"); if(!root||!user||activeTab()!=="settings")return;
+ renderSettingsControls();
  var uid=user.id, generation=loadGeneration;
  function current(){return user&&user.id===uid&&generation===loadGeneration&&activeTab()==="settings";}
  root.replaceChildren(); status.textContent="Loading private spaces…";
@@ -2698,4 +2701,16 @@ async function renderResidence(){
  action.onclick=async function(){if(!current())return;if(existing){el("tabbtn-settings").click();return;}action.disabled=true;var write=await db.from("private_spaces").insert({owner_id:uid,title:area[1],residence_area:area[0]}).select("id").single();if(!current())return;if(write.error){action.disabled=false;status.textContent="Could not create space. Try refreshing.";return;}renderResidence();};
  b.append(h,desc,state,action);card.append(b);root.append(card);
  });
+}
+
+function renderSettingsControls(){
+ var form=el("settingsAccountForm");if(!form||!user)return;
+ var uid=user.id;function current(){return user&&user.id===uid&&activeTab()==="settings";}
+ el("settingsAccountEmail").textContent=user.email||"";
+ el("settingsRole").textContent=isAdmin?"Admin":"Team";
+ if(document.activeElement!==form.elements.displayName)form.elements.displayName.value=profile&&profile.display_name||"";
+ form.onsubmit=async function(e){e.preventDefault();if(!current())return;var name=form.elements.displayName.value.trim();if(!name)return;var status=el("settingsAccountStatus"),btn=form.querySelector("button");btn.disabled=true;var r=await db.from("profiles").update({display_name:name}).eq("id",uid).select("display_name").single();btn.disabled=false;if(!current())return;if(r.error){status.textContent="Could not update profile.";return;}profile.display_name=r.data.display_name;applyRole();status.textContent="Display name saved.";};
+ var password=el("settingsPasswordForm");password.onsubmit=async function(e){e.preventDefault();if(!current())return;var status=el("settingsPasswordStatus"),btn=password.querySelector("button");if(password.elements.newPassword.value!==password.elements.confirmPassword.value){status.textContent="Passwords do not match.";return;}btn.disabled=true;var r=await db.auth.updateUser({password:password.elements.newPassword.value});password.reset();btn.disabled=false;if(!current())return;status.textContent=r.error?"Password could not be changed. You may need to sign in again.":"Password updated.";};
+ var resume=el("settingsResume");try{resume.checked=localStorage.getItem("habitat-resume:"+uid)!=="off";}catch(_){resume.checked=true;}resume.onchange=function(){try{localStorage.setItem("habitat-resume:"+uid,resume.checked?"on":"off");el("settingsPreferenceStatus").textContent="Saved on this device.";}catch(_){el("settingsPreferenceStatus").textContent="Could not save preference.";}}; 
+ var exportBtn=el("settingsExport");exportBtn.onclick=async function(){if(!current())return;var status=el("settingsExportStatus");exportBtn.disabled=true;var r=await db.from("private_spaces").select("title,residence_area,created_at,updated_at").eq("owner_id",uid);exportBtn.disabled=false;if(!current())return;if(r.error){status.textContent="Could not export private-space index.";return;}var url=URL.createObjectURL(new Blob([JSON.stringify({spaces:r.data},null,2)],{type:"application/json"}));var a=document.createElement("a");a.href=url;a.download="habitat-private-space-index.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);status.textContent="Private-space index exported.";};
 }
