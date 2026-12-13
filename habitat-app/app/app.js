@@ -1322,20 +1322,32 @@ function brandLogoHtml(b, size) {
     .map(function (w) { return w[0].toUpperCase(); }).join("");
   return "<span>" + esc(initials || "?") + "</span>";
 }
+var selectedBrandLane = null;
 function renderBrandBoard() {
   var box = el("brandLanes");
   if (!box) return;
   var counts = BRAND_LANES.map(function (l) {
     return brands.filter(function (b) { return b.lane === l.k; }).length;
   });
-  el("brandCounts").textContent = brands.length + " brands · " +
-    counts.map(function (n, i) { return n + " " + BRAND_LANES[i].label.toLowerCase(); }).join(" · ");
+  el("brandCounts").textContent = brands.length + " brands";
   box.innerHTML = "";
   if (!brands.length) {
     box.innerHTML = '<p class="muted">No brands yet.</p>';
     return;
   }
-  BRAND_LANES.forEach(function (lane) {
+  if (!selectedBrandLane) {
+    var entrance=document.createElement("div"); entrance.className="grid2";
+    BRAND_LANES.forEach(function(lane,i){
+      var card=document.createElement("button");card.type="button";card.className="typecard";
+      card.style.cssText="padding:20px 12px;text-align:left";
+      card.innerHTML='<span class="cb"><strong class="font-display" style="font-size:20px">'+esc(lane.label)+'</strong><span class="meta" style="display:block;margin-top:8px">'+counts[i]+' brands</span></span>';
+      card.onclick=function(){selectedBrandLane=lane.k;renderBrandBoard();box.scrollIntoView({block:"start"});};
+      entrance.appendChild(card);
+    });
+    box.appendChild(entrance);return;
+  }
+  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.textContent="‹ Brand Board";back.onclick=function(){selectedBrandLane=null;renderBrandBoard();box.scrollIntoView({block:"start"});};box.appendChild(back);
+  BRAND_LANES.filter(function(lane){return lane.k===selectedBrandLane;}).forEach(function (lane) {
     var list = brands.filter(function (b) { return b.lane === lane.k; })
       .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
     var div = document.createElement("div");
