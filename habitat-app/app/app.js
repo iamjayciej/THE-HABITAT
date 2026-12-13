@@ -2185,7 +2185,7 @@ function credentialVideo(url,title) {
   if(!/^[A-Za-z0-9_-]{11}$/.test(id))return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener">Watch ↗</a>';
   return '<a class="cred-video-preview" style="display:block;position:relative;max-width:420px;margin:10px 0 16px;text-decoration:none" href="'+esc(u.href)+'" target="_blank" rel="noopener"><img loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="'+esc(title||"Video preview")+'"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#191713dd;color:white;border-radius:50%;padding:12px 16px">▶</span></a>';
 }
-function credPageBlock(page) {
+function credPageBlock(page, mode) {
   var d = page.details || {};
   var div = document.createElement("div");
   div.className = "cred-page";
@@ -2241,7 +2241,7 @@ function credPageBlock(page) {
       (jf.language ? "<dt>Language</dt><dd>" + esc(jf.language) + "</dd>" : "") +
       (jf.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(jf.email) + '">' + esc(jf.email) + "</a></dd>" : "") +
       (jf.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(jf.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(jf.instagram) + "</a></dd>" : "") + "</dl>" +
-      ((d.sections || []).map(function (s) {
+      ((d.sections || []).filter(function(s){var screen=/^(Television|Music Video|Film|Screen)$/i.test(s.heading||"");return mode==="Casting"?screen:mode==="Professional"?!screen:true;}).map(function (s) {
         var words=[s.heading,s.title,s.meta].join(" "); var logo=/\brbln\b/i.test(words)?0:/american dream/i.test(words)?1:/\bexp\b/i.test(words)?2:/music\s*(?:&|and)\s*lights/i.test(words)?3:-1;
         return '<h4 class="cred-h2">' + esc(s.heading) + "</h4>" + (logo>=0?original("logo"+logo,"display:block;width:auto;max-width:160px;max-height:64px;object-fit:contain;margin:8px 0 12px"):"") +
           (s.meta ? '<p class="cred-sub">' + esc(s.meta) + "</p>" : "") +
@@ -2251,7 +2251,7 @@ function credPageBlock(page) {
           (s.link_url ? '<p><a href="' + esc(s.link_url) + '" target="_blank" rel="noopener">' + esc(s.link_label || "Link") + " ↗</a></p>" : "");
       }).join(""));
   }
-  if (isAdmin) html += '<div class="btnrow"><button type="button" class="btn small ghost" data-edit-cred="' + page.person + '">Edit this page</button></div>';
+  
   div.innerHTML = html;
   div.querySelectorAll("[data-goto-cred]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -2283,12 +2283,7 @@ function renderCredentials() {
       var items=pressItems.filter(function(p){return (pressArtwork[p.id]||{}).person===selected.person;});
       items.forEach(function(p){media.appendChild(mediaCard(p));});
       if(!items.length)media.textContent="No media assigned to this identity yet.";
-    }else if(representationMode==="Brand"){
-      var brandPanel=document.createElement("div");brandPanel.className="btnrow";box.appendChild(brandPanel);
-      [["Brand Board","brands"],["Partnerships","partnerships"]].forEach(function(pair){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=pair[0]+" ↗";b.onclick=function(){el("tabbtn-"+pair[1]).click();};brandPanel.appendChild(b);});
-      var list=document.createElement("div");list.className="brandgrid";box.appendChild(list);
-      brands.filter(function(b){return selected.person==="jaycie"&&(b.lane==="partnered"||b.lane==="worked");}).forEach(function(b){var card=document.createElement("div");card.className="brandcard";card.innerHTML='<span class="logo">'+brandLogoHtml(b)+'</span><span>'+esc(b.name)+'</span>';list.appendChild(card);});
-    }else{box.appendChild(credPageBlock(selected));curatedMedia(box,"credentials",selected.person);}
+    }else{box.appendChild(credPageBlock(selected,representationMode));curatedMedia(box,"credentials",selected.person);}
     return;
   }
   var grid=document.createElement("div");grid.className="credential-entrance";
