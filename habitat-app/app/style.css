@@ -629,3 +629,5 @@ body.role-team .admin-only{display:none !important}
 .directory-cover-wrap{position:relative;min-width:0;display:flex;flex-direction:column}.directory-cover-wrap>.seccard{flex:1}.directory-fit-preview{aspect-ratio:1;overflow:hidden;background:#241d14;border:1px solid #b79540;max-width:320px;margin:auto}.directory-fit-preview img{display:block;width:100%;height:100%;object-fit:cover}.resource-edit-preview{display:block;max-width:180px;max-height:180px;object-fit:contain;margin:8px auto}
 
 .directory-cover-wrap{container-type:inline-size}.directory-cover-wrap .seccard .foot{padding:9px 8px;gap:3px}.directory-cover-wrap .seccard .nm{white-space:nowrap;overflow-wrap:normal;font-size:clamp(9px,5.4cqw,19px);letter-spacing:-.025em}.directory-cover-wrap .seccard .disc{flex-shrink:0;font-size:11px}.directory-cover-wrap .seccard .nm>span{letter-spacing:normal;white-space:nowrap}
+
+.directory-cover-wrap .seccard .nm{font-size:clamp(13px,8.5cqw,19px);letter-spacing:-.035em}.directory-cover-wrap .seccard .disc{display:none}.directory-cover-wrap .seccard .foot{padding:10px 8px 12px}
