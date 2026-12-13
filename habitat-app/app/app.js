@@ -1178,7 +1178,9 @@ function renderIdeaBank() {
   var total = ideas.length;
   el("ideaCounts").textContent = total + " idea" + (total === 1 ? "" : "s") + " across " + groups.length + " product" + (groups.length === 1 ? "" : "s");
   var box = el("ideaGroups"); box.innerHTML = "";
-  if (!total) { box.innerHTML = '<p class="muted">No ideas yet. Open a product and add the first one.</p>'; return; }
+  if (!total) { box.innerHTML = '<p class="muted">No ideas yet. Add an idea to begin.</p>'; return; }
+  var independent=ideas.filter(function(i){return !i.product_id;});
+  Array.from(new Set(independent.map(function(i){return i.category||"Other";}))).forEach(function(c){var d=document.createElement("div");d.className="ideagroup";var h=document.createElement("h3");h.textContent=c;d.appendChild(h);var g=document.createElement("div");g.className="grid2";g.innerHTML=independent.filter(function(i){return (i.category||"Other")===c;}).map(function(i){return ideaRowHtml(i);}).join("");d.appendChild(g);box.appendChild(d);bindIdeaRows(d);});
   groups.forEach(function (g) {
     var p = g.product;
     var div = document.createElement("div");
@@ -1200,7 +1202,7 @@ function productFormHtml(p) {
   var imgField = (p && p.image_data_uri && p.image_data_uri.indexOf("data:") === 0) ? "" : (p ? p.image_data_uri : "");
   return "" +
     '<label>Name</label><input name="name" value="' + esc(p ? p.name : "") + '" required />' +
-    '<label>Brand / shop</label><input name="shop" list="existingBrands" value="' + esc(p ? p.shop : "") + '" required /><datalist id="existingBrands">'+brands.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(b){return '<option value="'+esc(b.name)+'"></option>';}).join('')+'</datalist>' +
+    '<label>Brand / shop</label><input name="shop" list="existingBrands" value="' + esc(p ? ((brands.find(function(b){return b.id===p.brand_id;})||{}).name||p.shop) : "") + '" required /><datalist id="existingBrands">'+brands.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(b){return '<option value="'+esc(b.name)+'"></option>';}).join('')+'</datalist>' +
     '<label>Product / shop link</label><input type="url" name="product_url" value="' + esc(p ? p.product_url : '') + '" placeholder="https://…" />' +
     '<label>Price</label><input name="price" value="' + esc(p ? p.price : "") + '" placeholder="$0.00" />' +
     '<label>Post by</label><input name="post_by" value="' + esc(p ? p.post_by : "") + '" placeholder="e.g. 12/12" />' +
@@ -1213,6 +1215,7 @@ function productFormHtml(p) {
 function openProductForm(p, presetBrand) {
   nextEditor={kind:"product",args:[p&&p.id]};
   var form = openForm(p ? "Edit product" : "Add a product", productFormHtml(p).replace('<div class="btnrow">','<label><input type="checkbox" name="remove_image"> Remove product image</label><div class="btnrow">'));
+  if(presetBrand&&!p)form.elements.shop.value=presetBrand;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var file = form.elements["photo"] && form.elements["photo"].files[0];
@@ -1220,6 +1223,7 @@ function openProductForm(p, presetBrand) {
       var payload = {
         name: formVal(form, "name"),
         shop: formVal(form, "shop"),
+        brand_id: (brands.find(function(b){return b.name===formVal(form,"shop");})||{}).id||null,
         product_url: /^https?:\/\//i.test(formVal(form,"product_url")) ? formVal(form,"product_url") : null,
         price: formVal(form, "price") || null,
         post_by: formVal(form, "post_by") || null,
@@ -1257,7 +1261,7 @@ function openIdeaForm(idea, presetProduct) {
       return '<option value="' + p.id + '"' + (sel ? " selected" : "") + ">" + esc(p.name) + "</option>";
     }).join("");
   var form = openForm(idea ? "Edit idea" : "Add an idea",
-    '<label>Product</label><select name="product_id">' + opts + "</select>" +
+    '<label>Category</label><select name="category">'+["Music","Visuals","Performance","Product","Business","Other"].map(function(c){return '<option'+(c===(idea?idea.category:presetProduct?"Product":"Music")?' selected':'')+'>'+c+'</option>';}).join('')+'</select><label>Related product (optional)</label><select name="product_id"><option value="">None</option>' + opts + "</select>" +
     '<label>Title</label><input name="title" value="' + esc(idea ? idea.title : "") + '" required />' +
     '<label>Idea</label><textarea name="body">' + esc(idea ? idea.body : "") + "</textarea>" +
     '<label>Status</label><select name="status">' + ["idea", "planned", "filmed"].map(function (v) {
@@ -1270,17 +1274,18 @@ function openIdeaForm(idea, presetProduct) {
     e.preventDefault();
     var pid = formVal(form, "product_id");
     var payload = {
-      product_id: pid,
+      product_id: pid||null,
+      category: formVal(form,"category")||"Other",
       title: formVal(form, "title"),
       body: formVal(form, "body") || null,
       status: formVal(form, "status") || "idea",
       voice_note_url: formVal(form, "voice_note_url") || null
     };
     var res;
-    if (idea) res = await db.from("ideas").update(payload).eq("id", idea.id);
+    if (idea) res = await db.from("ideas").update(payload).eq("id", idea.id).select("id").single();
     else {
       payload.sort_order = productIdeas(pid).length + 1;
-      res = await db.from("ideas").insert(payload);
+      res = await db.from("ideas").insert(payload).select("id").single();
     }
     if (res.error) { showError("Could not save idea: " + res.error.message); return; }
     closeOv("formOverlay");
@@ -1309,7 +1314,7 @@ function laneLabel(k) {
   return lane ? lane.label : k;
 }
 function brandProducts(name) {
-  return products.filter(function (p) { return String(p.shop||"").trim().toLowerCase() === String(name||"").trim().toLowerCase(); });
+  var b=brands.find(function(b){return b.name===name;});return products.filter(function(p){return p.brand_id?!!b&&p.brand_id===b.id:String(p.shop||"").trim().toLowerCase()===String(name||"").trim().toLowerCase();});
 }
 function brandLogoHtml(b, size) {
   if (b.logo_data_uri) return '<img src="' + esc(b.logo_data_uri) + '" alt="">';
