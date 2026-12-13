@@ -94,6 +94,7 @@ function applyRole() {
   el("rolePill").textContent = isAdmin ? "Admin" : "Team";
   el("rolePill").classList.toggle("team", !isAdmin);
   el("tabbtn-music").hidden = !isAdmin;
+  if(el("homeMusicLink"))el("homeMusicLink").hidden=!isAdmin;
   if (!isAdmin) { musicItems = []; el("musicItems").replaceChildren(); if (!el("tab-music").hidden) el("tabbtn-storyboard").click(); }
 }
 async function loadProfile() {
@@ -120,7 +121,7 @@ async function setSession(session, freshLogin) {
   try{if(localStorage.getItem("habitat-resume:"+user.id)==="off")resumeNavigation=false;}catch(_){}
   var savedPage=null;
   try{if(resumeNavigation)savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||localStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
-  try{var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||"storyboard"):"storyboard";if(saved==="residence"&&el("tabbtn-residence-health-wellness"))saved="residence-health-wellness";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-storyboard");tab.click();}catch(_){} 
+  try{var home=el("tabbtn-home")?"home":"storyboard";var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||home):home;if(saved==="residence"&&el("tabbtn-residence-health-wellness"))saved="residence-health-wellness";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-"+home);tab.click();}catch(_){} 
   await loadAll();
   el("appView").hidden = false;
   restorePage(savedPage);
@@ -147,6 +148,7 @@ async function loadAll() {
   if (!user) return;
   var key=activeTab(), generation=++loadGeneration, uid=user.id;
   if(key==="music"&&!isAdmin)return;
+  if(key==="home"){return;}
   if(key==="settings"){await renderPrivateSettings();return;}
   if(key==="residence"||key.startsWith("residence-")){await renderResidence();return;}
   var requests=[function(){return db.from("sections").select("*").order("sort_order", { ascending: true });},
@@ -254,7 +256,7 @@ document.querySelectorAll(".tab").forEach(function (t) {
     if(editorHasChanges()&&!navRestoring&&!navBack&&!el("appView").hidden){requestEditorExit(function(){t.click();});return;}
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
     document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-    ["storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["home", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { history[navBack||el("appView").hidden||location.hash==="#"+t.getAttribute("data-tab")?"replaceState":"pushState"](null, "", "#" + t.getAttribute("data-tab")); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(); }
@@ -2756,3 +2758,6 @@ async function renderResidencePrivacy(){
  items.forEach(function(item){var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #75634655";var name=document.createElement("span");name.textContent=item.title;var btn=document.createElement("button");btn.type="button";btn.className="btn ghost";var managed=!item.space_id&&["bayou-blend","home-management"].includes(item.residence_area);btn.textContent=managed?"Managed by owner":item.shared?"Shared · Make private":"Private · Share";btn.disabled=managed;
  btn.onclick=async function(){if(!user||user.id!==uid)return;if(!window.confirm(item.shared?"Remove household access to this space?":"Share all current and future records in this space with your household account?"))return;btn.disabled=true;var id=item.space_id;if(!id){var create=await db.from("private_spaces").upsert({owner_id:uid,title:item.title,residence_area:item.residence_area},{onConflict:"owner_id,residence_area",ignoreDuplicates:true}).select("id").maybeSingle();if(!create.error&&!create.data)create=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area",item.residence_area).single();if(create.error||!create.data){btn.disabled=false;showError("Could not create space.");return;}id=create.data.id;}var result=await db.rpc("set_residence_privacy",{p_space_id:id,p_shared:!item.shared});if(!user||user.id!==uid)return;if(result.error){btn.disabled=false;showError("Could not update privacy.");return;}showError("");renderResidencePrivacy();};row.append(name,btn);root.append(row);});
 }
+
+/* Home uses the same navigation path as all department pages. */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-home-target]");if(!b||!user)return;var t=el("tabbtn-"+b.dataset.homeTarget);if(t&&!t.hidden){e.preventDefault();t.click();var menu=el("departmentMenu");if(menu){menu.hidden=true;el("departmentToggle").setAttribute("aria-expanded","false");}}});
