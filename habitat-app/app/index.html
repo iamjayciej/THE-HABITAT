@@ -226,10 +226,10 @@
       <form id="settingsAccountForm" autocomplete="off"><label for="settingsDisplayName">Display name</label><input id="settingsDisplayName" name="displayName" required maxlength="120"><button class="btn" type="submit">Save name</button></form><p id="settingsAccountStatus" role="status"></p>
       <form id="settingsPasswordForm"><label for="settingsNewPassword">New password</label><input id="settingsNewPassword" name="newPassword" type="password" minlength="8" autocomplete="new-password" required><label for="settingsConfirmPassword">Confirm password</label><input id="settingsConfirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn" type="submit">Change password</button></form><p id="settingsPasswordStatus" role="status"></p>
     </details>
-    <details class="settings-group"><summary>Access &amp; Permissions</summary><p>Your role: <strong id="settingsRole"></strong></p><p>Kitchen &amp; Recipes and Home Management are shared with the two designated household accounts. Health &amp; Wellness, Family History and Personal Care &amp; Routines remain owner-only. Role changes are not available here yet.</p></details>
+    <details class="settings-group"><summary>Access &amp; Permissions</summary><p>Your role: <strong id="settingsRole"></strong></p><p>Kitchen &amp; Recipes and Home Management are shared by default. Personal areas are private by default. Space owners can change access under Privacy. Role changes are not available here yet.</p></details>
     <details class="settings-group"><summary>Privacy</summary>
-    <p>Residence privacy is automatic. Kitchen &amp; Recipes and Home Management are shared; personal areas are owner-only.</p>
-    <details><summary>Manage additional private spaces</summary>
+    <p>Choose which spaces to share with your other household account. Only the space owner can change sharing. Turning sharing off removes future access, not copies already downloaded.</p>
+    <div id="residencePrivacyList"></div><details><summary>Manage additional private spaces</summary>
     <form id="privateSpaceForm" class="typecard" autocomplete="off"><div class="cb"><label for="privateSpaceTitle">Space name</label><input id="privateSpaceTitle" name="title" required maxlength="120" autocomplete="off"><button class="btn" type="submit">Create private space</button><button class="btn ghost" type="button" onclick="this.form.reset();delete this.form.dataset.spaceId;this.form.querySelector('[type=submit]').textContent='Create private space';">Clear</button></div></form>
     <p id="privateSpaceStatus" role="status"></p><div id="privateSpacesList"></div>
     </details></details>
@@ -416,6 +416,6 @@ const SUPABASE_URL = "https://eeliekmwsktfoesuquwv.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlbGlla213c2t0Zm9lc3VxdXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTY4NTEsImV4cCI6MjExMjM5Mjg1MX0.R06WEoHEIGAqRg8JdWOiP4iOndLp5ULA47J0-g9OWOc";
 /* ========================================================================== */
 </script>
-<script src="app.js?v=residence-simple-74"></script>
+<script src="app.js?v=privacy-controls-75"></script>
 </body>
 </html>
