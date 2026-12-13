@@ -110,6 +110,7 @@ async function setSession(session, freshLogin) {
   document.querySelectorAll("[data-residence-content]").forEach(function(n){n.replaceChildren();}); if(el("residenceAreas")){el("residenceAreas").replaceChildren();el("residenceStatus").textContent="";}
   if(el("settingsAccountForm")){el("settingsAccountForm").reset();el("settingsPasswordForm").reset();el("settingsAccountEmail").textContent="";el("settingsRole").textContent="";el("settingsAccountStatus").textContent="";el("settingsPasswordStatus").textContent="";el("settingsExportStatus").textContent="";}
   residenceChoice={};if(el("residencePrivacyList"))el("residencePrivacyList").replaceChildren();
+  showWorkspaceLoading("",null);
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -144,9 +145,24 @@ var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,2
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[],projectSources=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
+/* Prevent incomplete first-load data from appearing as an empty workspace or being used in editors. */
+var loadingPanel=null;
+function showWorkspaceLoading(key,mode){
+ var status=el("workspaceLoadStatus");
+ if(loadingPanel){loadingPanel.inert=false;loadingPanel.style.visibility="";loadingPanel.removeAttribute("aria-busy");loadingPanel=null;}
+ if(!status)return;
+ status.replaceChildren();status.hidden=true;
+ if(!mode)return;
+ var panel=el("tab-"+key);if(panel){loadingPanel=panel;panel.inert=true;panel.style.visibility="hidden";panel.setAttribute("aria-busy","true");}
+ status.hidden=false;
+ var msg=document.createElement("span");msg.textContent=mode==="error"?"Could not load this page.":"Loading…";status.append(msg);
+ if(mode==="error"){var retry=document.createElement("button");retry.type="button";retry.className="btn ghost";retry.textContent="Retry";retry.onclick=function(){loadAll();};status.append(retry);}
+}
 async function loadAll() {
   if (!user) return;
   var key=activeTab(), generation=++loadGeneration, uid=user.id;
+  var legacy=key!=="home"&&key!=="settings"&&key!=="residence"&&!key.startsWith("residence-");
+  showWorkspaceLoading(key,legacy&&!loadedTabs[key]?"loading":null);
   if(key==="music"&&!isAdmin)return;
   if(key==="home"){return;}
   if(key==="settings"){await renderPrivateSettings();return;}
@@ -180,7 +196,7 @@ function(){return db.from("credentials").select("*").order("sort_order", { ascen
 function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });},function(){return db.from("opportunities").select("*").order("created_at",{ascending:false});},function(){return db.from("projects").select("*").order("created_at");},function(){return db.from("project_cards").select("project_id,card_id,cards(id,title,image_url)");},function(){return db.from("sessions").select("*").order("session_date");},function(){return db.from("versions").select("*").order("created_at");},function(){return db.from("posts").select("*").order("post_date");},function(){return db.from("shoot_gear").select("*");},function(){return db.from("project_sources").select("id,project_id,idea_id,music_item_id,brand_id,product_id,ideas(id,title),music_items(id,title),brands(id,name),products(id,name)");}];
   var ids=Array.from(new Set((tabDatasets[key]||[]).concat([3])));
   if(key==="storyboard"&&isAdmin){var catalog=await db.from("products").select("id,name,shop,product_url").order("name");if(!catalog.error&&generation===loadGeneration&&user&&user.id===uid) shootProductCatalog=catalog.data||[];}
-  var results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));
+  var results;try{results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));}catch(e){if(user&&user.id===uid&&generation===loadGeneration)showWorkspaceLoading(key,loadedTabs[key]?null:"error");return;}
   if(!user||user.id!==uid||generation!==loadGeneration)return;
   var failed=false;
   results.forEach(function(entry){var i=entry.i,r=entry.result;if(r.error){failed=true;showError("Could not load workspace: "+r.error.message);return;}var data=r.data||[];switch(i){case 0: sections = data; break;
@@ -204,6 +220,8 @@ case 17: musicItems = data; break;case 18: discoveryItems=data;break;case 19: cr
   if(["press","dossier","credentials"].includes(key)){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(key==="resources"){await loadDirectoryCovers();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
+  if(failed&&!loadedTabs[key]){showWorkspaceLoading(key,"error");return;}
+  showWorkspaceLoading(key,null);
   renderAll();
 }
 
