@@ -1912,7 +1912,7 @@ function mediaCard(p){var a=pressArtwork[p.id]||{},card=document.createElement("
 function renderPress(){var box=el("pressGroups");box.innerHTML="";el("pressCounts").textContent=pressItems.length+" archive entries";var nav=document.createElement("div");nav.className="filters";["All","Article","Interview","Television","Feature"].forEach(function(k){var b=document.createElement("button");b.textContent=k;b.classList.toggle("on",mediaFilter===k);b.onclick=function(){mediaFilter=k;renderPress();};nav.appendChild(b);});box.appendChild(nav);var g=document.createElement("div");g.className="media-grid";pressItems.slice().sort(function(a,b){return Number(!!(pressArtwork[b.id]||{}).featured)-Number(!!(pressArtwork[a.id]||{}).featured)||(b.year||0)-(a.year||0);}).filter(function(p){return mediaFilter==="All"||(pressArtwork[p.id]||{}).kind===mediaFilter||mediaFilter==="Feature"&&!(pressArtwork[p.id]||{}).kind;}).forEach(function(p){g.appendChild(mediaCard(p));});if(!g.children.length)g.textContent="No media in this category yet.";box.appendChild(g);}
 function mediaDestinations(p){var a=p&&pressArtwork[p.id]||{};return '<label>Additional details</label><textarea name="media_detail">'+esc(a.detail||'')+'</textarea><label>Media type</label><select name="media_kind">'+["Article","Interview","Television","Feature"].map(function(k){return '<option'+((a.kind||"Feature")===k?" selected":"")+'>'+k+'</option>';}).join("")+'</select><label>Associated talent</label><select name="media_person">'+[["","Unassigned"],["jaycie","JAYCIE J"],["jacob","Jacob"],["the-js","The J’s"]].map(function(k){return '<option value="'+k[0]+'"'+((a.person||"")===k[0]?" selected":"")+'>'+k[1]+'</option>';}).join("")+'</select>'+["dossier","credentials","featured"].map(function(k){return '<label><input type="checkbox" name="media_'+k+'"'+(a[k]?" checked":"")+'> '+k.charAt(0).toUpperCase()+k.slice(1)+'</label>';}).join("");}
 function legacyMediaVisible(p){return !pressItems.some(function(x){return (pressArtwork[x.id]||{}).person==="jaycie"&&((p.url&&x.url===p.url)||x.title===p.title);});}
-function curatedMedia(node,dest,person){var list=pressItems.filter(function(p){var a=pressArtwork[p.id]||{};return a[dest]&&a.person===person;});if(!list.length)return;var section=document.createElement("section");section.className="media-curated";section.innerHTML='<h3 class="font-display">Selected media</h3>';list.forEach(function(p){var a=pressArtwork[p.id]||{},d=document.createElement("div");d.className="media-curated-item";d.innerHTML=(a.logo?editableArtwork(a.logo):'')+'<strong>'+esc(p.outlet)+'</strong><p>'+esc(p.title)+'</p>'+(a.detail?'<p>'+esc(a.detail)+'</p>':'')+(p.url&&/^https?:\/\//i.test(p.url)?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">View feature ↗</a>':'');section.appendChild(d);});node.appendChild(section);}
+function curatedMedia(node,dest,person){var list=pressItems.filter(function(p){var a=pressArtwork[p.id]||{};return a[dest]&&a.person===person&&(dest!=="credentials"||representationMode!=="Casting"||/^(Television|Film|Screen)$/i.test(a.kind||""));});if(!list.length)return;var section=document.createElement("section");section.className="media-curated";section.innerHTML='<h3 class="font-display">Selected media</h3>';list.forEach(function(p){var a=pressArtwork[p.id]||{},d=document.createElement("div");d.className="media-curated-item";d.innerHTML=(a.logo?editableArtwork(a.logo):'')+'<strong>'+esc(p.outlet)+'</strong><p>'+esc(p.title)+'</p>'+(a.detail?'<p>'+esc(a.detail)+'</p>':'')+(p.url&&/^https?:\/\//i.test(p.url)?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">View feature ↗</a>':'');section.appendChild(d);});node.appendChild(section);}
 function openPressDetail(id) {
   var p = pressItems.find(function (x) { return x.id === id; });
   if (!p) return;
@@ -2210,20 +2210,6 @@ function credPageBlock(page) {
       (f.from ? "<dt>From</dt><dd>" + esc(f.from) + "</dd>" : "") +
       (f.booking ? '<dt>Booking</dt><dd><a href="mailto:' + esc(f.booking) + '">' + esc(f.booking) + "</a></dd>" : "") +
       (f.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(f.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(f.instagram) + "</a></dd>" : "") + "</dl>" +
-      '<h4 class="cred-h2">Music</h4>' +
-      '<p class="cred-links">' +
-      ((d.music || {}).spotify ? '<a href="' + esc(d.music.spotify) + '" target="_blank" rel="noopener">' + (original(1,'height:28px;width:auto;max-width:100%') || 'Spotify ↗') + '</a> ' : "") +
-      ((d.music || {}).apple ? '<a href="' + esc(d.music.apple) + '" target="_blank" rel="noopener">' + (original(2,'height:28px;width:auto;max-width:100%') || 'Apple Music ↗') + '</a> ' : "") +
-      ((d.music || {}).youtube ? '<a href="' + esc(d.music.youtube) + '" target="_blank" rel="noopener">' + (original(3,'height:28px;width:auto;max-width:100%') || 'YouTube ↗') + '</a>' : "") + "</p>" +
-      "<p>" + esc((d.music || {}).tidbit || "") + "</p>" +
-      ((d.music || {}).featured_video ? '<p><b>' + esc(d.music.featured_video.title) + "</b> — " + esc(d.music.featured_video.label || "") +
-        '</p>' + credentialVideo(d.music.featured_video.url,d.music.featured_video.title) : "") +
-      original(4) + '<h4 class="cred-h2">Press</h4>' + original(5) +
-      ((d.press || []).filter(legacyMediaVisible).map(function (p) {
-        return '<p><b>' + esc(p.year ? String(p.year) : "") + "</b> — " + esc(p.outlet) + " — " + esc(p.title) +
-          (p.note ? " — " + esc(p.note) : "") +
-          (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
-      }).join("")) +
       '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">' + [6,7,8,9].map(function(i){return original(i,'height:36px;width:auto;max-width:100%');}).join('') + '</div>' +
       ((d.tv_film || []).filter(legacyMediaVisible).map(function (t) {
         return "<p><b>" + esc(t.title) + "</b> — " + esc(t.network) + (t.year ? " · " + esc(t.year) : "") +
@@ -2274,7 +2260,7 @@ function renderCredentials() {
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
     box.appendChild(back);
     var modes=document.createElement("div");modes.className="btnrow";box.appendChild(modes);
-    var choices=selected.person==="jaycie"?["Music","Casting","Brand","Press"]:selected.person==="the-js"?["Casting","Press"]:["Professional","Casting","Press"];
+    var choices=selected.person==="jaycie"?["Music","Casting","Brand","Press"]:selected.person==="the-js"?["Casting","Brand","Press"]:["Professional","Casting","Brand","Press"];
     if(!choices.includes(representationMode))representationMode=choices[0];
     choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="btn small "+(representationMode===mode?"":"ghost");b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
     if(representationMode==="Music"&&selected.person==="jaycie"){
@@ -2288,7 +2274,7 @@ function renderCredentials() {
       var brandPanel=document.createElement("div");brandPanel.className="btnrow";box.appendChild(brandPanel);
       [["Brand Board","brands"],["Partnerships","partnerships"]].forEach(function(pair){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=pair[0]+" ↗";b.onclick=function(){el("tabbtn-"+pair[1]).click();};brandPanel.appendChild(b);});
       var list=document.createElement("div");list.className="brandgrid";box.appendChild(list);
-      brands.filter(function(b){return b.lane==="partnered"||b.lane==="worked";}).forEach(function(b){var card=document.createElement("div");card.className="brandcard";card.innerHTML='<span class="logo">'+brandLogoHtml(b)+'</span><span>'+esc(b.name)+'</span>';list.appendChild(card);});
+      brands.filter(function(b){return selected.person==="jaycie"&&(b.lane==="partnered"||b.lane==="worked");}).forEach(function(b){var card=document.createElement("div");card.className="brandcard";card.innerHTML='<span class="logo">'+brandLogoHtml(b)+'</span><span>'+esc(b.name)+'</span>';list.appendChild(card);});
     }else{box.appendChild(credPageBlock(selected));curatedMedia(box,"credentials",selected.person);}
     return;
   }
