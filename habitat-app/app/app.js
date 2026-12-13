@@ -192,6 +192,7 @@ case 15: dossierVenues = data; break;
 case 16: credentialPages = data; break;
 case 17: musicItems = data; break;}});
   if(["press","dossier","credentials"].includes(key)){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
+  if(key==="resources"){await loadDirectoryCovers();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
   renderAll();
 }
@@ -1755,6 +1756,15 @@ function openCredentialForm(c) {
 
 /* ---------- resource directory ---------- */
 var RES_CATEGORIES = ["Photographers", "Videographers + Film", "Makeup + Beauty", "Media + Podcasts", "Music + Producers", "Fashion + Styling", "Venues + Events", "Other Resources", "Dancers + Choreographers"];
+var directoryCovers={};
+function directoryFit(c){return [Math.max(0,Math.min(100,Number(c.x??50))),Math.max(0,Math.min(100,Number(c.y??50))),Math.max(100,Math.min(250,Number(c.zoom??100)))];}
+async function loadDirectoryCovers(){var r=await db.from("settings").select("key,value").like("key","directory_cover:%");if(r.error){showError("Could not load directory covers: "+r.error.message);return;}directoryCovers={};(r.data||[]).forEach(function(x){try{directoryCovers[x.key.slice(16)]=JSON.parse(x.value);}catch(_){}});}
+function editDirectoryCover(cat,members,url){
+ var p=directoryFit(directoryCovers[cat]||{}),next=url||"",form=openForm("Edit "+cat+" cover",'<div class="directory-fit-preview"><img alt="Cover preview"></div><label>Choose existing profile photo</label><select name="existing"><option value="">Keep current image</option>'+members.filter(function(r){return r.photo_url;}).map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>';}).join("")+'</select><label>Upload dedicated cover</label><input type="file" name="cover" accept="image/jpeg,image/png,image/webp"><label>Horizontal <input name="x" type="range" min="0" max="100" value="'+p[0]+'"></label><label>Vertical <input name="y" type="range" min="0" max="100" value="'+p[1]+'"></label><label>Zoom <input name="zoom" type="range" min="100" max="250" value="'+p[2]+'"></label><div class="btnrow"><button class="btn" type="submit">Save cover</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ var img=form.querySelector(".directory-fit-preview img");function paint(){if(next)img.src=next;else img.removeAttribute("src");img.style.objectPosition=form.elements.x.value+"% "+form.elements.y.value+"%";img.style.transformOrigin=img.style.objectPosition;img.style.transform="scale("+Number(form.elements.zoom.value)/100+")";}
+ ["x","y","zoom"].forEach(function(k){form.elements[k].oninput=paint;});form.elements.existing.onchange=function(){var r=members.find(function(r){return r.id===form.elements.existing.value;});next=r?r.photo_url:url||"";form.elements.cover.value="";paint();};form.elements.cover.onchange=async function(){try{if(form.elements.cover.files[0]){next=await readEditableImage(form.elements.cover.files[0]);form.elements.existing.value="";paint();}}catch(e){showError(e.message);}};paint();
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};form.onsubmit=async function(e){e.preventDefault();if(form._saving)return;form._saving=true;try{if(form.elements.cover.files[0])next=await readEditableImage(form.elements.cover.files[0]);if(!next)throw Error("Choose a cover image.");var value={url:next,x:Number(form.elements.x.value),y:Number(form.elements.y.value),zoom:Number(form.elements.zoom.value)};var r=await db.from("settings").upsert({key:"directory_cover:"+cat,value:JSON.stringify(value)},{onConflict:"key"}).select("key").single();if(r.error)throw r.error;directoryCovers[cat]=value;closeOv("formOverlay");renderResources();}catch(err){showError(err.message);}finally{form._saving=false;}};
+}
 var resourceQuery="";
 function renderResources() {
   var box=el("resFilters");box.innerHTML="";
@@ -1767,7 +1777,8 @@ function renderResources() {
   if(resFilter==="all"&&!resourceQuery.trim()){
     el("resLine").textContent="Explore the directory";
     var entrance=document.createElement("div");entrance.className="directory-entrance";
-    categories.forEach(function(cat){var members=resources.filter(function(r){return r.category===cat;});if(!members.length)return;var cover=members.find(function(r){return r.photo_url;});var button=document.createElement("button");button.type="button";button.className="directory-category";button.innerHTML=(cover?'<img loading="lazy" src="'+esc(cover.photo_url)+'" alt="" onerror="this.remove()">':'')+'<span class="directory-category-caption"><strong>'+esc(cat)+'</strong><small>'+members.length+' resources</small></span>';button.onclick=function(){resFilter=cat;renderResources();};entrance.appendChild(button);});grid.appendChild(entrance);return;
+    categories.forEach(function(cat){var members=resources.filter(function(r){return r.category===cat;});if(!members.length)return;var saved=directoryCovers[cat]||{},cover=members.find(function(r){return r.photo_url;}),url=saved.url||(cover&&cover.photo_url),p=directoryFit(saved);
+    var wrap=document.createElement("div"),button=document.createElement("button");wrap.className="directory-cover-wrap";button.type="button";button.className="seccard";button.innerHTML='<span class="ph">'+(url?'<img loading="lazy" src="'+esc(url)+'" alt="" style="object-position:'+p[0]+'% '+p[1]+'%;transform-origin:'+p[0]+'% '+p[1]+'%;transform:scale('+p[2]/100+')" onerror="this.remove()">':'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#b49a63;font-weight:400;margin-top:4px;letter-spacing:normal">'+members.length+' resources</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';button.onclick=function(){resFilter=cat;renderResources();};wrap.appendChild(button);universalMenu(wrap,[["Change cover",function(){editDirectoryCover(cat,members,url); }]]);entrance.appendChild(wrap);});grid.appendChild(entrance);return;
   }
   var q=resourceQuery.trim().toLowerCase();
   var list=resources.filter(function(r){return (resFilter==="all"||r.category===resFilter)&&(!q||[r.name,r.profession,r.city,r.state,r.category,r.specialty].filter(Boolean).join(" ").toLowerCase().includes(q));}).sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
