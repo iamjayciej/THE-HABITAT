@@ -2274,11 +2274,21 @@ function renderCredentials() {
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
     box.appendChild(back);
     var modes=document.createElement("div");modes.className="btnrow";box.appendChild(modes);
-    var choices=selected.person==="jaycie"?["Music","Casting"]:["Professional"];
+    var choices=selected.person==="jaycie"?["Music","Casting","Brand","Press"]:selected.person==="the-js"?["Casting","Press"]:["Professional","Casting","Press"];
     if(!choices.includes(representationMode))representationMode=choices[0];
     choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="btn small "+(representationMode===mode?"":"ghost");b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
     if(representationMode==="Music"&&selected.person==="jaycie"){
       renderDossier();box.appendChild(el("dossierSections"));el("dossierSections").hidden=false;
+     }else if(representationMode==="Press"){
+      var media=document.createElement("div");media.className="grid2";box.appendChild(media);
+      var items=pressItems.filter(function(p){return (pressArtwork[p.id]||{}).person===selected.person;});
+      items.forEach(function(p){media.appendChild(mediaCard(p));});
+      if(!items.length)media.textContent="No media assigned to this identity yet.";
+    }else if(representationMode==="Brand"){
+      var brandPanel=document.createElement("div");brandPanel.className="btnrow";box.appendChild(brandPanel);
+      [["Brand Board","brands"],["Partnerships","partnerships"]].forEach(function(pair){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=pair[0]+" ↗";b.onclick=function(){el("tabbtn-"+pair[1]).click();};brandPanel.appendChild(b);});
+      var list=document.createElement("div");list.className="brandgrid";box.appendChild(list);
+      brands.filter(function(b){return b.lane==="partnered"||b.lane==="worked";}).forEach(function(b){var card=document.createElement("div");card.className="brandcard";card.innerHTML='<span class="logo">'+brandLogoHtml(b)+'</span><span>'+esc(b.name)+'</span>';list.appendChild(card);});
     }else{box.appendChild(credPageBlock(selected));curatedMedia(box,"credentials",selected.person);}
     return;
   }
@@ -2301,6 +2311,8 @@ function renderCredentials() {
     card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");if(person==="the-js")wrap.style.gridColumn="1 / -1";wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}],["Delete",function(){deleteRecord("credentials",p,"credentials item");}]] );grid.appendChild(wrap);
   });
   box.appendChild(grid);
+  var libraries=document.createElement("div");libraries.className="btnrow";libraries.style.marginTop="20px";
+  [["Media Archive","press"],["Brand Board","brands"],["Partnerships","partnerships"]].forEach(function(pair){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=pair[0]+" ↗";b.onclick=function(){el("tabbtn-"+pair[1]).click();};libraries.appendChild(b);});box.appendChild(libraries);
 }
 function openCredPageForm(page) {
   nextEditor={kind:"credPage",args:[page.person]};
