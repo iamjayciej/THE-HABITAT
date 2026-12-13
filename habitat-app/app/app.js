@@ -2262,11 +2262,11 @@ function renderCredentials() {
     var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ Talent & Representation";
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
     box.appendChild(back);
-    var modes=document.createElement("div");modes.className="btnrow";box.appendChild(modes);
+    var modes=document.createElement("div");modes.className="representation-nav";modes.style.cssText="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 16px;border-bottom:1px solid #75603e";box.appendChild(modes);
     if(isAdmin){var identityEdit=document.createElement("button");identityEdit.type="button";identityEdit.className="btn small ghost";identityEdit.textContent="Edit identity";identityEdit.onclick=function(){openCredPageForm(selected);};box.appendChild(identityEdit);}
-    var choices=selected.person==="jaycie"?["Music","Casting","Brand","Press"]:selected.person==="the-js"?["Casting","Brand","Press"]:["Professional","Casting","Brand","Press"];
+    var choices=selected.person==="jaycie"?["Music","Casting","Press"]:selected.person==="the-js"?["Casting","Press"]:["Professional","Casting","Press"];
     if(!choices.includes(representationMode))representationMode=choices[0];
-    choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="btn small "+(representationMode===mode?"":"ghost");b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
+    choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="representation-tab";b.style.cssText="background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 2px;color:inherit;font:inherit;border-bottom:2px solid "+(representationMode===mode?"#b49a63":"transparent");b.setAttribute("aria-pressed",String(representationMode===mode));b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
     if(representationMode==="Music"&&selected.person==="jaycie"){
       renderDossier();box.appendChild(el("dossierSections"));el("dossierSections").hidden=false;
      }else if(representationMode==="Press"){
@@ -2301,8 +2301,7 @@ function renderCredentials() {
     card.onclick=function(){selectedCredential=person;renderCredentials();box.scrollIntoView({block:"start"});};var wrap=document.createElement("div");if(person==="the-js")wrap.style.gridColumn="1 / -1";wrap.appendChild(card);universalMenu(wrap,[["Edit credentials",function(){openCredPageForm(p);}],["Delete",function(){deleteRecord("credentials",p,"credentials item");}]] );grid.appendChild(wrap);
   });
   box.appendChild(grid);
-  var libraries=document.createElement("div");libraries.className="btnrow";libraries.style.marginTop="20px";
-  [["Media Archive","press"],["Brand Board","brands"],["Partnerships","partnerships"]].forEach(function(pair){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=pair[0]+" ↗";b.onclick=function(){el("tabbtn-"+pair[1]).click();};libraries.appendChild(b);});box.appendChild(libraries);
+
 }
 function openCredPageForm(page) {
   nextEditor={kind:"credPage",args:[page.person]};
