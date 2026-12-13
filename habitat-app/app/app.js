@@ -104,7 +104,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session, freshLogin) {
-  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
+  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedPartnershipIndustry=null;prodFilter="all";selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -1111,25 +1111,35 @@ function bindPills(root) {
   });
 }
 
+var selectedPartnershipIndustry=null;
 function renderPartnerships() {
   var have = products.filter(function (p) { return p.have_it; }).length;
   var filmed = products.filter(function (p) { return p.filmed_it; }).length;
   var incoming = products.filter(function (p) { return p.incoming; }).length;
   var tofilm = products.filter(function (p) { return p.have_it && !p.filmed_it; }).length;
-  el("prodCounts").textContent = products.length + " products · " + have + " have it · " + filmed + " filmed · " + incoming + " incoming · " + tofilm + " have it, still to film";
+  el("prodCounts").textContent = products.length + " products";
   var due = products.filter(function (p) { return p.post_by; });
-  el("prodDueLine").textContent = due.length
-    ? due.map(function (p) { return "Post by " + p.post_by + ": " + p.name; }).join("  ·  ")
-    : "";
+  el("prodDueLine").textContent = due.length ? due.length+" with posting deadlines" : "";
   var g = el("prodGrid"); g.className = "grid2"; g.innerHTML = "";
   var list = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
-  var shown = 0;
-  list.forEach(function (p) {
-    var show = true;
-    if (prodFilter === "tofilm") show = !!(p.have_it && !p.filmed_it);
-    if (prodFilter === "incoming") show = !!p.incoming;
-    if (prodFilter === "need") show = !p.have_it && !p.incoming;
-    if (!show) return;
+  function industry(product){var brand=brands.find(function(b){return b.id===product.brand_id;});return brand?brandIndustry(brand):"Needs Review";}
+  function matches(p){return prodFilter==="tofilm"?p.have_it&&!p.filmed_it:prodFilter==="incoming"?p.incoming:prodFilter==="need"?!p.have_it&&!p.incoming:true;}
+  var filtered=list.filter(matches);
+  if(!selectedPartnershipIndustry){
+    var categories=Array.from(new Set(list.map(industry))).sort();
+    categories.forEach(function(cat){
+      var members=list.filter(function(p){return industry(p)===cat;});var visible=members.filter(matches);
+      if(prodFilter!=="all"&&!visible.length)return;
+      var cover=members.find(function(p){return !!p.image_data_uri;});
+      var card=document.createElement("button");card.type="button";card.className="seccard";
+      card.innerHTML='<span class="ph">'+(cover?'<img src="'+esc(cover.image_data_uri)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#b49a63;font-weight:400;margin-top:4px">'+visible.length+' products</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      card.onclick=function(){selectedPartnershipIndustry=cat;renderPartnerships();g.scrollIntoView({block:"start"});};g.appendChild(card);
+    });if(!g.children.length)g.innerHTML='<p class="muted">No matching products.</p>';return;
+  }
+  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.style.gridColumn="1 / -1";back.textContent="‹ All partnerships";back.onclick=function(){selectedPartnershipIndustry=null;renderPartnerships();};g.appendChild(back);
+  var heading=document.createElement("h3");heading.className="font-display";heading.style.gridColumn="1 / -1";heading.textContent=selectedPartnershipIndustry;g.appendChild(heading);
+  var shown=0;
+  filtered.filter(function(p){return industry(p)===selectedPartnershipIndustry;}).forEach(function(p){
     shown++;
     var card = document.createElement("div");
     card.className = "vcard";
@@ -1150,16 +1160,10 @@ function renderPartnerships() {
     var wrap=document.createElement("div");wrap.appendChild(card);universalMenu(wrap,[["Edit product",function(){openProductForm(p);}],["Delete",function(){deleteRecord("products",p,"products item");}]] );g.appendChild(wrap);
   });
   if (!products.length) g.innerHTML = '<p class="muted">No products yet.</p>';
-  else if (!shown) g.innerHTML = '<p class="muted">Nothing matches this filter.</p>';
+  else if (!shown) {var empty=document.createElement("p");empty.className="muted";empty.textContent="Nothing matches this filter.";g.appendChild(empty);}
   bindPills(g);
 }
-el("prodFilters").addEventListener("click", function (e) {
-  var b = e.target.closest("button");
-  if (!b) return;
-  prodFilter = b.getAttribute("data-f");
-  el("prodFilters").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-  renderPartnerships();
-});
+el("prodFilters").addEventListener("change", function (e) {prodFilter=e.target.value;renderPartnerships();});
 
 function openProductDetail(id) {
   var p = products.find(function (x) { return x.id === id; });
