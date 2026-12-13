@@ -1304,13 +1304,12 @@ el("addIdeaBtn").addEventListener("click", function () { openIdeaForm(null, null
 var BRAND_LANES = [
   { k: "purchased", label: "Purchased" },
   { k: "sent", label: "Sent me something" },
-  { k: "partnered", label: "Partnered with" },
+  { k: "partnered", label: "Collaborated with" },
   { k: "dream", label: "Dream brands" },
-  { k: "worked", label: "Worked with" },
   { k: "magazine", label: "Magazines" }
 ];
 function laneLabel(k) {
-  var lane = BRAND_LANES.find(function (l) { return l.k === k; });
+  var lane = BRAND_LANES.find(function (l) { return l.k === (k==="worked"?"partnered":k); });
   return lane ? lane.label : k;
 }
 function brandProducts(name) {
@@ -1330,7 +1329,7 @@ function renderBrandBoard() {
   var box = el("brandLanes");
   if (!box) return;
   var groups=brandGroupMode==="industry"?BRAND_INDUSTRIES.filter(function(k){return k!=="Needs Review"||brands.some(function(b){return brandIndustry(b)===k;});}).map(function(k){return {k:k,label:k};}):BRAND_LANES.map(function(l){return {k:l.k,label:l.k==="magazine"?"Not specified":l.label};});
-  function inGroup(b,k){return (brandGroupMode==="industry"?brandIndustry(b):b.lane)===k;}
+  function inGroup(b,k){return (brandGroupMode==="industry"?brandIndustry(b):(b.lane==="worked"?"partnered":b.lane))===k;}
   var counts=groups.map(function(l){return brands.filter(function(b){return inGroup(b,l.k);}).length;});
   el("brandCounts").textContent = brands.length + " brands";
   box.innerHTML = "";
@@ -1364,10 +1363,8 @@ function renderBrandBoard() {
       var none = document.createElement("p");
       none.className = "muted";
       none.textContent = lane.k === "partnered"
-        ? "Nothing marked partnered yet — move a brand here when a deal or a post lands."
-        : lane.k === "worked"
-          ? "Nothing marked worked with yet — move a brand here after you have worked with them."
-          : "Nothing here yet.";
+        ? "No collaborations yet."
+        : "Nothing here yet.";
       div.appendChild(none);
     } else {
       var grid = document.createElement("div");
@@ -1437,7 +1434,7 @@ el("brandDeleteBtn").addEventListener("click", async function () {
 
 function brandFormHtml(b) {
   var laneOpts = BRAND_LANES.map(function (l) {
-    return '<option value="' + l.k + '"' + (b && b.lane === l.k ? " selected" : "") + ">" + (l.k==="magazine"?"Not specified":l.label) + "</option>";
+    return '<option value="' + l.k + '"' + (b && (b.lane==="worked"?"partnered":b.lane) === l.k ? " selected" : "") + ">" + (l.k==="magazine"?"Not specified":l.label) + "</option>";
   }).join("");
   return "" +
     '<label>Name</label><input name="name" value="' + esc(b ? b.name : "") + '" required />' +
