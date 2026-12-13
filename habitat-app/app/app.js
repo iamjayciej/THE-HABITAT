@@ -104,7 +104,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session, freshLogin) {
-  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[]; loadGeneration++;
+  loadedTabs = {}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[]; loadGeneration++;
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
@@ -134,9 +134,9 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,19,20,21,22,23,24],equipment:[4,5],partnerships:[6,7,8],ideabank:[6,7,8],brands:[6,7,8],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17]};
+var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
-var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[];
+var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[],projectSources=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 async function loadAll() {
   if (!user) return;
@@ -168,7 +168,7 @@ function(){return db.from("press").select("*").order("year", { ascending: false,
 function(){return db.from("dossier_sections").select("*").order("sort_order", { ascending: true });},
 function(){return db.from("dossier_venues").select("*").order("sort_order", { ascending: true });},
 function(){return db.from("credentials").select("*").order("sort_order", { ascending: true });},
-function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });},function(){return db.from("opportunities").select("*").order("created_at",{ascending:false});},function(){return db.from("projects").select("*").order("created_at");},function(){return db.from("project_cards").select("project_id,card_id,cards(id,title,image_url)");},function(){return db.from("sessions").select("*").order("session_date");},function(){return db.from("versions").select("*").order("created_at");},function(){return db.from("posts").select("*").order("post_date");},function(){return db.from("shoot_gear").select("*");}];
+function(){return db.from("music_items").select("*").order("sort_order", { ascending: true });},function(){return db.from("opportunities").select("*").order("created_at",{ascending:false});},function(){return db.from("projects").select("*").order("created_at");},function(){return db.from("project_cards").select("project_id,card_id,cards(id,title,image_url)");},function(){return db.from("sessions").select("*").order("session_date");},function(){return db.from("versions").select("*").order("created_at");},function(){return db.from("posts").select("*").order("post_date");},function(){return db.from("shoot_gear").select("*");},function(){return db.from("project_sources").select("id,project_id,idea_id,music_item_id,brand_id,product_id,ideas(id,title),music_items(id,title),brands(id,name),products(id,name)");}];
   var ids=Array.from(new Set((tabDatasets[key]||[]).concat([3])));
   if(key==="storyboard"&&isAdmin){var catalog=await db.from("products").select("id,name,shop,product_url").order("name");if(!catalog.error&&generation===loadGeneration&&user&&user.id===uid) shootProductCatalog=catalog.data||[];}
   var results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));
@@ -191,7 +191,7 @@ case 13: pressItems = data; break;
 case 14: dossierSections = data; break;
 case 15: dossierVenues = data; break;
 case 16: credentialPages = data; break;
-case 17: musicItems = data; break;case 18: discoveryItems=data;break;case 19: creativeProjects=data;break;case 20: projectReferences=data;break;case 21: projectSessions=data;break;case 22: projectVersions=data;break;case 23: projectPosts=data;break;case 24: shootGear=data;break;}});
+case 17: musicItems = data; break;case 18: discoveryItems=data;break;case 19: creativeProjects=data;break;case 20: projectReferences=data;break;case 21: projectSessions=data;break;case 22: projectVersions=data;break;case 23: projectPosts=data;break;case 24: shootGear=data;break;case 25: projectSources=data;break;}});
   if(["press","dossier","credentials"].includes(key)){await loadPressArtwork();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(key==="resources"){await loadDirectoryCovers();if(!user||user.id!==uid||generation!==loadGeneration)return;}
   if(!failed)loadedTabs[key]=true;
@@ -204,7 +204,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear","project_sources"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -571,6 +571,37 @@ async function linkReference(card){
  form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var r=await db.from("project_cards").upsert({project_id:formVal(form,"project_id"),card_id:card.id},{onConflict:"project_id,card_id",ignoreDuplicates:true});if(r.error)throw r.error;closeOv("formOverlay");await loadAll();if(curSection&&curCard&&curCard.id===card.id)openDetail(sectionCards(curSection.id).findIndex(function(c){return c.id===card.id;}));}catch(err){showError(err.message);}finally{form._saving=false;}};
 }
 async function unlinkCreative(table,keys,label,after){if(!isAdmin||!confirm("Remove this "+label+" link? The original record will remain."))return;try{var q=db.from(table).delete();Object.keys(keys).forEach(function(k){q=q.eq(k,keys[k]);});var r=await q;if(r.error)throw r.error;await loadAll();if(after)after();}catch(e){showError(e.message);}}
+
+var PROJECT_SOURCE_TYPES={idea_id:{name:"Idea",relation:"ideas",tab:"ideabank"},music_item_id:{name:"Music",relation:"music_items",tab:"music"},brand_id:{name:"Brand",relation:"brands",tab:"brands"},product_id:{name:"Product",relation:"products",tab:"partnerships"}};
+function projectSourceKey(link){return Object.keys(PROJECT_SOURCE_TYPES).find(function(k){return !!link[k];});}
+function projectSourceLabel(link){var key=projectSourceKey(link),t=PROJECT_SOURCE_TYPES[key],r=t&&link[t.relation];return r&&(r.title||r.name)||"Linked record";}
+function attachProjectSource(root,key,record,onRefresh){
+ if(!record||!root)return;var linked=projectSources.filter(function(r){return r[key]===record.id;});
+ if(linked.length){var names=linked.map(function(r){var p=creativeProjects.find(function(x){return x.id===r.project_id;});return p&&p.title;}).filter(Boolean);if(names.length)root.insertAdjacentHTML("beforeend",fieldRow("Projects",names.join(", ")));}
+ if(!isAdmin)return;
+ var actions=[["Link to project",function(){openProjectSourceForm(key,record,onRefresh);}]];
+ linked.forEach(function(r){var p=creativeProjects.find(function(x){return x.id===r.project_id;});if(p)actions.push(["Unlink from "+p.title,function(){unlinkProjectSource(r,onRefresh);}]);});
+ universalMenu(root,actions);
+}
+function openProjectSourceForm(key,record,after){
+ if(!isAdmin||!PROJECT_SOURCE_TYPES[key])return;
+ var available=creativeProjects.filter(function(p){return !p.archived&&!projectSources.some(function(x){return x.project_id===p.id&&x[key]===record.id;});});
+ if(!available.length){showError("No unlinked active projects. Add a project in Productions first.");return;}
+ var form=openForm("Link "+PROJECT_SOURCE_TYPES[key].name.toLowerCase()+" to project",'<label>Project</label><select name="project_id">'+projectOptionRows(available)+'</select><div class="btnrow"><button class="btn" type="submit">Link</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
+ form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var payload={project_id:formVal(form,"project_id")};payload[key]=record.id;var r=await db.from("project_sources").insert(payload).select("id");if(r.error||!r.data.length)throw Error(r.error?r.error.message:"No link created");closeOv("formOverlay");await loadAll();if(after)after();}catch(err){showError(err.message);}finally{form._saving=false;}};
+}
+async function unlinkProjectSource(link,after){
+ if(!isAdmin||!confirm("Unlink this record from the project? The original will remain."))return;
+ try{var r=await db.from("project_sources").delete().eq("id",link.id).select("id");if(r.error||!r.data.length)throw Error(r.error?r.error.message:"No link removed");await loadAll();if(after)after();}catch(e){showError(e.message);}
+}
+function renderProjectSources(root,p){
+ var rows=projectSources.filter(function(r){return r.project_id===p.id;});if(!rows.length)return;var section=document.createElement("details");var h=document.createElement("summary");h.textContent="Connected work · "+rows.length;section.appendChild(h);root.appendChild(section);
+ rows.forEach(function(r){var key=projectSourceKey(r),t=PROJECT_SOURCE_TYPES[key],record=t&&r[t.relation];if(!record)return;var node=document.createElement("div");node.style.cssText="padding:10px 0;border-bottom:1px solid #b49a6355";node.innerHTML=fieldRow(t.name,projectSourceLabel(r));section.appendChild(node);
+ addAdminAction(node,"Open "+t.name.toLowerCase(),async function(){var tab=el("tabbtn-"+t.tab);if(!tab||tab.hidden)return;tab.click();await loadAll();if(key==="brand_id")openBrandDetail(record.id);else if(key==="product_id")openProductDetail(record.id);else {var target=document.querySelector('[data-project-source-id="'+record.id+'"]');if(target)target.scrollIntoView({block:"center"});}});
+ universalMenu(node,[["Unlink",function(){unlinkProjectSource(r);}]]);});
+}
+
 function renderCreativeProjects(){
  var host=el("creativeProjects");if(!host)return;var expanded=Array.from(host.querySelectorAll("details[data-project][open]")).map(function(n){return n.dataset.project;});host.innerHTML="";
  var toolbar=document.createElement("div");toolbar.className="toolbar";toolbar.innerHTML='<h3 class="font-display" style="margin:0">Projects</h3>';addAdminAction(toolbar,"+ New project",function(){editCreativeProject(null);});host.appendChild(toolbar);
@@ -578,6 +609,7 @@ function renderCreativeProjects(){
  var body=document.createElement("div");body.style.padding="12px 0";body.innerHTML=fieldRow("Type",p.kind)+fieldRow("Stage",p.stage)+fieldRow("Lead",p.lead)+fieldRow("Target",p.target_date)+fieldRow("Summary",p.summary)+fieldRow("Notes",p.notes);group.appendChild(body);
  var shoot=shoots.find(function(s){return s.id===p.shoot_id;});if(shoot){var button=document.createElement("button");button.className="btn ghost";button.type="button";button.textContent="Open call sheet: "+shoot.title;button.onclick=function(){openShoot(shoot);};body.appendChild(button);}
  var refs=projectReferences.filter(function(r){return r.project_id===p.id;});var h=document.createElement("h4");h.textContent="Visual references · "+refs.length;body.appendChild(h);var grid=document.createElement("div");grid.className="grid2";refs.forEach(function(r){var c=r.cards;if(!c)return;var wrap=document.createElement("div");var btn=document.createElement("button");btn.type="button";btn.className="seccard";btn.innerHTML='<span class="ph"><img loading="lazy" src="'+esc(c.image_url)+'" alt=""></span><span class="foot"><span class="nm">'+esc(c.title||"Reference")+'</span></span>';btn.onclick=function(){viewPhoto(c.image_url);};wrap.appendChild(btn);universalMenu(wrap,[["Unlink reference",function(){unlinkCreative("project_cards",{project_id:p.id,card_id:r.card_id},"reference");}]]);grid.appendChild(wrap);});body.appendChild(grid);
+ renderProjectSources(body,p);
  projectChildList(body,p,"sessions",projectSessions,"Sessions",[["kind","Type","text",true,["writing","recording","mix","master","rehearsal","other"]],["session_date","Date"],["start_time","Time"],["place","Place"],["people","People"],["notes","Notes","long"],["status","Status","text",true,["planned","done","cancelled"]]],{kind:"recording",status:"planned"});
  projectChildList(body,p,"versions",projectVersions,"Deliverables",[["label","Name","text",true],["kind","Type","text",true,["demo","mix","master","instrumental","stems","rough_cut","final_cut","cutdown","selects","cover","clip","other"]],["link","Link"],["notes","Notes","long"],["status","Status","text",true,["in_review","changes","approved"]]],{kind:"other",status:"in_review"});
  projectChildList(body,p,"posts",projectPosts,"Publishing",[["what","Description"],["post_date","Date","text",true],["platform","Platform"],["caption","Caption","long"],["link","Link"],["status","Status","text",true,["idea","drafted","approved","scheduled","posted"]]],{platform:"Instagram",status:"idea"});
@@ -1143,6 +1175,7 @@ function openProductDetail(id) {
   html += fieldRow("Price", p.price);
   html += fieldRow("Notes", p.notes);
   el("prodFields").innerHTML = html;
+  attachProjectSource(el("prodFields"),"product_id",p,function(){if(!el("productOverlay").hidden)openProductDetail(p.id);});
   var linked=brands.filter(function(b){return brandProducts(b.name).some(function(x){return x.id===p.id;});});
   if(linked.length===1){var link=document.createElement("button");link.type="button";link.className="btn small ghost";link.textContent="View brand: "+linked[0].name+" ↗";link.onclick=function(){openBrandDetail(linked[0].id);};el("prodFields").appendChild(link);}
   renderProdIdeas(p);
@@ -1192,6 +1225,7 @@ function ideaCardHtml(idea, p) {
     (isAdmin ? admin : "") + "</div></span></div>";
 }
 function bindIdeaRows(root) {
+  root.querySelectorAll("[data-edit-idea]").forEach(function(btn){var idea=ideas.find(function(x){return x.id===btn.dataset.editIdea;});var card=btn.closest(".idearow,.vcard");if(card&&idea){card.dataset.projectSourceId=idea.id;attachProjectSource(card,"idea_id",idea,function(){if(curProduct&&!el("productOverlay").hidden)openProductDetail(curProduct.id);});}});
   root.querySelectorAll("[data-cycle-idea]").forEach(function (b) {
     b.addEventListener("click", async function () {
       if (!isAdmin) return;
@@ -1448,6 +1482,7 @@ function openBrandDetail(id) {
   var html = fieldRow("Industry", brandIndustry(b)) + fieldRow("Relationship", brandRelationship(b));
   html += fieldRow("Notes", b.notes);
   el("brandFields").innerHTML = html;
+  attachProjectSource(el("brandFields"),"brand_id",b,function(){if(!el("brandOverlay").hidden)openBrandDetail(b.id);});
   var prods = brandProducts(b.name);
   var box = el("brandProducts");
   if (!prods.length) {
@@ -2522,7 +2557,7 @@ function renderMusic() {
       if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
       if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
       div.innerHTML = html;
-      box.appendChild(div); attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
+      div.dataset.projectSourceId=m.id;box.appendChild(div); attachProjectSource(div,"music_item_id",m);attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard";
@@ -2554,7 +2589,7 @@ function renderMusic() {
       }
       if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
       card.innerHTML = bhtml;
-      box.appendChild(card); attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
+      card.dataset.projectSourceId=m.id;box.appendChild(card); attachProjectSource(card,"music_item_id",m);attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     }
   });
 }
