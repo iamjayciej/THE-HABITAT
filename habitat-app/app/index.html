@@ -24,7 +24,13 @@
 #departmentMenu .habitat-department summary::-webkit-details-marker{display:none}
 #departmentMenu .habitat-department summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-left:auto;margin-right:4px;flex:none}
 #departmentMenu .habitat-department[open] summary::after{transform:rotate(45deg)}
-#departmentMenu .department-links{padding-left:39px}
+#departmentMenu > .tab,#departmentMenu .habitat-department summary{box-sizing:border-box;width:100%;min-height:48px;padding:14px 10px;display:grid;grid-template-columns:19px minmax(0,1fr) 12px;column-gap:12px;align-items:center;justify-content:start;text-align:left;font-family:inherit;font-size:inherit;font-weight:600;line-height:20px;letter-spacing:normal;white-space:normal}
+#departmentMenu .department-icon{display:block;margin:0;justify-self:center}
+#departmentMenu > .tab > span,#departmentMenu .habitat-department summary > span{min-width:0;justify-self:start;text-align:left}
+#departmentMenu .habitat-department summary::after{margin:0;justify-self:center}
+#departmentMenu .department-links{padding:0 10px 8px 41px}
+#departmentMenu .department-links .tab{box-sizing:border-box;padding-left:0;text-align:left;line-height:1.4}
+#departmentMenu > .tab[hidden],#departmentMenu .department-links .tab[hidden]{display:none!important}
 </style></head>
 <body>
 
