@@ -65,7 +65,7 @@ var navStack=[], navRestoring=false, navBack=false;
 function openOv(id) { var node=el(id); var fresh=node.hidden; node.hidden=false; if(fresh)node.scrollTop=0; navStack=navStack.filter(function(x){return x!==id});navStack.push(id);node.style.zIndex=String(100+navStack.length);document.body.style.overflow="hidden";if(fresh&&!navRestoring&&!navBack&&user){try{history.pushState({habitatOverlay:id,habitatPage:pageSnapshot()},"",location.href);}catch(_){}} }
 window.addEventListener("popstate",async function(e){if(!user)return;if(editorHasChanges()){try{history.pushState({habitatOverlay:"formOverlay",habitatPage:pageSnapshot()},"","#"+activeTab());}catch(_){}requestEditorExit(function(){history.back();});return;}navBack=true;try{var target=e.state&&e.state.habitatPage;navStack.slice().reverse().forEach(closeOv);var t=el("tabbtn-"+location.hash.slice(1));if(t&&!t.hidden&&activeTab()!==t.getAttribute("data-tab")){t.click();await loadAll();}if(target)restorePage(target); }finally{navBack=false;}});
 function closeOv(id, preserveDraft) {
-  var wasOpen=!el(id).hidden; if(id==="formOverlay"&&wasOpen){if(navBack||preserveDraft)saveDraft();else if(draftKey){try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);draftFiles("delete",draftKey).catch(function(){});}catch(_){}}draftKey=null;} el(id).hidden = true;
+  var wasOpen=!el(id).hidden; if(id==="formOverlay"&&wasOpen){if(navBack||preserveDraft)saveDraft();else if(draftKey){try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);draftFiles("delete",draftKey).catch(function(){});}catch(_){}}draftKey=null;var closedForm=el("formBody");if(closedForm&&closedForm._privateMode){closedForm.reset();closedForm.replaceChildren();closedForm._privateMode=false;closedForm._draftDirty=false;}} el(id).hidden = true;
   navStack=navStack.filter(function(x){return x!==id});
   if(wasOpen&&!navRestoring&&!navBack&&history.state&&history.state.habitatOverlay===id){try{history.replaceState({habitatPage:pageSnapshot()},"",location.href);}catch(_){}}
   if (["collectionOverlay","detailOverlay","shootOverlay","equipOverlay","formOverlay","productOverlay","brandOverlay","castingOverlay","resourceOverlay","pressOverlay"].every(function (o) { return el(o).hidden; }))
@@ -418,13 +418,14 @@ function requestEditorExit(afterExit){
  var d=document.createElement("div");d.id="draftExitPrompt";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","draftExitTitle");
  d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px;";
  d.innerHTML='<div style="background:#faf6ed;color:#392e20;border:1px solid #b49a63;border-radius:12px;padding:22px;width:100%;max-width:380px;box-sizing:border-box"><h3 id="draftExitTitle">Unsaved changes</h3><p>Would you like to keep your draft before leaving?</p><div style="display:grid;gap:8px"><button type="button" class="btn" data-choice="keep">Keep draft</button><button type="button" class="btn ghost" data-choice="discard">Discard changes</button><button type="button" class="btn ghost" data-choice="continue">Continue editing</button></div></div>';
+ if(form._privateMode){d.querySelector("[data-choice=keep]").remove();d.querySelector("p").textContent="Private drafts are not stored on this device. Discard changes or continue editing.";}
  document.body.appendChild(d);
  d.querySelectorAll("[data-choice]").forEach(function(b){b.addEventListener("click",function(){var choice=b.dataset.choice;d.remove();if(choice!=="continue"){closeOv("formOverlay",choice==="keep");rememberPage();if(afterExit)afterExit();}});});
  d.querySelector('[data-choice="continue"]').focus();
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-close-form], [data-close='formOverlay']");if(!b||el("formOverlay").hidden)return;e.preventDefault();e.stopImmediatePropagation();requestEditorExit();},true);
 
-function openForm(title, innerHtml) {
+function openForm(title, innerHtml, privateMode) {
   currentEditor=nextEditor;nextEditor=null;
   el("formTitle").textContent = title;
   /* swap in a fresh form node so old submit listeners do not pile up */
@@ -434,11 +435,14 @@ function openForm(title, innerHtml) {
   form.innerHTML = innerHtml;
   form.noValidate=true;
   form.querySelectorAll("button[type=submit]").forEach(function(b){b.type="button";b.dataset.editorSave="1";b.addEventListener("click",function(e){e.preventDefault();if(form._saving)return;if(!form.checkValidity()){var invalid=form.querySelector(":invalid");if(invalid){invalid.scrollIntoView({block:"center"});invalid.focus();}form.reportValidity();showError("Please check "+(invalid&&(invalid.name||invalid.getAttribute("placeholder"))||"the highlighted field")+" before saving.");return;}form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});});
+  form._privateMode=!!privateMode;
   form._draftBaseline=formFingerprint(form);
+  if(!privateMode){
   var signature=0;for(var j=0;j<innerHtml.length;j++)signature=(Math.imul(31,signature)+innerHtml.charCodeAt(j))|0;
   draftKey="habitat-draft:"+(user?user.id:"")+":"+activeTab()+":"+title+":"+(currentEditor?JSON.stringify(currentEditor):signature);
   try{var draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||"null");if(draft){form._draftDirty=true;Array.from(form.elements).forEach(function(f){var d=draft[f.name];if(d&&f.type!=="file"){if(f.type==="checkbox"||f.type==="radio")f.checked=d.checked;else f.value=d.value;}});}}catch(_){}
   form.addEventListener("input",function(){form._draftDirty=true;saveDraft();});form.addEventListener("change",function(e){form._draftDirty=true;saveDraft();if(e.target.type==="file")storeAttachments(form,draftKey);});setupCoverPreview(form);form._attachmentRecovery=recoverAttachments(form,draftKey);
+  }else{draftKey=null;form.addEventListener("input",function(){form._draftDirty=true;});}
 
   var overlay = el("formOverlay");
   document.body.appendChild(overlay);
@@ -2697,10 +2701,24 @@ async function renderResidence(){
  if(!current())return;
  if(res.error){status.textContent="Could not load privacy status.";return;}
  var existing=res.data;
- status.textContent=existing?"Private space established.":"No private space created yet.";
+ status.textContent=existing?"":"Create a private space to begin adding records.";
  var menu=document.createElement("details");menu.className="quiet-edit";var toggle=document.createElement("summary");toggle.textContent="⋯";toggle.setAttribute("aria-label",area[1]+" options");var action=document.createElement("button");action.type="button";action.className="btn ghost";action.textContent=existing?"Privacy settings":"Create private space";
  action.onclick=async function(){if(!current())return;menu.open=false;if(existing){el("tabbtn-settings").click();return;}action.disabled=true;var write=await db.from("private_spaces").insert({owner_id:uid,title:area[1],residence_area:area[0]}).select("id").single();if(!current())return;if(write.error){action.disabled=false;status.textContent="Could not create space. Try refreshing.";return;}renderResidence();};
  menu.append(toggle,action);root.prepend(menu);
+ if(!existing)return;
+ var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add a record";add.onclick=function(){if(current())editResidenceRecord(existing.id,null,uid,tab);};root.append(add);
+ var records=await db.from("private_space_records").select("id,title,content").eq("space_id",existing.id).order("created_at",{ascending:false});
+ if(!current())return;if(records.error){status.textContent="Could not load records.";return;}
+ if(!records.data.length){status.textContent="No records yet.";return;}
+ var grid=document.createElement("div");grid.style.cssText="display:grid;gap:12px;margin-top:16px";root.append(grid);
+ records.data.forEach(function(record){var card=document.createElement("article");card.className="typecard";var b=document.createElement("div");b.className="cb";var h=document.createElement("h3");h.textContent=record.title;var category=document.createElement("p");category.textContent=(record.content&&record.content.category)||"";var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Record options");var edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Edit";edit.onclick=function(){m.open=false;if(current())editResidenceRecord(existing.id,record,uid,tab);};var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Delete";del.onclick=async function(){m.open=false;if(!current()||!window.confirm("Delete this private record?"))return;var r=await db.from("private_space_records").delete().eq("id",record.id).eq("space_id",existing.id).select("id").single();if(!current())return;if(r.error){status.textContent="Could not delete record.";return;}renderResidence();};m.append(t,edit,del);var open=document.createElement("button");open.type="button";open.className="btn ghost";open.textContent="Open";open.onclick=edit.onclick;b.append(h,category,open,m);card.append(b);grid.append(card);});
+}
+function editResidenceRecord(space,record,uid,tab){
+ if(!user||user.id!==uid||activeTab()!==tab)return;
+ var f=openForm(record?"Edit private record":"Add private record",'<label>Title<input name="title" required maxlength="200" autocomplete="off"></label><label>Category<input name="category" maxlength="100" autocomplete="off"></label><label>Notes<textarea name="notes" rows="8" autocomplete="off"></textarea></label><button type="submit" class="btn">Save record</button>',true);
+ if(record){f.elements.title.value=record.title||"";f.elements.category.value=(record.content&&record.content.category)||"";f.elements.notes.value=(record.content&&record.content.notes)||"";}
+ f._draftBaseline=formFingerprint(f);f._draftDirty=false;
+ f.addEventListener("submit",async function(e){e.preventDefault();if(f._saving||!user||user.id!==uid||activeTab()!==tab)return;var title=formVal(f,"title");if(!title)return;f._saving=true;var content=Object.assign({},record&&record.content||{},{category:formVal(f,"category"),notes:formVal(f,"notes")});var payload={title:title,content:content};var r=record?await db.from("private_space_records").update(payload).eq("id",record.id).eq("space_id",space).select("id").single():await db.from("private_space_records").insert(Object.assign({space_id:space},payload)).select("id").single();f._saving=false;if(!user||user.id!==uid||activeTab()!==tab||!f.isConnected||el("formOverlay").hidden)return;if(r.error){showError("Could not save private record.");return;}closeOv("formOverlay");renderResidence();});
 }
 
 function renderSettingsControls(){
