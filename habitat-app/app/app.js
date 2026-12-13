@@ -134,7 +134,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
+var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18,19],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[];
 var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[],projectSources=[];
 function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
@@ -204,7 +204,7 @@ function subscribeRealtime() {
   if (realtimeOn || !db) return;
   realtimeOn = true;
   var ch = db.channel("habitat-book");
-  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear","project_sources"].forEach(function (t) {
+  ["sections", "cards", "shoots", "shoot_frames", "equipment", "board_covers", "products", "ideas", "brands", "casting_profiles", "castings", "casting_credentials", "resources", "press", "dossier_sections", "dossier_venues", "credentials", "music_items","projects","project_cards","sessions","versions","posts","shoot_gear","project_sources","opportunities"].forEach(function (t) {
     ch.on("postgres_changes", { event: "*", schema: "public", table: t }, function () { loadAll(); });
   });
   ch.subscribe();
@@ -610,6 +610,7 @@ function renderCreativeProjects(){
  var shoot=shoots.find(function(s){return s.id===p.shoot_id;});if(shoot){var button=document.createElement("button");button.className="btn ghost";button.type="button";button.textContent="Open call sheet: "+shoot.title;button.onclick=function(){openShoot(shoot);};body.appendChild(button);}
  var refs=projectReferences.filter(function(r){return r.project_id===p.id;});var h=document.createElement("h4");h.textContent="Visual references · "+refs.length;body.appendChild(h);var grid=document.createElement("div");grid.className="grid2";refs.forEach(function(r){var c=r.cards;if(!c)return;var wrap=document.createElement("div");var btn=document.createElement("button");btn.type="button";btn.className="seccard";btn.innerHTML='<span class="ph"><img loading="lazy" src="'+esc(c.image_url)+'" alt=""></span><span class="foot"><span class="nm">'+esc(c.title||"Reference")+'</span></span>';btn.onclick=function(){viewPhoto(c.image_url);};wrap.appendChild(btn);universalMenu(wrap,[["Unlink reference",function(){unlinkCreative("project_cards",{project_id:p.id,card_id:r.card_id},"reference");}]]);grid.appendChild(wrap);});body.appendChild(grid);
  renderProjectSources(body,p);
+ renderLinkedOpportunities(body,p);
  projectChildList(body,p,"sessions",projectSessions,"Sessions",[["kind","Type","text",true,["writing","recording","mix","master","rehearsal","other"]],["session_date","Date"],["start_time","Time"],["place","Place"],["people","People"],["notes","Notes","long"],["status","Status","text",true,["planned","done","cancelled"]]],{kind:"recording",status:"planned"});
  projectChildList(body,p,"versions",projectVersions,"Deliverables",[["label","Name","text",true],["kind","Type","text",true,["demo","mix","master","instrumental","stems","rough_cut","final_cut","cutdown","selects","cover","clip","other"]],["link","Link"],["notes","Notes","long"],["status","Status","text",true,["in_review","changes","approved"]]],{kind:"other",status:"in_review"});
  projectChildList(body,p,"posts",projectPosts,"Publishing",[["what","Description"],["post_date","Date","text",true],["platform","Platform"],["caption","Caption","long"],["link","Link"],["status","Status","text",true,["idea","drafted","approved","scheduled","posted"]]],{platform:"Instagram",status:"idea"});
@@ -1576,6 +1577,7 @@ function castWhoLabel(s, i) {
   return (s.who_label && s.who_label[i]) || s.who[i] || "";
 }
 function castMatchesFilter(s) {
+  if(!opportunityMatches(s.pipeline_status))return false;
   if (castFilter === "all") return true;
   if (castFilter === "open") return s.status === "open";
   return (s.who || []).indexOf(castFilter) !== -1;
@@ -1636,7 +1638,7 @@ function renderCastingRoom() {
     var row = document.createElement("div");
     row.className = "typecard";
     row.innerHTML = '<span class="ph"><span class="sub">' + esc(s.network || "") + (s.prize ? " · " + esc(s.prize) : "") + '</span><span class="nm">' + esc(s.name) + '</span><span class="castbadge ' + esc(s.status) + '">' + esc(castStatusLabel(s)) + "</span></span>" +
-      '<span class="cb"><div class="pills">' + (s.who || []).map(function (w, i) {
+      '<span class="cb">'+fieldRow("Application",opportunityStatusLabel(s.pipeline_status))+fieldRow("Deadline",s.deadline)+'<div class="pills">' + (s.who || []).map(function (w, i) {
         return '<span class="pill static' + (s.hot === w ? " on" : "") + '">' + esc(castWhoLabel(s, i)) + "</span>";
       }).join("") + "</div></span>";
     row.addEventListener("click", function () { openCastingDetail(s.id); });
@@ -1674,7 +1676,7 @@ function openCastingDetail(id) {
   curShow = s; curCred = null; curCastKind = "show";
   el("castTitle").textContent = s.name;
   el("castMeta").textContent = (s.network || "") + (s.prize ? " · " + esc(s.prize) : "");
-  var html = fieldRow("Status", castStatusLabel(s));
+  var html = fieldRow("Casting availability", castStatusLabel(s))+fieldRow("Application progress", opportunityStatusLabel(s.pipeline_status))+fieldRow("Deadline",s.deadline)+fieldRow("Project",opportunityProjectTitle(s.project_id));
   html += fieldRow("For", (s.who || []).map(function (w, i) { return castWhoLabel(s, i); }).join(", "));
   html += fieldRow("Angle", (s.angle || "").replace(/<[^>]+>/g, ""));
   (s.facts || []).forEach(function (f) { html += fieldRow(f[0], f[1]); });
@@ -1738,6 +1740,7 @@ function showFormHtml(s) {
     '<label>Status</label><select name="status">' + ["open", "closed", "watch"].map(function (v) {
       return '<option value="' + v + '"' + (s && s.status === v ? " selected" : "") + ">" + v + "</option>";
     }).join("") + "</select>" +
+    opportunityTrackingFields(s,true)+
     '<label>Status label</label><input name="status_label" value="' + esc(s ? s.status_label : "") + '" placeholder="e.g. Open now" />' +
     '<label>Prize</label><input name="prize" value="' + esc(s ? s.prize : "") + '" />' +
     '<label>For</label><div>' + whoBox + "</div>" +
@@ -1767,6 +1770,7 @@ function openShowForm(s) {
       network: formVal(form, "network") || null,
       status: formVal(form, "status") || "open",
       status_label: formVal(form, "status_label") || null,
+      pipeline_status:formVal(form,"pipeline_status")||null,deadline:formVal(form,"deadline")||null,project_id:formVal(form,"project_id")||null,
       prize: formVal(form, "prize") || null,
       who: who,
       who_label: formVal(form, "who_label").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
@@ -2616,30 +2620,33 @@ function chooseSectionCover(s){if(!isAdmin)return;var d=document.createElement("
 
 (function(){var b=el("departmentToggle"),m=el("departmentMenu");if(!b||!m)return;function close(){m.hidden=true;b.setAttribute("aria-expanded","false");}b.addEventListener("click",function(){m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden));});m.addEventListener("click",function(e){if(e.target.closest(".tab"))close();});document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))close();});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){close();b.focus();}});})();
 
-var discoveryItems=[], discoveryCategory="";
+
+var discoveryItems=[], discoveryCategory="", discoveryStatus="all";
+var OPPORTUNITY_CATEGORIES=["Music","Casting","Funding","Industry Events","Brand Deals","Residencies","Other"];
+var OPPORTUNITY_STATUS={new:"New",pursuing:"Pursuing",submitted:"Submitted",won:"Selected / Won",lost:"Not selected",passed:"Passed"};
+var OPPORTUNITY_KIND={Music:["booking","showcase","sync","playlist","press","other"],Funding:["grant","other"],"Industry Events":["showcase","other"],"Brand Deals":["brand"],Residencies:["other"],Other:["other","press","booking","grant","sync","playlist","showcase","brand"]};
+function opportunityStatusLabel(v){return OPPORTUNITY_STATUS[v]||"Not tracked";}
+function opportunityMatches(v){return discoveryStatus==="all"||(discoveryStatus==="untracked"?!v:v===discoveryStatus);}
+function opportunityCategory(x){return x.category||(x.kind==="grant"?"Funding":x.kind==="brand"?"Brand Deals":["booking","showcase","sync","playlist"].includes(x.kind)?"Music":"Other");}
+function opportunityProjectTitle(id){var p=creativeProjects.find(function(x){return x.id===id;});return p?p.title:"";}
+function opportunityTrackingFields(x,casting){var key=casting?"pipeline_status":"status";return '<label>Application progress</label><select name="'+key+'">'+(casting?'<option value="">Not tracked</option>':"")+Object.keys(OPPORTUNITY_STATUS).map(function(k){return '<option value="'+k+'"'+((x&&x[key]||(!casting?"new":""))===k?" selected":"")+'>'+OPPORTUNITY_STATUS[k]+'</option>';}).join("")+'</select><label>Deadline</label><input type="date" name="deadline" value="'+esc(x&&x.deadline||"")+'"><label>Linked project</label><select name="project_id"><option value="">Not linked</option>'+projectOptionRows(creativeProjects,x&&x.project_id)+'</select>';}
+function renderOpportunityCard(x,grid){var card=document.createElement("article");card.className="typecard";card.innerHTML='<div class="cb"><h3>'+esc(x.title)+'</h3>'+fieldRow("Organization",x.org)+fieldRow("Progress",opportunityStatusLabel(x.status))+fieldRow("Deadline",x.deadline)+fieldRow("Amount",x.amount)+fieldRow("Lead",x.lead)+fieldRow("Project",opportunityProjectTitle(x.project_id))+fieldRow("Notes",x.notes)+(x.link&&/^https?:\/\//i.test(x.link)?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">Source</a>':'')+'</div>';universalMenu(card,[["Edit opportunity",function(){editDiscovery(x);}],["Delete",function(){deleteRecord("opportunities",x,"opportunity");}]]);grid.appendChild(card);}
 function renderDiscovery(){
- var root=el("tab-casting"), host=el("discoveryDesk");
- if(!host){host=document.createElement("div");host.id="discoveryDesk";root.prepend(host);}
- var legacy=Array.from(root.children).filter(function(n){return n!==host;});
- legacy.forEach(function(n){n.hidden=discoveryCategory!=="Casting";});
- host.innerHTML='<h2 class="secttl font-display">Opportunity Desk</h2><p class="secsub">Discover · Cultivate · Activate</p>';
- var cats=["Music","Casting","Funding","Industry Events","Brand Deals","Residencies","Other"];
- if(!discoveryCategory){
- var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);
- cats.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="typecard";b.style.cssText="padding:24px 12px;text-align:center;background:#29241b;color:#e9d9b9;border:1px solid #75603e";b.textContent=c+" · "+(c==="Casting"?castings.length:discoveryItems.filter(function(x){return x.kind===c;}).length);b.onclick=function(){discoveryCategory=c;renderDiscovery();};grid.appendChild(b);});return;
- }
+ var root=el("tab-casting"),host=el("discoveryDesk");if(!host){host=document.createElement("div");host.id="discoveryDesk";root.prepend(host);}
+ Array.from(root.children).filter(function(n){return n!==host;}).forEach(function(n){n.hidden=discoveryCategory!=="Casting";});
+ host.innerHTML='<h2 class="secttl font-display">Opportunity Desk</h2>';
+ var filter=document.createElement("select");filter.setAttribute("aria-label","Filter application progress");filter.innerHTML='<option value="all">All application stages</option><option value="untracked">Not tracked</option>'+Object.keys(OPPORTUNITY_STATUS).map(function(k){return '<option value="'+k+'">'+OPPORTUNITY_STATUS[k]+'</option>';}).join("");filter.value=discoveryStatus;filter.onchange=function(){discoveryStatus=filter.value;renderDiscovery();};host.appendChild(filter);
+ if(!discoveryCategory){var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);OPPORTUNITY_CATEGORIES.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="typecard";b.style.cssText="padding:24px 12px;text-align:center;background:#29241b;color:#e9d9b9;border:1px solid #75603e";var count=c==="Casting"?castings.filter(function(x){return opportunityMatches(x.pipeline_status);}).length:discoveryItems.filter(function(x){return opportunityCategory(x)===c&&opportunityMatches(x.status);}).length;b.textContent=c+" · "+count;b.onclick=function(){discoveryCategory=c;renderDiscovery();};grid.appendChild(b);});return;}
  var back=document.createElement("button");back.className="btn ghost";back.textContent="‹ All opportunities";back.onclick=function(){discoveryCategory="";renderDiscovery();};host.appendChild(back);
  if(discoveryCategory==="Casting"){renderCastingRoom();return;}
  var title=document.createElement("h3");title.className="font-display";title.textContent=discoveryCategory;host.appendChild(title);
- if(isAdmin){var add=document.createElement("button");add.className="btn small";add.textContent="+ Add opportunity";add.onclick=function(){editDiscovery(null);};host.appendChild(add);}
- var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);
- var rows=discoveryItems.filter(function(x){return x.kind===discoveryCategory;});
- if(!rows.length)grid.textContent="No opportunities saved in this category yet.";
- rows.forEach(function(x){var card=document.createElement("article");card.className="typecard";card.innerHTML='<div class="cb"><h3>'+esc(x.title)+'</h3><p>'+esc(x.org||"")+'</p><p>'+esc(x.status)+(x.deadline?" · "+esc(x.deadline):"")+'</p><p>'+esc(x.notes||"")+'</p>'+(x.link&&/^https?:\/\//i.test(x.link)?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">Source ↗</a>':'')+'</div>';universalMenu(card,[["Edit opportunity",function(){editDiscovery(x);}],["Delete",function(){deleteRecord("opportunities",x,"opportunity");}]]);grid.appendChild(card);});
+ addAdminAction(host,"+ Add opportunity",function(){editDiscovery(null);});var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);
+ var rows=discoveryItems.filter(function(x){return opportunityCategory(x)===discoveryCategory&&opportunityMatches(x.status);}).sort(function(a,b){return (a.deadline||"9999").localeCompare(b.deadline||"9999");});if(!rows.length)grid.textContent="No opportunities match this view.";rows.forEach(function(x){renderOpportunityCard(x,grid);});
 }
 function editDiscovery(x){
- var fields=[["title","Title"],["org","Organization"],["link","Source URL"],["deadline","Deadline"],["amount","Amount"],["status","Status"],["lead","Lead"],["notes","Notes"]];
- var form=openForm(x?"Edit opportunity":"Add opportunity",fields.map(function(f){return '<label>'+f[1]+'</label><input name="'+f[0]+'" '+(f[0]==="title"?"required ":"")+(f[0]==="deadline"?'type="date" ':'')+'value="'+esc((x&&x[f[0]])||(f[0]==="status"?"new":f[0]==="lead"?"Both":""))+'">';}).join("")+'<div class="btnrow"><button type="submit" class="btn">Save</button><button type="button" class="btn ghost" data-close-form>Cancel</button></div>');
- form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
- form.addEventListener("submit",async function(e){e.preventDefault();if(form._saving)return;form._saving=true;try{var p={kind:discoveryCategory};fields.forEach(function(f){p[f[0]]=formVal(form,f[0])||null;});var r=await (x?db.from("opportunities").update(p).eq("id",x.id):db.from("opportunities").insert(p)).select("id").single();if(r.error)throw r.error;closeOv("formOverlay");await loadAll();}catch(err){showError(err.message||String(err));}finally{form._saving=false;}});
+ if(!isAdmin)return;var fields=[["title","Title"],["org","Organization"],["link","Source URL"],["amount","Amount"],["lead","Lead"],["notes","Notes"]];var cat=x?opportunityCategory(x):discoveryCategory;
+ var form=openForm(x?"Edit opportunity":"Add opportunity",'<label>Category</label><select name="category">'+OPPORTUNITY_CATEGORIES.filter(function(c){return c!=="Casting";}).map(function(c){return '<option'+(cat===c?" selected":"")+'>'+c+'</option>';}).join("")+'</select><label>Type</label><select name="kind"></select>'+fields.map(function(f){return '<label>'+f[1]+'</label>'+(f[0]==="notes"?'<textarea name="notes">'+esc(x&&x.notes||"")+'</textarea>':'<input name="'+f[0]+'" '+(f[0]==="title"?"required ":"")+'value="'+esc(x&&x[f[0]]||(f[0]==="lead"?"Both":""))+'">');}).join("")+opportunityTrackingFields(x,false)+'<div class="btnrow"><button type="submit" class="btn">Save</button><button type="button" class="btn ghost" data-close-form>Cancel</button></div>');
+ function types(value){var opts=OPPORTUNITY_KIND[form.elements.category.value]||["other"];if(value&&!opts.includes(value))opts=opts.concat([value]);form.elements.kind.innerHTML=opts.map(function(k){return '<option value="'+k+'"'+(k===value?" selected":"")+'>'+k+'</option>';}).join("");}types(x&&x.kind);form.elements.category.onchange=function(){types(null);};form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var p={};["category","kind","status","deadline","project_id"].concat(fields.map(function(f){return f[0];})).forEach(function(k){p[k]=formVal(form,k)||null;});p.lead=p.lead||"Both";var r=await(x?db.from("opportunities").update(p).eq("id",x.id):db.from("opportunities").insert(p)).select("id").single();if(r.error)throw r.error;discoveryCategory=p.category;closeOv("formOverlay");await loadAll();}catch(err){showError(err.message||String(err));}finally{form._saving=false;}};
 }
+function renderLinkedOpportunities(root,p){var items=discoveryItems.filter(function(x){return x.project_id===p.id;}),shows=castings.filter(function(x){return x.project_id===p.id;});if(!items.length&&!shows.length)return;var d=document.createElement("details");var h=document.createElement("summary");h.textContent="Opportunities · "+(items.length+shows.length);d.appendChild(h);root.appendChild(d);items.forEach(function(x){var n=document.createElement("div");n.innerHTML=fieldRow(x.title,opportunityStatusLabel(x.status));d.appendChild(n);});shows.forEach(function(x){var n=document.createElement("div");n.innerHTML=fieldRow(x.name,opportunityStatusLabel(x.pipeline_status));d.appendChild(n);});}
