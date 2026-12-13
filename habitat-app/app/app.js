@@ -2309,15 +2309,9 @@ function openCredPageForm(page) {
       '<label>Jacob — The Social Strategist, in a paragraph</label><textarea name="jacob_para">' + esc((d.jacob || {}).para || "") + "</textarea>" +
       '<label>Together</label><textarea name="together_para">' + esc(d.together_para || "") + "</textarea>";
   } else if (page.person === "jaycie") {
-    var pressText = (d.press || []).map(function (p) {
-      return [p.year, p.outlet, p.title, p.label, p.url, p.note].map(function (x) { return x == null ? "" : x; }).join(" | ");
-    }).join("\n");
-    var tvText = (d.tv_film || []).map(function (t) {
-      return [t.title, t.network, t.year, t.detail, t.url].map(function (x) { return x == null ? "" : x; }).join(" | ");
-    }).join("\n");
-    inner = '<label>Music — the paragraph</label><textarea name="tidbit">' + esc((d.music || {}).tidbit || "") + "</textarea>" +
-      '<label>Press (one per line: Year | Outlet | Title | Label | URL | Note)</label><textarea name="press">' + esc(pressText) + "</textarea>" +
-      '<label>Television &amp; film (one per line: Title | Network | Year | Detail | URL)</label><textarea name="tv_film">' + esc(tvText) + "</textarea>";
+    var f=d.facts||{};
+    inner=[["based","Based"],["from","From"],["booking","Booking email"],["instagram","Instagram"],["instagram_url","Instagram URL"]].map(function(pair){return '<label>'+pair[1]+'</label><input name="'+pair[0]+'" value="'+esc(f[pair[0]]||"")+'">';}).join("");
+    inner+='<p class="muted">Music history is edited in Music. Press and screen credits are edited in Media Archive.</p>';
   } else {
     var secText = (d.sections || []).map(function (s) {
       return [s.heading, s.meta, s.title, s.body, s.link_label, s.link_url, s.video_url].map(function (x) { return x == null ? "" : x; }).join(" | ");
@@ -2350,17 +2344,8 @@ function openCredPageForm(page) {
       details.jacob = Object.assign({}, details.jacob, { para: formVal(form, "jacob_para") || null });
       details.together_para = formVal(form, "together_para") || null;
     } else if (page.person === "jaycie") {
-      details.music = Object.assign({}, details.music, { tidbit: formVal(form, "tidbit") || null });
-      details.press = formVal(form, "press").split("\n").map(function (line) {
-        var p = line.split("|").map(function (x) { return x.trim(); });
-        if (!p[0] && !p[1] && !p[2]) return null;
-        return { year: p[0] ? parseInt(p[0], 10) || null : null, outlet: p[1] || null, title: p[2] || null, label: p[3] || null, url: p[4] || null, note: p[5] || null };
-      }).filter(Boolean);
-      details.tv_film = formVal(form, "tv_film").split("\n").map(function (line) {
-        var p = line.split("|").map(function (x) { return x.trim(); });
-        if (!p[0]) return null;
-        return { title: p[0], network: p[1] || null, year: p[2] ? parseInt(p[2], 10) || null : null, detail: p[3] || null, url: p[4] || null };
-      }).filter(Boolean);
+      details.facts=Object.assign({},details.facts);
+      ["based","from","booking","instagram","instagram_url"].forEach(function(k){details.facts[k]=formVal(form,k)||null;});
     } else {
       details.facts = Object.assign({}, details.facts, {
         education: formVal(form, "education") || null,
@@ -2386,7 +2371,7 @@ function openCredPageForm(page) {
         }
       }
     }catch(err){showError(err.message||"Could not read image.");return;}
-    var res = await db.from("credentials").update({ details: details }).eq("id", page.id);
+    var res = await db.from("credentials").update({ details: details }).eq("id", page.id).select("id").single();
     if (res.error) { showError("Could not save credentials: " + res.error.message); return; }
     closeOv("formOverlay");
     await loadAll();
