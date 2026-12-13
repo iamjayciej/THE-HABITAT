@@ -236,6 +236,11 @@
     <details class="settings-group"><summary>Integrations</summary><p>Pinterest: connection not enabled in Habitat yet.</p></details>
     <details class="settings-group"><summary>Preferences</summary><label><input id="settingsResume" type="checkbox"> Resume my last page when refreshing</label><p id="settingsPreferenceStatus" role="status"></p><p>Appearance and notification preferences are not available yet.</p></details>
     <details class="settings-group"><summary>Data Management</summary><button class="btn ghost" id="settingsExport" type="button">Export private-space index</button><p>Exports space names and dates only. Full records, attachments, import and backup controls are not included yet.</p><p id="settingsExportStatus" role="status"></p></details>
+  <footer style="margin-top:48px;padding:20px 0 28px;border-top:1px solid #b49a6355"><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.65;margin-bottom:10px">Account</div>    <span class="whochip">
+      <span id="whoLabel"></span>
+      <span class="rolepill" id="rolePill"></span>
+      <button type="button" class="linkbtn" id="signOutBtn">Sign out</button>
+    </span></footer>
   </section>
   <section id="tab-music" role="tabpanel" aria-labelledby="tabbtn-music" hidden>
     <h2 class="secttl font-display">Music</h2>
@@ -246,11 +251,7 @@
     <div id="musicItems"></div>
   </section>
 
-  <footer style="margin-top:48px;padding:20px 0 28px;border-top:1px solid #b49a6355"><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.65;margin-bottom:10px">Account</div>    <span class="whochip">
-      <span id="whoLabel"></span>
-      <span class="rolepill" id="rolePill"></span>
-      <button type="button" class="linkbtn" id="signOutBtn">Sign out</button>
-    </span></footer>
+
 </main>
 
 <!-- COLLECTION OVERLAY -->
