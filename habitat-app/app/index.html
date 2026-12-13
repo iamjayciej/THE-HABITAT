@@ -146,16 +146,12 @@
 
   <!-- CASTING ROOM TAB -->
   <section id="tab-casting" role="tabpanel" aria-labelledby="tabbtn-casting" hidden>
-    <h2 class="secttl font-display">Casting Room</h2>
-    <p class="secsub">The J&rsquo;s casting credentials and pipeline. Internal to the hub &mdash; show lists never go on a sendable page.</p>
+    <h2 class="secttl font-display">Casting</h2>
+    <p class="secsub">Manage applications and upcoming casting opportunities.</p>
     <div class="toolbar">
       <span class="muted" id="castCounts"></span>
       <button type="button" class="btn small admin-only" id="addShowBtn">+ Add a show</button>
     </div>
-    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Casting profiles</h3>
-    <div id="castProfiles"></div>
-    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">The J&rsquo;s credentials</h3>
-    <div id="castCredentials"></div>
     <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Casting pipeline</h3>
     <div class="filters" id="castFilters">
       <button type="button" data-f="all" class="on">All shows</button>
@@ -165,8 +161,14 @@
       <button type="button" data-f="together">Together</button>
     </div>
     <div class="itemlist" id="castGrid"></div>
+    <details style="margin:24px 0;border-top:1px solid #b49a6355;padding:14px 0"><summary class="font-display" style="cursor:pointer;font-size:20px">Casting materials</summary>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Casting profiles</h3>
+    <div id="castProfiles"></div>
+    <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">The J&rsquo;s credentials</h3>
+    <div id="castCredentials"></div>
     <h3 class="font-display" style="font-size:20px;margin:18px 0 10px">Audition tapes</h3>
     <div id="castTapes"></div>
+      </details>
   </section>
 
   <!-- RESOURCE DIRECTORY TAB -->
