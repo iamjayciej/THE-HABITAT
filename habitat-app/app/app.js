@@ -2845,6 +2845,24 @@ function setBuildTool(tool){
 }
 
 /* Personal Pulse inbox; all activity and preferences are owner-scoped. */
+/* Pulse context is derived locally from existing ritual titles; never exported to push. */
+function pulseContext(title){
+ var t=String(title||"").toLowerCase();
+ var rules=[
+ [/shower|bath|brush teeth|skincare|skin care|hygiene/,"Personal care","A little maintenance for the main character."],
+ [/water|hydrat/,"Hydration","Time for a water break."],
+ [/breakfast|lunch|dinner|meal|snack|eat|nutrition/,"Nourishment","Your hunger bar isn't going to refill itself."],
+ [/sleep|bedtime|rest|recover/,"Recovery","The main character needs downtime too."],
+ [/doctor|dentist|appointment|checkup|check-up|medical/,"Healthcare","A little life admin for future you."],
+ [/gym|workout|stretch|exercise|walk/,"Movement","Time to get the character moving."],
+ [/laundry|clean|dishes|tidy|chores/,"Residence","The household has a side quest."],
+ [/vocal|rehears|music|song|studio|creative/,"Creative development","The next era isn't rehearsing itself."],
+ [/friend|family|social|call mom/,"Connection","A little time for your people."],
+ [/bill|email|admin|work|task/,"Responsibilities","A side quest awaits."]
+ ];
+ for(var i=0;i<rules.length;i++)if(rules[i][0].test(t))return {category:rules[i][1],message:rules[i][2]};
+ return {category:"Daily rhythm",message:"A new objective is available."};
+}
 async function openFreeWill(responseOnly){
  responseOnly=responseOnly===true;
  if(!user)return;
@@ -2869,10 +2887,10 @@ async function openFreeWill(responseOnly){
  button(a,"End without completing",async function(){if(!window.confirm("End this session without marking it complete?"))return;if(!await rpc("free_will_finish",{p_id:x.id,p_abandon:true}))throw Error("Session already resolved");await refresh();});});
  updateTimers();
  heading("Needs attention");if(!d.inbox.length)item("You’re all caught up.");
- d.inbox.forEach(function(x){var a=item(x.title);[["Doing it now","started"],["Already done","done"],["Remind me in 30 minutes","snoozed"],["Skip today","skipped"]].forEach(function(v){button(a,v[0],async function(){if(!await rpc("free_will_respond",{p_id:x.id,p_response:v[1]}))throw Error("Reminder no longer available");await refresh();});});});
+ d.inbox.forEach(function(x){var a=item(x.title),context=pulseContext(x.title);note(a,context.category+" · "+context.message);[["Doing it now","started"],["Already done","done"],["Remind me in 30 minutes","snoozed"],["Skip today","skipped"]].forEach(function(v){button(a,v[0],async function(){if(!await rpc("free_will_respond",{p_id:x.id,p_response:v[1]}))throw Error("Reminder no longer available");await refresh();});});});
  if(responseOnly){var manage=button(list,"Manage Pulse",async function(){openFreeWill(false);});return;}
  heading("Daily rituals");if(!d.workflows.length)item("No rituals configured");
- d.workflows.forEach(function(x){var a=item(x.title+" · "+(x.enabled?"Enabled":"Paused")+" · "+(x.daily_time||"").slice(0,5));if(x.enabled)button(a,"Pause",async function(){if(!await rpc("free_will_pause",{p_id:x.id}))throw Error("Ritual unavailable");await refresh();});else button(a,"Resume",async function(){if(!await rpc("free_will_edit",{p_id:x.id,p_title:x.title,p_time:x.daily_time,p_enabled:true}))throw Error("Ritual unavailable");await refresh();});button(a,"Edit",async function(){if(a.querySelector("[data-fw-edit-ritual]"))return;var editor=document.createElement("div");editor.dataset.fwEditRitual="";var nameLabel=document.createElement("label"),name=document.createElement("input");nameLabel.textContent="Ritual name";name.value=x.title;name.maxLength=120;nameLabel.appendChild(name);var timeLabel=document.createElement("label"),time=document.createElement("input");timeLabel.textContent="Local time";time.type="time";time.value=(x.daily_time||"07:00").slice(0,5);timeLabel.appendChild(time);editor.append(nameLabel,timeLabel);a.appendChild(editor);button(editor,"Save ritual",async function(){if(!name.value.trim()||!time.value)throw Error("Enter a name and valid time");if(!await rpc("free_will_edit",{p_id:x.id,p_title:name.value.trim(),p_time:time.value,p_enabled:x.enabled}))throw Error("Ritual unavailable");await refresh();});button(editor,"Cancel",async function(){editor.remove();});});});
+ d.workflows.forEach(function(x){var a=item(x.title+" · "+(x.enabled?"Enabled":"Paused")+" · "+(x.daily_time||"").slice(0,5));note(a,pulseContext(x.title).category);if(x.enabled)button(a,"Pause",async function(){if(!await rpc("free_will_pause",{p_id:x.id}))throw Error("Ritual unavailable");await refresh();});else button(a,"Resume",async function(){if(!await rpc("free_will_edit",{p_id:x.id,p_title:x.title,p_time:x.daily_time,p_enabled:true}))throw Error("Ritual unavailable");await refresh();});button(a,"Edit",async function(){if(a.querySelector("[data-fw-edit-ritual]"))return;var editor=document.createElement("div");editor.dataset.fwEditRitual="";var nameLabel=document.createElement("label"),name=document.createElement("input");nameLabel.textContent="Ritual name";name.value=x.title;name.maxLength=120;nameLabel.appendChild(name);var timeLabel=document.createElement("label"),time=document.createElement("input");timeLabel.textContent="Local time";time.type="time";time.value=(x.daily_time||"07:00").slice(0,5);timeLabel.appendChild(time);editor.append(nameLabel,timeLabel);a.appendChild(editor);button(editor,"Save ritual",async function(){if(!name.value.trim()||!time.value)throw Error("Enter a name and valid time");if(!await rpc("free_will_edit",{p_id:x.id,p_title:name.value.trim(),p_time:time.value,p_enabled:x.enabled}))throw Error("Ritual unavailable");await refresh();});button(editor,"Cancel",async function(){editor.remove();});});});
  var history=document.createElement("details"),summary=document.createElement("summary");summary.textContent="History";history.appendChild(summary);list.appendChild(history);
  (d.history||[]).forEach(function(x){var a=item(x.title);history.appendChild(a);var s=x.abandoned_at?"Ended without completion":x.completed_at||x.response==="done"?"Completed":x.response==="snoozed"?"Snoozed":"Skipped";var dt=x.completed_at||x.abandoned_at||x.responded_at;note(a,s+(x.elapsed_seconds!=null?" · "+duration(x.elapsed_seconds):s==="Completed"?" · Duration not recorded":"")+(dt?" · "+new Date(dt).toLocaleString():""));});
  }
