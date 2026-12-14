@@ -1,6 +1,6 @@
 # THE HABITAT — Development continuity
 
-Updated 2026-12-13. Read this file before beginning any new development session. Update it after each verified change. This is a public-safe engineering handoff; never include personal records, private plans, credentials, or sensitive data here.
+Updated 2026-12-14. Read this file before beginning any new development session. Update it after each verified change. This is a public-safe engineering handoff; never include personal records, private plans, credentials, or sensitive data here.
 
 ## Current phase: refinement, not reconstruction
 - Existing migration and consolidation are accepted as complete; no specific missing migrated record has been identified. Do not repeat either without evidence of a defect.
@@ -12,7 +12,7 @@ Updated 2026-12-13. Read this file before beginning any new development session.
 1. Music: rethink the artist experience; image-led profile, discography, screen credits and career material, with artwork and platform logos. Avoid dense text and pill tabs. Confirm exact section architecture against existing data and reference designs.
 2. Press and Media Archive: editorial layouts, publication identities, imagery and clear hierarchy.
 3. Partnerships: accurate brand logos, product images and links; preserve existing organization.
-4. Global UX: replace remaining pill navigation with professional alternatives; use unobtrusive three-dot actions without decorative circles; preserve the approved menu; improve navigation, responsive behavior, load speed and storage efficiency.
+4. Global UX: replace remaining pill navigation with professional alternatives; replace ubiquitous overflow editing with the approved Live/Build interaction model; preserve the approved menu; improve navigation, responsive behavior, load speed and storage efficiency.
 
 ## Later phases
 - Expand Discovery and Residence only after refinement. Keep historical records separate from active tracking; privacy is owner-controlled, household and cookbook sharing explicit.
@@ -26,7 +26,7 @@ Updated 2026-12-13. Read this file before beginning any new development session.
 - Do not reopen accepted decisions or announce work as completed when only planned. Update this handoff with commit references and current next action.
 
 ## Next action
-Inspect the current Music rendering and original visual references; develop an elevated editorial experience without changing database structure unnecessarily.
+Refine Live/Build controls and contextual toolbar, then establish the Free Will foundation. See the revised sequence below; retain editorial refinement as parallel work.
 
 ## 2026-12-14 refinement pass
 - CSS commit `b1b2716196b519ba15a66cc8037afeda4cf77d1c`: transparent overflow ellipses with 44px touch targets; flat interactive filter controls. Department menu unchanged. Live visual verification pending.
@@ -39,3 +39,39 @@ Approved: Live is the default experience, including ordinary logging and workflo
 - Residence reader added in `cdb8f3df34dc8f6dc9562b7402889b7369363c86`: record titles open read-only notes/category and authenticated attachment downloads, with editing exposed in Build. Existing editor and record creation retained. No database or permission changes. JS syntax passed; browser and account-level tests pending.
 
 - Overlay mode controls: collection and detail overlays now expose the same session mode switch, synchronized with the main header; editor overlay excluded to protect in-progress editing. JS syntax passed. Browser verification pending. Commit `e24d2cc5ec5d04e43d0b227949668117175319fd`.
+
+
+## 2027 product doctrine — agreed direction, 2026-12-14
+**Manual by choice. Automatic by design.** The Habitat is a living environment supporting life, not another dashboard requiring continuous administration. Preserve the existing departments and consolidated data. New cross-cutting capabilities should connect them rather than duplicate them. The priorities below supersede the earlier next-action ordering, not the outstanding editorial work.
+
+### Operating model
+- Live Mode: ordinary interaction, reading, logging, activity sessions and operational actions.
+- Build Mode: Sims-inspired compact tool palette and contextual structural editing, organization, privacy and customization. Replace the oversized mode/edit controls; avoid ubiquitous ellipses. Layout editing and component catalog are proposed, not implemented.
+- Free Will: user-facing name for authorized autonomous operation, not necessarily a separate navigation mode. Support manual, assisted and automatic behaviors, with configurable permissions, triggers, pause/override and activity history. Exact levels remain configurable design proposals.
+- Needs: individualized measures and self-reported capacity; unknown data stays unknown. Never infer emotions from device or calendar data. Shared needs are separate from private individual needs.
+- Rhythm & Rituals: flexible daily rhythms, protected personal time, intentional shared time, recurring rituals and activity logging. Avoid punitive streaks or rigid schedules.
+- Aspirations & Skills: connect everyday practice to long-term development.
+- Mission Board, Living Network, The J's and Story Progression: coordinate execution, relationships, shared life and longitudinal development. Integrate existing structures before creating new ones.
+
+### Interaction and autonomy requirements
+- Mobile and desktop delivery with per-person preferences, quiet hours and digest options. Investigate PWA manifest, service worker and Web Push; verify browser/OS support and permission flows. Notification actions may require opening a deep link on some platforms.
+- Ritual notifications should support Doing it now (start/log session), Already done (complete), Remind me later (reschedule), Skip today (dismiss occurrence). Shared availability suggestions require voluntary responses.
+- Support scheduled, conditional, event-driven, context-aware and sequential workflows. Authorized follow-up steps should continue without repeated prompts. Persist workflow state, retry safely, deduplicate deliveries, log outcomes and expose failures; never silently claim success.
+- Proposed backend: Supabase-backed workflow state, scheduler/worker, event handling and push subscriptions, with server-side authorization and protected secrets. Evaluate feasibility and security before implementation. Realtime alone is not background execution.
+- Calendar integration: individual and shared availability, optional busy-only disclosure, voluntary plan updates, protected time and shared coordination. No surveillance or enforcement of another person's leisure, sleep or behavior.
+- Health/device integrations require separate consent and secure supported data paths; existing ChatGPT connections do not automatically expose data to the web app.
+- Existing scheduled assistant workflows (Morning Studio, Opportunity Desk, Weekly Executive Board Meeting) should be incorporated where technically supported, without duplicating delivery or claiming integration before verification.
+
+### Revised development sequence
+1. Refine Live/Build visual controls and contextual toolbar; verify authenticated behavior.
+2. Design and establish secure Free Will workflow foundation, including persistent execution and audit.
+3. PWA and mobile/desktop notification delivery with response handling.
+4. Calendar integration and shared availability.
+5. Personalized Needs and capacity.
+6. Rhythm and Rituals.
+7. The J's shared coordination layer.
+8. Interactive books and immersive experiences; continue editorial Music, Press/Media Archive and Partnerships refinement as parallel work where appropriate.
+9. Connect existing assistants/workflows and relevant external integrations.
+10. Story Progression.
+
+All new capabilities above are design direction, not verified implementations. Exact UI, schemas, scheduling, permission defaults and integration contracts remain to be designed and tested. Keep private lifestyle, relationship and health details out of this public handoff. Existing migration, security caveats and outstanding verification remain in force.
