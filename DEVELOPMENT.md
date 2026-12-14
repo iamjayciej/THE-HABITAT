@@ -37,3 +37,5 @@ Approved: Live is the default experience, including ordinary logging and workflo
 - Build Mode second pass: classify operational project creation, linking equipment, opportunity creation and navigation as Live actions; hide direct image fit, cover selection, identity editing and named structural action groups in Live. Existing Residence entry creation retained. JS syntax passed; authenticated visual and interaction testing still pending. Residence record reading currently opens its existing editor and needs a dedicated reader before full mode separation.
 
 - Residence reader added in `cdb8f3df34dc8f6dc9562b7402889b7369363c86`: record titles open read-only notes/category and authenticated attachment downloads, with editing exposed in Build. Existing editor and record creation retained. No database or permission changes. JS syntax passed; browser and account-level tests pending.
+
+- Overlay mode controls: collection and detail overlays now expose the same session mode switch, synchronized with the main header; editor overlay excluded to protect in-progress editing. JS syntax passed. Browser verification pending. Commit `e24d2cc5ec5d04e43d0b227949668117175319fd`.
