@@ -2141,7 +2141,7 @@ function dossierSecHead(title, sub) {
     (sub ? '<p class="dossier-tag">' + esc(sub) + "</p>" : "") + "</div>";
 }
 function editableArtwork(src){return src&&/^data:image\/(jpeg|png|webp);base64,/.test(src)?'<img style="display:block;width:100%;max-height:240px;object-fit:contain;margin:10px 0" src="'+esc(src)+'" alt="Artwork">':"";}
-async function deleteRecord(table,record,label){if(!isAdmin||!record||!confirm("Delete "+label+"? This cannot be undone."))return;try{var r=await db.from(table).delete().eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record deleted");await loadAll();}catch(e){showError("Could not delete: "+e.message);}}
+async function deleteRecord(table,record,label,fromEditor){if(!isAdmin||!record||!record.id||!confirm("Delete "+label+"? This cannot be undone."))return false;try{var r=await db.from(table).delete().eq("id",record.id).select("id");if(r.error||!r.data||!r.data.length)throw Error(r.error?r.error.message:"No record deleted");if(fromEditor)closeOv("formOverlay");await loadAll();return true;}catch(e){showError("Could not delete: "+e.message);return false;}}
 
 // Admin editors use the existing form overlay and quiet three-dot menus.
 function adminFields(table,record,fields,defaults,after){
@@ -2157,6 +2157,7 @@ function adminFields(table,record,fields,defaults,after){
  }).join("");
  var form=openForm(record?"Edit "+(row.name||row.title||row.look_name||"content"):"Add content",html+'<div class="btnrow"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close-form>Cancel</button></div>');
  form.querySelector("[data-close-form]").onclick=function(){requestEditorExit();};
+ if(record&&record.id&&table!=="sections"){var del=document.createElement("button");del.type="button";del.className="btn small danger";del.textContent="Delete record";del.onclick=async function(){if(form._saving)return;form._saving=true;try{if(await deleteRecord(table,record,row.title||row.name||row.look_name||"record",true)){if(after&&table!=="shoots")after();}}finally{form._saving=false;}};form.querySelector(".btnrow").appendChild(del);}
  form.onsubmit=async function(e){e.preventDefault();if(!isAdmin||form._saving)return;form._saving=true;try{var patch=Object.assign({},defaults||{});
  for(var f of fields){var k=f[0],kind=f[2]||"text",v=formVal(form,k);
  if(kind==="image"){var file=form.elements["file_"+k].files[0];if(file)patch[k]=await readEditableImage(file);else if(form.elements["remove_"+k].checked)patch[k]=null;else if(v){if(!/^https?:\/\//i.test(v))throw Error("Enter a valid image URL");patch[k]=v;}else if(!record)patch[k]=null;}
