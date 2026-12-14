@@ -2810,10 +2810,11 @@ function setHabitatBuildMode(on){
  document.body.classList.toggle("habitat-build",enabled);
  document.querySelectorAll("#habitatMode,[data-overlay-mode]").forEach(function(b){b.hidden=!(user&&isAdmin);b.setAttribute("aria-pressed",String(enabled));paintHabitatMode(b,enabled);});
  if(!enabled)document.querySelectorAll(".quiet-edit[open]").forEach(function(m){m.open=false;});
+ document.querySelectorAll("#habitatMode,[data-overlay-mode]").forEach(ensureBuildTools);setBuildTool("browse");
 }
 function toggleHabitatMode(){if(!user||!isAdmin)return;var next=!document.body.classList.contains("habitat-build");if(editorHasChanges()){requestEditorExit(function(){setHabitatBuildMode(next);});return;}setHabitatBuildMode(next);}
 el("habitatMode").addEventListener("click",toggleHabitatMode);
-function ensureOverlayMode(node){if(!node||node.querySelector("[data-overlay-mode]"))return;var b=document.createElement("button");b.type="button";b.dataset.overlayMode="";b.className="habitat-overlay-mode";b.hidden=!(user&&isAdmin);var enabled=document.body.classList.contains("habitat-build");paintHabitatMode(b,enabled);b.setAttribute("aria-pressed",String(enabled));b.onclick=toggleHabitatMode;var heading=node.querySelector(".ovtitle");if(heading)heading.after(b);else node.prepend(b);}
+function ensureOverlayMode(node){if(!node||node.querySelector("[data-overlay-mode]"))return;var b=document.createElement("button");b.type="button";b.dataset.overlayMode="";b.className="habitat-overlay-mode";b.hidden=!(user&&isAdmin);var enabled=document.body.classList.contains("habitat-build");paintHabitatMode(b,enabled);b.setAttribute("aria-pressed",String(enabled));b.onclick=toggleHabitatMode;var heading=node.querySelector(".ovtitle");if(heading)heading.after(b);else node.prepend(b);ensureBuildTools(b);}
 
 function readResidenceRecord(space,record,uid,tab){
  if(!user||user.id!==uid||activeTab()!==tab)return;
@@ -2827,3 +2828,16 @@ function readResidenceRecord(space,record,uid,tab){
 
 /* Compact mode selector: shared presentation state, no authorization changes. */
 function paintHabitatMode(b,enabled){b.innerHTML='<span class="mode-choice '+(!enabled?'active':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C8 4 4 10 6 17c7 2 14-2 14-13ZM4 21l10-10"/></svg>Live</span><span class="mode-choice '+(enabled?'active':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l10-10M12 3l3 1 5 5 1 3-3 3-9-9Z"/></svg>Build</span>';b.setAttribute("aria-label",enabled?"Build Mode active; switch to Live Mode":"Live Mode active; switch to Build Mode");}
+
+/* Contextual Build toolbar: browse or reveal existing authorized editing tools. */
+function ensureBuildTools(anchor){
+ if(anchor.nextElementSibling&&anchor.nextElementSibling.matches("[data-build-toolbar]"))return;
+ var bar=document.createElement("div");bar.dataset.buildToolbar="";bar.setAttribute("role","group");bar.setAttribute("aria-label","Build tools");
+ [["browse","↖","Select"],["edit","✎","Edit"]].forEach(function(item){
+ var b=document.createElement("button");b.type="button";b.dataset.buildTool=item[0];b.textContent=item[1]+" "+item[2];b.setAttribute("aria-pressed",String(item[0]===(document.body.classList.contains("habitat-edit-tool")?"edit":"browse")));b.onclick=function(){if(!user||!isAdmin||!document.body.classList.contains("habitat-build"))return;if(editorHasChanges()){requestEditorExit(function(){setBuildTool(item[0]);});return;}setBuildTool(item[0]);};bar.appendChild(b);});anchor.after(bar);
+}
+function setBuildTool(tool){
+ document.body.classList.toggle("habitat-edit-tool",tool==="edit"&&document.body.classList.contains("habitat-build"));
+ document.querySelectorAll("[data-build-tool]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.buildTool===tool));});
+ if(tool!=="edit")document.querySelectorAll(".quiet-edit[open]").forEach(function(m){m.open=false;});
+}
