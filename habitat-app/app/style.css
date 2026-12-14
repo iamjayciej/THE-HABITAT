@@ -666,3 +666,5 @@ body:not(.habitat-build) :is(#detailActions,#prodActions,#brandActions,#castActi
 .mode-choice svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 body.habitat-build .quiet-edit summary{background:transparent!important;box-shadow:none!important;border:0!important}
 body.habitat-build .quiet-edit summary::after{content:"✎";font-size:19px;font-weight:400}
+
+[data-build-toolbar]{display:none}body.habitat-build [data-build-toolbar]{display:flex;justify-content:flex-end;gap:6px;margin:0 0 12px} [data-build-toolbar] button{background:transparent;border:1px solid transparent;color:inherit;font:inherit;font-size:12px;padding:6px 12px;min-height:44px;border-radius:3px;cursor:pointer}[data-build-toolbar] button[aria-pressed="true"]{border-color:#b29a67;background:#b29a6714}body.habitat-build:not(.habitat-edit-tool) .quiet-edit,body.habitat-build:not(.habitat-edit-tool) [data-build-only]{display:none!important}
