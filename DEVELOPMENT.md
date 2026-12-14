@@ -1,0 +1,29 @@
+# THE HABITAT — Development continuity
+
+Updated 2026-12-13. Read this file before beginning any new development session. Update it after each verified change. This is a public-safe engineering handoff; never include personal records, private plans, credentials, or sensitive data here.
+
+## Current phase: refinement, not reconstruction
+- Existing migration and consolidation are accepted as complete; no specific missing migrated record has been identified. Do not repeat either without evidence of a defect.
+- Preserve the current menu, hierarchy, working editing controls, and existing data. Shoot Book, Credentials and Brand Board are not current redesign priorities.
+- Live application: `habitat-app/app/index.html`, `app.js`, `style.css`. Root index is legacy. Use GitHub and Supabase, not Netlify. Do not change repository visibility without approval.
+- Original HTML prototypes and recordings are references to elevate, not templates to reproduce literally.
+
+## Immediate priorities
+1. Music: rethink the artist experience; image-led profile, discography, screen credits and career material, with artwork and platform logos. Avoid dense text and pill tabs. Confirm exact section architecture against existing data and reference designs.
+2. Press and Media Archive: editorial layouts, publication identities, imagery and clear hierarchy.
+3. Partnerships: accurate brand logos, product images and links; preserve existing organization.
+4. Global UX: replace remaining pill navigation with professional alternatives; use unobtrusive three-dot actions without decorative circles; preserve the approved menu; improve navigation, responsive behavior, load speed and storage efficiency.
+
+## Later phases
+- Expand Discovery and Residence only after refinement. Keep historical records separate from active tracking; privacy is owner-controlled, household and cookbook sharing explicit.
+- Integrations: Google Calendar synchronization; Pinterest approval pending. Do not claim either is connected until verified.
+- Home and coordination layer: Mission Board, Orbit, Needs, Network and other previously discussed coordination concepts; incorporate existing automation workflows and relevant Notion functionality without duplicating systems. Exact specifications should be recovered from prior design sources before implementation.
+
+## Security and verification
+- Legacy source files remain in public repository; current application reads relevant records from Supabase. Historical exposure and account-level access tests remain outstanding. Do not upload sensitive records until access controls are verified. Do not delete source assets without confirming preservation.
+- Keep sensitive information in protected storage, not source code or public documentation.
+- Each change: inspect current implementation, make narrowly scoped changes, verify commit and deployment separately, document unresolved issues. Never report a visual or access test as passed unless actually performed.
+- Do not reopen accepted decisions or announce work as completed when only planned. Update this handoff with commit references and current next action.
+
+## Next action
+Inspect the current Music rendering and original visual references; develop an elevated editorial experience without changing database structure unnecessarily.
