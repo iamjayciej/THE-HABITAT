@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "THE HABITAT",
+  "short_name": "Habitat",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe3",
+  "theme_color": "#14100c",
+  "icons": [
+    {
+      "src": "habitat-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
