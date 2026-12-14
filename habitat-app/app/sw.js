@@ -1,10 +1,10 @@
-/* Free Will PWA delivery shell. No fetch handler or private data cache. */
+/* Pulse PWA delivery shell. No fetch handler or private data cache. */
 self.addEventListener("push",function(event){
  // No notification content or private workflow identifiers are trusted from payloads.
  // A registered push subscription and authorized server sender are required.
  var payload;try{payload=event.data&&event.data.json();}catch(_){return;}
  if(!payload||payload.kind!=="free-will")return;
- event.waitUntil(self.registration.showNotification("Free Will",{body:"A reminder needs your attention. Tap to respond.",tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Respond"}],icon:"habitat-icon.svg"}));
+ event.waitUntil(self.registration.showNotification("Pulse",{body:"A reminder needs your attention. Tap to respond.",tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Respond"}],icon:"habitat-icon.svg"}));
 });
 self.addEventListener("notificationclick",function(event){
  event.notification.close();
