@@ -141,7 +141,7 @@ el("loginForm").addEventListener("submit", async function (e) {
   if (res.error) { err.textContent = res.error.message; err.hidden = false; return; }
   await setSession(res.data.session,true);
 });
-el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await db.auth.signOut(); await setSession(null); });
+el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await disconnectFreeWillOnSignOut(); await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
 var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18,19],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
@@ -2846,15 +2846,15 @@ function setBuildTool(tool){
 /* Personal Free Will inbox; all activity and preferences are owner-scoped. */
 async function openFreeWill(){
  if(!user)return;
- var uid=user.id, f=openForm("Free Will",'<section class="fw-panel"><p>Manual by choice. Automatic by design.</p><div data-fw-status role="status">Loading…</div><div data-fw-list></div><hr><h3>New daily ritual</h3><label>Ritual <input data-fw-title maxlength="120" placeholder="Morning stretch"></label><label>Local time <input data-fw-time type="time" value="07:00"></label><button type="button" data-fw-create>Enable daily reminder</button><hr><h3>Notification preferences</h3><p class="fw-note">Save your choices for future device delivery. The private inbox remains available; external notifications are not connected yet.</p><fieldset data-fw-prefs disabled><label>Delivery <select data-fw-mode><option value="off">Off</option><option value="instant">Instant</option><option value="digest">Daily digest</option></select></label><label>Timezone <input data-fw-zone maxlength="100"></label><label>Quiet hours start <input data-fw-quiet-start type="time"></label><label>Quiet hours end <input data-fw-quiet-end type="time"></label><label>Digest time <input data-fw-digest type="time"></label><label><input type="checkbox" data-fw-mobile> Mobile</label><label><input type="checkbox" data-fw-desktop> Desktop</label><button type="button" data-fw-save>Save preferences</button></fieldset><div data-fw-pref-status role="status"></div></section>',true);
- var status=f.querySelector('[data-fw-status]'),list=f.querySelector('[data-fw-list]'),prefs=f.querySelector('[data-fw-prefs]'),prefStatus=f.querySelector('[data-fw-pref-status]'),busy=0,refreshId=0,prefLoaded=false;
+ var uid=user.id, f=openForm("Free Will",'<section class="fw-panel"><p>Manual by choice. Automatic by design.</p><div data-fw-status role="status">Loading…</div><div data-fw-list></div><hr><h3>New daily ritual</h3><label>Ritual <input data-fw-title maxlength="120" placeholder="Morning stretch"></label><label>Local time <input data-fw-time type="time" value="07:00"></label><button type="button" data-fw-create>Enable daily reminder</button><hr><h3>Notification preferences</h3><p class="fw-note">Choose how Free Will reaches you. The private inbox stays available whether device notifications are on or off.</p><fieldset data-fw-prefs disabled><label>Delivery <select data-fw-mode><option value="off">Off</option><option value="instant">Instant</option><option value="digest">Daily digest</option></select></label><label>Timezone <input data-fw-zone maxlength="100"></label><label>Quiet hours start <input data-fw-quiet-start type="time"></label><label>Quiet hours end <input data-fw-quiet-end type="time"></label><label>Digest time <input data-fw-digest type="time"></label><label><input type="checkbox" data-fw-mobile> Mobile</label><label><input type="checkbox" data-fw-desktop> Desktop</label><button type="button" data-fw-save>Save preferences</button></fieldset><div data-fw-pref-status role="status"></div><hr><h3>This device</h3><p class="fw-note">Notifications show only a generic Free Will update, not your private ritual details. On iPhone, open the installed Home Screen app first.</p><label>Device type <select data-fw-device><option value="mobile">Mobile</option><option value="desktop">Desktop</option></select></label><button type="button" data-fw-enable>Enable notifications on this device</button><button type="button" data-fw-disable>Disconnect this device</button><div data-fw-device-status role="status">Checking device…</div></section>',true);
+ var status=f.querySelector('[data-fw-status]'),list=f.querySelector('[data-fw-list]'),prefs=f.querySelector('[data-fw-prefs]'),prefStatus=f.querySelector('[data-fw-pref-status]'),busy=0,refreshId=0,prefLoaded=false,savedPrefs=null;
  function field(name){return f.querySelector('[data-fw-'+name+']');}
  function alive(){return user&&user.id===uid&&list.isConnected&&f.contains(list)&&!el("formOverlay").hidden;}
  function button(parent,label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=async function(){if(!alive()||busy)return;b.disabled=true;busy++;try{await fn();}catch(e){if(alive())status.textContent=e.message||"Action failed";}finally{busy--;b.disabled=false;}};parent.appendChild(b);return b;}
  async function rpc(name,args){var r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data;}
  function duration(s){s=Math.max(0,Math.floor(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+"h ":"")+m+"m "+(s%60)+"s";}
  function updateTimers(){if(document.hidden)return;list.querySelectorAll("[data-fw-started]").forEach(function(t){t.textContent=duration((Date.now()-Date.parse(t.dataset.fwStarted))/1000)+" elapsed";});}
- function loadPreferences(p){if(prefLoaded)return;prefLoaded=true;p=p||{};field("mode").value=p.mode||"off";field("zone").value=p.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone;field("quiet-start").value=(p.quiet_start||"").slice(0,5);field("quiet-end").value=(p.quiet_end||"").slice(0,5);field("digest").value=(p.digest_time||"08:00").slice(0,5);field("mobile").checked=!!p.mobile;field("desktop").checked=!!p.desktop;prefs.disabled=false;}
+ function loadPreferences(p){if(prefLoaded)return;prefLoaded=true;p=p||{};savedPrefs=p;field("mode").value=p.mode||"off";field("zone").value=p.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone;field("quiet-start").value=(p.quiet_start||"").slice(0,5);field("quiet-end").value=(p.quiet_end||"").slice(0,5);field("digest").value=(p.digest_time||"08:00").slice(0,5);field("mobile").checked=!!p.mobile;field("desktop").checked=!!p.desktop;prefs.disabled=false;}
  async function refresh(){
  var id=++refreshId,d=await rpc("free_will_list");if(!alive()||id!==refreshId)return;if(!d)throw Error("Access unavailable");
  list.replaceChildren();status.textContent="Personal reminders · visible only to you";loadPreferences(d.preferences);
@@ -2874,8 +2874,48 @@ async function openFreeWill(){
  (d.history||[]).forEach(function(x){var a=item(x.title),s=x.abandoned_at?"Ended without completion":x.completed_at||x.response==="done"?"Completed":x.response==="snoozed"?"Snoozed":"Skipped";var dt=x.completed_at||x.abandoned_at||x.responded_at;note(a,s+(x.elapsed_seconds!=null?" · "+duration(x.elapsed_seconds):s==="Completed"?" · Duration not recorded":"")+(dt?" · "+new Date(dt).toLocaleString():""));});
  }
  field("create").onclick=async function(){var b=this,t=field("title"),v=field("time");if(!alive()||busy||!t.value.trim()||!v.value)return;b.disabled=true;busy++;try{await rpc("free_will_create",{p_title:t.value.trim(),p_time:v.value,p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});if(alive()){t.value="";await refresh();}}catch(e){if(alive())status.textContent=e.message||"Could not enable reminder";}finally{busy--;b.disabled=false;}};
- field("save").onclick=async function(){if(!alive()||busy)return;var s=field("quiet-start").value,e=field("quiet-end").value;if((!!s!==!!e)||(s&&s===e)){prefStatus.textContent="Choose two different quiet-hour times, or clear both.";return;}busy++;prefs.disabled=true;try{await rpc("free_will_preferences",{p_mode:field("mode").value,p_timezone:field("zone").value.trim(),p_quiet_start:s||null,p_quiet_end:e||null,p_digest_time:field("digest").value,p_mobile:field("mobile").checked,p_desktop:field("desktop").checked});if(alive())prefStatus.textContent="Preferences saved. External delivery is not enabled.";}catch(err){if(alive())prefStatus.textContent=err.message||"Could not save preferences";}finally{busy--;prefs.disabled=false;}};
- try{await refresh();}catch(e){if(alive())status.textContent=e.message||"Could not load Free Will";}
+ field("save").onclick=async function(){if(!alive()||busy)return;var s=field("quiet-start").value,e=field("quiet-end").value;if((!!s!==!!e)||(s&&s===e)){prefStatus.textContent="Choose two different quiet-hour times, or clear both.";return;}busy++;prefs.disabled=true;try{await rpc("free_will_preferences",{p_mode:field("mode").value,p_timezone:field("zone").value.trim(),p_quiet_start:s||null,p_quiet_end:e||null,p_digest_time:field("digest").value,p_mobile:field("mobile").checked,p_desktop:field("desktop").checked});if(alive()){savedPrefs={mode:field("mode").value,mobile:field("mobile").checked,desktop:field("desktop").checked};prefStatus.textContent="Preferences saved. Connect each device separately to receive notifications.";await deviceStatus();}}catch(err){if(alive())prefStatus.textContent=err.message||"Could not save preferences";}finally{busy--;prefs.disabled=false;}};
+
+ function support(){return window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+ function devMessage(t){if(alive())field("device-status").textContent=t;}
+ function keyBytes(s){var raw=atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4));return Uint8Array.from(raw,function(c){return c.charCodeAt(0);});}
+ async function deviceStatus(){
+  if(!alive())return;
+  if(!support()){field("enable").disabled=true;field("disable").disabled=true;devMessage("Device notifications are unavailable here. On iPhone, add The Habitat to your Home Screen and open it there.");return;}
+  try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription(),linked=sub&&await rpc("free_will_push_status",{p_endpoint:sub.endpoint});if(!alive())return;field("disable").disabled=!linked;field("enable").disabled=Notification.permission==="denied";devMessage(linked?"This device is connected. Delivery follows your saved preferences.":Notification.permission==="denied"?"Notifications are blocked in your device settings.":"This device is not connected to your account.");}catch(_){devMessage("Could not check device status.");}
+ }
+ field("device").value=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"mobile":"desktop";
+ field("enable").onclick=async function(){
+  if(!alive()||busy||!support())return;
+  var kind=field("device").value;
+  if(!savedPrefs||savedPrefs.mode==="off"||!savedPrefs[kind]){devMessage("Save Instant or Daily digest and enable this device type first.");return;}
+  busy++;var b=this;b.disabled=true;var created=null;
+  try{
+   // Request only in direct response to the user's click, before any asynchronous work.
+   var permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+   if(permission!=="granted"){devMessage("Permission was not granted. Your private inbox still works.");return;}
+   var reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(_,reject){setTimeout(function(){reject(Error("Could not activate the app worker"));},10000);})]);
+   if(!alive())return;
+   var session=await db.auth.getSession();if(session.error||!session.data.session||session.data.session.user.id!==uid)throw Error("Sign in again first");
+   var config=await db.functions.invoke("habitat-free-will-push",{body:{action:"config"}});
+   if(config.error||!config.data||!config.data.publicKey)throw Error("Push configuration unavailable");
+   if(!alive())return;
+   var sub=await reg.pushManager.getSubscription();
+   if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(config.data.publicKey)});created=sub;}
+   if(!alive())throw Error("Session changed; reconnect after signing in");
+   var json=sub.toJSON();
+   await rpc("free_will_push_register",{p_endpoint:sub.endpoint,p_p256dh:json.keys.p256dh,p_auth:json.keys.auth,p_kind:kind,p_expiry:sub.expirationTime?new Date(sub.expirationTime).toISOString():null});
+   created=null;await deviceStatus();
+  }catch(e){if(created)try{await created.unsubscribe();}catch(_){}devMessage(e.message||"Could not connect this device");}
+  finally{busy--;b.disabled=false;}
+ };
+ field("disable").onclick=async function(){
+  if(!alive()||busy||!support())return;
+  busy++;var b=this;b.disabled=true;
+  try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub&&await rpc("free_will_push_revoke",{p_endpoint:sub.endpoint})){try{await sub.unsubscribe();}catch(_){}devMessage("Device disconnected.");}await deviceStatus();}
+  catch(e){devMessage(e.message||"Could not disconnect device");}finally{busy--;}
+ };
+ try{await refresh();await deviceStatus();}catch(e){if(alive())status.textContent=e.message||"Could not load Free Will";}
  var poll=setInterval(async function(){if(!alive()){clearInterval(poll);clearInterval(tick);return;}if(document.hidden||busy)return;try{await refresh();}catch(e){if(alive())status.textContent="Refresh unavailable; retrying automatically.";}},60000);
  var tick=setInterval(function(){if(!alive()){clearInterval(tick);clearInterval(poll);return;}updateTimers();},1000);
 }
@@ -2883,3 +2923,11 @@ el("habitatFreeWill").addEventListener("click",openFreeWill);
 
 /* Register the PWA shell without requesting notification consent or subscribing. */
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("./sw.js").catch(function(){/* Inbox still works without PWA support. */});
+
+/* Disconnect an explicitly signed-out device, never another owner's subscription. */
+async function disconnectFreeWillOnSignOut(){
+ if(!("serviceWorker" in navigator)||!db||!user)return;
+ try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(!sub)return;
+ var result=await db.rpc("free_will_push_revoke",{p_endpoint:sub.endpoint});if(!result.error&&result.data)await sub.unsubscribe();
+ }catch(_){}
+}
