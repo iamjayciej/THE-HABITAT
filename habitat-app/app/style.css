@@ -655,3 +655,5 @@ body.habitat-build .quiet-edit summary::after{content:"Edit";font-size:12px;font
 body:not(.habitat-build) :is(#detailActions,#prodActions,#brandActions,#castActions,#resActions,#pressActions,#shootEditBtn,#addBrandBtn,#addProductBtn,#addResourceBtn,#addPressBtn,button[data-del-idea],button[data-edit-item],button[data-edit-idea],button[data-edit-profile],button[data-edit-cred]){display:none!important}
 
 .residence-reader{padding:16px 0 24px;line-height:1.75}.residence-reader [data-category]{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#806c46}.residence-reader [data-notes]{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+
+.habitat-overlay-mode{display:block;margin:8px 0 12px auto;min-height:44px;padding:8px 12px;border:1px solid #a88a48;border-radius:3px;background:#faf6ed;color:#30281e;font:inherit;cursor:pointer}.habitat-overlay-mode[hidden]{display:none!important}body.habitat-build .habitat-overlay-mode{background:#b9974f;color:#191713}
