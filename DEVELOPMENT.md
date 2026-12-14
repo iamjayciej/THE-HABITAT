@@ -27,3 +27,6 @@ Updated 2026-12-13. Read this file before beginning any new development session.
 
 ## Next action
 Inspect the current Music rendering and original visual references; develop an elevated editorial experience without changing database structure unnecessarily.
+
+## 2026-12-14 refinement pass
+- CSS commit `b1b2716196b519ba15a66cc8037afeda4cf77d1c`: transparent overflow ellipses with 44px touch targets; flat interactive filter controls. Department menu unchanged. Live visual verification pending.
