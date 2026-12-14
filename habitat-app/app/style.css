@@ -642,3 +642,11 @@ body.role-team .admin-only{display:none !important}
 
 /* Editorial ellipses use black ink, not inherited theme text. */
 #appView .quiet-edit summary,#appView .quiet-edit[open] summary{color:#191713!important}
+
+/* Live mode hides structural editing affordances, including overlay menus. */
+body:not(.habitat-build) .quiet-edit,body:not(.habitat-build) [data-build-only]{display:none!important}
+#habitatMode{display:block;margin:0 0 16px auto;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:3px;padding:10px 14px;font:inherit;cursor:pointer;min-height:44px}
+#habitatMode[hidden]{display:none!important}
+body.habitat-build #habitatMode{background:#b9974f;color:#191713;border-color:#b9974f}
+body.habitat-build .quiet-edit summary{font-size:0!important;background:#faf6ed!important;color:#191713!important}
+body.habitat-build .quiet-edit summary::after{content:"Edit";font-size:12px;font-weight:600}
