@@ -2841,3 +2841,24 @@ function setBuildTool(tool){
  document.querySelectorAll("[data-build-tool]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.buildTool===tool));});
  if(tool!=="edit")document.querySelectorAll(".quiet-edit[open]").forEach(function(m){m.open=false;});
 }
+
+/* Personal Free Will inbox: no local storage, owner-scoped RPCs. */
+async function openFreeWill(){
+ if(!user)return;
+ var uid=user.id, f=openForm("Free Will",'<section class="fw-panel"><p>Manual by choice. Automatic by design.</p><div data-fw-status role="status">Loading…</div><div data-fw-list></div><hr><h3>New daily ritual</h3><label>Ritual <input data-fw-title maxlength="120" placeholder="Morning stretch"></label><label>Local time <input data-fw-time type="time" value="07:00"></label><button type="button" data-fw-create>Enable daily reminder</button></section>',true);
+ var status=f.querySelector('[data-fw-status]'), list=f.querySelector('[data-fw-list]');
+ function alive(){return user&&user.id===uid&&f.isConnected&&!el("formOverlay").hidden;}
+ function button(parent,label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=async function(){if(!alive())return;b.disabled=true;try{await fn();}catch(e){if(alive())status.textContent=e.message||"Action failed";}finally{b.disabled=false;}};parent.appendChild(b);}
+ async function rpc(name,args){var r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data;}
+ async function refresh(){var d=await rpc("free_will_list");if(!alive())return;list.replaceChildren();status.textContent="Personal reminders · visible only to you";if(!d)throw Error("Access unavailable");
+ function heading(t){var h=document.createElement("h3");h.textContent=t;list.appendChild(h);}
+ function item(t){var a=document.createElement("article");var h=document.createElement("strong");h.textContent=t;a.appendChild(h);list.appendChild(a);return a;}
+ heading("Inbox");if(!d.inbox.length)item("No pending reminders");
+ d.inbox.forEach(function(x){var a=item(x.title);[["Doing it now","started"],["Already done","done"],["Remind me in 30 minutes","snoozed"],["Skip today","skipped"]].forEach(function(v){button(a,v[0],async function(){if(!await rpc("free_will_respond",{p_id:x.id,p_response:v[1]}))throw Error("Reminder no longer available");await refresh();});});});
+ heading("Daily rituals");if(!d.workflows.length)item("No rituals configured");
+ d.workflows.forEach(function(x){var a=item(x.title+" · "+(x.enabled?"Enabled":"Paused")+" · "+(x.daily_time||"").slice(0,5));if(x.enabled)button(a,"Pause",async function(){await rpc("free_will_pause",{p_id:x.id});await refresh();});});
+ }
+ f.querySelector("[data-fw-create]").onclick=async function(){var b=this,t=f.querySelector("[data-fw-title]"),v=f.querySelector("[data-fw-time]");if(!alive()||!t.value.trim()||!v.value)return;b.disabled=true;try{await rpc("free_will_create",{p_title:t.value.trim(),p_time:v.value,p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});if(alive()){t.value="";await refresh();}}catch(e){if(alive())status.textContent=e.message||"Could not enable reminder";}finally{b.disabled=false;}};
+ try{await refresh();}catch(e){if(alive())status.textContent=e.message||"Could not load Free Will";}
+}
+el("habitatFreeWill").addEventListener("click",openFreeWill);
