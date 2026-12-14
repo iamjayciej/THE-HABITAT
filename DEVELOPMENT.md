@@ -130,3 +130,16 @@ Applied Supabase migration `habitat_free_will_restricted_foundation`: isolated `
 - User dislikes current Pulse layout and clutter. Prioritize redesign and consolidation before feature expansion: current objective and concise upcoming activities; secondary actions, rhythm management, history and settings on demand. Preserve existing functionality, owner privacy, and one backend. No new departments or redundant data.
 - Product principle: automate administration, preserve agency. Reduce manual entry and interaction friction without fabricating completion, promoting inactivity, or replacing personal/medical decisions. Health-derived needs must use authorized evidence, show unknown when data is unavailable, and remain owner-private even from other admins.
 - Native iOS feasibility is exploratory only: actionable notifications, HealthKit, widgets and app icon are potential benefits. Capacitor/native companion, signing, distribution and costs require verification; no paid enrollment or native implementation authorized. Continue web friction fixes first. Icon redesign (gold H, black, magnolias, Spanish moss) deferred pending image generation availability. No Netlify.
+
+## Living product philosophy — established 2026-12-14
+
+Maintain this as a dated, cumulative record of principles discovered through development conversations, alongside technical milestones. Preserve original wording where possible, distinguish founder-approved principles from proposed interpretations, and record how each affects product decisions. Append refinements rather than silently rewriting history.
+
+### 2026-12-14 — Agency, ease and intentional living
+- **Automate the administration. Preserve the agency.** Reduce logistical friction, not personal responsibility. Never manufacture completion or confuse convenience with accomplishment.
+- **Complex infrastructure. Simple experience.** What The Habitat knows need not all be visible at once. Consolidate before expanding the interface.
+- **A life of ease is not a life without effort.** The Habitat removes unnecessary friction so that effort can be directed toward living, creating, growing and becoming.
+- **You are the playable character. The Habitat is the infrastructure supporting you.** Sims-inspired interaction should encourage intentional action, not passive dependence or judgment.
+- **Privacy and autonomy are foundational.** Personal health information remains owner-controlled; missing evidence stays unknown rather than becoming invented scores.
+
+These principles arose from JAYCIE's concerns about clutter, notification friction and whether passive automation could encourage laziness. The formulations above are collaborative working language, not a claim that every phrase is a verbatim founder quotation.
