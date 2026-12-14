@@ -30,3 +30,6 @@ Inspect the current Music rendering and original visual references; develop an e
 
 ## 2026-12-14 refinement pass
 - CSS commit `b1b2716196b519ba15a66cc8037afeda4cf77d1c`: transparent overflow ellipses with 44px touch targets; flat interactive filter controls. Department menu unchanged. Live visual verification pending.
+
+## Live / Build Mode decision
+Approved: Live is the default experience, including ordinary logging and workflow actions. Build exposes structural editing and customization. Mode is session-local, independent per user, and never changes permissions. Initial implementation hides existing quiet-edit menus and shared addAdminAction controls in Live, exposes them in Build with text Edit affordances, and resets on session change. Remaining direct edit controls and operational add-action classification require audit; no drag/drop or layout customization yet. JS syntax checked; live browser verification pending. JS commit `2370c86768f855dccb4e3eb1f0a05ae5e63b3d38`.
