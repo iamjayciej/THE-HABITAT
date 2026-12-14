@@ -657,3 +657,12 @@ body:not(.habitat-build) :is(#detailActions,#prodActions,#brandActions,#castActi
 .residence-reader{padding:16px 0 24px;line-height:1.75}.residence-reader [data-category]{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#806c46}.residence-reader [data-notes]{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 
 .habitat-overlay-mode{display:block;margin:8px 0 12px auto;min-height:44px;padding:8px 12px;border:1px solid #a88a48;border-radius:3px;background:#faf6ed;color:#30281e;font:inherit;cursor:pointer}.habitat-overlay-mode[hidden]{display:none!important}body.habitat-build .habitat-overlay-mode{background:#b9974f;color:#191713}
+
+/* Compact, understated mode switch; retain accessible touch target. */
+#habitatMode,.habitat-overlay-mode,body.habitat-build #habitatMode,body.habitat-build .habitat-overlay-mode{display:flex;align-items:center;gap:0;width:max-content;max-width:100%;padding:0 2px;min-height:44px;border:0;background:transparent;color:var(--text);box-shadow:none;font-size:11px;letter-spacing:.04em}
+#habitatMode[hidden],.habitat-overlay-mode[hidden]{display:none!important}
+.mode-choice{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid transparent;border-radius:3px;opacity:.65}
+.mode-choice.active{border-color:#b29a67;background:#b29a6714;opacity:1}
+.mode-choice svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.habitat-build .quiet-edit summary{background:transparent!important;box-shadow:none!important;border:0!important}
+body.habitat-build .quiet-edit summary::after{content:"✎";font-size:19px;font-weight:400}
