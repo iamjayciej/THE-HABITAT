@@ -2847,7 +2847,7 @@ async function openFreeWill(){
  if(!user)return;
  var uid=user.id, f=openForm("Free Will",'<section class="fw-panel"><p>Manual by choice. Automatic by design.</p><div data-fw-status role="status">Loading…</div><div data-fw-list></div><hr><h3>New daily ritual</h3><label>Ritual <input data-fw-title maxlength="120" placeholder="Morning stretch"></label><label>Local time <input data-fw-time type="time" value="07:00"></label><button type="button" data-fw-create>Enable daily reminder</button></section>',true);
  var status=f.querySelector('[data-fw-status]'), list=f.querySelector('[data-fw-list]');
- function alive(){return user&&user.id===uid&&f.isConnected&&!el("formOverlay").hidden;}
+ function alive(){return user&&user.id===uid&&list.isConnected&&f.contains(list)&&!el("formOverlay").hidden;}
  function button(parent,label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=async function(){if(!alive())return;b.disabled=true;try{await fn();}catch(e){if(alive())status.textContent=e.message||"Action failed";}finally{b.disabled=false;}};parent.appendChild(b);}
  async function rpc(name,args){var r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data;}
  async function refresh(){var d=await rpc("free_will_list");if(!alive())return;list.replaceChildren();status.textContent="Personal reminders · visible only to you";if(!d)throw Error("Access unavailable");
@@ -2860,5 +2860,6 @@ async function openFreeWill(){
  }
  f.querySelector("[data-fw-create]").onclick=async function(){var b=this,t=f.querySelector("[data-fw-title]"),v=f.querySelector("[data-fw-time]");if(!alive()||!t.value.trim()||!v.value)return;b.disabled=true;try{await rpc("free_will_create",{p_title:t.value.trim(),p_time:v.value,p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});if(alive()){t.value="";await refresh();}}catch(e){if(alive())status.textContent=e.message||"Could not enable reminder";}finally{b.disabled=false;}};
  try{await refresh();}catch(e){if(alive())status.textContent=e.message||"Could not load Free Will";}
+ var poll=setInterval(async function(){if(!alive()){clearInterval(poll);return;}if(document.hidden||f.contains(document.activeElement)||f.querySelector("button:disabled"))return;try{await refresh();}catch(e){if(alive())status.textContent="Refresh unavailable; retrying automatically.";}},60000);
 }
 el("habitatFreeWill").addEventListener("click",openFreeWill);
