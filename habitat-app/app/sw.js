@@ -4,7 +4,9 @@ self.addEventListener("push",function(event){
  // A registered push subscription and authorized server sender are required.
  var payload;try{payload=event.data&&event.data.json();}catch(_){return;}
  if(!payload||payload.kind!=="free-will")return;
- event.waitUntil(self.registration.showNotification("Pulse",{body:"A reminder needs your attention. Tap to respond.",tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Respond"}],icon:"habitat-icon.svg"}));
+ const messages=["Your rhythm is calling. Ready when you are.","A little intention goes a long way. Make this moment yours.","A moment for you. Tap when you’re ready.","Something on your rhythm deserves a little attention.","Your next moment is waiting. Make it count.","A gentle nudge to keep your day moving."];
+ const body=messages[Math.floor(Math.random()*messages.length)];
+ event.waitUntil(self.registration.showNotification("Pulse",{body:body,tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Respond"}],icon:"habitat-icon.svg"}));
 });
 self.addEventListener("notificationclick",function(event){
  event.notification.close();
