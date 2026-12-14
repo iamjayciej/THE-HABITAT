@@ -143,3 +143,11 @@ Maintain this as a dated, cumulative record of principles discovered through dev
 - **Privacy and autonomy are foundational.** Personal health information remains owner-controlled; missing evidence stays unknown rather than becoming invented scores.
 
 These principles arose from JAYCIE's concerns about clutter, notification friction and whether passive automation could encourage laziness. The formulations above are collaborative working language, not a claim that every phrase is a verbatim founder quotation.
+
+### 2026-12-14 — Ambient intelligence and the intelligent estate
+- **Ease is a form of care.** Reduce shared household mental load without transferring the entire burden of maintaining the system to one person.
+- **“I want to get back to my life and not just manage how I want my life to be.”** Founder statement establishing the purpose of passive, event-driven assistance.
+- The Bayou Blend's reported recipe/inventory/shopping reconciliation is a motivating example of interconnected intelligence. Its implementation was not independently inspected in this session.
+- Long-term founder vision: The Habitat as the operational intelligence of the House of J's estate, connecting household information and eventually authorized physical systems. This is exploratory, not an implementation commitment.
+- Disney's Smart House (1999) serves as a cultural reference and caution: intelligence serves the household, never governs its occupants. Preserve manual overrides, explicit authorization for consequential actions, transparent activity, privacy boundaries and independent operation of essential physical systems.
+- Favor event-driven reconciliation over repeated prompts; distinguish observed facts, inferred needs and actions requiring consent. No new integrations or physical controls implemented in this entry.
