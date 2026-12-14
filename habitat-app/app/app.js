@@ -111,12 +111,14 @@ async function setSession(session, freshLogin) {
   if(el("settingsAccountForm")){el("settingsAccountForm").reset();el("settingsPasswordForm").reset();el("settingsAccountEmail").textContent="";el("settingsRole").textContent="";el("settingsAccountStatus").textContent="";el("settingsPasswordStatus").textContent="";el("settingsExportStatus").textContent="";}
   residenceChoice={};if(el("residencePrivacyList"))el("residencePrivacyList").replaceChildren();
   showWorkspaceLoading("",null);
+  setHabitatBuildMode(false);
   user = session ? session.user : null;
   el("loginView").hidden = !!user;
   el("appView").hidden = true;
   if (!user) { profile = null; if(realtimeChannel&&db){db.removeChannel(realtimeChannel);realtimeChannel=null;realtimeOn=false;}navRestoring=true; try{navStack.slice().reverse().forEach(function(id){closeOv(id,true);});history.replaceState(null,"",location.pathname+location.search);}finally{navRestoring=false;} return; }
   await loadProfile();
   applyRole();
+  setHabitatBuildMode(false);
   var navigationEntry=performance.getEntriesByType("navigation")[0];
   var resumeNavigation=!freshLogin&&navigationEntry&&["reload","back_forward"].includes(navigationEntry.type);
   try{if(localStorage.getItem("habitat-resume:"+user.id)==="off")resumeNavigation=false;}catch(_){}
@@ -2167,7 +2169,7 @@ function adminFields(table,record,fields,defaults,after){
  closeOv("formOverlay");await loadAll();if(after)after();
  }catch(err){showError(err.message||String(err));}finally{form._saving=false;}};
 }
-function addAdminAction(root,label,fn){if(!isAdmin)return;var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.textContent=label;b.onclick=fn;root.appendChild(b);}
+function addAdminAction(root,label,fn){if(!isAdmin)return;var b=document.createElement("button");b.type="button";b.className="btn small ghost";b.dataset.buildOnly="";b.textContent=label;b.onclick=fn;root.appendChild(b);}
 function adminSection(s){adminFields("sections",s,[["label","Section title","text",true],["sort_order","Display order","number"],["cover_url","Cover image","image"]],s?{}:{name:"section-"+Date.now(),sort_order:sections.length},null);}
 function adminVenue(v){adminFields("dossier_venues",v,[["name","Venue name","text",true],["city","City"],["event","Event"],["event_date","Date"],["description","Description","long"],["photo_url","Photo","image"],["sort_order","Display order","number"]],v?{}:{sort_order:dossierVenues.length},null);}
 function adminLook(shoot,f){adminFields("shoot_frames",f,[["look_name","Look name","text",true],["notes","Notes","long"],["checklist","Checklist (one item per line)","lines"],["look_order","Display order","number"],["shot","Shot","bool"],["posted","Posted","bool"]],f?{}:{shoot_id:shoot.id,look_order:shootFrames(shoot.id).length+1},function(){openShoot(shoot);});}
@@ -2801,3 +2803,12 @@ function mountResidenceAttachments(form,recordId,uid,tab){
  upload.onclick=async function(){if(!current()||busy)return;var file=picker.files[0];if(!file){status.textContent="Choose a file first.";return;}if(file.size>20971520){status.textContent="Maximum file size is 20 MB.";return;}var clean=file.name.replace(/[^\p{L}\p{N} ._()-]/gu,"_").slice(0,140)||"attachment";var key=recordId+"/"+crypto.randomUUID()+"-"+clean;busy=true;upload.disabled=true;status.textContent="Uploading…";var r=await bucket.upload(key,file,{upsert:false,contentType:file.type||"application/octet-stream"});busy=false;upload.disabled=false;picker.value="";if(!current())return;status.textContent=r.error?"Could not upload attachment.":"Attachment uploaded.";refresh();};
  refresh();
 }
+
+/* Live / Build is presentation state only; existing authorization remains unchanged. */
+function setHabitatBuildMode(on){
+ var enabled=!!(on&&user&&isAdmin);
+ document.body.classList.toggle("habitat-build",enabled);
+ var b=el("habitatMode");if(b){b.hidden=!(user&&isAdmin);b.setAttribute("aria-pressed",String(enabled));b.textContent=enabled?"Build Mode":"Live Mode";}
+ if(!enabled)document.querySelectorAll(".quiet-edit[open]").forEach(function(m){m.open=false;});
+}
+el("habitatMode").addEventListener("click",function(){if(!user||!isAdmin)return;var next=!document.body.classList.contains("habitat-build");if(editorHasChanges()){requestEditorExit(function(){setHabitatBuildMode(next);});return;}setHabitatBuildMode(next);});
