@@ -75,3 +75,6 @@ Approved: Live is the default experience, including ordinary logging and workflo
 10. Story Progression.
 
 All new capabilities above are design direction, not verified implementations. Exact UI, schemas, scheduling, permission defaults and integration contracts remain to be designed and tested. Keep private lifestyle, relationship and health details out of this public handoff. Existing migration, security caveats and outstanding verification remain in force.
+
+### Compact mode controls — implementation pass
+Replaced large mode buttons with synchronized Live/Build icon selector and large Edit labels with discreet pencil affordances. JS syntax passed. Commits `1f2c99a3b591185a35e40c1ed2fee01837831c21`, `5580bc8bc49f0ce6872c81495bd7bce0abd5afdf`, asset versions `build-53` / `build-87` in `b157446a7593e225359d9beb52823c074aa67f7e`. No database or permission changes. Authenticated visual testing and contextual toolbar remain outstanding; this is not yet full Build Mode customization.
