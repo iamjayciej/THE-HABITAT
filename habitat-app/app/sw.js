@@ -4,7 +4,7 @@ self.addEventListener("push",function(event){
  // A registered push subscription and authorized server sender are required.
  var payload;try{payload=event.data&&event.data.json();}catch(_){return;}
  if(!payload||payload.kind!=="free-will")return;
- event.waitUntil(self.registration.showNotification("The Habitat",{body:"You have a Free Will update. Open your private inbox.",tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Open Free Will"}],icon:"habitat-icon.svg"}));
+ event.waitUntil(self.registration.showNotification("The Habitat",{body:"A reminder needs your attention. Tap to respond.",tag:"habitat-free-will",data:{kind:"free-will"},actions:[{action:"open",title:"Respond"}],icon:"habitat-icon.svg"}));
 });
 self.addEventListener("notificationclick",function(event){
  event.notification.close();
