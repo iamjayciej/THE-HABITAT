@@ -639,3 +639,6 @@ body.role-team .admin-only{display:none !important}
 #appView .filters button,#appView button.pill:not(.static){border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;min-height:44px}
 #appView .filters button.on,#appView button.pill.on{border-bottom-color:#a88a48!important;font-weight:700}
 #appView .filters button:focus-visible,#appView button.pill:focus-visible{outline:2px solid #a88a48;outline-offset:2px}
+
+/* Editorial ellipses use black ink, not inherited theme text. */
+#appView .quiet-edit summary,#appView .quiet-edit[open] summary{color:#191713!important}
