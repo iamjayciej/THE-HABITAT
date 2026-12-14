@@ -129,6 +129,7 @@ async function setSession(session, freshLogin) {
   el("appView").hidden = false;
   restorePage(savedPage);
   subscribeRealtime();
+  var entryUrl=new URL(location.href);if(entryUrl.searchParams.get("open")==="free-will"){entryUrl.searchParams.delete("open");history.replaceState(history.state,"",entryUrl.pathname+entryUrl.search+entryUrl.hash);openFreeWill();}
 }
 el("loginForm").addEventListener("submit", async function (e) {
   e.preventDefault();
@@ -2879,3 +2880,6 @@ async function openFreeWill(){
  var tick=setInterval(function(){if(!alive()){clearInterval(tick);clearInterval(poll);return;}updateTimers();},1000);
 }
 el("habitatFreeWill").addEventListener("click",openFreeWill);
+
+/* Register the PWA shell without requesting notification consent or subscribing. */
+if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("./sw.js").catch(function(){/* Inbox still works without PWA support. */});
