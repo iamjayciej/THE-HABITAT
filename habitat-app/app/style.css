@@ -653,3 +653,5 @@ body.habitat-build .quiet-edit summary::after{content:"Edit";font-size:12px;font
 
 /* Structural controls outside the shared overflow helper. Operational creation stays visible. */
 body:not(.habitat-build) :is(#detailActions,#prodActions,#brandActions,#castActions,#resActions,#pressActions,#shootEditBtn,#addBrandBtn,#addProductBtn,#addResourceBtn,#addPressBtn,button[data-del-idea],button[data-edit-item],button[data-edit-idea],button[data-edit-profile],button[data-edit-cred]){display:none!important}
+
+.residence-reader{padding:16px 0 24px;line-height:1.75}.residence-reader [data-category]{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#806c46}.residence-reader [data-notes]{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
