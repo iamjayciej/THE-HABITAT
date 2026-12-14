@@ -650,3 +650,6 @@ body:not(.habitat-build) .quiet-edit,body:not(.habitat-build) [data-build-only]{
 body.habitat-build #habitatMode{background:#b9974f;color:#191713;border-color:#b9974f}
 body.habitat-build .quiet-edit summary{font-size:0!important;background:#faf6ed!important;color:#191713!important}
 body.habitat-build .quiet-edit summary::after{content:"Edit";font-size:12px;font-weight:600}
+
+/* Structural controls outside the shared overflow helper. Operational creation stays visible. */
+body:not(.habitat-build) :is(#detailActions,#prodActions,#brandActions,#castActions,#resActions,#pressActions,#shootEditBtn,#addBrandBtn,#addProductBtn,#addResourceBtn,#addPressBtn,button[data-del-idea],button[data-edit-item],button[data-edit-idea],button[data-edit-profile],button[data-edit-cred]){display:none!important}
