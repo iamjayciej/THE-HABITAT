@@ -2808,12 +2808,12 @@ function mountResidenceAttachments(form,recordId,uid,tab,readOnly){
 function setHabitatBuildMode(on){
  var enabled=!!(on&&user&&isAdmin);
  document.body.classList.toggle("habitat-build",enabled);
- document.querySelectorAll("#habitatMode,[data-overlay-mode]").forEach(function(b){b.hidden=!(user&&isAdmin);b.setAttribute("aria-pressed",String(enabled));b.textContent=enabled?"Build Mode":"Live Mode";});
+ document.querySelectorAll("#habitatMode,[data-overlay-mode]").forEach(function(b){b.hidden=!(user&&isAdmin);b.setAttribute("aria-pressed",String(enabled));paintHabitatMode(b,enabled);});
  if(!enabled)document.querySelectorAll(".quiet-edit[open]").forEach(function(m){m.open=false;});
 }
 function toggleHabitatMode(){if(!user||!isAdmin)return;var next=!document.body.classList.contains("habitat-build");if(editorHasChanges()){requestEditorExit(function(){setHabitatBuildMode(next);});return;}setHabitatBuildMode(next);}
 el("habitatMode").addEventListener("click",toggleHabitatMode);
-function ensureOverlayMode(node){if(!node||node.querySelector("[data-overlay-mode]"))return;var b=document.createElement("button");b.type="button";b.dataset.overlayMode="";b.className="habitat-overlay-mode";b.hidden=!(user&&isAdmin);var enabled=document.body.classList.contains("habitat-build");b.textContent=enabled?"Build Mode":"Live Mode";b.setAttribute("aria-pressed",String(enabled));b.onclick=toggleHabitatMode;var heading=node.querySelector(".ovtitle");if(heading)heading.after(b);else node.prepend(b);}
+function ensureOverlayMode(node){if(!node||node.querySelector("[data-overlay-mode]"))return;var b=document.createElement("button");b.type="button";b.dataset.overlayMode="";b.className="habitat-overlay-mode";b.hidden=!(user&&isAdmin);var enabled=document.body.classList.contains("habitat-build");paintHabitatMode(b,enabled);b.setAttribute("aria-pressed",String(enabled));b.onclick=toggleHabitatMode;var heading=node.querySelector(".ovtitle");if(heading)heading.after(b);else node.prepend(b);}
 
 function readResidenceRecord(space,record,uid,tab){
  if(!user||user.id!==uid||activeTab()!==tab)return;
@@ -2824,3 +2824,6 @@ function readResidenceRecord(space,record,uid,tab){
  mountResidenceAttachments(f,record.id,uid,tab,true);
  f._draftBaseline=formFingerprint(f);f._draftDirty=false;
 }
+
+/* Compact mode selector: shared presentation state, no authorization changes. */
+function paintHabitatMode(b,enabled){b.innerHTML='<span class="mode-choice '+(!enabled?'active':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C8 4 4 10 6 17c7 2 14-2 14-13ZM4 21l10-10"/></svg>Live</span><span class="mode-choice '+(enabled?'active':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l10-10M12 3l3 1 5 5 1 3-3 3-9-9Z"/></svg>Build</span>';b.setAttribute("aria-label",enabled?"Build Mode active; switch to Live Mode":"Live Mode active; switch to Build Mode");}
