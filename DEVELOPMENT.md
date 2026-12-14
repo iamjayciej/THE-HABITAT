@@ -151,3 +151,9 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 - Long-term founder vision: The Habitat as the operational intelligence of the House of J's estate, connecting household information and eventually authorized physical systems. This is exploratory, not an implementation commitment.
 - Disney's Smart House (1999) serves as a cultural reference and caution: intelligence serves the household, never governs its occupants. Preserve manual overrides, explicit authorization for consequential actions, transparent activity, privacy boundaries and independent operation of essential physical systems.
 - Favor event-driven reconciliation over repeated prompts; distinguish observed facts, inferred needs and actions requiring consent. No new integrations or physical controls implemented in this entry.
+
+### 2026-12-14 — Human sovereignty and responsible optimism
+- **Intelligence should expand human capability without diminishing human sovereignty.** Favor voluntary, reversible, understandable technology with meaningful consent, manual alternatives and user control.
+- Technological optimism and critical scrutiny can coexist. Evaluate benefits, environmental costs, accessibility, safety and concentration of power together; neither uncritical adoption nor blanket rejection is a design principle.
+- Black Mirror is a cultural caution about surveillance, coercion and loss of autonomy. For The Habitat, prioritize non-invasive interfaces and authorized integrations; no implanted technology is proposed.
+- Include affected users in decisions about intelligent systems. Treat environmental efficiency and data minimization as engineering responsibilities. These are working product principles, not claims about particular companies or policies.
