@@ -44,6 +44,21 @@
 html,body,body :where(*):not(svg):not(svg *){color:#000!important;-webkit-text-fill-color:#000!important}
 input::placeholder,textarea::placeholder{color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important}
 button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled{opacity:1!important;color:#000!important;-webkit-text-fill-color:#000!important}
+
+/* Mobile viewport containment: keep local scrollers and full-bleed world imagery
+   intentional without allowing a long label or calendar control to widen the page. */
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  @supports(overflow:clip){html,body{overflow-x:clip}}
+  #appView,#loginView{width:100%;min-width:0}
+  #appView>section:not(.habitat-world),#departmentContext,#departmentLocalLinks,.ovwrap,#formBody,.pulse-room,.hc-room{min-width:0;max-width:100%}
+  .overlay{max-width:100%;overflow-x:hidden}
+  .pulse-room-hero>div:last-child,.hc-monthnav .hc-month,.hc-event-meta,.hc-account,.hc-choices label{min-width:0;overflow-wrap:anywhere}
+  .hc-monthnav .hc-month{font-size:clamp(21px,6vw,30px);text-align:center}
+  .hc-filters button,.hc-grid .hc-day{min-width:0}
+  .hc-choices input[type=checkbox]{flex:none;width:auto}
+  .hc-account button{max-width:100%;white-space:normal}
+}
 </style></head>
 <body>
 
