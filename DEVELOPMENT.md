@@ -178,3 +178,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Match approved world mockup proportions
 - Added dedicated landscape production illustrations calibrated independently from mobile maps; responsive picture sources select the correct artwork. Visual hotspots now use gold leader lines and open typography. Added functional bottom navigation to the two worlds; Home title remains singular. No data changes.
+
+### 2026-12-15 — Pulse firefly companion
+- Preserved original vector geometry, colors, floating, wing flutter and glow. Global authenticated companion follows all existing routes; hides during editing and sign-out, supports reduced motion, contextual tap bubble, quiet-hours rest and real outstanding reminder count. Existing Pulse panel handles all reminder responses and settings. Soft chime can be enabled in-session by a user gesture; only new reminders while visible and outside quiet hours can chime. No background sound or new notification subscriptions. No database changes. Other department layouts remain unchanged. Future autonomous capabilities are tracked in DESIGN_SYSTEM.md; not yet implemented.

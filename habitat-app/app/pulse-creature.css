@@ -1,0 +1,29 @@
+/* The approved original Pulse firefly — fixed companion, not a department card. */
+#pulseCompanion[hidden],#pulseCompanion [hidden]{display:none!important}
+#pulseCompanion{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:65;width:104px;pointer-events:none;color:#314337;font-family:Jost,system-ui,sans-serif}
+.pulse-creature-button{position:relative;display:block;width:104px;height:94px;padding:0;background:none;border:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;filter:drop-shadow(0 3px 8px #40391e30)}
+.pulse-creature-button:focus-visible{outline:2px solid #bd9554;outline-offset:2px;border-radius:50%}
+.pulse-bug{position:absolute;left:50%;top:48%;width:104px;height:91px;overflow:visible;transform:translate(-50%,-50%);animation:pulse-float 3.6s ease-in-out infinite}
+.pulse-wing{transform-box:fill-box;transform-origin:center bottom;animation:pulse-flutter .23s ease-in-out infinite alternate}
+.pulse-wing.pulse-right{animation-delay:-.12s}
+.pulse-halo{animation:pulse-breathe 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#pulseCompanion[data-mood="Listening"] .pulse-halo{animation-duration:1.2s}
+#pulseCompanion[data-mood="Reminding"] .pulse-halo{animation-duration:.8s}
+#pulseCompanion[data-mood="Reminding"] .pulse-bug{animation-duration:1.6s}
+#pulseCompanion[data-mood="Resting"] .pulse-wing{animation-duration:1.4s}
+#pulseCompanion[data-mood="Resting"] .pulse-bug{animation-duration:7s;opacity:.85}
+@keyframes pulse-float{0%,100%{transform:translate(-50%,-50%) rotate(-4deg)}50%{transform:translate(-50%,-60%) rotate(4deg)}}
+@keyframes pulse-flutter{from{transform:scaleX(.7) rotate(-10deg)}to{transform:scaleX(1) rotate(10deg)}}
+@keyframes pulse-breathe{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.pulse-count{position:absolute;right:8px;top:8px;min-width:20px;height:20px;border-radius:20px;background:#30493c;color:#fff8e2;border:1px solid #e1c37b;font:600 12px/18px Jost,system-ui;text-align:center;padding:0 4px}
+.pulse-bubble{pointer-events:auto;position:absolute;right:6px;bottom:102px;width:min(282px,calc(100vw - 36px));box-sizing:border-box;padding:14px 16px;background:#fffaf0;border:1px solid #c9aa70;border-radius:19px 19px 5px 19px;box-shadow:0 7px 32px #283b302c;color:#314337;line-height:1.45}
+.pulse-bubble:after{content:"";position:absolute;right:28px;bottom:-8px;width:15px;height:15px;transform:rotate(45deg);background:#fffaf0;border-right:1px solid #c9aa70;border-bottom:1px solid #c9aa70}
+.pulse-bubble-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pulse-bubble-top strong{font:600 23px/1.1 "Cormorant Garamond",Georgia,serif}
+.pulse-bubble-top button{border:0;background:none;color:#526354;font-size:24px;line-height:1;padding:4px 7px;cursor:pointer}
+#pulseMessage{margin:9px 0 12px;font-size:14px;white-space:normal}
+.pulse-primary,.pulse-sound{display:block;width:100%;font:500 13px/1.4 Jost,system-ui;cursor:pointer;padding:9px 10px;border-radius:10px}
+.pulse-primary{background:#314b3b;color:#fff6df;border:1px solid #314b3b}
+.pulse-sound{background:transparent;color:#576b58;border:0;margin-top:4px}
+@media(max-height:460px){#pulseCompanion{bottom:8px}.pulse-creature-button{width:82px;height:74px}.pulse-bug{width:82px;height:72px}.pulse-bubble{bottom:78px}}
+@media(prefers-reduced-motion:reduce){#pulseCompanion *{animation:none!important}}

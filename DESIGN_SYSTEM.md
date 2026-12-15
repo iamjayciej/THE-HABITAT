@@ -17,3 +17,6 @@ JAYCIE's direct feedback: artwork must feel like part of the application, not a 
 - Home and Residence should occupy the entire viewport on arrival. Avoid redundant Home titles: the compact THE HABITAT wordmark is sufficient. Overlay navigation on the world rather than placing it in a centered page-width frame; retain all interactive regions across aspect ratios.
 
 - Use independent portrait and landscape illustrations where needed rather than stretching or cropping the main subject. Match the approved reference's complete composition, open callout labels with leader lines and anchored navigation. Keep one visible Home title; controls remain actual accessible buttons.
+
+## Pulse — approved companion
+Original warm gold firefly, translucent wings, little smile and breathing glow. Adaptive personality and attention; contextual conversational approach, speech bubbles, soft chime, natural rest; follows between departments and moves independently. User-approved future autonomy: notices upcoming appointments/deadlines, unfinished routines/tasks, suggests next steps, surfaces related records, prepares drafts/checklists/plans, quietly prioritizes activity, learns reminder timing and offers contextual help. Initial implementation uses existing authenticated reminder inbox, not an independent AI agent. No unauthorized cross-space access.
