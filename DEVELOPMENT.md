@@ -208,3 +208,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Consolidated navigation mockup review and design backlog
 - Added the complete recent navigation discussion, approved global Home/contextual return rule, proposed Explore/Care/Records destinations, department-specific visual references and deferred living-environment requirements to DESIGN_SYSTEM.md. Distinguished temporary routing and implemented animation/Pulse from open design decisions. Recorded the agreed design-and-implementation rhythm. Documentation only; no new routes, visuals or permission changes.
+
+### 2026-12-15 — Live navigation verification
+- Confirmed in the authenticated desktop browser that direct Home entry opens Shoot Book, Credentials and Opportunity Desk (temporary Discovery entrance). Verified Creative Studio workspace switching (Idea Bank), context return to Shoot Book, universal Home, Residence entry, Personal Care & Routines and context return to the dollhouse. Pulse retained its badge. Final Explore/Care/Records destinations and real-device mobile verification remain pending. No application or permissions changes.
