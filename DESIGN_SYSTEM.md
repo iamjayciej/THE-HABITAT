@@ -84,3 +84,6 @@ Keep the avatar as the focus, with direct Care Team and Appointments access and 
 
 ### Pulse room and companion
 Pulse stays full-size in the estate and dollhouse; inside rooms he occupies a reserved left navigation berth so content is unobstructed. His own room uses ivory, black text, gold accent lines and a warm creature-led header. Today shows actual attention and upcoming activity; ritual management, history and notification settings are separate destinations. Never delete reminder records merely to remove duplicate presentation.
+
+### Care and Records
+Care and Records are cross-department destinations, not new databases. Reuse the actual Residence wellness room and library art as integrated room scenery. Care surfaces recorded upcoming appointments and existing Pulse attention, then direct routes into the corresponding health subviews and rituals. Records is an editorial personal/career archive index linking to original binders. Use ivory/black/gold, fine dividers, no stacked cards. Keep one global Home and existing department overview routes.

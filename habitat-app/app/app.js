@@ -167,7 +167,8 @@ async function loadAll(reuse) {
   var legacy=!["explore","care","records"].includes(key)&&key!=="home"&&key!=="settings"&&key!=="residence"&&!key.startsWith("residence-");
   showWorkspaceLoading(key,legacy&&!loadedTabs[key]?"loading":null);
   if(key==="music"&&!isAdmin)return;
-  if(["home","explore","care","records"].includes(key)){return;}
+  if(key==="care"||key==="records"){if(typeof renderSanctuary==="function")await renderSanctuary(key,generation,uid);return;}
+  if(["home","explore"].includes(key)){return;}
   if(key==="settings"){await renderPrivateSettings();return;}
   if(key==="residence"||key.startsWith("residence-")){await renderResidence();return;}
   if(!reuse)datasetTimes={};

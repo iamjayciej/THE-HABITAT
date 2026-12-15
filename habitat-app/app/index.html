@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="health-binder.css?v=wellness-room-1" />
 <link rel="stylesheet" href="world.css?v=world-journey-4" />
   <link rel="stylesheet" href="pulse-creature.css?v=pulse-room-1" />
+<link rel="stylesheet" href="sanctuary.css?v=1" />
 <style>
 #departmentMenu{max-height:70vh;overflow-y:auto;width:min(330px,calc(100vw - 32px));}
 #departmentMenu .habitat-department{width:100%;border-bottom:1px solid #75634655;}
@@ -315,8 +316,27 @@ button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled
   </section>
 
 
-<section id="tab-care" role="tabpanel" aria-labelledby="tabbtn-care" hidden class="pathways-workspace"><header class="pathways-heading"><h2 class="font-display">Care</h2></header><div class="pathways-doorways"><button type="button" data-home-target="residence-health-wellness">Health &amp; Wellness <span>→</span></button><button type="button" data-home-target="residence-personal-routines">Personal Care &amp; Routines <span>→</span></button><button type="button" data-world-pulse>Pulse · Daily rituals <span>→</span></button></div></section>
-<section id="tab-records" role="tabpanel" aria-labelledby="tabbtn-records" hidden class="pathways-workspace"><header class="pathways-heading"><h2 class="font-display">Records</h2></header><div class="pathways-doorways"><button type="button" data-home-target="residence-health-wellness">Health Binder <span>→</span></button><button type="button" data-home-target="residence-heirloom">Family History <span>→</span></button><button type="button" data-home-target="credentials">Credentials <span>→</span></button><button type="button" data-home-target="press">Media Archive <span>→</span></button></div></section>
+<section id="tab-care" role="tabpanel" aria-labelledby="tabbtn-care" hidden class="sanctuary-room">
+<header class="sanctuary-heading"><h2 class="font-display">Care</h2></header>
+<div class="sanctuary-landscape care-landscape" role="img" aria-label="The wellness room in the Residence, with sunlit windows and greenery"></div>
+<div class="sanctuary-spread">
+<section class="sanctuary-focus"><h3>Next appointment</h3><div id="careNext" aria-live="polite"><p>Checking your health binder…</p></div><button type="button" class="sanctuary-link" data-home-target="residence-health-wellness" data-health-destination="Appointments">View appointments <span aria-hidden="true">›</span></button></section>
+<section class="sanctuary-directory" aria-label="Care destinations">
+<button type="button" data-home-target="residence-health-wellness" data-health-destination="Body Explorer"><span>Body Explorer<small>Observations, anatomy &amp; movement</small></span><span aria-hidden="true">›</span></button>
+<button type="button" data-home-target="residence-health-wellness" data-health-destination="Healthcare Team"><span>Care Team<small>Providers and coordination</small></span><span aria-hidden="true">›</span></button>
+<button type="button" data-home-target="residence-personal-routines"><span>Personal Care &amp; Routines<small>Skincare, haircare and rituals</small></span><span aria-hidden="true">›</span></button>
+<button type="button" data-world-pulse><span>Pulse<small id="carePulseStatus">Daily reminders and activity</small></span><span aria-hidden="true">›</span></button>
+</section></div></section>
+<section id="tab-records" role="tabpanel" aria-labelledby="tabbtn-records" hidden class="sanctuary-room">
+<header class="sanctuary-heading"><h2 class="font-display">Records</h2></header>
+<div class="sanctuary-landscape records-landscape" role="img" aria-label="The library in the Residence, with bookshelves, a globe and a writing desk"></div>
+<div class="sanctuary-spread records-spread"><section class="sanctuary-directory" aria-label="Personal records"><h3>Personal archive</h3>
+<button type="button" data-home-target="residence-health-wellness" data-health-destination="Health Binder"><span>Health Binder<small>Medical history, cycle, benefits and more</small></span><span aria-hidden="true">›</span></button>
+<button type="button" data-home-target="residence-heirloom"><span>Family History<small>The Anatomy of JAYCIE</small></span><span aria-hidden="true">›</span></button>
+</section><section class="sanctuary-directory" aria-label="Career records"><h3>Career archive</h3>
+<button type="button" data-home-target="credentials"><span>Credentials<small>Music, casting and press</small></span><span aria-hidden="true">›</span></button>
+<button type="button" data-home-target="press"><span>Media Archive<small>Features and documented work</small></span><span aria-hidden="true">›</span></button>
+</section></div></section>
 <nav id="workspaceNavigation" class="world-bottom" aria-label="Habitat navigation" hidden><button type="button" data-home-target="home"><span aria-hidden="true">⌂</span>Home</button><button type="button" data-home-target="care"><span aria-hidden="true">♡</span>Care</button><button type="button" data-home-target="records"><span aria-hidden="true">▤</span>Records</button></nav>
 </main>
 
@@ -507,7 +527,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 /* ========================================================================== */
 </script>
 <script src="health-binder.js?v=wellness-room-1"></script>
-<script src="app.js?v=pulse-room-1"></script>
+<script src="sanctuary.js?v=1"></script>
+<script src="app.js?v=sanctuary-1"></script>
 <script src="world.js?v=world-journey-4"></script>
 <script src="pulse-creature.js?v=1"></script>
 </body>
