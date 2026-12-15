@@ -111,3 +111,32 @@ new MutationObserver(sync).observe(menu,{subtree:true,attributes:true,attributeF
 new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:["hidden"]});
 sync();
 })();
+
+/* Golden journey cue: follows existing authorized destination selection,
+   never intercepts navigation or delays editor confirmation. */
+(function(){
+ const menu=document.getElementById("departmentMenu"),app=document.getElementById("appView");
+ if(!menu||!app)return;
+ let pending=null;
+ document.addEventListener("click",e=>{
+  const b=e.target.closest(".world-hotspot[data-home-target]");
+  if(!b||app.hidden)return;
+  pending={key:b.dataset.homeTarget,at:performance.now()};
+ },true);
+ new MutationObserver(()=>{
+  if(!pending)return;
+  const key=menu.querySelector(".tab[data-tab][aria-selected=true]")?.dataset.tab;
+  if(key!==pending.key)return;
+  const fresh=performance.now()-pending.at<1500;pending=null;
+  if(!fresh||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const panel=document.getElementById("tab-"+key);
+  if(!panel||panel.hidden)return;
+  const cue=document.createElement("div");
+  cue.setAttribute("aria-hidden","true");
+  cue.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at 50% 85%,rgba(217,174,86,.28),transparent 65%);";
+  document.body.append(cue);
+  if(typeof cue.animate!=="function"){cue.remove();return;}
+  const a=cue.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:650,easing:"ease-out"});
+  a.onfinish=a.oncancel=()=>cue.remove();
+ }).observe(menu,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+})();
