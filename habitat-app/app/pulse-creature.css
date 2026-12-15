@@ -55,3 +55,45 @@ body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompan
 .pulse-room [data-fw-section] article button{background:#fffaf0;color:#000;border:1px solid #c9aa70;border-radius:7px;padding:7px 11px;font-size:.82rem}
 .pulse-room [data-fw-extra=rituals]{border-top:1px solid #b9974f;margin-top:20px}
 @media(prefers-reduced-motion:reduce){.pulse-room-hero *{animation:none!important}}
+
+/* Compact Pulse room — a private agenda and timeline, not a dashboard stack. */
+#formOverlay:has(.pulse-room) .ovwrap{max-width:800px;padding:12px clamp(14px,4vw,28px) calc(18px + env(safe-area-inset-bottom,0px))}
+#formOverlay:has(.pulse-room) .ovtitle{font:500 clamp(30px,6vw,42px)/1.1 "Cormorant Garamond",Georgia,serif;margin:9px 0 4px}
+#formOverlay:has(.pulse-room) .goldrule{margin:5px 0 8px;width:36px}
+.pulse-room{min-width:0;width:100%}
+.pulse-room .pulse-room-hero{gap:14px;min-height:100px;padding:5px 0 11px;background:none}
+.pulse-room-hero [data-fw-avatar]{width:90px;height:89px;flex:0 0 90px;isolation:isolate}
+.pulse-room-hero [data-fw-avatar]::before{content:"";position:absolute;inset:1px;border-radius:50%;background:radial-gradient(ellipse,#fff5d4 10%,#d4b36d66 42%,transparent 68%);border:1px solid #c9ad744d}
+.pulse-room-hero .pulse-bug{width:88px;height:77px}
+.pulse-room .pulse-room-hero h3{font:600 clamp(22px,5.8vw,30px)/1.04 "Cormorant Garamond",Georgia,serif;margin:4px 0}
+.pulse-room-hero p{font-size:13px;line-height:1.25}
+.pulse-room-date{font-size:11px;letter-spacing:.04em}
+.pulse-room-nav{margin:4px 0 5px;gap:0}
+.pulse-room .pulse-room-nav button{min-height:44px;line-height:1.15;padding:5px 2px;white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3vw,14px)}
+.pulse-room [data-fw-status]{margin:6px 0;font-size:11px;line-height:1.2;opacity:.82}
+.pulse-horizon{border-bottom:1px solid #b9974f;padding:3px 0 9px;min-width:0}
+.pulse-agenda-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pulse-room .pulse-agenda-head h3{font:600 23px/1.03 "Cormorant Garamond",Georgia,serif;margin:3px 0}
+.pulse-room button.pulse-text-action{min-height:44px;border:0;border-radius:0;background:none;color:#000;padding:5px 0;text-decoration:underline;text-decoration-color:#a88a48;text-underline-offset:4px;font:500 13px Jost,system-ui}
+.pulse-agenda-line{display:grid;grid-template-columns:minmax(85px,.73fr) minmax(0,1.27fr);align-items:start;gap:10px;padding:6px 0;border-bottom:1px solid #d7bf9060}
+.pulse-agenda-line:last-child{border-bottom:0}
+.pulse-agenda-time{font-size:11px;padding:3px 0;line-height:1.25}
+.pulse-agenda-meta{border-left:2px solid #b9974f;padding-left:9px;min-width:0;overflow-wrap:anywhere}
+.pulse-agenda-line[data-slot=personal] .pulse-agenda-meta{border-color:#a88dad}
+.pulse-agenda-meta strong{display:block;font:600 17px/1.12 "Cormorant Garamond",Georgia,serif}
+.pulse-agenda-meta small{display:block;font-size:10px;margin-top:2px}
+.pulse-agenda-empty,.pulse-agenda-alert{font-size:12px;margin:6px 0;line-height:1.35;overflow-wrap:anywhere}
+.pulse-agenda-alert{border-left:2px solid #b9974f;padding-left:8px}
+.pulse-room [data-fw-section] h3{font:600 23px/1.1 "Cormorant Garamond",Georgia,serif;margin:15px 0 3px}
+.pulse-room [data-fw-section] article{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 0 9px 15px;min-width:0}
+.pulse-room [data-fw-section] article:before{top:15px;width:6px;height:6px}
+.pulse-room [data-fw-section] article strong{font-size:18px;overflow-wrap:anywhere}
+.pulse-room [data-fw-section] article .fw-note{font-size:12px;line-height:1.35;margin:0}
+.pulse-reminder-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+.pulse-room [data-fw-section] article button{min-height:44px;padding:5px 3px;font-size:11px;line-height:1.15;border-radius:4px;white-space:normal}
+.pulse-room .pulse-reminder-actions button:first-child{background:#ead9b4}
+.pulse-room [data-fw-section] article:not(:has(.pulse-reminder-actions))>button{justify-self:start;padding-inline:12px}
+.pulse-room .pulse-next-ritual{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}
+.pulse-room .pulse-next-ritual .fw-note{text-align:right}
+@media(max-width:360px){.pulse-room-hero [data-fw-avatar]{width:73px;height:76px;flex-basis:73px}.pulse-room-hero .pulse-bug{width:74px;height:65px}.pulse-reminder-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.pulse-room .pulse-next-ritual{grid-template-columns:1fr!important}.pulse-room .pulse-next-ritual .fw-note{text-align:left}}
+@media(prefers-reduced-motion:reduce){.pulse-room .pulse-bug{animation:none}}
