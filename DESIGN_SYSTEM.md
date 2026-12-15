@@ -75,3 +75,6 @@ The original garden Pathways mockup remains the visual reference: one scene, two
 
 ### Current spatial navigation decision
 Retire standalone Orbit and Network as distracting. Explore is the act of entering buildings and rooms, not a separate tab. Home is always global; department overview remains local. Body Explorer is the initial Health & Wellness room; the Health Binder is a distinct secondary view. Personal artwork stays in private storage; atlas illustrations are illustrative, not diagnostic.
+
+### The Habitat as a living vision board
+The architectural garden, canopy, formal planting, fountain and water, and connected buildings are intentional visual references for an aspirational personal sanctuary. Preserve the approved Home artwork and animated fountain. Use the existing Pulse creature to lead brief gold-trace camera transitions into actual rooms; avoid a separate Orbit/Network dashboard. Decorative beauty does not require a task or metric. No personal reference photography is published in the app repository.

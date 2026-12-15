@@ -220,3 +220,13 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 .pathways-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0}.pathways-pager[hidden]{display:none}.pathways-pager button{background:transparent;color:#000;border:0;min-height:44px;font:inherit;cursor:pointer}
 @media(max-width:600px){#tab-explore .pathways-stage{width:100vw;margin-inline:calc(50% - 50vw);height:clamp(340px,calc(100svh - 275px),690px)}}
 @media(prefers-reduced-motion:reduce){#tab-explore .pathways-lines .orbit-spark{display:none!important}#tab-explore .pathways-lines path,#tab-explore .pathways-lines ellipse{animation:none!important;stroke-dasharray:none}}
+
+/* Public-art camera journey: visual-only overlay, never an input layer. */
+.habitat-journey{position:fixed;inset:0;z-index:63;pointer-events:none;background:#f1e6d2;isolation:isolate;overflow:hidden}
+.habitat-journey-clip{position:absolute;overflow:hidden;background:#f6eee0}
+.habitat-journey-camera{position:absolute;will-change:transform}
+.habitat-journey-camera>img{position:absolute;display:block;max-width:none;object-fit:fill;user-select:none}
+.habitat-journey-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff8d7;box-shadow:0 0 0 2px #efc26970,0 0 12px 4px #ffe29a;transform:translate(-50%,-50%);pointer-events:none}
+.habitat-journey-guide{position:absolute;left:0;top:0;width:54px;height:48px;filter:drop-shadow(0 0 6px #f5cf6c);pointer-events:none;will-change:transform}
+.habitat-journey-guide svg{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.habitat-journey{display:none!important}}
