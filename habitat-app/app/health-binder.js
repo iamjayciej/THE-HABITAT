@@ -134,7 +134,7 @@ function editHealthRecord(space,record,uid,category,region){
  var c=record?hbContent(record):{},cat=record?hbCategory(record):category||"Medical History",team=cat==="Healthcare Team",visit=cat==="Appointments";
  var fields='<label>Title<input name="title" maxlength="200" required autocomplete="off"></label>';
  if(team)fields+='<label>Care division<select name="group">'+hbOptions(healthGroups.concat(["Other"]))+'</select></label>';
- if(team||visit)fields+='<label>Provider / practice<input name="provider" maxlength="200" autocomplete="off"></label><label>Status<select name="status">'+hbOptions(team?["Not selected","Researching","In-network verified","Confirmed provider","Inactive"]:["To schedule","Scheduled","Confirmed","Completed","Cancelled"])+'</select></label><label>Phone<input name="phone" type="tel" maxlength="80" autocomplete="off"></label><label>Address<input name="address" maxlength="300" autocomplete="off"></label><label>Website<input name="website" type="url" maxlength="500" autocomplete="off"></label><label>Insurance verification / source<input name="insurance" maxlength="400" autocomplete="off"></label>';
+ if(team||visit)fields+='<label>Provider / practice<input name="provider" maxlength="200" autocomplete="off"></label><label>Status<select name="status">'+hbOptions(team?["Not selected","Researching","In-network verified","Confirmed provider","Inactive"]:["To schedule","Scheduled","Confirmed","Completed","Cancelled"])+'</select></label><label>Phone<input name="phone" type="tel" maxlength="80" autocomplete="off"></label><label>Address<input name="address" maxlength="300" autocomplete="off"></label>'+(team?'<label>Website<input name="website" type="url" maxlength="500" autocomplete="off"></label>':'')+'<label>Insurance verification / source<input name="insurance" maxlength="400" autocomplete="off"></label>';
  if(visit)fields+='<label>Appointment date &amp; time<input name="date" type="datetime-local"></label>';
  if(!team&&!visit)fields+='<label>Body region (optional)<select name="body_region"><option value="">Not associated</option>'+hbOptions(healthBodyRegions)+'</select></label>';
  fields+='<label>Notes<textarea name="notes" rows="7" autocomplete="off"></textarea></label><button type="submit" class="btn">Save '+(visit?"appointment":"record")+'</button>';
@@ -147,7 +147,7 @@ function editHealthRecord(space,record,uid,category,region){
  f.addEventListener("submit",async function(e){e.preventDefault();if(f._saving||!user||user.id!==uid||activeTab()!==tab)return;var title=formVal(f,"title");if(!title)return;
   var content=Object.assign({},c,{category:cat,notes:formVal(f,"notes")});
   ["group","provider","status","phone","address","website","insurance","date","body_region"].forEach(function(k){if(f.elements[k])content[k]=formVal(f,k);});
-  if(content.website&&!/^https?:\/\//i.test(content.website)){showError("Use an http or https website address.");return;}
+  if(f.elements.website&&content.website&&!/^https?:\/\//i.test(content.website)){showError("Use an http or https website address.");return;}
   f._saving=true;try{var payload={title:title,content:content},r=record?await db.from("private_space_records").update(payload).eq("id",record.id).eq("space_id",space).select("id").single():await db.from("private_space_records").insert(Object.assign({space_id:space},payload)).select("id").single();
    if(!user||user.id!==uid||activeTab()!==tab||!f.isConnected||el("formOverlay").hidden)return;
    if(r.error){showError("Could not save health record.");return;}closeOv("formOverlay");renderHealthBinder();
@@ -159,7 +159,7 @@ function readHealthRecord(space,record,uid,readonly){
  var c=hbContent(record);
  var f=openForm(record.title,'<article data-hb-reader class="residence-reader"></article><button type="button" data-hb-edit class="btn ghost">Edit record</button><button type="button" class="btn ghost" data-close-form>Close</button>',true),a=f.querySelector("[data-hb-reader]");
  a.append(hbEl("p",null,hbCategory(record)));
- [["Body region","body_region"],["Provider","provider"],["Division","group"],["Status","status"],["Appointment","date"],["Phone","phone"],["Address","address"],["Website","website"],["Insurance","insurance"]].forEach(function(x){if(!c[x[1]])return;var row=hbEl("div","hb-reader-field");row.append(hbEl("strong",null,x[0]),hbEl("p",null,x[1]==="date"?hbDate(c.date):c[x[1]]));a.append(row);});
+ [["Body region","body_region"],["Provider","provider"],["Division","group"],["Status","status"],["Appointment","date"],["Phone","phone"],["Address","address"],["Website","website"],["Insurance","insurance"]].forEach(function(x){if(!c[x[1]]||(x[1]==="website"&&hbCategory(record)==="Appointments"))return;var row=hbEl("div","hb-reader-field");row.append(hbEl("strong",null,x[0]),hbEl("p",null,x[1]==="date"?hbDate(c.date):c[x[1]]));a.append(row);});
  if(c.notes)a.append(hbEl("p","hb-notes",c.notes));
  if(readonly)f.querySelector("[data-hb-edit]").remove();else f.querySelector("[data-hb-edit]").onclick=function(){if(user&&user.id===uid&&activeTab()===tab)editHealthRecord(space,record,uid,hbCategory(record));};
  mountResidenceAttachments(f,record.id,uid,tab,true);f._draftBaseline=formFingerprint(f);f._draftDirty=false;
