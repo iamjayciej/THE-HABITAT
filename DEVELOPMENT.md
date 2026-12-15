@@ -169,3 +169,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 - Added production estate and dollhouse WebP artwork, real room hotspots, accessible contextual department links, animated gold markers with reduced-motion support, and Pulse shortcut.
 - Added Residence overview to existing tab/history routing. Existing records and privacy controls remain untouched; no database changes. Other areas remain unchanged.
 - Established DESIGN_SYSTEM.md; next environment redesigns should follow approved visual direction.
+
+### 2026-12-15 — Immersive framing refinement
+- Compact shared masthead with Live/Build and department controls on the same row. Home and Residence use viewport-aware sizing, mobile full-width artwork, feathered art edges blended into the page, floating Pulse, and lighter hotspot labels. Existing route and permissions unchanged.

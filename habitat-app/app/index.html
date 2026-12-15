@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css?v=freewill-91" />
 <link rel="stylesheet" href="health-binder.css?v=1" />
-<link rel="stylesheet" href="world.css?v=1" />
+<link rel="stylesheet" href="world.css?v=2" />
 <style>
 #departmentMenu{max-height:70vh;overflow-y:auto;width:min(330px,calc(100vw - 32px));}
 #departmentMenu .habitat-department{width:100%;border-bottom:1px solid #75634655;}
@@ -60,13 +60,14 @@
 <!-- ============ APP VIEW ============ -->
 <main class="wrap" id="appView" hidden>
   <div class="toprow">
-    <h1 class="headline" style="margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05"><a href="#home" data-home-target="home" aria-label="The Habitat home" style="color:inherit;text-decoration:none">THE HABITAT</a></h1>
+    <h1 class="headline" style="margin:0;line-height:1.05"><a href="#home" data-home-target="home" aria-label="The Habitat home" style="color:inherit;text-decoration:none">THE HABITAT</a></h1>
+    <button type="button" id="habitatMode" aria-pressed="false" hidden>Live Mode</button>
     <button type="button" id="departmentToggle" aria-label="Open departments" aria-expanded="false" aria-controls="departmentMenu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
   </div>
 
   
 
-  <button type="button" id="habitatMode" aria-pressed="false" hidden>Live Mode</button>
+
 
   <button type="button" id="habitatBack" aria-label="Go back" hidden>← Back</button>
   <div class="err" id="appError" hidden></div>
