@@ -211,3 +211,8 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Live navigation verification
 - Confirmed in the authenticated desktop browser that direct Home entry opens Shoot Book, Credentials and Opportunity Desk (temporary Discovery entrance). Verified Creative Studio workspace switching (Idea Bank), context return to Shoot Book, universal Home, Residence entry, Personal Care & Routines and context return to the dollhouse. Pulse retained its badge. Final Explore/Care/Records destinations and real-device mobile verification remain pending. No application or permissions changes.
+
+### 2026-12-15 — Global navigation / Pathways foundation
+- Replace Explore's menu action with an actual hash route; universal Home, Explore, Care and Records rail on world and workspace pages. Care and Records open shortcut indexes linking existing authorized pages; Settings remains in the top menu. Preserve contextual department returns, unsaved-edit guard, original world artwork and Pulse.
+- Explore defaults to Orbit. First data source is the existing owner-scoped free_will_list RPC (active sessions, unresolved reminders and enabled daily rituals). Network groups actual rituals by the existing Pulse category classifier; it is NOT a fully linked cross-department knowledge graph. No duplicated storage, schema or permission changes. Lightweight animated gold paths honor reduced-motion. Illustrative landscape artwork, calendar/project sources, rich department redesign and broader Network remain future work.
+- Static JS parsing and navigation assertions passed before commit. Authenticated desktop and mobile interaction still require verification.

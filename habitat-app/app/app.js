@@ -164,10 +164,10 @@ function showWorkspaceLoading(key,mode){
 async function loadAll(reuse) {
   if (!user) return;
   var key=activeTab(), generation=++loadGeneration, uid=user.id;
-  var legacy=key!=="home"&&key!=="settings"&&key!=="residence"&&!key.startsWith("residence-");
+  var legacy=!["explore","care","records"].includes(key)&&key!=="home"&&key!=="settings"&&key!=="residence"&&!key.startsWith("residence-");
   showWorkspaceLoading(key,legacy&&!loadedTabs[key]?"loading":null);
   if(key==="music"&&!isAdmin)return;
-  if(key==="home"){return;}
+  if(["home","explore","care","records"].includes(key)){return;}
   if(key==="settings"){await renderPrivateSettings();return;}
   if(key==="residence"||key.startsWith("residence-")){await renderResidence();return;}
   if(!reuse)datasetTimes={};
@@ -279,7 +279,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
     document.querySelectorAll(".tab[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     if(el("habitatBack"))el("habitatBack").hidden=t.getAttribute("data-tab")==="home";
-    ["home", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["home", "explore", "care", "records", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { var dest=t.getAttribute("data-tab"),same=location.hash==="#"+dest,replace=navBack||el("appView").hidden||same;var canBack=replace?(!el("appView").hidden&&!!(history.state&&history.state.habitatTabBack)):true;history[replace?"replaceState":"pushState"]({habitatTabBack:canBack}, "", "#" + dest); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(true); }
