@@ -147,7 +147,7 @@ el("signOutBtn").addEventListener("click", async function () { if(editorHasChang
 var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18,19],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[],datasetTimes={},dataFreshMs=90000;
 var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[],projectSources=[];
-function activeTab(){var t=document.querySelector(".tab[aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
+function activeTab(){var t=document.querySelector(".tab[data-tab][aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
 /* Prevent incomplete first-load data from appearing as an empty workspace or being used in editors. */
 var loadingPanel=null;
 function showWorkspaceLoading(key,mode){
@@ -199,7 +199,7 @@ function(){return db.from("music_items").select("*").order("sort_order", { ascen
   function fresh(k){return reuse&&Date.now()-(datasetTimes[k]||0)<dataFreshMs;}
   ids=ids.filter(function(i){return !fresh(i);});
   var needArtwork=["press","dossier","credentials"].includes(key)&&!fresh("artwork"),needDirectory=key==="resources"&&!fresh("directory");
-  if(reuse&&loadedTabs[key]&&!ids.length&&!needArtwork&&!needDirectory)return;
+  if(reuse&&loadedTabs[key]&&!ids.length&&!needArtwork&&!needDirectory){showWorkspaceLoading(key,null);return;}
   var results;try{results=await Promise.all(ids.map(async function(i){return {i:i,result:await requests[i]()};}));}catch(e){if(user&&user.id===uid&&generation===loadGeneration)showWorkspaceLoading(key,loadedTabs[key]?null:"error");return;}
   if(!user||user.id!==uid||generation!==loadGeneration)return;
   var failed=false;
@@ -267,17 +267,17 @@ function renderAll() {
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
   var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic,settings:renderPrivateSettings,residence:renderResidence}; if(activeTab().startsWith("residence-"))jobs[activeTab()]=renderResidence;
-  var active = document.querySelector(".tab[aria-selected=true]");
+  var active = document.querySelector(".tab[data-tab][aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
   quietActions(el('tab-'+key));
 
 }
-document.querySelectorAll(".tab").forEach(function (t) {
+document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
   t.addEventListener("click", function () {
     if(editorHasChanges()&&!navRestoring&&!navBack&&!el("appView").hidden){requestEditorExit(function(){t.click();});return;}
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
-    document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+    document.querySelectorAll(".tab[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     if(el("habitatBack"))el("habitatBack").hidden=t.getAttribute("data-tab")==="home";
     ["home", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { var dest=t.getAttribute("data-tab"),same=location.hash==="#"+dest,replace=navBack||el("appView").hidden||same;var canBack=replace?(!el("appView").hidden&&!!(history.state&&history.state.habitatTabBack)):true;history[replace?"replaceState":"pushState"]({habitatTabBack:canBack}, "", "#" + dest); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
@@ -2721,6 +2721,7 @@ var residenceAreas=[
 ];
 var residenceChoice={};
 async function renderResidence(){
+ if(activeTab()==="residence-health-wellness"&&typeof renderHealthBinder==="function")return renderHealthBinder();
  var tab=activeTab(), area=residenceAreas.find(function(x){return tab==="residence-"+x[0];});
  if(!area||!user)return;
  var root=el("residence-content-"+area[0]);if(!root)return;
@@ -2949,7 +2950,7 @@ async function openFreeWill(responseOnly){
  var poll=setInterval(async function(){if(!alive()){clearInterval(poll);clearInterval(tick);document.removeEventListener("visibilitychange",onVisible);return;}if(document.hidden||busy||list.querySelector("[data-fw-edit-ritual]"))return;try{await refresh();}catch(e){if(alive())status.textContent="Refresh unavailable; retrying automatically.";}},60000);
  var tick=setInterval(function(){if(!alive()){clearInterval(tick);clearInterval(poll);return;}updateTimers();},1000);
 }
-el("habitatFreeWill").addEventListener("click",function(){openFreeWill(false);});
+el("habitatFreeWill").addEventListener("click",function(){if(editorHasChanges()){requestEditorExit(function(){openFreeWill(false);});return;}openFreeWill(false);});
 
 /* Register the PWA shell without requesting notification consent or subscribing. */
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("./sw.js").catch(function(){/* Inbox still works without PWA support. */});

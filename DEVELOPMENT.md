@@ -157,3 +157,9 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 - Technological optimism and critical scrutiny can coexist. Evaluate benefits, environmental costs, accessibility, safety and concentration of power together; neither uncritical adoption nor blanket rejection is a design principle.
 - Black Mirror is a cultural caution about surveillance, coercion and loss of autonomy. For The Habitat, prioritize non-invasive interfaces and authorized integrations; no implanted technology is proposed.
 - Include affected users in decisions about intelligent systems. Treat environmental efficiency and data minimization as engineering responsibilities. These are working product principles, not claims about particular companies or policies.
+
+
+### 2026-12-15 — Residence Health Binder / navigation cleanup
+- Health & Wellness now has eight record categories, a care-team directory with division and provider fields, appointment status/date, editable records, attachments and owner-space selection. Reuses the existing RLS-protected Residence tables; no private data in the repository or client storage.
+- Pulse excluded from page-tab selection so opening it does not navigate to #null. Department menu now occupies its own layout row; cached tab loading status clears on the early-return path.
+- Other Residence sections and Bayou Blend are unchanged. No new database schema or external service introduced. Browser interaction and real-device push delivery require separate verification.
