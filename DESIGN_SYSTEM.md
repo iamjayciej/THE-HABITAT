@@ -72,3 +72,6 @@ Atlas is the estate Home. Explore is The Pathways: Orbit (default, activity over
 
 ### Explore visual refinement
 The original garden Pathways mockup remains the visual reference: one scene, two distinct activity perspectives, no fades. A dedicated gazebo/bayou landscape now supports the live Pulse-backed Orbit and initial Network, with luminous tracks and only visible category connections. Full cross-department intelligence, actual local time/weather and broader department makeovers are separate future phases.
+
+### Current spatial navigation decision
+Retire standalone Orbit and Network as distracting. Explore is the act of entering buildings and rooms, not a separate tab. Home is always global; department overview remains local. Body Explorer is the initial Health & Wellness room; the Health Binder is a distinct secondary view. Personal artwork stays in private storage; atlas illustrations are illustrative, not diagnostic.

@@ -9,9 +9,9 @@ var healthSections=[
  ["Nutrition & Supplements","Nutrition, tolerances and supplements"],
  ["Insurance & Benefits","Coverage, referrals and benefits"]
 ];
-var healthBodyRegions=["Head & neck","Chest","Abdomen","Pelvis","Back","Arms & hands","Legs & feet","Whole body"];
+var healthBodyRegions=["Head & neck","Chest","Abdomen","Pelvis","Back","Arms & hands","Legs & feet","Whole body","Right shoulder","Left shoulder","Right arm","Left arm","Right hand","Left hand","Right hip","Left hip","Right thigh","Left thigh","Right knee","Left knee","Right lower leg","Left lower leg","Right ankle & foot","Left ankle & foot","Upper back","Lower back"];
 var healthGroups=["Core & Preventive Care","Specialized Medical Care","Physical Development & Restoration","Extended Performance & Wellness","Care Coordination"];
-var healthNav={uid:null,space:null,section:null};
+var healthNav={uid:null,space:null,section:null,room:"body",layer:"Surface",view:"Front",region:"Right thigh"};
 function hbEl(tag,cls,value){var n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;}
 function hbButton(label,handler,cls){var b=hbEl("button",cls||"btn ghost",label);b.type="button";b.onclick=handler;return b;}
 function hbContent(r){return r.content&&typeof r.content==="object"?r.content:{};}
@@ -20,7 +20,7 @@ function hbCompare(a,b){var A=hbContent(a),B=hbContent(b);return (Number(A.sort_
 async function renderHealthBinder(){
  var root=el("residence-content-health-wellness"),uid=user&&user.id,tab="residence-health-wellness",generation=loadGeneration;
  if(!root||!uid||activeTab()!==tab)return;
- if(healthNav.uid!==uid)healthNav={uid:uid,space:null,section:null};
+ if(healthNav.uid!==uid)healthNav={uid:uid,space:null,section:null,room:"body",layer:"Surface",view:"Front",region:"Right thigh"};
  function current(){return user&&user.id===uid&&activeTab()===tab&&generation===loadGeneration;}
  root.replaceChildren();var status=hbEl("p","hb-status","Loading your health binder…");status.setAttribute("role","status");root.append(status);
  var result=await db.from("private_spaces").select("id,owner_id").eq("residence_area","health-wellness");
@@ -46,30 +46,19 @@ async function renderHealthBinder(){
  function draw(){
   if(!current())return;root.replaceChildren();
   var shell=hbEl("div","hb-shell");root.append(shell);
-  var mast=hbEl("header","hb-mast"),intro=hbEl("div");intro.append(hbEl("span","hb-kicker",privacy),hbEl("h3","hb-title",healthNav.section||"Your health, in one place"));
-  if(!healthNav.section)intro.append(hbEl("p","hb-subtitle","Care, records and recovery."));
+  var mast=hbEl("header","hb-mast"),intro=hbEl("div");intro.append(hbEl("span","hb-kicker",privacy),hbEl("h3","hb-title",healthNav.section||(healthNav.room==="binder"?"Health Binder":"Body Explorer")));
+
   mast.append(intro);
-  if(healthNav.section)mast.append(hbButton("← Health Binder",function(){healthNav.section=null;draw();},"hb-back"));
+  mast.append(hbButton(healthNav.section?"← Health Binder":healthNav.room==="binder"?"← Body Explorer":"Health Binder →",function(){if(healthNav.section){healthNav.section=null;healthNav.room="binder";}else healthNav.room=healthNav.room==="binder"?"body":"binder";draw();},"hb-back"));
   shell.append(mast);
   if(peer){var chooser=hbEl("select","hb-space-select");chooser.setAttribute("aria-label","Health space");[["own","My health space"],["peer","Shared with me"]].forEach(function(o){var opt=hbEl("option",null,o[1]);opt.value=o[0];chooser.append(opt);});chooser.value=sharedWithMe?"peer":"own";chooser.onchange=function(){healthNav.space=chooser.value;healthNav.section=null;renderHealthBinder();};shell.append(chooser);}
   var team=records.filter(function(r){return hbCategory(r)==="Healthcare Team";}),appointments=records.filter(function(r){return hbCategory(r)==="Appointments";});
   var upcoming=appointments.filter(function(r){var c=hbContent(r);return c.date&&["Scheduled","Confirmed"].includes(c.status)&&new Date(c.date)>=new Date();}).sort(function(a,b){return hbContent(a).date.localeCompare(hbContent(b).date);});
   if(!healthNav.section){
-   var explorer=hbEl("section","hb-anatomy");shell.append(explorer);
-   explorer.append(hbEl("h3",null,"Body Explorer"));
-   var assets={Surface:{Front:"Front body clothed.webp",Side:"Side body clothed.webp",Back:"Back clothed.webp"},Muscles:{Front:"Front Muscles.webp",Side:"Side Muscles.webp",Back:"Back Muscles .webp"},Bones:{Front:"Front Bones.webp",Back:"Back Bones.webp"},Organs:{Front:"Front Organs Full Body.webp"}};
-   var layer="Surface",view="Front",selected="Head & neck",request=0;
-   var controls=hbEl("div"),angles=hbEl("div"),stage=hbEl("div"),figure=hbEl("div"),img=hbEl("img"),detail=hbEl("div"),note=hbEl("p");
-   explorer.style.cssText="background:#f5efdf;color:#243d31;padding:18px;border:1px solid #b59b63;border-radius:12px";
-   stage.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px";
-   figure.style.cssText="position:relative;aspect-ratio:2/3;background:radial-gradient(ellipse,transparent 48%,#b59b6355 49%,transparent 50%);overflow:hidden";
-   img.style.cssText="width:100%;height:100%;object-fit:contain";img.alt="Personal anatomical illustration";figure.append(img);
-   detail.setAttribute("aria-live","polite");stage.append(figure,detail);explorer.append(controls,angles,note,stage);
-   function showRegion(region){selected=region;detail.replaceChildren(hbEl("h4",null,region));var matches=records.filter(function(r){return hbContent(r).body_region===region;});if(!matches.length)detail.append(hbEl("p",null,"No observations yet."));matches.forEach(function(r){detail.append(hbButton(r.title,function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid);},"hb-record-title"));});if(!sharedWithMe)detail.append(hbButton("+ Add observation",async function(){var id=await ensureSpace();if(id&&current())editHealthRecord(id,null,uid,"Medical History",region);},"btn"));}
-   [["Head & neck",50,15],["Chest",50,32],["Abdomen",50,43],["Pelvis",50,54],["Arms & hands",23,45],["Legs & feet",53,76],["Back",60,35]].forEach(function(p){var dot=hbButton("•",function(){showRegion(p[0]);},"hb-hotspot");dot.title=p[0];dot.setAttribute("aria-label",p[0]);dot.style.cssText="position:absolute;left:"+p[1]+"%;top:"+p[2]+"%;transform:translate(-50%,-50%);border:1px solid #a48643;border-radius:50%;width:26px;height:26px;background:#fff5d5;color:#8b6828;box-shadow:0 0 12px #c5a65c";figure.append(dot);});
-   var regions=hbEl("div");healthBodyRegions.forEach(function(region){regions.append(hbButton(region,function(){showRegion(region);},"btn ghost"));});explorer.append(regions);
-   async function refresh(){var n=++request;controls.replaceChildren();angles.replaceChildren();Object.keys(assets).forEach(function(k){var x=hbButton(k,function(){layer=k;if(!assets[k][view])view="Front";refresh();},"btn ghost");x.setAttribute("aria-pressed",String(k===layer));controls.append(x);});["Front","Side","Back"].forEach(function(k){var x=hbButton(k,function(){view=k;refresh();},"btn ghost");x.disabled=!assets[layer][k];x.setAttribute("aria-pressed",String(k===view));angles.append(x);});img.removeAttribute("src");note.textContent="Loading private illustration…";if(sharedWithMe){note.textContent="Personal illustrations are available in your own space.";return;}var res=await db.storage.from("habitat-private").createSignedUrl("Anatomy Assets/"+assets[layer][view],60);if(!current()||n!==request)return;if(res.error||!res.data){note.textContent="Private illustration unavailable.";return;}img.src=res.data.signedUrl;note.textContent=layer+" · "+view;}
-   showRegion(selected);refresh();
+   if(healthNav.room!=="binder"){
+    renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureSpace,draw);
+    return;
+   }
    var stats=hbEl("div","hb-stats");[[team.length,"Care roles"],[team.filter(function(r){return hbContent(r).status==="Confirmed provider";}).length,"Confirmed providers"],[upcoming.length,"Upcoming visits"]].forEach(function(x){var cell=hbEl("div","hb-stat");cell.append(hbEl("strong",null,String(x[0])),hbEl("span",null,x[1]));stats.append(cell);});shell.append(stats);
    if(upcoming.length){var next=hbButton("Next visit: "+upcoming[0].title+" · "+hbDate(hbContent(upcoming[0]).date),function(){healthNav.section="Appointments";draw();},"hb-next");shell.append(next);}
    var grid=hbEl("div","hb-categories");healthSections.forEach(function(s){var b=hbButton("",function(){healthNav.section=s[0];draw();},"hb-category");b.append(hbEl("span","hb-category-title",s[0]),hbEl("span","hb-category-desc",s[1]),hbEl("span","hb-count",records.filter(function(r){return hbCategory(r)===s[0];}).length+" records · →"));grid.append(b);});shell.append(grid);return;
@@ -93,6 +82,33 @@ async function renderHealthBinder(){
   else rows.forEach(recordCard);
  }
  draw();
+}
+/* Responsive personal body atlas. Private image fetches are RLS-authorized. */
+function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureSpace,draw){
+ var assets={Surface:{Front:"Front body clothed.webp",Side:"Side body clothed.webp",Back:"Back clothed.webp"},Muscles:{Front:"Front Muscles.webp",Back:"Back Muscles .webp"},Bones:{Front:"Front Bones.webp",Back:"Back Bones.webp"},Organs:{Front:"Front Organs Full Body.webp"}};
+ var explorer=hbEl("section","hb-anatomy"),layers=hbEl("div","hb-layer-tabs"),angles=hbEl("div","hb-angle-tabs"),stage=hbEl("div","hb-atlas"),nav=hbEl("nav","hb-atlas-nav"),visual=hbEl("div","hb-atlas-visual"),figure=hbEl("div","hb-atlas-figure"),img=hbEl("img","hb-atlas-image"),markers=hbEl("div","hb-atlas-markers"),detail=hbEl("div","hb-atlas-detail"),note=hbEl("p","hb-atlas-note");
+ var request=0,layer=healthNav.layer||"Surface",view=healthNav.view||"Front",selected=healthNav.region||"Right thigh";
+ shell.append(explorer);explorer.append(layers,stage);stage.append(nav,visual,detail);visual.append(angles,figure,note);figure.append(img,markers);img.alt="Personal anatomical illustration";img.hidden=true;note.setAttribute("role","status");
+ [["Body",null],["Movement","Physical Performance"],["Cycle","Cycle & Hormonal Health"],["Mind","Mental & Emotional Health"],["Nutrition","Nutrition & Supplements"],["Care Team","Healthcare Team"],["Appointments","Appointments"]].forEach(function(pair){var b=hbButton(pair[0],function(){if(!current())return;if(pair[1]){healthNav.section=pair[1];healthNav.room="binder";draw();}},"hb-atlas-nav-link");if(!pair[1])b.setAttribute("aria-current","page");nav.append(b);});
+ var points={
+ Front:[["Head & neck",50,18],["Right shoulder",31,27],["Left shoulder",69,27],["Chest",50,32],["Abdomen",50,42],["Pelvis",50,51],["Right arm",31,43],["Left arm",69,43],["Right hand",40,62],["Left hand",60,62],["Right thigh",42,68],["Left thigh",59,68],["Right knee",47,76],["Left knee",57,76],["Right lower leg",46,86],["Left lower leg",57,86],["Right ankle & foot",46,96],["Left ankle & foot",58,96]],
+ Back:[["Head & neck",50,18],["Upper back",50,34],["Lower back",50,49],["Right shoulder",68,29],["Left shoulder",32,29],["Right hip",61,52],["Left hip",39,52],["Right thigh",60,65],["Left thigh",40,65],["Right knee",59,75],["Left knee",41,75],["Right ankle & foot",59,94],["Left ankle & foot",41,94]],
+ Side:[["Head & neck",53,17],["Chest",57,32],["Abdomen",57,43],["Back",43,36],["Pelvis",50,54],["Arms & hands",50,47],["Legs & feet",50,75]]
+ };
+ function live(){return current()&&explorer.isConnected;}
+ function renderMarkers(){markers.replaceChildren();if(img.hidden||sharedWithMe||layer!=="Surface")return;(points[view]||[]).forEach(function(p){var dot=hbButton("",function(){showRegion(p[0]);},"hb-atlas-dot");dot.style.setProperty("--x",p[1]+"%");dot.style.setProperty("--y",p[2]+"%");dot.title=p[0];dot.setAttribute("aria-label",p[0]);dot.setAttribute("aria-pressed",String(p[0]===selected));markers.append(dot);});}
+ function showRegion(region){selected=region;healthNav.region=region;detail.replaceChildren();var label=hbEl("label","hb-atlas-region-label","Body region"),select=hbEl("select","hb-atlas-region");select.setAttribute("aria-label","Body region");healthBodyRegions.forEach(function(k){var opt=hbEl("option",null,k);opt.value=k;select.append(opt);});select.value=region;select.onchange=function(){showRegion(select.value);};label.append(select);detail.append(hbEl("span","hb-atlas-kicker","Observation history"),hbEl("h4","hb-atlas-title",region),label);if(!sharedWithMe)detail.append(hbButton("+ Add observation",async function(){if(!live())return;var id=await ensureSpace();if(id&&live())editHealthRecord(id,null,uid,"Medical History",region);},"hb-atlas-add"));var history=hbEl("div","hb-atlas-history");detail.append(history);
+ var matches=records.filter(function(r){return hbContent(r).body_region===region;});if(!matches.length)history.append(hbEl("p","hb-atlas-empty","No observations linked to this region."));matches.forEach(function(r){var entry=hbEl("div","hb-atlas-event");entry.append(hbEl("small",null,r.created_at?new Date(r.created_at).toLocaleDateString():""),hbButton(r.title,function(){if(live()&&chosen)readHealthRecord(chosen.id,r,uid);},"hb-record-title"));history.append(entry);});renderMarkers();}
+ async function refresh(){
+  var n=++request;healthNav.layer=layer;healthNav.view=view;layers.replaceChildren();angles.replaceChildren();Object.keys(assets).forEach(function(k){var b=hbButton(k,function(){layer=k;if(!assets[k][view])view="Front";refresh();},"hb-layer");b.setAttribute("aria-pressed",String(k===layer));layers.append(b);});["Front","Side","Back"].forEach(function(k){var b=hbButton(k,function(){view=k;refresh();},"hb-angle");b.disabled=!assets[layer][k];b.setAttribute("aria-pressed",String(k===view));angles.append(b);});
+  img.hidden=true;img.removeAttribute("src");markers.replaceChildren();note.textContent="Loading illustration…";
+  if(sharedWithMe){note.textContent="Personal illustrations are available only in your own space.";return;}
+  var res=await db.storage.from("habitat-private").download("Anatomy Assets/"+assets[layer][view]);
+  if(!live()||n!==request)return;
+  if(res.error||!res.data){note.textContent="Private illustration unavailable for this account.";return;}
+  var url=URL.createObjectURL(res.data);img.onload=function(){URL.revokeObjectURL(url);if(!live()||n!==request)return;figure.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;img.hidden=false;note.textContent=layer+" · "+view+" · Illustrative reference";renderMarkers();};img.onerror=function(){URL.revokeObjectURL(url);if(live()&&n===request)note.textContent="Unable to display illustration.";};img.src=url;
+ }
+ showRegion(selected);refresh();
 }
 function hbDate(v){if(!v)return "";var d=new Date(v);return Number.isNaN(+d)?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 function hbOptions(values){return values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");}
