@@ -55,6 +55,20 @@ async function renderHealthBinder(){
   var team=records.filter(function(r){return hbCategory(r)==="Healthcare Team";}),appointments=records.filter(function(r){return hbCategory(r)==="Appointments";});
   var upcoming=appointments.filter(function(r){var c=hbContent(r);return c.date&&["Scheduled","Confirmed"].includes(c.status)&&new Date(c.date)>=new Date();}).sort(function(a,b){return hbContent(a).date.localeCompare(hbContent(b).date);});
   if(!healthNav.section){
+   var explorer=hbEl("section","hb-anatomy");explorer.setAttribute("aria-label","Anatomical observations");
+   explorer.append(hbEl("h3",null,"Body Explorer"),hbEl("p",null,"Explore observations by body region."));
+   var regionNav=hbEl("div","hb-anatomy-regions"),regionDetail=hbEl("div","hb-anatomy-detail");regionDetail.setAttribute("aria-live","polite");
+   healthBodyRegions.forEach(function(region){
+    var matches=records.filter(function(r){return hbContent(r).body_region===region;});
+    var b=hbButton(region+" · "+matches.length,function(){
+     if(!current())return;
+     regionNav.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+     regionDetail.replaceChildren(hbEl("h4",null,region));
+     if(!matches.length)regionDetail.append(hbEl("p",null,"No associated observations yet."));
+     matches.forEach(function(r){regionDetail.append(hbButton(r.title,function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid);},"hb-record-title"));});
+    },"btn ghost");b.setAttribute("aria-pressed","false");regionNav.append(b);
+   });
+   explorer.append(regionNav,regionDetail);shell.append(explorer);
    var stats=hbEl("div","hb-stats");[[team.length,"Care roles"],[team.filter(function(r){return hbContent(r).status==="Confirmed provider";}).length,"Confirmed providers"],[upcoming.length,"Upcoming visits"]].forEach(function(x){var cell=hbEl("div","hb-stat");cell.append(hbEl("strong",null,String(x[0])),hbEl("span",null,x[1]));stats.append(cell);});shell.append(stats);
    if(upcoming.length){var next=hbButton("Next visit: "+upcoming[0].title+" · "+hbDate(hbContent(upcoming[0]).date),function(){healthNav.section="Appointments";draw();},"hb-next");shell.append(next);}
    var grid=hbEl("div","hb-categories");healthSections.forEach(function(s){var b=hbButton("",function(){healthNav.section=s[0];draw();},"hb-category");b.append(hbEl("span","hb-category-title",s[0]),hbEl("span","hb-category-desc",s[1]),hbEl("span","hb-count",records.filter(function(r){return hbCategory(r)===s[0];}).length+" records · →"));grid.append(b);});shell.append(grid);return;
