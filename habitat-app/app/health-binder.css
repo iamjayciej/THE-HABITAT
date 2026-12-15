@@ -31,3 +31,27 @@
 .hb-atlas-add{color:#000;background:none;border:1px solid var(--gold);font:inherit;padding:9px 12px;min-height:44px;cursor:pointer;border-radius:3px;width:100%;text-align:left}
 .hb-atlas-history{margin-top:20px;border-left:1px solid var(--line);padding-left:15px}.hb-atlas-empty{font-size:13px;line-height:1.5}.hb-atlas-event{position:relative;margin:0 0 18px}.hb-atlas-event:before{content:"";position:absolute;top:5px;left:-20px;width:8px;height:8px;background:#b9974f;border:1px solid #fff7de;border-radius:50%}.hb-atlas-event small{font-size:11px}
 @media(max-width:720px){.hb-atlas{grid-template-columns:1fr;gap:10px;padding-top:8px}.hb-atlas-nav{flex-direction:row;overflow:auto;gap:14px;border-left:0;border-bottom:1px solid var(--line);padding:0;scrollbar-width:thin}.hb-atlas-nav-link{white-space:nowrap;font-size:15px}.hb-atlas-figure{width:min(100%,calc(54vh * .565));max-width:280px}.hb-atlas-detail{padding-top:10px}.hb-atlas-title{margin-bottom:10px}.hb-layer-tabs{gap:10px}.hb-layer{font-size:14px}.hb-atlas-note{margin:5px 0}.hb-atlas-nav-link{min-height:38px}}
+
+/* One health room, four workspaces. Ink, ivory, gold; no extra dashboard cards. */
+#tab-residence-health-wellness .hb-shell{background:transparent;border:0;border-radius:0;padding:0;margin:8px 0 28px}
+#tab-residence-health-wellness .hb-mast{padding:0 0 6px;border:0}
+#tab-residence-health-wellness .hb-title{font-size:clamp(21px,3vw,30px);margin:4px 0 0}
+.hb-room-tabs{display:flex;gap:clamp(12px,3vw,30px);overflow-x:auto;align-items:stretch;border-bottom:1px solid #ccb78d;margin-bottom:14px;scrollbar-width:thin}
+.hb-room-tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:#000;font:500 14px Georgia,serif;min-height:44px;padding:10px 3px;cursor:pointer;white-space:nowrap}
+.hb-room-tab[aria-current=page]{border-bottom-color:#9a783c;font-weight:700}
+.hb-room-tab:focus-visible,.hb-index-entry:focus-visible,.hb-record-add:focus-visible{outline:2px solid #9a783c;outline-offset:2px}
+.hb-binder-index{display:grid;grid-template-columns:minmax(200px,.75fr) minmax(260px,1.3fr);gap:clamp(24px,5vw,70px);padding:20px 0;align-items:start}
+.hb-index-title{font:400 25px Georgia,serif;margin:0 0 14px;color:#000}
+.hb-binder-summary{border-top:1px solid #ccb78d;padding-top:16px}.hb-binder-summary .hb-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.hb-binder-summary .hb-next{display:flex;flex-direction:column;gap:6px;border:1px solid #c8ac72;background:#fffaf1;border-radius:0;padding:13px;line-height:1.35}
+.hb-binder-summary .hb-next small{font-size:11px;color:#000}.hb-binder-summary .hb-next strong{font:400 20px Georgia,serif}
+.hb-index-entry{background:none;border:0;border-bottom:1px solid #d8c8aa;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 30px 16px;gap:9px;text-align:left;align-items:center;color:#000;padding:14px 2px;min-height:64px;cursor:pointer}
+.hb-index-copy{display:flex;flex-direction:column;gap:5px}.hb-index-copy strong{font:400 19px Georgia,serif}.hb-index-copy small{font-size:12px}.hb-index-count{text-align:right;font-size:13px}.hb-index-arrow{font-size:22px;text-align:right}
+.hb-record-add{background:#fcf6e9;border:1px solid #a98a4d;border-radius:2px;color:#000;min-height:44px;padding:8px 15px;font:inherit;cursor:pointer}
+.hb-record-list{gap:0;border-top:1px solid #ccb78d}.hb-record{border:0;border-bottom:1px solid #d8c8aa;background:transparent;border-radius:0;padding:12px 48px 12px 2px}
+.hb-record .quiet-edit{right:0;top:10px}.hb-record-title{font-size:18px}.hb-group{font-size:19px;margin:24px 0 7px;padding-bottom:6px;border-bottom:1px solid #a88a48;letter-spacing:.015em}
+.hb-state{border:0;border-left:2px solid #ad8b48;border-radius:0;padding:2px 7px;background:transparent}
+.hb-atlas-related{font:italic 15px Georgia,serif;color:#000;margin:18px 0 12px}
+.hb-atlas-dot:not([aria-pressed=true]):not(.has-observation){width:11px;height:11px;box-shadow:0 0 0 2px #e7bf6040,0 0 5px #d4a958}
+.hb-atlas-dot.has-observation{box-shadow:0 0 0 3px #e7bf6080,0 0 10px #d4a958}
+@media(max-width:720px){.hb-binder-index{grid-template-columns:1fr;gap:18px;padding:8px 0}.hb-binder-summary{padding-top:12px}.hb-room-tabs{gap:14px}.hb-room-tab{font-size:13px}.hb-atlas{padding-top:6px}.hb-layer-tabs{padding-bottom:4px}.hb-atlas-figure{width:min(100%,calc(56svh * .565));max-width:300px}}

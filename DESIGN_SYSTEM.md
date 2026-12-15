@@ -78,3 +78,6 @@ Retire standalone Orbit and Network as distracting. Explore is the act of enteri
 
 ### The Habitat as a living vision board
 The architectural garden, canopy, formal planting, fountain and water, and connected buildings are intentional visual references for an aspirational personal sanctuary. Preserve the approved Home artwork and animated fountain. Use the existing Pulse creature to lead brief gold-trace camera transitions into actual rooms; avoid a separate Orbit/Network dashboard. Decorative beauty does not require a task or metric. No personal reference photography is published in the app repository.
+
+### Wellness room navigation
+Keep the avatar as the focus, with direct Care Team and Appointments access and an editorial Health Binder index. Use actual existing records, clear categories, and minimal visual chrome. Broad body-region associations may appear as explicitly related without implying a specific location. No duplicate health databases or decorative metrics.
