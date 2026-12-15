@@ -10,3 +10,6 @@ Approved design direction (2026-12-15): an original interactive world, inspired 
 
 ## Additional approved concept anchors
 JAYCIE also approved the Home Management and Settings concepts: use an original interactive household floorplan with room-level actions and maintenance timelines; create a visual privacy/access control center showing private and shared space boundaries without changing authorization or exposing sensitive records. These screens are approved design references, not implemented changes.
+
+## Immersion and framing
+JAYCIE's direct feedback: artwork must feel like part of the application, not a picture placed on a page. Use a petite shared masthead, artwork blending into the surrounding canvas without rectangular frames, viewport-aware composition and functional scene controls. Future original illustrations should be designed with open/soft boundaries and no UI baked in. Prioritize an actual navigable environment over oversized images or decorative stacked components.
