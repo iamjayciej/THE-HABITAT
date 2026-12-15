@@ -162,3 +162,18 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 @keyframes fountain-ripple{0%{opacity:0;transform:scale(.72,.85)}20%{opacity:.7}100%{opacity:0;transform:scale(1.13,1.1)}}
 @keyframes fountain-splash{0%{opacity:0;transform:scale(.65)}22%{opacity:.9}100%{opacity:0;transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){#tab-home .estate-fountain{display:none!important}}
+
+/* Navigation foundation: each existing department enters its actual workspace.
+   Preserve artwork, colors, and the current Explore behavior until separately designed. */
+#departmentContext[hidden],#departmentContext [hidden],#workspaceNavigation[hidden]{display:none!important}
+#departmentContext{margin:0 0 18px;min-width:0}
+.department-context-heading{display:flex;align-items:center;min-height:42px}
+#departmentContextTitle{font-size:clamp(25px,5vw,38px);font-weight:500;margin:0;line-height:1.16}
+#departmentOverviewLink{border:0;background:transparent;color:#000;font:500 16px/1.4 Jost,system-ui;padding:8px 0;min-height:44px;cursor:pointer;text-align:left}
+#departmentLocalLinks{display:flex;align-items:stretch;gap:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-bottom:1px solid #c9b58a;margin:4px 0 0}
+#departmentLocalLinks button{flex:none;white-space:nowrap;background:transparent;border:0;border-bottom:2px solid transparent;color:#000;font:500 13px/1.2 Jost,system-ui;min-height:44px;padding:8px 0;cursor:pointer}
+#departmentLocalLinks button[aria-current="page"]{border-bottom-color:#a88a48;font-weight:700}
+#departmentOverviewLink:focus-visible,#departmentLocalLinks button:focus-visible{outline:2px solid #a88a48;outline-offset:-2px}
+#appView:has(>#departmentContext:not([hidden]))>#habitatBack{display:none!important}
+#workspaceNavigation{position:fixed;z-index:55}
+#appView:has(>#workspaceNavigation:not([hidden])){padding-bottom:calc(80px + env(safe-area-inset-bottom))}
