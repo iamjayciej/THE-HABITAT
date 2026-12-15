@@ -7,3 +7,6 @@ Approved design direction (2026-12-15): an original interactive world, inspired 
 - Home routes to existing workspaces via actual department navigation; Residence opens its own overview before entering rooms. Other departments retain their existing working views until individually redesigned.
 - Use compressed WebP assets, load secondary art lazily, preserve original approved visual references separately, test touch, keyboard and small screens. Never fake metrics or imply undisclosed automation.
 - Design source: approved concept boards generated December 15 and dedicated original estate/dollhouse illustrations. Treat these as the visual standard, not a requirement for pixel-identical UI at every viewport.
+
+## Additional approved concept anchors
+JAYCIE also approved the Home Management and Settings concepts: use an original interactive household floorplan with room-level actions and maintenance timelines; create a visual privacy/access control center showing private and shared space boundaries without changing authorization or exposing sensitive records. These screens are approved design references, not implemented changes.
