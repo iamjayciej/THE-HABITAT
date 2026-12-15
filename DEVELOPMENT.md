@@ -184,3 +184,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Universal black typography
 - Removed conflicting device dark-mode palette; all four application stylesheets and generated inline text now use black ink on light surfaces. Converted legacy dark text-bearing controls and labels to light surfaces; preserve imagery, layouts, behavior and data. Updated stylesheet and app script version keys to refresh cached assets. No database changes.
+
+### 2026-12-15 — Pulse position and viewport stability
+- Moved the original Pulse companion and speech bubble to the left safe area, keeping his badge and animation intact. Moved his DOM anchor outside the app canvas to avoid riding its scroll/clipping context; existing authenticated visibility and reminder logic remain unchanged. Locked document scrolling only for the illustrated Home and Residence, including safe-area padding and short landscape viewport sizing. Ordinary department and overlay scrolling remains enabled. No data or permission changes.

@@ -23,3 +23,5 @@ Original warm gold firefly, translucent wings, little smile and breathing glow. 
 
 ## Universal typography color
 JAYCIE specified black text universally on the ivory interface. Force the light appearance regardless of device dark mode, use #000 for headings, body copy, captions, labels and controls, and retain gold for borders and decorative accents. Text-bearing dark surfaces should use ivory or a readable light semantic tint rather than reversing text to ivory. Do not recolor imagery or the original Pulse character artwork.
+
+- Pulse sits in the lower-left viewport safe area (user's display has damage on the right). Keep his badge above him and anchor the speech bubble on the same side. The illustrated Home and Residence remain single-viewport scenes without document scrolling; other departments retain normal vertical scrolling.
