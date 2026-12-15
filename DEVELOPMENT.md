@@ -225,3 +225,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Correct Home scale
 - JAYCIE reported the contain framing made the estate too small. Restored edge-to-edge cover framing inside the global header/navigation, still without CSS fading or blurred extension. Maintained the image aspect ratio and shared fountain/hotspot coordinate system; on narrow portrait screens, nudge the lower two label plaques inward to avoid edge clipping. The photo is intentionally cropped at opposite edges on mismatched viewport ratios rather than shrunk or stretched. Home only. Mobile visual check pending.
+
+### 2026-12-15 — Explore living environment (Pathways)
+- Added a dedicated original full-bleed garden artwork (optimized 1120x1400 WebP, 477,964 bytes) to Explore only. Restored the mockup's visual atmosphere with crisp scene art, ivory/black real activity labels and moving glowing gold tracks. Orbit uses two moving points on elliptical tracks; Network only displays connections for present category nodes. Reduced motion hides moving points and disables animated track strokes. Pagination is separate from detail so item selection cannot erase next/previous controls. Existing Pulse list RPC, access checks, no-copy storage and all other departments are unchanged. Static JS parse passed; live verification pending.

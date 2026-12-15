@@ -69,3 +69,6 @@ User wants real local time and weather reflected in the environment. That is a f
 
 ### Approved navigation direction (2026-12-15)
 Atlas is the estate Home. Explore is The Pathways: Orbit (default, activity over time) plus Network (optional, meaningful links). Preserve all original department mockups; do not introduce duplicate departments or storage. Care and Records are shortcuts to existing authorized spaces; Settings stays in the header menu. The first Orbit rollout uses personal Pulse activity and the first Network rollout is limited to real Pulse category groupings; broader connected records and the exact scenic Pathways art are planned. Navigation first, living-environment motion second, department makeovers third, intelligent automation fourth, final refinement fifth. Privacy is enforced at every stage.
+
+### Explore visual refinement
+The original garden Pathways mockup remains the visual reference: one scene, two distinct activity perspectives, no fades. A dedicated gazebo/bayou landscape now supports the live Pulse-backed Orbit and initial Network, with luminous tracks and only visible category connections. Full cross-department intelligence, actual local time/weather and broader department makeovers are separate future phases.

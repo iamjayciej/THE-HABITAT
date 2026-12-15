@@ -205,3 +205,18 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
  #tab-home .world-map .world-hotspot:nth-of-type(3) .world-label{left:calc(50% + 24px)}
  #tab-home .world-map .world-hotspot:nth-of-type(4) .world-label{left:calc(50% - 24px)}
 }
+
+/* Explore's dedicated living garden. All data labels remain real, accessible DOM
+   controls. Motion and art are scoped to Explore; Home and Residence untouched. */
+#tab-explore .pathways-heading{padding:6px 0 4px}
+#tab-explore .pathways-stage{height:clamp(350px,calc(100svh - 280px),740px);max-height:none;min-height:0;aspect-ratio:auto;background:#c2b18a url('assets/pathways.webp') center 50% / cover no-repeat;border-radius:0}
+#tab-explore .pathways-lines{stroke:#fff3c0;stroke-width:2.4;filter:drop-shadow(0 0 3px #d69c39) drop-shadow(0 0 6px #eabd61)}
+#tab-explore .pathways-lines path,#tab-explore .pathways-lines ellipse{stroke-dasharray:12 4;animation:pathway-flow 12s linear infinite}
+#tab-explore .pathways-lines .orbit-spark{fill:#fff7d2;stroke:#f4b948;animation:none;transform:none;filter:drop-shadow(0 0 6px #ffcf66)}
+#tab-explore .pathways-stage[data-occupied="0"] .pathways-lines{visibility:hidden}
+#tab-explore .pathways-center{background:#fffaf0;border:2px solid #b99249;box-shadow:0 0 18px #ffe0a7a0;color:#000}
+#tab-explore .pathways-node{background:#fffaf0;border:1px solid #b99249;border-radius:5px;box-shadow:0 0 16px #f6d07d99,0 2px 8px #29221557;color:#000}
+#tab-explore .pathways-node:hover,#tab-explore .pathways-node:focus-visible{box-shadow:0 0 22px #ffeab6,0 2px 8px #29221557}
+.pathways-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:8px 0}.pathways-pager[hidden]{display:none}.pathways-pager button{background:transparent;color:#000;border:0;min-height:44px;font:inherit;cursor:pointer}
+@media(max-width:600px){#tab-explore .pathways-stage{width:100vw;margin-inline:calc(50% - 50vw);height:clamp(340px,calc(100svh - 275px),690px)}}
+@media(prefers-reduced-motion:reduce){#tab-explore .pathways-lines .orbit-spark{display:none!important}#tab-explore .pathways-lines path,#tab-explore .pathways-lines ellipse{animation:none!important;stroke-dasharray:none}}

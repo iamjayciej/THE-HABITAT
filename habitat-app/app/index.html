@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css?v=black-3" />
 <link rel="stylesheet" href="health-binder.css?v=ink-1" />
-<link rel="stylesheet" href="world.css?v=home-cover-2" />
+<link rel="stylesheet" href="world.css?v=pathways-art-1" />
   <link rel="stylesheet" href="pulse-creature.css?v=left-1" />
 <style>
 #departmentMenu{max-height:70vh;overflow-y:auto;width:min(330px,calc(100vw - 32px));}
@@ -318,8 +318,8 @@ button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled
 <section id="tab-explore" role="tabpanel" aria-labelledby="tabbtn-explore" hidden class="pathways-workspace">
 <header class="pathways-heading"><h2 class="font-display">Explore</h2><p>The Pathways</p></header>
 <div class="pathways-switch" role="group" aria-label="Explore perspective"><button type="button" data-pathways-mode="orbit" aria-pressed="true">Orbit</button><button type="button" data-pathways-mode="network" aria-pressed="false">Network</button></div>
-<div class="pathways-stage" id="pathwaysStage" data-mode="orbit"><svg class="pathways-lines" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><g class="orbit-lines"><ellipse cx="200" cy="200" rx="165" ry="138"/><ellipse cx="200" cy="200" rx="117" ry="91"/><circle class="orbit-spark" cx="200" cy="62" r="4"/></g><g class="network-lines"><path d="M200 200 Q115 125 64 100 M200 200 Q285 125 336 100 M200 200 Q95 245 64 300 M200 200 Q305 245 336 300"/></g></svg><div class="pathways-center" id="pathwaysCenter">Today</div><div id="pathwaysNodes"></div></div>
-<p id="pathwaysStatus" role="status"></p><div id="pathwaysDetail" class="pathways-detail" hidden></div>
+<div class="pathways-stage" id="pathwaysStage" data-mode="orbit"><svg class="pathways-lines" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><g class="orbit-lines"><ellipse cx="200" cy="200" rx="165" ry="138"/><ellipse cx="200" cy="200" rx="117" ry="91"/><circle class="orbit-spark" r="4"><animateMotion dur="16s" repeatCount="indefinite" path="M 200 62 A 165 138 0 1 1 199.99 62"/></circle><circle class="orbit-spark" r="3"><animateMotion dur="12s" repeatCount="indefinite" path="M 200 109 A 117 91 0 1 0 200.01 109"/></circle></g><g class="network-lines"><path data-network-branch="0" d="M200 200 Q115 125 64 100"/><path data-network-branch="1" d="M200 200 Q285 125 336 100"/><path data-network-branch="2" d="M200 200 Q95 245 64 300"/><path data-network-branch="3" d="M200 200 Q305 245 336 300"/></g></svg><div class="pathways-center" id="pathwaysCenter">Today</div><div id="pathwaysNodes"></div></div>
+<p id="pathwaysStatus" role="status"></p><div id="pathwaysDetail" class="pathways-detail" hidden></div><div id="pathwaysPager" class="pathways-pager" hidden></div>
 <div class="pathways-switch" id="pathwaysHorizon" role="group" aria-label="Time horizon"><button type="button" data-pathways-horizon="today" aria-pressed="true">Today</button><button type="button" data-pathways-horizon="week" aria-pressed="false">This week</button><button type="button" data-pathways-horizon="ahead" aria-pressed="false">Ahead</button></div>
 <div class="pathways-controls"><button class="btn ghost" type="button" data-world-pulse>Open Pulse</button><button class="btn ghost" type="button" id="pathwaysRefresh">Refresh</button></div></section>
 <section id="tab-care" role="tabpanel" aria-labelledby="tabbtn-care" hidden class="pathways-workspace"><header class="pathways-heading"><h2 class="font-display">Care</h2></header><div class="pathways-doorways"><button type="button" data-home-target="residence-health-wellness">Health &amp; Wellness <span>→</span></button><button type="button" data-home-target="residence-personal-routines">Personal Care &amp; Routines <span>→</span></button><button type="button" data-world-pulse>Pulse · Daily rituals <span>→</span></button></div></section>
@@ -515,7 +515,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 </script>
 <script src="health-binder.js?v=1"></script>
 <script src="app.js?v=nav-2"></script>
-<script src="world.js?v=nav-2"></script>
+<script src="world.js?v=pathways-art-1"></script>
 <script src="pulse-creature.js?v=1"></script>
 </body>
 </html>
