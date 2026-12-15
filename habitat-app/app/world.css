@@ -133,3 +133,12 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 #appView > .habitat-world:not([hidden]),#appView > #tab-residence.habitat-world:not([hidden]){height:100%;min-height:0;overscroll-behavior:none}
 #appView > .habitat-world:not([hidden]) .world-scene{min-height:0}
 @media(max-height:490px) and (orientation:landscape){#appView > .habitat-world:not([hidden]) .world-map{width:min(100vw,calc(100svh * 1.777))}}
+
+/* Home department plaques: preserve existing placement and typography;
+   keep an opaque ivory surface in every interaction state. */
+#tab-home .world-map .world-hotspot .world-label,
+#tab-home .world-map .world-hotspot:hover .world-label,
+#tab-home .world-map .world-hotspot:focus-visible .world-label,
+#tab-home .world-map .world-hotspot[aria-expanded="true"] .world-label{
+  background:#fffaf0!important;color:#000!important;
+}

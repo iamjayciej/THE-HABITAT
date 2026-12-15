@@ -187,3 +187,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Pulse position and viewport stability
 - Moved the original Pulse companion and speech bubble to the left safe area, keeping his badge and animation intact. Moved his DOM anchor outside the app canvas to avoid riding its scroll/clipping context; existing authenticated visibility and reminder logic remain unchanged. Locked document scrolling only for the illustrated Home and Residence, including safe-area padding and short landscape viewport sizing. Ordinary department and overlay scrolling remains enabled. No data or permission changes.
+
+### 2026-12-15 — Preserve ivory Home plaques
+- Explicitly keep the four Home department labels opaque ivory with black text in all interaction states. No changes to layout, typography, artwork, navigation, Pulse, or other rooms.
