@@ -219,3 +219,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Home artwork clarity
 - JAYCIE requested the complete Home photo without fade. Removed the CSS masks, blurred artwork extension and opacity/filter effects on Home only. Fit each original portrait/landscape illustration within the header-to-navigation viewport, retaining its intrinsic aspect ratio and matching hotspot/fountain reference geometry. Original assets, intentional painted ivory margins, navigation and Pulse unchanged. Some ivory space is expected on screens whose aspect ratio differs from the illustration. Live mobile visual verification pending.
+
+### 2026-12-15 — Global routes live verification
+- Authenticated desktop verified Home > Explore (Orbit defaults and displays real active/attention Pulse items), Network switch (real grouped categories), Care, Records and Home return. Pulse was present throughout. New Home framing CSS was committed but the browser still served nav-2 stylesheet at test time, so its final appearance remains pending Pages deployment and phone verification.
