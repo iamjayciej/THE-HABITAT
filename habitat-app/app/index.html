@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="world.css?v=world-journey-4" />
   <link rel="stylesheet" href="pulse-creature.css?v=pulse-room-1" />
 <link rel="stylesheet" href="sanctuary.css?v=1" />
+<link rel="stylesheet" href="habitat-calendar.css?v=1" />
 <style>
 #departmentMenu{max-height:70vh;overflow-y:auto;width:min(330px,calc(100vw - 32px));}
 #departmentMenu .habitat-department{width:100%;border-bottom:1px solid #75634655;}
@@ -154,7 +155,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled
       <div class="days" id="calDays"></div>
       <div class="daypanel">
         <div class="d font-display" id="selDayLabel"></div>
-        <p id="selDayBody">No shoot on this day.</p>
+        <p id="selDayBody">No shoot on this day.</p><div class="hc-production-heading">Team Events · Google Calendar</div><div id="productionCalendarEvents" aria-live="polite"></div>
       </div>
     </div>
 
@@ -528,7 +529,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 </script>
 <script src="health-binder.js?v=wellness-room-1"></script>
 <script src="sanctuary.js?v=1"></script>
-<script src="app.js?v=sanctuary-1"></script>
+<script src="habitat-calendar.js?v=1"></script>
+<script src="app.js?v=calendar-1"></script>
 <script src="world.js?v=world-journey-4"></script>
 <script src="pulse-creature.js?v=1"></script>
 </body>

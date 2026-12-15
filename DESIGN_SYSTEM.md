@@ -87,3 +87,6 @@ Pulse stays full-size in the estate and dollhouse; inside rooms he occupies a re
 
 ### Care and Records
 Care and Records are cross-department destinations, not new databases. Reuse the actual Residence wellness room and library art as integrated room scenery. Care surfaces recorded upcoming appointments and existing Pulse attention, then direct routes into the corresponding health subviews and rituals. Records is an editorial personal/career archive index linking to original binders. Use ivory/black/gold, fine dividers, no stacked cards. Keep one global Home and existing department overview routes.
+
+### Calendar and ambient Pulse
+Pulse owns the combined Calendar, with Personal and Team filtering. Productions displays Team Events on its existing calendar instead of a duplicate calendar system. Care, Home, and other contextual views are future connections; no automatic category inference or shared access by default. Native lock-screen and wearable Pulse concepts are future work. Keep the creature gentle and non-judgmental: suggest, celebrate, remind, rest; never manufacture tasks just because a free slot exists.
