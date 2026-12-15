@@ -202,3 +202,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Navigation foundation, first implementation
 - Replaced Home building submenu clicks with direct existing department routes (Shoot Book, Credentials, Opportunity Desk, Residence). Removed unused Home popover. Added contextual department overview links and plain horizontal workspace navigation driven by the existing permitted menu tabs, rather than new data routes. Added persistent current bottom rail to ordinary screens while leaving the actual Explore behavior and Care/Records decisions for the next design step. Existing route, draft safeguards, role permissions, artwork, backgrounds, and Pulse remain intact. Discovery's final dedicated pathways overview is not yet designed or implemented.
+
+### 2026-12-15 — Product purpose and design guardrails
+- Recorded the autonomy and life-of-ease principle in DESIGN_SYSTEM.md. The system should make real-world participation easier, protect independent work and intentionally shared spaces, and support user agency. Documentation only; no application or access-control changes.
