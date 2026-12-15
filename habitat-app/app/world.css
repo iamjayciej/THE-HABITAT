@@ -64,3 +64,27 @@
   .world-art{-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 94%,transparent)}
   .world-actions{right:6%;bottom:1%}
 }
+
+/* Full viewport worlds. The underlying portrait map and its hotspots scale together. */
+#appView:has(> .habitat-world:not([hidden])){max-width:none;width:100%;min-height:100svh;padding:0;margin:0;overflow:clip;background:#f1e6d2}
+#appView:has(> .habitat-world:not([hidden]))>.toprow{position:absolute;top:0;left:0;right:0;z-index:66;min-height:52px;margin:0;padding:3px max(14px,env(safe-area-inset-right)) 3px max(14px,env(safe-area-inset-left));background:linear-gradient(180deg,#fbf1dedf,#fbf1dec7);border-bottom:1px solid #a9834d40;backdrop-filter:blur(9px)}
+#appView:has(> .habitat-world:not([hidden]))>#departmentMenu:not([hidden]){position:absolute!important;top:55px;right:10px;left:auto;z-index:80;margin:0;max-height:calc(100svh - 70px)}
+#appView:has(> .habitat-world:not([hidden]))>#habitatBack:not([hidden]){position:absolute;top:60px;right:15px;z-index:64;padding:8px 12px!important;min-height:40px!important;background:#faf1dfd9!important;border-radius:20px!important;color:#302d22!important}
+#appView:has(> .habitat-world:not([hidden])) #workspaceLoadStatus:not([hidden]){position:absolute;left:10px;top:60px;right:10px;z-index:65}
+#appView>.habitat-world:not([hidden]){--world-art-url:url('assets/estate.webp');width:100%;max-width:none;min-height:100svh;height:100svh;margin:0;overflow:hidden;isolation:isolate}
+#appView>#tab-residence.habitat-world:not([hidden]){--world-art-url:url('assets/residence.webp');width:100%;max-width:none;min-height:100svh;height:100svh}
+.world-heading{position:absolute;z-index:5;top:64px;left:clamp(15px,4vw,54px);padding:0;max-width:calc(100% - 120px)}
+.world-heading h2{font-size:clamp(30px,5vw,54px);text-shadow:0 1px 7px #fff6e5,0 0 15px #fff6e5;color:#283b29;margin:0}
+.world-scene{position:absolute;inset:0;overflow:hidden;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;background:#efdfc5;isolation:isolate}
+.world-scene::before{content:"";position:absolute;inset:-24px;background-image:linear-gradient(180deg,#f4e4c840,#fff3df20 25%,#f2e1c52b 75%,#e2cbaa68),var(--world-art-url);background-size:cover;background-position:center;filter:blur(20px);transform:scale(1.04);opacity:.82;z-index:-1}
+.world-map{position:relative;flex:none;width:min(145vw,max(100vw,calc((100svh - 54px) * .8)));aspect-ratio:1122/1402;isolation:isolate}
+.world-map .world-art{width:100%;height:100%;object-fit:fill;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%)}
+.world-map .world-hotspot{max-width:min(38%,39vw);z-index:3}
+.world-map .world-label{font-size:clamp(12px,2vw,17px);text-wrap:balance}
+.world-actions{bottom:max(12px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));z-index:7}
+.world-room-links{position:absolute;left:50%;right:auto;width:min(94vw,560px);bottom:65px;transform:translateX(-50%);max-height:65svh;z-index:12;animation:none;box-shadow:0 -3px 30px #2a201e35;background:#fcf3e3f5;backdrop-filter:blur(5px)}
+@media(orientation:landscape){.world-map{width:min(100vw,calc((100svh - 55px)*1.52))}}
+@media(max-width:600px){.world-heading{left:15px;top:66px}.world-map .world-label{font-size:clamp(11px,3vw,15px);padding:5px 6px}.world-map .world-hotspot{max-width:40vw}}
+@media(max-height:490px) and (orientation:landscape){#appView>.habitat-world:not([hidden]){min-height:475px}.world-map{width:min(100vw,690px)}.world-scene{min-height:475px}}
+
+@media(max-width:600px){.world-map .world-hotspot{max-width:34vw}}

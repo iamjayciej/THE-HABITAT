@@ -172,3 +172,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Immersive framing refinement
 - Compact shared masthead with Live/Build and department controls on the same row. Home and Residence use viewport-aware sizing, mobile full-width artwork, feathered art edges blended into the page, floating Pulse, and lighter hotspot labels. Existing route and permissions unchanged.
+
+### 2026-12-15 — Full-screen world canvas
+- Home and Residence now use a viewport-sized, edge-to-edge canvas with a responsive calibrated map layer, continuous artwork-derived background, overlay masthead and controls, and no duplicate Home title. Existing room routes and backend are unchanged.
