@@ -39,3 +39,30 @@ Global Home always returns to estate; a separate department overview control ret
 **Your life belongs to you. Sharing parts of it is a choice, not an obligation.**
 
 The Habitat is personal life infrastructure, designed to make participation in life easier rather than become another obligation to maintain. Support creative independence, wellbeing, learning, relationships, household life, heritage, recreation and long-term freedom without reducing them to productivity metrics. Design for clarity, low friction, meaningful automation and room for rest and joy. Preserve the distinction between personal and intentionally shared spaces; make access boundaries visible, understandable, and user-controlled. Shared use must not imply access to private work or records. Pulse assists without overriding personal agency. Apply these principles to future designs; they do not by themselves change existing permissions.
+
+## Navigation design session — mockup review and next decisions
+
+The three four-screen concept boards are the reference for navigation, not merely aesthetics. They show Home selected at the estate, Explore selected inside most interactive workspaces, Records selected in Family History, and Overview on the dollhouse. The agreed correction is a universal **Home** control that always returns to the estate, rather than relabeling it Overview in different contexts. Department overview/back links are separate, consistent, and explicit. Users should be able to enter a building with one tap, return to its entrance with one tap, or return to Home with one tap. Do not introduce mandatory intermediate menus. Preserve browser back/forward, current route on refresh, accessibility, and existing draft protection. The hamburger menu is an optional shortcut, not the primary experience.
+
+### Proposed global destinations (not yet finalized or implemented)
+- **Home:** illustrated estate and four directly accessible buildings.
+- **Explore:** visual exploration of the Habitat's interconnected spaces. Candidate concepts: The Pathways (illustrated Louisiana grounds with direct destinations), The Grounds (expanded estate), and The Living Network (relationships among existing areas). The current leading proposal is to combine The Pathways and Living Network, without duplicating Home. Exact landing behavior and content remain open for review.
+- **Care:** actionable view of existing care-related information: healthcare team, appointments, rituals, fitness and recovery, household maintenance and personal care. Do not create duplicate data sources.
+- **Records:** permission-aware access to existing health and family history, credentials, Media Archive, personal documents and historical activity. Do not copy private records into a shared view or change authorization.
+- Settings remains accessible through the top menu; Pulse remains a living companion rather than a navigation tab. Current Home/Explore/Residence/Settings rail is an interim implementation. Change it only after the destination behavior is agreed.
+
+### Department experience reference
+- Creative Studio: editorial entrance, direct plain-text tabs for Shoot Book, Idea Bank, Music, Productions (including Call Sheets), and Equipment. Existing Shoot Book is the initial entry.
+- Talent & Representation: living portfolio; Credentials (including consolidated dossier information), Media Archive, Brand Board, Partnerships. No duplicate Dossier workspace. Existing Credentials is the initial entry.
+- Discovery: dedicated illustrated illuminated pathways to Opportunity Desk and Resource Directory; Opportunity Desk is the temporary direct entry until this overview is designed.
+- The Residence: spatial dollhouse with direct room entry, separate return to dollhouse; rooms are Health & Wellness, Family History, Kitchen & Recipes, Home Management, Personal Care & Routines.
+- Health & Wellness: interactive body explorer; front/back, surface, muscles, bones and organs; contextual body/anatomy, movement, cycle, mind, nutrition, observations and accessible history; connect existing records rather than duplicating them. Healthcare team and appointment organization are priorities.
+- Family History: heirloom tree and chronology (origins, heritage, generations, archive), interactive artifacts and records.
+- Kitchen & Recipes / Bayou Blend: living cookbook with Pantry, Recipes, Shopping and Restock; refine its aesthetic separately, as the concept is not fully locked.
+- Home Management: room-level floorplan, shared tasks and maintenance timeline.
+- Personal Care & Routines: cyclical rituals, morning, evening and weekly views, not stacked administrative cards.
+- Pulse: original animated golden firefly follows across environments, left safe area, real notification badge, contextual bubble and chime; expanded proactive abilities are planned and must be consent-aware.
+- Settings: visual privacy/access control center; control, privacy, access, notifications, Live/Build and account. Private and shared areas clearly distinguished, with existing server-side access controls enforced.
+
+### Living world and implementation rhythm
+User wants real local time and weather reflected in the environment. That is a future feature requiring a reliable, permission-appropriate source and graceful fallback; do not fabricate weather or pretend current conditions are live. The fountain motion and Pulse character are the first motion experiments; other scenery motion is deferred. Keep motion lightweight, accessible and independently testable. Use the established cycle: design a small decision here, implement the agreed portion, commit, verify, document, then move to the next decision. Avoid changing visuals or functionality outside the approved scope. Prioritize navigation before full department restyling. Use the original approved three design boards as references; universal ivory surfaces and solid black text supersede any older mockup dark/reversed-text palette.

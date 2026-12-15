@@ -205,3 +205,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Product purpose and design guardrails
 - Recorded the autonomy and life-of-ease principle in DESIGN_SYSTEM.md. The system should make real-world participation easier, protect independent work and intentionally shared spaces, and support user agency. Documentation only; no application or access-control changes.
+
+### 2026-12-15 — Consolidated navigation mockup review and design backlog
+- Added the complete recent navigation discussion, approved global Home/contextual return rule, proposed Explore/Care/Records destinations, department-specific visual references and deferred living-environment requirements to DESIGN_SYSTEM.md. Distinguished temporary routing and implemented animation/Pulse from open design decisions. Recorded the agreed design-and-implementation rhythm. Documentation only; no new routes, visuals or permission changes.
