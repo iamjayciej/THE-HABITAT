@@ -294,7 +294,7 @@ function fitStyle(c){var p=fitPosition(c);return ' style="object-position:'+p[0]
 function adjustImageFit(c,sectionMode){
  if(!isAdmin||!c)return;
  var p=sectionMode?(String(c.cover_position||"50% 50% 100").match(/\d+/g)||[50,50]).map(Number):fitPosition(c);
- p[2]=p[2]||100;var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px";
+ p[2]=p[2]||100;var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#f6efe3d9;display:flex;align-items:center;justify-content:center;padding:16px";
  d.innerHTML='<div style="background:#faf6ed;color:#000;border:2px solid #b79540;border-radius:10px;padding:16px;width:min(100%,380px);max-height:90vh;overflow:auto"><h3>Adjust image fit</h3><div style="aspect-ratio:1;overflow:hidden;border:1px solid #b79540;touch-action:none"><img style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></div><label>Horizontal <input type="range" min="0" max="100" style="width:100%"></label><label>Vertical <input type="range" min="0" max="100" style="width:100%"></label><label>Zoom <input type="range" min="100" max="250" style="width:100%"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-reset>Reset</button><button class="btn ghost" data-cancel>Cancel</button><button class="btn" data-save>Save fit</button></div><p data-error></p></div>';
  var img=d.querySelector("img"), sliders=d.querySelectorAll("input"), save=d.querySelector("[data-save]");img.src=sectionMode?c.cover_url:c.image_url;
  function paint(){img.style.objectPosition=p[0]+"% "+p[1]+"%";sliders[0].value=p[0];sliders[1].value=p[1];sliders[2].value=p[2];img.style.transformOrigin=p[0]+"% "+p[1]+"%";img.style.transform="scale("+(p[2]/100)+")";}
@@ -442,7 +442,7 @@ function requestEditorExit(afterExit){
  if(!editorHasChanges()){closeOv("formOverlay");rememberPage();if(afterExit)afterExit();return;}
  if(el("draftExitPrompt"))return;
  var d=document.createElement("div");d.id="draftExitPrompt";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","draftExitTitle");
- d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px;";
+ d.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#f6efe3d9;padding:20px;";
  d.innerHTML='<div style="background:#faf6ed;color:#000;border:1px solid #b49a63;border-radius:12px;padding:22px;width:100%;max-width:380px;box-sizing:border-box"><h3 id="draftExitTitle">Unsaved changes</h3><p>Would you like to keep your draft before leaving?</p><div style="display:grid;gap:8px"><button type="button" class="btn" data-choice="keep">Keep draft</button><button type="button" class="btn ghost" data-choice="discard">Discard changes</button><button type="button" class="btn ghost" data-choice="continue">Continue editing</button></div></div>';
  if(form._privateMode){d.querySelector("[data-choice=keep]").remove();d.querySelector("p").textContent="Private drafts are not stored on this device. Discard changes or continue editing.";}
  document.body.appendChild(d);

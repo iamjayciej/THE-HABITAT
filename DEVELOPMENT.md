@@ -190,3 +190,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Preserve ivory Home plaques
 - Explicitly keep the four Home department labels opaque ivory with black text in all interaction states. No changes to layout, typography, artwork, navigation, Pulse, or other rooms.
+
+### 2026-12-15 — Ivory foundation across all screens
+- Applied existing warm ivory canvas to the document root, full-height body, photo viewer and transient dialog backdrops. Matched native PWA manifest theme color to the ivory app shell. Fixed remaining legacy ivory menu text in inline styles to black. Retained artwork, all layouts, navigation, privacy, Pulse and data. Updated relevant asset URLs; no database changes. Native iOS appearance may require reopening the PWA to pick up manifest changes.
