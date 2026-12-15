@@ -18,6 +18,7 @@ panel.hidden=false;const first=list.querySelector("button");if(first)first.focus
 });
 panel.addEventListener("click",function(e){if(e.target.closest("[data-world-dismiss]"))close(true);});
 document.addEventListener("click",function(e){
+if(e.target.closest("[data-world-menu]")){const menu=document.getElementById("departmentToggle");if(menu)menu.click();}
 if(e.target.closest("[data-world-pulse]")){const pulse=document.getElementById("habitatFreeWill");if(pulse)pulse.click();}
 if(!panel.hidden&&(e.target.closest(".tab[data-tab]")||e.target.closest("[data-home-target]"))){setTimeout(()=>{if(root.hidden)close(false);},0);}
 });

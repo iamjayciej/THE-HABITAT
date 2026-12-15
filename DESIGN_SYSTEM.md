@@ -15,3 +15,5 @@ JAYCIE also approved the Home Management and Settings concepts: use an original 
 JAYCIE's direct feedback: artwork must feel like part of the application, not a picture placed on a page. Use a petite shared masthead, artwork blending into the surrounding canvas without rectangular frames, viewport-aware composition and functional scene controls. Future original illustrations should be designed with open/soft boundaries and no UI baked in. Prioritize an actual navigable environment over oversized images or decorative stacked components.
 
 - Home and Residence should occupy the entire viewport on arrival. Avoid redundant Home titles: the compact THE HABITAT wordmark is sufficient. Overlay navigation on the world rather than placing it in a centered page-width frame; retain all interactive regions across aspect ratios.
+
+- Use independent portrait and landscape illustrations where needed rather than stretching or cropping the main subject. Match the approved reference's complete composition, open callout labels with leader lines and anchored navigation. Keep one visible Home title; controls remain actual accessible buttons.

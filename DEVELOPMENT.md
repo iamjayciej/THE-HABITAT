@@ -175,3 +175,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Full-screen world canvas
 - Home and Residence now use a viewport-sized, edge-to-edge canvas with a responsive calibrated map layer, continuous artwork-derived background, overlay masthead and controls, and no duplicate Home title. Existing room routes and backend are unchanged.
+
+### 2026-12-15 — Match approved world mockup proportions
+- Added dedicated landscape production illustrations calibrated independently from mobile maps; responsive picture sources select the correct artwork. Visual hotspots now use gold leader lines and open typography. Added functional bottom navigation to the two worlds; Home title remains singular. No data changes.
