@@ -97,3 +97,5 @@ body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompan
 .pulse-room .pulse-next-ritual .fw-note{text-align:right}
 @media(max-width:360px){.pulse-room-hero [data-fw-avatar]{width:73px;height:76px;flex-basis:73px}.pulse-room-hero .pulse-bug{width:74px;height:65px}.pulse-reminder-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.pulse-room .pulse-next-ritual{grid-template-columns:1fr!important}.pulse-room .pulse-next-ritual .fw-note{text-align:left}}
 @media(prefers-reduced-motion:reduce){.pulse-room .pulse-bug{animation:none}}
+
+.pulse-room .pulse-source-toggle{display:flex;gap:9px;align-items:center;font-size:13px;letter-spacing:0;text-transform:none;min-height:44px}.pulse-room .pulse-source-toggle input{width:auto;flex:none}.pulse-reminder-actions.pulse-source-actions{grid-template-columns:repeat(3,minmax(0,1fr))}

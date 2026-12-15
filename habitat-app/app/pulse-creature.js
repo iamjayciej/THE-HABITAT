@@ -4,7 +4,7 @@
 var app=document.getElementById("appView"), p=document.getElementById("pulseCompanion");
 if(!app||!p)return;
 var creature=document.getElementById("pulseCreature"),bubble=document.getElementById("pulseBubble"),msg=document.getElementById("pulseMessage"),count=document.getElementById("pulseCount"),sound=document.getElementById("pulseSound");
-var owner=null,inbox=null,prefs=null,seen=null,schedule=null,calendarCheck=0,calendarSoonState=null,last=0,pending=false,epoch=0,audio=null,enabled=false;
+var owner=null,inbox=null,prefs=null,seen=null,schedule=null,calendarCheck=0,calendarSoonState=null,calendarPending=false,last=0,pending=false,epoch=0,audio=null,enabled=false;
 function uid(){return typeof user!=="undefined"&&user&&user.id||null;}
 function blocked(){return !!document.querySelector(".overlay:not([hidden]),.viewer:not([hidden])");}
 function quiet(){
@@ -13,7 +13,7 @@ function quiet(){
  return s===e?false:s<e?t>=s&&t<e:t>=s||t<e;
 }
 function close(){bubble.hidden=true;creature.setAttribute("aria-expanded","false");}
-function reset(id){owner=id;epoch++;last=0;pending=false;inbox=null;prefs=null;seen=null;schedule=null;calendarCheck=0;calendarSoonState=null;enabled=false;count.hidden=true;count.textContent="";msg.textContent="";sound.textContent="Enable soft chime";sound.setAttribute("aria-pressed","false");if(audio){audio.close().catch(function(){});audio=null;}close();}
+function reset(id){owner=id;epoch++;last=0;pending=false;inbox=null;prefs=null;seen=null;schedule=null;calendarCheck=0;calendarSoonState=null;calendarPending=false;enabled=false;count.hidden=true;count.textContent="";msg.textContent="";sound.textContent="Enable soft chime";sound.setAttribute("aria-pressed","false");if(audio){audio.close().catch(function(){});audio=null;}close();}
 function context(){
  var route=location.hash.slice(1).toLowerCase();
  if(/health|wellness|fitness|care|symptom/.test(route))return "How are you feeling today? We can check your reminders together.";
@@ -24,8 +24,8 @@ function context(){
 }
 function render(){
  if(schedule&&typeof hcPulseCache!=="undefined"&&(!hcPulseCache||hcPulseCache.value!==schedule)){schedule=null;calendarCheck=0;calendarSoonState=null;}
- var due=inbox?inbox.length:0,soon=typeof hcPulseEventSoon==="function"&&hcPulseEventSoon(schedule,Date.now()),n=due+Number(soon),rest=quiet();
- if(schedule){if(calendarSoonState===false&&soon)chime();calendarSoonState=soon;}
+ var due=inbox?inbox.length:0,soon=typeof hcPulseEventSoon==="function"&&hcPulseEventSoon(schedule,Date.now()),n=due+Number(soon&&!calendarPending),rest=quiet();
+ if(schedule){if(calendarSoonState===false&&soon&&!calendarPending)chime();calendarSoonState=soon;}
  var label=n>99?"99+":String(n);count.hidden=!n;if(count.textContent!==label)count.textContent=label;
  p.dataset.mood=!bubble.hidden?"Listening":rest?"Resting":n?"Reminding":"Ambient";
  creature.setAttribute("aria-label",n?"Talk to Pulse, "+due+" reminders"+(soon?", calendar event soon":""):"Talk to Pulse");
@@ -38,7 +38,7 @@ async function refresh(force){
  pending=true;last=Date.now();
  if(typeof hcPulseSnapshot==="function"&&(force||Date.now()-calendarCheck>=300000)){calendarCheck=Date.now();hcPulseSnapshot(false).then(function(s){if(uid()!==id||epoch!==generation)return;schedule=s;render();}).catch(function(){});}
  try{var r=await db.rpc("free_will_list");if(uid()!==id||owner!==id||epoch!==generation||r.error||!r.data||!Array.isArray(r.data.inbox))return;
- var next=r.data.inbox.map(function(x){return String(x.id);}),newItem=seen&&next.some(function(x){return !seen.has(x);});inbox=next;prefs=r.data.preferences||null;seen=new Set(next);if(newItem)chime();render();
+ var next=r.data.inbox.map(function(x){return String(x.id);}),newItem=seen&&next.some(function(x){return !seen.has(x);});inbox=next;calendarPending=r.data.inbox.some(function(x){return x.kind==="source_reminder"&&String(x.source_key||"").startsWith("calendar:");});prefs=r.data.preferences||null;seen=new Set(next);if(newItem)chime();render();
  }catch(_){}finally{if(epoch===generation)pending=false;}
 }
 function sync(){

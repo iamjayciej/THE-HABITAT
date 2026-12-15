@@ -1,0 +1,1 @@
+select cron.schedule('habitat-pulse-calendar','1,11,21,31,41,51 * * * *','select habitat_engine.invoke_calendar_worker()');

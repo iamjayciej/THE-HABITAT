@@ -42,9 +42,52 @@ async function callback(req:Request){
   return redirect("connected");
  }catch{return redirect("unavailable");}
 }
+
+/* Scheduled, private reminder bridge. Google titles never enter the reminder
+   database or push payload. A one-use database token authorizes this worker. */
+async function calendarAlertWorker(req:Request){
+ const auth=req.headers.get("x-habitat-calendar-worker");
+ if(!auth||!/^([0-9a-f]{64})$/.test(auth))return json({error:"Forbidden"},403);
+ const claim=await admin.rpc("habitat_pulse_calendar_claim",{p_token:auth});
+ if(claim.error||claim.data!==true)return json({error:"Forbidden"},403);
+ if(!await configReady())return json({ok:false,reason:"configuration"},503);
+ const owners=await admin.rpc("habitat_pulse_calendar_owners");
+ if(owners.error)return json({ok:false,reason:"owners"},503);
+ const ownerIds=(owners.data||[]).map((x:any)=>x.owner_id);
+ if(!ownerIds.length)return json({ok:true,queued:0});
+ const rows=await admin.from("habitat_calendar_connections").select("owner_id,slot,encrypted_refresh,selected_calendars,updated_at").in("owner_id",ownerIds);
+ if(rows.error)return json({ok:false,reason:"connections"},503);
+ const from=new Date(),to=new Date(+from+30*60000);let queued=0,failed=0;
+ await Promise.all((rows.data||[]).map(async(row:any)=>{
+  try{
+   const access=await accessFor(row),events:any[]=[];
+   await Promise.all((row.selected_calendars||[]).slice(0,8).map(async(id:string)=>{
+    try{
+     const params=new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:"true",orderBy:"startTime",maxResults:"100",fields:"nextPageToken,items(id,summary,start,end,status)"});
+     const page=await google("calendars/"+encodeURIComponent(id)+"/events?"+params,access);
+     if(page.nextPageToken)failed++;
+     for(const event of page.items||[]){
+      if(event.status==="cancelled"||!event.start?.dateTime)continue;
+      const time=Date.parse(event.start.dateTime);if(!Number.isFinite(time)||time<+from||time>+to)continue;
+      const hash=await crypto.subtle.digest("SHA-256",enc.encode([String(event.summary||event.id||"Busy").trim().toLowerCase(),new Date(time).toISOString(),event.end?.dateTime?new Date(event.end.dateTime).toISOString():""].join("|")));
+      events.push({key:Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join(""),start_at:new Date(time).toISOString()});
+     }
+    }catch{failed++;}
+   }));
+   if(events.length){
+    const unique=[...new Map(events.map(e=>[e.key,e])).values()].slice(0,100);
+    const result=await admin.rpc("habitat_pulse_calendar_enqueue",{p_owner:row.owner_id,p_slot:row.slot,p_version:row.updated_at,p_events:unique});
+    if(result.error)failed++;else queued+=Number(result.data)||0;
+   }
+  }catch{failed++;}
+ }));
+ return json({ok:true,queued,partial:failed>0});
+}
+
 Deno.serve(async (req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{headers:CORS});
  if(req.method==="GET")return await callback(req);
+ if(req.method==="POST"&&req.headers.has("x-habitat-calendar-worker")){try{return await calendarAlertWorker(req);}catch{return json({ok:false},503);}}
  if(req.method!=="POST"||req.headers.get("origin")!==ORIGIN)return json({error:"Forbidden"},403);
  try{
   const auth=req.headers.get("authorization");if(!auth?.startsWith("Bearer "))return json({error:"Sign in required"},401);
