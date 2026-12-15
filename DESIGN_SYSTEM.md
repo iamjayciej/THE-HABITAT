@@ -1,0 +1,9 @@
+# THE HABITAT — illustrated life environments
+Approved design direction (2026-12-15): an original interactive world, inspired by the spatial navigation of life simulation, anatomical exploration, fitness tracking and connected health records. Ivory parchment, antique gold linework, forest green, editorial typography, botanical illustrations. Avoid stacked administrative boxes.
+## Implementation contract
+- Artwork has no embedded text. Controls are real accessible HTML, placed over calibrated image coordinates, with keyboard focus and reduced-motion support.
+- Keep existing authentication, role checks, records and private-space RLS. Artwork contains no personal data.
+- Each environment has a distinct composition. Home: estate and pathways. Residence: dollhouse. Health: anatomical explorer. Family: interactive heirloom tree. Talent: editorial dossier. Discovery: connected paths. Pulse: living waveform.
+- Home routes to existing workspaces via actual department navigation; Residence opens its own overview before entering rooms. Other departments retain their existing working views until individually redesigned.
+- Use compressed WebP assets, load secondary art lazily, preserve original approved visual references separately, test touch, keyboard and small screens. Never fake metrics or imply undisclosed automation.
+- Design source: approved concept boards generated December 15 and dedicated original estate/dollhouse illustrations. Treat these as the visual standard, not a requirement for pixel-identical UI at every viewport.

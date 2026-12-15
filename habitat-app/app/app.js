@@ -124,7 +124,7 @@ async function setSession(session, freshLogin) {
   try{if(localStorage.getItem("habitat-resume:"+user.id)==="off")resumeNavigation=false;}catch(_){}
   var savedPage=null;
   try{if(resumeNavigation)savedPage=JSON.parse(sessionStorage.getItem("habitat-page:"+user.id)||localStorage.getItem("habitat-page:"+user.id)||"null");}catch(_){}
-  try{var home=el("tabbtn-home")?"home":"storyboard";var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||home):home;if(saved==="residence"&&el("tabbtn-residence-health-wellness"))saved="residence-health-wellness";var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-"+home);tab.click();}catch(_){} 
+  try{var home=el("tabbtn-home")?"home":"storyboard";var saved=resumeNavigation?(location.hash.slice(1)||(savedPage&&savedPage.tab)||home):home;var tab=el("tabbtn-"+saved);if(!tab||tab.hidden||(!isAdmin&&saved==="music"))tab=el("tabbtn-"+home);tab.click();}catch(_){} 
   await loadAll();
   el("appView").hidden = false;
   restorePage(savedPage);

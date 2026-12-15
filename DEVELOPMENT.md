@@ -163,3 +163,9 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 - Health & Wellness now has eight record categories, a care-team directory with division and provider fields, appointment status/date, editable records, attachments and owner-space selection. Reuses the existing RLS-protected Residence tables; no private data in the repository or client storage.
 - Pulse excluded from page-tab selection so opening it does not navigate to #null. Department menu now occupies its own layout row; cached tab loading status clears on the early-return path.
 - Other Residence sections and Bayou Blend are unchanged. No new database schema or external service introduced. Browser interaction and real-device push delivery require separate verification.
+
+
+### 2026-12-15 — Illustrated Home and Residence
+- Added production estate and dollhouse WebP artwork, real room hotspots, accessible contextual department links, animated gold markers with reduced-motion support, and Pulse shortcut.
+- Added Residence overview to existing tab/history routing. Existing records and privacy controls remain untouched; no database changes. Other areas remain unchanged.
+- Established DESIGN_SYSTEM.md; next environment redesigns should follow approved visual direction.
