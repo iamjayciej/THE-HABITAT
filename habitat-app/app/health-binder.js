@@ -55,20 +55,21 @@ async function renderHealthBinder(){
   var team=records.filter(function(r){return hbCategory(r)==="Healthcare Team";}),appointments=records.filter(function(r){return hbCategory(r)==="Appointments";});
   var upcoming=appointments.filter(function(r){var c=hbContent(r);return c.date&&["Scheduled","Confirmed"].includes(c.status)&&new Date(c.date)>=new Date();}).sort(function(a,b){return hbContent(a).date.localeCompare(hbContent(b).date);});
   if(!healthNav.section){
-   var explorer=hbEl("section","hb-anatomy");explorer.setAttribute("aria-label","Anatomical observations");
-   explorer.append(hbEl("h3",null,"Body Explorer"),hbEl("p",null,"Explore observations by body region."));
-   var regionNav=hbEl("div","hb-anatomy-regions"),regionDetail=hbEl("div","hb-anatomy-detail");regionDetail.setAttribute("aria-live","polite");
-   healthBodyRegions.forEach(function(region){
-    var matches=records.filter(function(r){return hbContent(r).body_region===region;});
-    var b=hbButton(region+" · "+matches.length,function(){
-     if(!current())return;
-     regionNav.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
-     regionDetail.replaceChildren(hbEl("h4",null,region));
-     if(!matches.length)regionDetail.append(hbEl("p",null,"No associated observations yet."));
-     matches.forEach(function(r){regionDetail.append(hbButton(r.title,function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid);},"hb-record-title"));});
-    },"btn ghost");b.setAttribute("aria-pressed","false");regionNav.append(b);
-   });
-   explorer.append(regionNav,regionDetail);shell.append(explorer);
+   var explorer=hbEl("section","hb-anatomy");shell.append(explorer);
+   explorer.append(hbEl("h3",null,"Body Explorer"));
+   var assets={Surface:{Front:"Front body clothed.webp",Side:"Side body clothed.webp",Back:"Back clothed.webp"},Muscles:{Front:"Front Muscles.webp",Side:"Side Muscles.webp",Back:"Back Muscles .webp"},Bones:{Front:"Front Bones.webp",Back:"Back Bones.webp"},Organs:{Front:"Front Organs Full Body.webp"}};
+   var layer="Surface",view="Front",selected="Head & neck",request=0;
+   var controls=hbEl("div"),angles=hbEl("div"),stage=hbEl("div"),figure=hbEl("div"),img=hbEl("img"),detail=hbEl("div"),note=hbEl("p");
+   explorer.style.cssText="background:#f5efdf;color:#243d31;padding:18px;border:1px solid #b59b63;border-radius:12px";
+   stage.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px";
+   figure.style.cssText="position:relative;aspect-ratio:2/3;background:radial-gradient(ellipse,transparent 48%,#b59b6355 49%,transparent 50%);overflow:hidden";
+   img.style.cssText="width:100%;height:100%;object-fit:contain";img.alt="Personal anatomical illustration";figure.append(img);
+   detail.setAttribute("aria-live","polite");stage.append(figure,detail);explorer.append(controls,angles,note,stage);
+   function showRegion(region){selected=region;detail.replaceChildren(hbEl("h4",null,region));var matches=records.filter(function(r){return hbContent(r).body_region===region;});if(!matches.length)detail.append(hbEl("p",null,"No observations yet."));matches.forEach(function(r){detail.append(hbButton(r.title,function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid);},"hb-record-title"));});if(!sharedWithMe)detail.append(hbButton("+ Add observation",async function(){var id=await ensureSpace();if(id&&current())editHealthRecord(id,null,uid,"Medical History",region);},"btn"));}
+   [["Head & neck",50,15],["Chest",50,32],["Abdomen",50,43],["Pelvis",50,54],["Arms & hands",23,45],["Legs & feet",53,76],["Back",60,35]].forEach(function(p){var dot=hbButton("•",function(){showRegion(p[0]);},"hb-hotspot");dot.title=p[0];dot.setAttribute("aria-label",p[0]);dot.style.cssText="position:absolute;left:"+p[1]+"%;top:"+p[2]+"%;transform:translate(-50%,-50%);border:1px solid #a48643;border-radius:50%;width:26px;height:26px;background:#fff5d5;color:#8b6828;box-shadow:0 0 12px #c5a65c";figure.append(dot);});
+   var regions=hbEl("div");healthBodyRegions.forEach(function(region){regions.append(hbButton(region,function(){showRegion(region);},"btn ghost"));});explorer.append(regions);
+   async function refresh(){var n=++request;controls.replaceChildren();angles.replaceChildren();Object.keys(assets).forEach(function(k){var x=hbButton(k,function(){layer=k;if(!assets[k][view])view="Front";refresh();},"btn ghost");x.setAttribute("aria-pressed",String(k===layer));controls.append(x);});["Front","Side","Back"].forEach(function(k){var x=hbButton(k,function(){view=k;refresh();},"btn ghost");x.disabled=!assets[layer][k];x.setAttribute("aria-pressed",String(k===view));angles.append(x);});img.removeAttribute("src");note.textContent="Loading private illustration…";if(sharedWithMe){note.textContent="Personal illustrations are available in your own space.";return;}var res=await db.storage.from("habitat-private").createSignedUrl("Anatomy Assets/"+assets[layer][view],60);if(!current()||n!==request)return;if(res.error||!res.data){note.textContent="Private illustration unavailable.";return;}img.src=res.data.signedUrl;note.textContent=layer+" · "+view;}
+   showRegion(selected);refresh();
    var stats=hbEl("div","hb-stats");[[team.length,"Care roles"],[team.filter(function(r){return hbContent(r).status==="Confirmed provider";}).length,"Confirmed providers"],[upcoming.length,"Upcoming visits"]].forEach(function(x){var cell=hbEl("div","hb-stat");cell.append(hbEl("strong",null,String(x[0])),hbEl("span",null,x[1]));stats.append(cell);});shell.append(stats);
    if(upcoming.length){var next=hbButton("Next visit: "+upcoming[0].title+" · "+hbDate(hbContent(upcoming[0]).date),function(){healthNav.section="Appointments";draw();},"hb-next");shell.append(next);}
    var grid=hbEl("div","hb-categories");healthSections.forEach(function(s){var b=hbButton("",function(){healthNav.section=s[0];draw();},"hb-category");b.append(hbEl("span","hb-category-title",s[0]),hbEl("span","hb-category-desc",s[1]),hbEl("span","hb-count",records.filter(function(r){return hbCategory(r)===s[0];}).length+" records · →"));grid.append(b);});shell.append(grid);return;
@@ -95,7 +96,7 @@ async function renderHealthBinder(){
 }
 function hbDate(v){if(!v)return "";var d=new Date(v);return Number.isNaN(+d)?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});}
 function hbOptions(values){return values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");}
-function editHealthRecord(space,record,uid,category){
+function editHealthRecord(space,record,uid,category,region){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
  var c=record?hbContent(record):{},cat=record?hbCategory(record):category||"Medical History",team=cat==="Healthcare Team",visit=cat==="Appointments";
  var fields='<label>Title<input name="title" maxlength="200" required autocomplete="off"></label>';
@@ -105,7 +106,7 @@ function editHealthRecord(space,record,uid,category){
  if(!team&&!visit)fields+='<label>Body region (optional)<select name="body_region"><option value="">Not associated</option>'+hbOptions(healthBodyRegions)+'</select></label>';
  fields+='<label>Notes<textarea name="notes" rows="7" autocomplete="off"></textarea></label><button type="submit" class="btn">Save '+(visit?"appointment":"record")+'</button>';
  var f=openForm(record?"Edit "+record.title:"Add "+cat,fields,true);
- var values=Object.assign({title:record?record.title:""},c);
+ var values=Object.assign({title:record?record.title:"",body_region:region||""},c);
  Object.keys(values).forEach(function(k){if(f.elements[k]&&typeof values[k]==="string")f.elements[k].value=values[k];});
  f._draftBaseline=formFingerprint(f);f._draftDirty=false;
  if(record)mountResidenceAttachments(f,record.id,uid,tab);
