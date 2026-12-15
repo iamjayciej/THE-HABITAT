@@ -222,3 +222,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Global routes live verification
 - Authenticated desktop verified Home > Explore (Orbit defaults and displays real active/attention Pulse items), Network switch (real grouped categories), Care, Records and Home return. Pulse was present throughout. New Home framing CSS was committed but the browser still served nav-2 stylesheet at test time, so its final appearance remains pending Pages deployment and phone verification.
+
+### 2026-12-15 — Correct Home scale
+- JAYCIE reported the contain framing made the estate too small. Restored edge-to-edge cover framing inside the global header/navigation, still without CSS fading or blurred extension. Maintained the image aspect ratio and shared fountain/hotspot coordinate system; on narrow portrait screens, nudge the lower two label plaques inward to avoid edge clipping. The photo is intentionally cropped at opposite edges on mismatched viewport ratios rather than shrunk or stretched. Home only. Mobile visual check pending.

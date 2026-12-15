@@ -191,16 +191,17 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 @keyframes pathway-flow{to{stroke-dashoffset:-96}}@keyframes pathway-orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.pathways-lines *{animation:none!important}}
 
-/* Home only: display the complete original illustration, with no CSS vignette,
-   blurred extension or edge fade. Keep interactive hotspots and fountain
-   on the same aspect-ratio map as the artwork. */
+/* Home only: restore edge-to-edge cover framing without CSS fading.
+   Art, fountain, and hotspots occupy a single undistorted aspect-ratio map.
+   The viewport clips excess artwork rather than introducing visible margins. */
 #tab-home .world-scene{inset:52px 0 calc(58px + env(safe-area-inset-bottom,0px));background:#f6eee0;min-height:0}
 #tab-home .world-scene::before{display:none!important}
-#tab-home .world-map{width:min(100%,calc((100svh - 110px - env(safe-area-inset-bottom,0px)) * .800285));aspect-ratio:1122 / 1402;margin:0;max-width:100%;max-height:100%;flex:none}
+#tab-home .world-map{width:max(100%,calc((100svh - 110px - env(safe-area-inset-bottom,0px)) * .800285));aspect-ratio:1122 / 1402;margin:0;max-width:none;max-height:none;flex:none}
 #tab-home .world-map .world-art{mask:none!important;-webkit-mask:none!important;opacity:1;filter:none;object-fit:fill}
 @media(orientation:landscape) and (min-width:700px){
- #tab-home .world-map{width:min(100%,calc((100svh - 110px - env(safe-area-inset-bottom,0px)) * 1.776833));aspect-ratio:1672 / 941}
+ #appView > #tab-home.habitat-world:not([hidden]) .world-map{width:max(100%,calc((100svh - 110px - env(safe-area-inset-bottom,0px)) * 1.776833));aspect-ratio:1672 / 941;min-height:0}
 }
-@media(max-height:490px) and (orientation:landscape){
- #appView > #tab-home.habitat-world:not([hidden]) .world-map{width:min(100%,calc((100svh - 110px - env(safe-area-inset-bottom,0px)) * 1.776833));min-height:0}
+@media(max-width:600px) and (orientation:portrait){
+ #tab-home .world-map .world-hotspot:nth-of-type(3) .world-label{left:calc(50% + 24px)}
+ #tab-home .world-map .world-hotspot:nth-of-type(4) .world-label{left:calc(50% - 24px)}
 }
