@@ -27,3 +27,31 @@
 .pulse-sound{background:transparent;color:#000;border:0;margin-top:4px}
 @media(max-height:460px){#pulseCompanion{bottom:calc(60px + env(safe-area-inset-bottom))}.pulse-creature-button{width:82px;height:74px}.pulse-bug{width:82px;height:72px}.pulse-bubble{bottom:78px}}
 @media(prefers-reduced-motion:reduce){#pulseCompanion *{animation:none!important}}
+
+/* Inner rooms reserve a dedicated left-hand berth instead of covering content. */
+body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion{width:54px;left:max(10px,env(safe-area-inset-left));bottom:calc(max(4px,env(safe-area-inset-bottom)) + 2px)}
+body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-creature-button{width:54px;height:48px}
+body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-bug{width:50px;height:44px}
+body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-count{right:0;top:0;min-width:17px;height:17px;font-size:10px;line-height:15px;padding:0 3px}
+body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-bubble{bottom:62px}
+#workspaceNavigation:not([hidden]){padding-left:calc(max(12px,env(safe-area-inset-left)) + 62px)}
+/* Pulse room: ivory, ink, antique gold; controls grouped by purpose. */
+.pulse-room [hidden]{display:none!important}
+.pulse-room{max-width:780px;margin-inline:auto}
+.pulse-room-hero{position:relative;display:flex;align-items:center;gap:12px;padding:12px 4px 20px;border-bottom:1px solid #b9974f;background:radial-gradient(ellipse at 15% 50%,#f0db9c75,transparent 64%)}
+.pulse-room-hero [data-fw-avatar]{position:relative;width:112px;height:104px;flex:0 0 112px}
+.pulse-room-hero .pulse-bug{width:112px;height:98px}
+.pulse-room-date{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#000}
+.pulse-room .pulse-room-hero h3{font:600 clamp(1.5rem,4.5vw,2.2rem)/1.15 "Cormorant Garamond",Georgia,serif;margin:5px 0;color:#000}
+.pulse-room-hero p{font-size:.9rem;margin:4px 0}
+.pulse-room-nav{display:flex;gap:4px;justify-content:space-between;border-bottom:1px solid #d7bf90;margin:12px 0}
+.pulse-room .pulse-room-nav button{flex:1;min-width:0;padding:8px 3px;background:none;color:#000;border:0;border-radius:0;box-shadow:none;font:500 14px Jost,system-ui}
+.pulse-room .pulse-room-nav button[aria-pressed=true]{border-bottom:2px solid #976e2e;font-weight:600}
+.pulse-room [data-fw-status]{font-size:.8rem;margin:10px 0;color:#000}
+.pulse-room [data-fw-section] h3,.pulse-room [data-fw-extra] h3{font:600 1.55rem/1.2 "Cormorant Garamond",Georgia,serif;color:#000;margin:24px 0 8px}
+.pulse-room [data-fw-section] article{position:relative;padding:12px 0 12px 20px;border-bottom:1px solid #d7bf9070}
+.pulse-room [data-fw-section] article:before{content:"";position:absolute;top:20px;left:2px;width:8px;height:8px;border-radius:50%;border:1px solid #a6823f;background:#f2dfb2}
+.pulse-room [data-fw-section] article strong{font:600 1.2rem/1.2 "Cormorant Garamond",Georgia,serif}
+.pulse-room [data-fw-section] article button{background:#fffaf0;color:#000;border:1px solid #c9aa70;border-radius:7px;padding:7px 11px;font-size:.82rem}
+.pulse-room [data-fw-extra=rituals]{border-top:1px solid #b9974f;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.pulse-room-hero *{animation:none!important}}

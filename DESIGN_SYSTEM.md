@@ -81,3 +81,6 @@ The architectural garden, canopy, formal planting, fountain and water, and conne
 
 ### Wellness room navigation
 Keep the avatar as the focus, with direct Care Team and Appointments access and an editorial Health Binder index. Use actual existing records, clear categories, and minimal visual chrome. Broad body-region associations may appear as explicitly related without implying a specific location. No duplicate health databases or decorative metrics.
+
+### Pulse room and companion
+Pulse stays full-size in the estate and dollhouse; inside rooms he occupies a reserved left navigation berth so content is unobstructed. His own room uses ivory, black text, gold accent lines and a warm creature-led header. Today shows actual attention and upcoming activity; ritual management, history and notification settings are separate destinations. Never delete reminder records merely to remove duplicate presentation.
