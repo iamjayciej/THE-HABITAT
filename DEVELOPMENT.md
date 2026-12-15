@@ -193,3 +193,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Ivory foundation across all screens
 - Applied existing warm ivory canvas to the document root, full-height body, photo viewer and transient dialog backdrops. Matched native PWA manifest theme color to the ivory app shell. Fixed remaining legacy ivory menu text in inline styles to black. Retained artwork, all layouts, navigation, privacy, Pulse and data. Updated relevant asset URLs; no database changes. Native iOS appearance may require reopening the PWA to pick up manifest changes.
+
+### 2026-12-15 — Enforce black text including iOS native controls
+- Added final universal black CSS color/WebKit text-fill declarations excluding SVG descendants; explicitly set placeholders and disabled controls to black. Removed remaining text-bearing opacity dimming for mode labels, account caption, calendar and disabled controls. No background, artwork, route, layout, Pulse or data modifications. Desktop computed text colors for Home, menu and Settings were black before this hardening; real iPhone verification remains required.

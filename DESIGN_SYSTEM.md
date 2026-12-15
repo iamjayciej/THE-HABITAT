@@ -27,3 +27,5 @@ JAYCIE specified black text universally on the ivory interface. Force the light 
 - Pulse sits in the lower-left viewport safe area (user's display has damage on the right). Keep his badge above him and anchor the speech bubble on the same side. The illustrated Home and Residence remain single-viewport scenes without document scrolling; other departments retain normal vertical scrolling.
 
 - Shared visual foundation: use the Home's warm ivory family for the entire application canvas, page backgrounds, native app chrome and image viewer. Modal backdrops are translucent ivory; retain original artwork, photographic content, status distinctions, layout, navigation and gold accents. Navigation redesign is a separate discussion; do not change routes without agreement.
+
+- Universal text means visually opaque black: native WebKit input text, placeholders, disabled control text and inactive mode labels must also remain black. Keep backgrounds, artwork and navigation entirely independent of text-color fixes.
