@@ -181,3 +181,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Pulse firefly companion
 - Preserved original vector geometry, colors, floating, wing flutter and glow. Global authenticated companion follows all existing routes; hides during editing and sign-out, supports reduced motion, contextual tap bubble, quiet-hours rest and real outstanding reminder count. Existing Pulse panel handles all reminder responses and settings. Soft chime can be enabled in-session by a user gesture; only new reminders while visible and outside quiet hours can chime. No background sound or new notification subscriptions. No database changes. Other department layouts remain unchanged. Future autonomous capabilities are tracked in DESIGN_SYSTEM.md; not yet implemented.
+
+### 2026-12-15 — Universal black typography
+- Removed conflicting device dark-mode palette; all four application stylesheets and generated inline text now use black ink on light surfaces. Converted legacy dark text-bearing controls and labels to light surfaces; preserve imagery, layouts, behavior and data. Updated stylesheet and app script version keys to refresh cached assets. No database changes.

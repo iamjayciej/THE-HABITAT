@@ -20,3 +20,6 @@ JAYCIE's direct feedback: artwork must feel like part of the application, not a 
 
 ## Pulse — approved companion
 Original warm gold firefly, translucent wings, little smile and breathing glow. Adaptive personality and attention; contextual conversational approach, speech bubbles, soft chime, natural rest; follows between departments and moves independently. User-approved future autonomy: notices upcoming appointments/deadlines, unfinished routines/tasks, suggests next steps, surfaces related records, prepares drafts/checklists/plans, quietly prioritizes activity, learns reminder timing and offers contextual help. Initial implementation uses existing authenticated reminder inbox, not an independent AI agent. No unauthorized cross-space access.
+
+## Universal typography color
+JAYCIE specified black text universally on the ivory interface. Force the light appearance regardless of device dark mode, use #000 for headings, body copy, captions, labels and controls, and retain gold for borders and decorative accents. Text-bearing dark surfaces should use ivory or a readable light semantic tint rather than reversing text to ivory. Do not recolor imagery or the original Pulse character artwork.
