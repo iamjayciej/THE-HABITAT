@@ -196,3 +196,6 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-15 — Enforce black text including iOS native controls
 - Added final universal black CSS color/WebKit text-fill declarations excluding SVG descendants; explicitly set placeholders and disabled controls to black. Removed remaining text-bearing opacity dimming for mode labels, account caption, calendar and disabled controls. No background, artwork, route, layout, Pulse or data modifications. Desktop computed text colors for Home, menu and Settings were black before this hardening; real iPhone verification remains required.
+
+### 2026-12-15 — Animated estate fountain
+- Added two transparent, pointer-inert fountain motion layers calibrated to the original 1122×1402 portrait and 1672×941 landscape estate artwork. CSS water currents, splashes and ripples loop in place without re-encoding the artwork or altering the world layout. Reduced-motion preference leaves the static illustration intact. No navigation changes, background changes, audio, new dependencies or database changes.
