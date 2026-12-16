@@ -221,3 +221,82 @@
  .hb-atlas-v2 .hb-atlas-actions .hb-region-toggle{font-size:12px;padding:4px 7px}
 }
 @media(prefers-reduced-motion:reduce){.hb-atlas-v2 .hb-atlas-image{transition:none}}
+
+/* Regional anatomy reveal — private raster plates, aligned at a single illustrative landmark. */
+.hb-atlas-v2 .hb-atlas-art{position:absolute;inset:0;transform-origin:var(--focus-x,50%) var(--focus-y,50%);transition:transform .36s cubic-bezier(.2,.7,.2,1)}
+.hb-atlas-v2 .hb-atlas-art .hb-atlas-image{position:absolute;inset:0;transform:none!important;transition:none;object-fit:contain}
+.hb-atlas-v2 .hb-atlas-zoom .hb-atlas-art{transform:translate(calc(50% - var(--focus-x)),calc(50% - var(--focus-y))) scale(2.45)}
+.hb-atlas-v2 .hb-atlas-lens{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse var(--lens-rx) var(--lens-ry) at var(--lens-x) var(--lens-y),#000 0%,#000 59%,transparent 100%);mask-image:radial-gradient(ellipse var(--lens-rx) var(--lens-ry) at var(--lens-x) var(--lens-y),#000 0%,#000 59%,transparent 100%);opacity:.94}
+.hb-atlas-v2 .hb-atlas-lens[hidden]{display:none!important}
+.hb-atlas-v2 .hb-atlas-inside{display:block;position:absolute;max-width:none!important;max-height:none!important;object-fit:fill;pointer-events:none}
+.hb-atlas-v2 .hb-atlas-art.has-reveal::after{content:"";position:absolute;left:var(--focus-x);top:var(--focus-y);width:10px;height:10px;border:1.5px solid #dfbb68;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #d5a94c80;pointer-events:none}
+.hb-atlas-v2 .hb-reveal-toggle{color:#6f521a;font-weight:600}
+@media(max-width:720px){
+ .hb-anatomy.hb-atlas-v2.hb-region-open.hb-atlas-focused .hb-atlas-figure{width:min(100%,calc(38svh * .565));max-width:214px}
+ .hb-atlas-v2 .hb-atlas-actions{gap:5px;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.hb-atlas-v2 .hb-atlas-art{transition:none}}
+
+/* The atlas is a viewport workspace, not a scrolling binder. Other health views are unchanged. */
+#appView:not([hidden]):has(> #tab-residence-health-wellness:not([hidden]) .hb-atlas-v2):not(:has(> #departmentMenu:not([hidden]))){
+ display:flex;flex-direction:column;height:100svh;min-height:0;box-sizing:border-box;
+ padding-top:8px;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));
+}
+#appView:has(> #tab-residence-health-wellness:not([hidden]) .hb-atlas-v2)>.toprow{margin-bottom:4px;flex-shrink:0}
+#tab-residence-health-wellness:not([hidden]):has(.hb-atlas-v2),
+#residence-content-health-wellness:has(.hb-atlas-v2),
+#tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2){
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;margin-bottom:0;
+}
+#tab-residence-health-wellness:has(.hb-atlas-v2) .health-room-title{font-size:clamp(25px,4.5vw,43px);margin:4px 0 2px;flex-shrink:0}
+#tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2){margin-top:2px;margin-bottom:0}
+#tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2) .hb-mast{padding:0;flex-shrink:0}
+#tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2) .hb-room-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible;margin-bottom:2px;flex-shrink:0}
+#tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2) .hb-room-tab{white-space:normal;text-align:center;min-width:0;font-size:clamp(11px,1.9vw,14px);padding:4px 2px;min-height:40px}
+.hb-atlas-v2{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0}
+.hb-atlas-v2 .hb-layer-tabs{flex-shrink:0;padding:0;gap:0}
+.hb-atlas-v2 .hb-atlas{
+ flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(86px,.45fr) minmax(0,1.6fr) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"nav angles detail" "nav visual detail" "nav actions detail" "nav note detail";
+ gap:4px 12px;padding:0;align-items:stretch
+}
+.hb-atlas-v2 .hb-angle-tabs{grid-area:angles;align-items:center;min-width:0;gap:12px}
+.hb-atlas-v2 .hb-angle{min-height:40px}
+.hb-atlas-v2 .hb-atlas-nav{grid-area:nav;align-self:center;min-width:0}
+.hb-atlas-v2 .hb-atlas-visual{grid-area:visual;min-height:0;min-width:0;container-type:size;display:grid;place-items:center;overflow:visible}
+.hb-atlas-v2 .hb-atlas-visual .hb-atlas-figure,
+.hb-anatomy.hb-atlas-v2.hb-region-open.hb-atlas-focused .hb-atlas-visual .hb-atlas-figure{
+ width:min(100%,calc(100cqh * var(--atlas-ratio,.565)));max-width:none;height:auto;min-height:0;align-self:center;justify-self:center
+}
+.hb-atlas-v2 .hb-atlas-detail{grid-area:detail;min-height:0;align-self:center;max-height:100%;overflow:auto;overscroll-behavior:contain}
+.hb-atlas-v2 .hb-atlas-actions{grid-area:actions;justify-content:center;gap:4px 10px}
+.hb-atlas-v2 .hb-atlas-note{grid-area:note;min-height:0;line-height:1.15;margin:0 0 2px}
+.hb-atlas-v2 .hb-atlas-learn[hidden]{display:none!important}
+.hb-atlas-v2 .hb-atlas-command .hb-region-toggle{min-width:44px;font-size:18px;text-align:center}
+.hb-atlas-v2 .hb-atlas-command .hb-atlas-add{min-height:44px}
+@media(max-width:720px){
+ #appView:not([hidden]):has(> #tab-residence-health-wellness:not([hidden]) .hb-atlas-v2){padding-left:8px;padding-right:8px}
+ #tab-residence-health-wellness .hb-shell:has(.hb-atlas-v2) .hb-kicker{font-size:9px}
+ .hb-atlas-v2 .hb-atlas{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;
+ grid-template-areas:"angles angles" "visual visual" "actions actions" "note note" "nav nav";gap:3px 6px;padding:0
+ }
+ .hb-anatomy.hb-atlas-v2.hb-detail-open .hb-atlas{
+ grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"angles angles" "visual detail" "actions actions" "note note";
+ }
+ .hb-anatomy.hb-atlas-v2.hb-detail-open .hb-atlas-nav{display:none}
+ .hb-anatomy.hb-atlas-v2.hb-region-open .hb-atlas-visual{display:grid;grid-area:visual}
+ .hb-anatomy.hb-atlas-v2.hb-region-open .hb-atlas-detail,.hb-atlas-v2 .hb-atlas-detail{grid-area:detail;padding:9px 8px;align-self:center}
+ .hb-atlas-v2 .hb-atlas-nav{grid-area:nav;display:grid;align-self:center}
+ .hb-atlas-v2 .hb-atlas-nav-link{min-height:44px;padding:2px}
+ .hb-atlas-v2 .hb-atlas-title{font-size:clamp(19px,5.7vw,24px);line-height:1.04;margin:4px 0 7px}
+ .hb-atlas-v2 .hb-atlas-term{font-size:13px;line-height:1.2}
+ .hb-atlas-v2 .hb-atlas-explanation{font-size:12px;line-height:1.35;margin:5px 0}
+ .hb-atlas-v2 .hb-atlas-source{font-size:10px;line-height:1.2}
+ .hb-atlas-v2 .hb-atlas-command{margin:7px 0 0;gap:4px}
+ .hb-atlas-v2 .hb-atlas-command .hb-atlas-add{flex:1 1 100%;padding:5px;font-size:12px;min-height:44px}
+ .hb-atlas-v2 .hb-atlas-actions .hb-region-toggle{min-height:44px;padding:3px 5px}
+ .hb-atlas-v2 .hb-atlas-event .hb-record-title{font-size:15px;line-height:1.25}
+ .hb-atlas-v2 .hb-atlas-history{margin:4px 0 0}
+}
+@media(max-height:520px){#appView:not([hidden]):has(> #tab-residence-health-wellness:not([hidden]) .hb-atlas-v2):not(:has(> #departmentMenu:not([hidden]))){height:auto;min-height:100svh}.hb-atlas-v2 .hb-atlas{min-height:340px}}

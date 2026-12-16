@@ -110,21 +110,41 @@ async function renderHealthBinder(){
 }
 /* Responsive personal body atlas. Private image fetches are RLS-authorized. */
 function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureSpace,draw){
- var assets={Surface:{Front:"Front body clothed.webp",Side:"Side body clothed.webp",Back:"Back clothed.webp"},Muscles:{Front:"Front Muscles.webp",Back:"Back Muscles .webp"},Bones:{Front:"Front Bones.webp",Back:"Back Bones.webp"},Organs:{Front:"Front Organs Full Body.webp"}};
+ var assets={Surface:{Front:"Front body clothed.webp",Side:"Side body clothed.webp",Back:"Back clothed.webp"},Muscles:{Front:"Front Muscles.webp",Side:"Side Muscles, Bones, Organs.webp",Back:"Back Muscles .webp"},Bones:{Front:"Front Bones.webp",Side:"Side Muscles, Bones, Organs.webp",Back:"Back Bones.webp"},Organs:{Front:"Front Organs Full Body.webp",Side:"Side Muscles, Bones, Organs.webp"}};
  var explorer=hbEl("section","hb-anatomy hb-atlas-v2"),layers=hbEl("div","hb-layer-tabs"),angles=hbEl("div","hb-angle-tabs"),stage=hbEl("div","hb-atlas"),nav=hbEl("nav","hb-atlas-nav"),visual=hbEl("div","hb-atlas-visual"),figure=hbEl("div","hb-atlas-figure"),img=hbEl("img","hb-atlas-image"),markers=hbEl("div","hb-atlas-markers"),detail=hbEl("div","hb-atlas-detail"),note=hbEl("p","hb-atlas-note");
- var request=0,layer=healthNav.layer||"Surface",view=healthNav.view||"Front",selected=sharedWithMe?null:healthNav.region,regionsVisible=false,zoomed=false,loading=false,cache={},activeUrl=null;
+ var art=hbEl("div","hb-atlas-art"),lens=hbEl("div","hb-atlas-lens"),inside=hbEl("img","hb-atlas-inside");lens.append(inside);art.append(img,lens);lens.hidden=true;inside.alt="";lens.setAttribute("aria-hidden","true");
+ var revealWanted=true,revealActive=false,request=0,layer=healthNav.layer||"Surface",view=healthNav.view||"Front",selected=sharedWithMe?null:healthNav.region,regionsVisible=false,zoomed=false,loading=false,cache={};
  if(!assets[layer][view])view="Front";
  var regionToggle=hbButton("Show regions",function(){setRegions(!regionsVisible);},"hb-region-toggle"),detailToggle=hbButton("Choose region",function(){if(!detail.hidden)closeRegion();else showRegion(null);},"hb-region-toggle"),zoomToggle=hbButton("Zoom out",function(){zoomed=!zoomed;renderFocus();},"hb-region-toggle");
- var atlasActions=hbEl("div","hb-atlas-actions");atlasActions.append(regionToggle,detailToggle,zoomToggle);
- shell.append(explorer);explorer.append(layers,stage);stage.append(nav,visual,detail);visual.append(angles,figure,atlasActions,note);figure.append(img,markers);img.hidden=true;img.alt="Private illustrative anatomy";note.setAttribute("role","status");regionToggle.hidden=true;zoomToggle.hidden=true;detail.hidden=true;
- figure.addEventListener("click",function(e){if(e.target===img||e.target===figure){if(figure.classList.contains("hb-atlas-zoom")){zoomed=false;renderFocus();}else setRegions(!regionsVisible);}});
+ var atlasActions=hbEl("div","hb-atlas-actions");var revealToggle=hbButton("Reveal inside",function(){if(layer==="Surface"){layer="Muscles";revealWanted=true;}else revealWanted=!revealWanted;refresh();},"hb-region-toggle hb-reveal-toggle");revealToggle.hidden=true;atlasActions.append(regionToggle,detailToggle,zoomToggle,revealToggle);
+ shell.append(explorer);explorer.append(layers,stage);stage.append(angles,nav,visual,detail,atlasActions,note);visual.append(figure);figure.append(art,markers);img.hidden=true;img.alt="Private illustrative anatomy";note.setAttribute("role","status");regionToggle.hidden=true;zoomToggle.hidden=true;detail.hidden=true;
+ figure.addEventListener("click",function(e){if(e.target===img||e.target===figure||e.target===art||e.target===inside||e.target===lens){if(figure.classList.contains("hb-atlas-zoom")){zoomed=false;renderFocus();}else setRegions(!regionsVisible);}});
  [["Movement","Physical Performance","↗"],["Cycle","Cycle & Hormonal Health","◐"],["Mind","Mental & Emotional Health","✧"],["Nutrition","Nutrition & Supplements","♧"]].forEach(function(pair){var b=hbButton("",function(){if(!current())return;healthNav.section=pair[1];healthNav.room="binder";draw();},"hb-atlas-nav-link");var mark=hbEl("span","hb-atlas-nav-symbol",pair[2]);mark.setAttribute("aria-hidden","true");b.append(mark,hbEl("span",null,pair[0]));nav.append(b);});
+ // Landmark coordinates are normalized to each inspected plate, not clinical measurements.
  var points={
- Front:[["Head & neck",50,18],["Right shoulder",31,27],["Left shoulder",69,27],["Chest",50,32],["Abdomen",50,42],["Pelvis",50,51],["Right arm",31,43],["Left arm",69,43],["Right hand",40,62],["Left hand",60,62],["Right thigh",42,68],["Left thigh",59,68],["Right knee",47,76],["Left knee",57,76],["Right lower leg",46,86],["Left lower leg",57,86],["Right ankle & foot",46,96],["Left ankle & foot",58,96]],
- Back:[["Head & neck",50,18],["Upper back",50,34],["Lower back",50,49],["Right shoulder",68,29],["Left shoulder",32,29],["Right hip",61,52],["Left hip",39,52],["Right thigh",60,65],["Left thigh",40,65],["Right knee",59,75],["Left knee",41,75],["Right ankle & foot",59,94],["Left ankle & foot",41,94]],
+ Front:[["Head & neck",50,16],["Right shoulder",33,26],["Left shoulder",69,26],["Chest",50,32],["Abdomen",50,43],["Pelvis",50,51],["Right arm",32,43],["Left arm",69,43],["Right hand",40,62],["Left hand",56,62],["Right thigh",43,66],["Left thigh",57,66],["Right knee",46,76],["Left knee",57,76],["Right lower leg",47,86],["Left lower leg",57,86],["Right ankle & foot",46,95],["Left ankle & foot",58,95]],
+ Back:[["Head & neck",50,17],["Upper back",50,33],["Lower back",50,41],["Right shoulder",68,29],["Left shoulder",32,29],["Right hip",59,52],["Left hip",41,52],["Right thigh",59,64],["Left thigh",41,64],["Right knee",58,74],["Left knee",42,74],["Right lower leg",58,84],["Left lower leg",42,84],["Right ankle & foot",58,93],["Left ankle & foot",42,93]],
  Side:[["Head & neck",53,17],["Chest",57,32],["Abdomen",57,43],["Back",43,36],["Pelvis",50,54],["Arms & hands",50,47],["Legs & feet",50,75]]
  };
-
+ var plates={
+ Front:[["Head & neck",50,17],["Right shoulder",33,26],["Left shoulder",67,26],["Chest",50,28],["Abdomen",50,42],["Pelvis",50,49],["Right arm",29,41],["Left arm",71,41],["Right hand",26,57],["Left hand",74,57],["Right thigh",41,63],["Left thigh",59,63],["Right knee",42,72],["Left knee",58,72],["Right lower leg",42,82],["Left lower leg",58,82],["Right ankle & foot",42,94],["Left ankle & foot",58,94]],
+ Back:[["Head & neck",50,16],["Upper back",50,30],["Lower back",50,40],["Right shoulder",66,25],["Left shoulder",34,25],["Right hip",59,50],["Left hip",41,50],["Right thigh",59,64],["Left thigh",41,64],["Right knee",58,73],["Left knee",42,73],["Right lower leg",57,83],["Left lower leg",43,83],["Right ankle & foot",57,94],["Left ankle & foot",43,94]]
+ };
+ // Restrict the feathered reveal to regions with visually matched local landmarks.
+ function revealPair(region){
+  if(!region||sharedWithMe||!plates[view]||!/chest|abdomen|pelvis|thigh|knee|lower leg|hip|back|shoulder/i.test(region))return null;
+  var surface=points[view].find(function(p){return p[0]===region;}),plate=plates[view].find(function(p){return p[0]===region;});
+  return surface&&plate?{surface:surface,plate:plate}:null;
+ }
+ function revealEligible(){return (layer==="Muscles"||layer==="Bones")&&!!revealPair(selected);}
+ function useReveal(){return revealWanted&&revealEligible();}
+ function alignLens(){
+  var pair=revealPair(selected);if(!pair)return;
+  var p=pair.surface,q=pair.plate,scaleY=view==="Front"?.96:1,scaleX=view==="Front"?.85:1;
+  var narrow=/thigh|knee|lower leg|shoulder/i.test(selected),rx=narrow?9:16,ry=/thigh|lower leg/i.test(selected)?9:6.5;
+  lens.style.setProperty("--lens-x",p[1]+"%");lens.style.setProperty("--lens-y",p[2]+"%");lens.style.setProperty("--lens-rx",rx+"%");lens.style.setProperty("--lens-ry",ry+"%");
+  inside.style.width=(100*scaleX)+"%";inside.style.height=(100*scaleY)+"%";inside.style.left=(p[1]-q[1]*scaleX)+"%";inside.style.top=(p[2]-q[2]*scaleY)+"%";
+ }
  // Region-level teaching, not identification of a particular structure in the artwork.
  var education={
  "head & neck":["Brain, skull and neck","The skull protects the brain; the neck supports the head and carries nerves, blood vessels and the airway.","Neck muscles support and turn the head.","Skull and cervical vertebrae support and protect the head and neck.","The brain coordinates sensation, movement and many body functions."],
@@ -144,14 +164,14 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
  };
  function lesson(region){var key=(region||"whole body").toLowerCase().replace(/^(right|left|upper|lower) /,"");if(key==="arms & hands")key="arm";if(key==="legs & feet")key="lower leg";var v=education[key]||education["whole body"],i={Surface:1,Muscles:2,Bones:3,Organs:4}[layer];return [v[0],v[i]||v[1]];}
  function live(){return current()&&explorer.isConnected;}
- function availablePoints(){var p=points[view]||[];return layer==="Organs"?p.filter(function(a){return ["Head & neck","Chest","Abdomen","Pelvis"].includes(a[0]);}):p;}
+ function availablePoints(){var p=(layer!=="Surface"&&layer!=="Organs"&&!revealActive&&plates[view]?plates[view]:points[view])||[];return layer==="Organs"?p.filter(function(a){return ["Head & neck","Chest","Abdomen","Pelvis"].includes(a[0]);}):p;}
  function locationFor(region){return availablePoints().find(function(p){return p[0]===region;});}
- function renderFocus(){var p=selected&&locationFor(selected),focus=!!(zoomed&&p&&!img.hidden&&!sharedWithMe);figure.classList.toggle("hb-atlas-zoom",focus);explorer.classList.toggle("hb-atlas-focused",focus);if(p){figure.style.setProperty("--focus-x",p[1]+"%");figure.style.setProperty("--focus-y",p[2]+"%");}zoomToggle.hidden=!selected||!p||img.hidden;zoomToggle.textContent=focus?"Zoom out":"Zoom in";detailToggle.textContent=selected?"Full body":detail.hidden?"Choose region":"Close regions";detailToggle.setAttribute("aria-expanded",String(!detail.hidden));renderMarkers();}
+ function renderFocus(){explorer.classList.toggle("hb-detail-open",!detail.hidden);var p=selected&&locationFor(selected),focus=!!(zoomed&&p&&!img.hidden&&!sharedWithMe);figure.classList.toggle("hb-atlas-zoom",focus);explorer.classList.toggle("hb-atlas-focused",focus);if(p){figure.style.setProperty("--focus-x",p[1]+"%");figure.style.setProperty("--focus-y",p[2]+"%");}revealToggle.hidden=!selected||img.hidden||sharedWithMe||!(revealEligible()||(layer==="Surface"&&revealPair(selected)));revealToggle.textContent=layer==="Surface"?"Reveal inside":revealActive?"Full anatomy":"Surface reveal";zoomToggle.hidden=!selected||!p||img.hidden;zoomToggle.textContent=focus?"Zoom out":"Zoom in";detailToggle.textContent=selected?"Full body":detail.hidden?"Choose region":"Close regions";detailToggle.setAttribute("aria-expanded",String(!detail.hidden));renderMarkers();}
  function setRegions(on){if(figure.classList.contains("hb-atlas-zoom"))return;regionsVisible=!!on&&!img.hidden&&!sharedWithMe;renderMarkers();}
  function renderMarkers(){markers.replaceChildren();var available=!loading&&!img.hidden&&!sharedWithMe&&!figure.classList.contains("hb-atlas-zoom");regionToggle.hidden=!available;regionToggle.textContent=regionsVisible?"Hide regions":"Show regions";regionToggle.setAttribute("aria-expanded",String(regionsVisible));figure.classList.toggle("hb-figure-interactive",available||figure.classList.contains("hb-atlas-zoom"));if(!available||!regionsVisible)return;availablePoints().forEach(function(p){var dot=hbButton("",function(){showRegion(p[0]);},"hb-atlas-dot");dot.style.setProperty("--x",p[1]+"%");dot.style.setProperty("--y",p[2]+"%");dot.title=p[0];dot.setAttribute("aria-label",p[0]);if(records.some(function(r){return hbContent(r).body_region===p[0];}))dot.classList.add("has-observation");markers.append(dot);});}
- function closeRegion(){selected=null;healthNav.region=null;zoomed=false;regionsVisible=false;detail.hidden=true;explorer.classList.remove("hb-region-open");renderFocus();detailToggle.focus({preventScroll:true});}
- function showRegion(region,keepZoom){
-  selected=region;healthNav.region=region;regionsVisible=false;zoomed=!!region&&(keepZoom===undefined?true:keepZoom);detail.hidden=false;explorer.classList.toggle("hb-region-open",!!region);renderDetail();renderFocus();
+ function closeRegion(){var wasReveal=revealActive;selected=null;healthNav.region=null;zoomed=false;regionsVisible=false;detail.hidden=true;explorer.classList.remove("hb-region-open");if(wasReveal)refresh();else renderFocus();detailToggle.focus({preventScroll:true});}
+ function showRegion(region,keepZoom,initial){
+  selected=region;healthNav.region=region;regionsVisible=false;revealWanted=true;zoomed=!!region&&(keepZoom===undefined?true:keepZoom);detail.hidden=false;explorer.classList.toggle("hb-region-open",!!region);renderDetail();if(!initial&&(revealActive||useReveal()))refresh();else renderFocus();
  }
  function renderDetail(){
   detail.replaceChildren();
@@ -163,22 +183,38 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
   var matches=records.filter(function(r){return hbContent(r).body_region===selected;});
   var broad=/shoulder|arm|hand/.test(selected.toLowerCase())?"Arms & hands":/hip|thigh|knee|lower leg|ankle|foot/.test(selected.toLowerCase())?"Legs & feet":/upper back|lower back/.test(selected.toLowerCase())?"Back":null;
   var related=broad&&broad!==selected?records.filter(function(r){return hbContent(r).body_region===broad;}):[],all=matches.map(function(r){return [r,false];}).concat(related.map(function(r){return [r,true];})),page=0;
-  var historyButton=hbButton("History ("+all.length+")",function(){history.hidden=!history.hidden;historyButton.setAttribute("aria-expanded",String(!history.hidden));},"hb-atlas-add");historyButton.setAttribute("aria-expanded","false");commands.append(historyButton);detail.append(commands,history,label);
-  function drawHistory(){history.replaceChildren();if(!all.length){history.append(hbEl("p","hb-atlas-empty","No observations for this region yet."));return;}all.slice(page*3,page*3+3).forEach(function(item){var r=item[0],entry=hbEl("div","hb-atlas-event");entry.append(hbEl("small",null,(item[1]?"Related · ":"")+(r.created_at?new Date(r.created_at).toLocaleDateString():"")),hbButton(r.title,function(){if(live()&&chosen)readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-record-title"));history.append(entry);});if(all.length>3){var controls=hbEl("div","hb-atlas-command"),prev=hbButton("‹ Previous",function(){page--;drawHistory();},"hb-region-toggle"),next=hbButton("Next ›",function(){page++;drawHistory();},"hb-region-toggle");prev.disabled=page===0;next.disabled=(page+1)*3>=all.length;controls.append(prev,hbEl("small",null,(page+1)+"/"+Math.ceil(all.length/3)),next);history.append(controls);}}
+  var historyButton=hbButton("History ("+all.length+")",function(){history.hidden=!history.hidden;head.hidden=!history.hidden;historyButton.textContent=history.hidden?"History ("+all.length+")":"Anatomy";historyButton.setAttribute("aria-expanded",String(!history.hidden));},"hb-atlas-add");historyButton.setAttribute("aria-expanded","false");commands.append(historyButton);detail.append(commands,history);
+  function drawHistory(){history.replaceChildren();if(!all.length){history.append(hbEl("p","hb-atlas-empty","No observations for this region yet."));return;}all.slice(page,page+1).forEach(function(item){var r=item[0],entry=hbEl("div","hb-atlas-event");entry.append(hbEl("small",null,(item[1]?"Related · ":"")+(r.created_at?new Date(r.created_at).toLocaleDateString():"")),hbButton(r.title,function(){if(live()&&chosen)readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-record-title"));history.append(entry);});if(all.length>1){var controls=hbEl("div","hb-atlas-command"),prev=hbButton("‹",function(){page--;drawHistory();},"hb-region-toggle"),next=hbButton("›",function(){page++;drawHistory();},"hb-region-toggle");prev.setAttribute("aria-label","Previous observation");next.setAttribute("aria-label","Next observation");prev.disabled=page===0;next.disabled=page+1>=all.length;controls.append(prev,hbEl("small",null,(page+1)+"/"+all.length),next);history.append(controls);}}
   drawHistory();
  }
  async function refresh(){
   var n=++request;regionsVisible=false;loading=true;healthNav.layer=layer;healthNav.view=view;layers.replaceChildren();angles.replaceChildren();
-  Object.keys(assets).forEach(function(k){var b=hbButton(k,function(){if(k===layer)return;layer=k;if(!assets[k][view])view="Front";refresh();},"hb-layer");b.setAttribute("aria-pressed",String(k===layer));layers.append(b);});
-  Object.keys(assets[layer]).forEach(function(k){var b=hbButton(k,function(){if(view===k)return;view=k;refresh();},"hb-angle");b.setAttribute("aria-pressed",String(k===view));angles.append(b);});
-  img.hidden=true;img.removeAttribute("src");if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null;}renderFocus();if(!detail.hidden)renderDetail();note.textContent="Loading illustration…";
+  Object.keys(assets).forEach(function(k){var b=hbButton(k,function(){if(k===layer)return;layer=k;revealWanted=true;if(!assets[k][view])view="Front";refresh();},"hb-layer");b.setAttribute("aria-pressed",String(k===layer));layers.append(b);});
+  Object.keys(assets[layer]).forEach(function(k){var b=hbButton(k,function(){if(view===k)return;view=k;revealWanted=true;refresh();},"hb-angle");b.setAttribute("aria-pressed",String(k===view));angles.append(b);});
+  img.hidden=true;lens.hidden=true;revealActive=false;art.classList.remove("has-reveal");renderFocus();if(!detail.hidden)renderDetail();note.textContent="Loading illustration…";
   if(sharedWithMe){loading=false;note.textContent="Illustrations are available only in your own space.";return;}
-  var key=assets[layer][view],blob=cache[key];
-  if(!blob){var res=await db.storage.from("habitat-private").download("Anatomy Assets/"+key);if(!live()||n!==request)return;if(res.error||!res.data){loading=false;note.textContent="Private illustration unavailable for this account.";return;}blob=res.data;cache[key]=blob;}
+  async function blobFor(key){
+   if(cache[key])return cache[key];
+   var res=await db.storage.from("habitat-private").download("Anatomy Assets/"+key);
+   if(!live()||n!==request)return null;
+   if(res.error||!res.data)return null;cache[key]=res.data;return res.data;
+  }
+  function loadImage(blob,cls,alt){
+   return new Promise(function(resolve){var url=URL.createObjectURL(blob),node=new Image();node.className=cls;node.alt=alt;node.onload=function(){URL.revokeObjectURL(url);resolve(live()&&n===request?node:null);};node.onerror=function(){URL.revokeObjectURL(url);resolve(null);};node.src=url;});
+  }
+  var key=assets[layer][view],want=useReveal(),base=want?assets.Surface[view]:key,blobs=await Promise.all([blobFor(base),want?blobFor(key):Promise.resolve(null)]);
   if(!live()||n!==request)return;
-  var url=URL.createObjectURL(blob);activeUrl=url;img.onload=function(){if(activeUrl===url){URL.revokeObjectURL(url);activeUrl=null;}if(!live()||n!==request)return;loading=false;figure.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;img.hidden=false;note.textContent="Illustrative "+layer.toLowerCase()+" · approximate regions";renderFocus();};img.onerror=function(){URL.revokeObjectURL(url);if(activeUrl===url)activeUrl=null;if(live()&&n===request){loading=false;note.textContent="Unable to display illustration.";}};img.src=url;
+  if(!blobs[0]||(want&&!blobs[1])){loading=false;note.textContent="Private illustration unavailable for this account.";return;}
+  var loaded=await Promise.all([loadImage(blobs[0],"hb-atlas-image","Private illustrative anatomy"),want?loadImage(blobs[1],"hb-atlas-inside",""):Promise.resolve(null)]);
+  if(!live()||n!==request)return;
+  if(!loaded[0]||(want&&!loaded[1])){loading=false;note.textContent="Unable to display illustration.";return;}
+  img=loaded[0];if(want){inside=loaded[1];lens.replaceChildren(inside);}art.replaceChildren(img,lens);
+  loading=false;figure.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;figure.style.setProperty("--atlas-ratio",String(img.naturalWidth/img.naturalHeight));img.hidden=false;revealActive=want;art.classList.toggle("has-reveal",want);
+  if(want){alignLens();lens.hidden=false;note.textContent="Surface + "+layer.toLowerCase()+" · illustrative alignment";}
+  else note.textContent=view==="Side"&&layer!=="Surface"?"Combined side anatomy · illustrative reference":"Illustrative "+layer.toLowerCase()+" · approximate regions";
+  renderFocus();
  }
- if(selected)showRegion(selected);refresh();
+ if(selected)showRegion(selected,true,true);refresh();
 }
 function hbDate(v){if(!v)return "";var d=new Date(v);return Number.isNaN(+d)?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short",hour12:true});}
 function hbOptions(values){return values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");}
