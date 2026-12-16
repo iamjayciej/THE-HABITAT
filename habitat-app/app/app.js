@@ -2752,6 +2752,13 @@ async function renderResidence(){
  existing=write.data;residenceChoice[tab]="own";editResidenceRecord(existing.id,null,uid,tab);
  };
  root.append(add);
+ if(area[0]==="heirloom"&&(!existing||existing.owner_id===uid)){
+ var hs=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","health-wellness").maybeSingle();if(!current())return;
+ if(!hs.error&&hs.data){var fr=await db.from("private_space_records").select("id,title,content").eq("space_id",hs.data.id).eq("content->>category","Family History");if(!current())return;
+ if(!fr.error&&fr.data.length){var tree=hbEl("section","hb-shell");tree.append(hbEl("h3","hb-title","Bloodlines & Inheritance"),hbEl("p","hint","Private family register · select a relative to explore their history"));root.append(tree);
+ [0,1,2].forEach(function(g){var tier=hbEl("div");tier.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0";tree.append(hbEl("h4","hb-index-title",["Earlier generations","Grandparents & extended family","Parents & extended family"][g]));fr.data.filter(function(r){return r.content.generation===g;}).forEach(function(r){var b=hbButton("",function(){if(!current())return;var f=openForm(r.title,'<section data-family-profile></section>',true),a=f.querySelector("[data-family-profile]");a.append(hbEl("h3",null,r.title),hbEl("p","hint",r.content.relation||""),hbEl("h4",null,"Health history"),hbEl("p",null,r.content.notes||"Not documented"),hbEl("p","hint",r.content.source||""));f._draftBaseline=formFingerprint(f);f._draftDirty=false;},"hb-index-entry");b.style.cssText="display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal;padding:14px;gap:8px";var avatar=hbEl("span",null,r.title.split(" ").slice(0,2).map(function(w){return w[0];}).join(""));avatar.style.cssText="border:1px solid #b39a6b;border-radius:50%;width:52px;height:52px;display:grid;place-items:center;color:#b39a6b";b.append(avatar,hbEl("strong",null,r.title),hbEl("small",null,r.content.relation||""));tier.append(b);});tree.append(tier);});tree.append(hbEl("h4","hb-index-title","My generation"));}}
+ if(!existing)return;
+ }
  if(!existing){status.textContent="No entries yet.";return;}
  var records=await db.from("private_space_records").select("id,title,content").eq("space_id",existing.id).order("created_at",{ascending:false});
  if(!current())return;if(records.error){status.textContent="Could not load records.";return;}
