@@ -3,6 +3,8 @@ var healthSections=[
  ["Healthcare Team","Care providers and coordination"],
  ["Appointments","Visits, preparation and follow-up"],
  ["Medical History","Records, labs and clinical history"],
+ ["Family History","Bloodlines & inheritance"],
+ ["Care Philosophy","Patient preferences and goals"],
  ["Cycle & Hormonal Health","Cycle and symptom observations"],
  ["Mental & Emotional Health","Private reflections and care"],
  ["Physical Performance","Mobility, fitness and recovery"],
@@ -74,6 +76,7 @@ async function renderHealthBinder(){
   }
   var key=healthNav.section,rows=records.filter(function(r){return hbCategory(r)===key;});
   var actions=hbEl("div","hb-actions");if(!sharedWithMe)actions.append(hbButton(key==="Appointments"?"+ Add appointment":key==="Healthcare Team"?"+ Add care role":"+ Add record",function(){add(key);},"hb-record-add"));shell.append(actions);
+  if(key==="Family History"&&rows.length){var tree=hbEl("section");tree.append(hbEl("h4","hb-index-title","Bloodlines & inheritance"));[0,1,2].forEach(function(g){var tier=hbEl("div");tier.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0";tree.append(hbEl("small",null,["Earlier generations","Grandparents & their siblings","Parents & their siblings"][g]));rows.filter(function(r){return hbContent(r).generation===g;}).forEach(function(r){var b=hbButton("",function(){readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-index-entry");b.style.cssText="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;white-space:normal";b.append(hbEl("strong",null,r.title),hbEl("small",null,hbContent(r).relation||""));tier.append(b);});tree.append(tier,hbEl("div",null,"↓"));});tree.append(hbEl("h4","hb-index-title","My inherited health history"));shell.append(tree);}
   if(!rows.length){shell.append(hbEl("p","hb-empty","No entries yet."));return;}
   var list=hbEl("div","hb-record-list hb-focus-collection"+(key==="Healthcare Team"?" hb-care-collection":key==="Appointments"?" hb-visit-collection":""));shell.append(list);var pagination=hbEl("nav","hb-pagination");pagination.setAttribute("aria-label","Browse records");pagination.hidden=true;shell.append(pagination);
   function showPage(items,page,perPage,onPage){var total=Math.max(1,Math.ceil(items.length/perPage)),safe=Math.max(0,Math.min(page,total-1));items.slice(safe*perPage,(safe+1)*perPage).forEach(recordCard);pagination.hidden=total<=1;pagination.replaceChildren();if(total>1){var prev=hbButton("‹ Previous",function(){onPage(safe-1);},"hb-consult-link"),next=hbButton("Next ›",function(){onPage(safe+1);},"hb-consult-link");prev.disabled=safe===0;next.disabled=safe===total-1;pagination.append(prev,hbEl("span",null,(safe*perPage+1)+"–"+Math.min((safe+1)*perPage,items.length)+" of "+items.length),next);}return safe;}
@@ -278,7 +281,7 @@ function hbBriefTopics(notes){
  var known=["Priority concerns","Cardiovascular & respiratory","Musculoskeletal","Hormonal & reproductive","Nutrition & metabolism","Dermatology & allergies","Sleep & recovery","Preventive medicine","Care coordination","Administrative","Sources"],groups=[],current=null;
  String(notes||"").split(/\r?\n/).forEach(function(line){
   var t=line.trim(),m=/^([^:]{1,45}):\s*(.*)$/.exec(t),label=m&&known.find(function(k){return k.toLowerCase()===m[1].trim().toLowerCase();});
-  if(!current&&!groups.length&&/^CONSULTATION BRIEF\s*$/i.test(t))return;
+  if(!current&&!groups.length&&/^CONSULTATION BRIEF/i.test(t))return;
   if(label){current={title:label,lines:[m[2]]};groups.push(current);return;}
   if(!current){if(!t)return;current={title:"Visit notes",lines:[]};groups.push(current);}
   current.lines.push(line);
@@ -299,19 +302,21 @@ function hbConsultation(space,record,uid,readonly){
  root.append(head);
  if(!groups.length){root.append(hbEl("p","hb-empty","No consultation notes yet."));f._draftBaseline=formFingerprint(f);f._draftDirty=false;return;}
  var priority=groups.findIndex(function(g){return g.title==="Priority concerns";});if(priority>=0)selected=priority;var admin=groups.findIndex(function(g){return g.title==="Administrative";});if(admin>=0)selected=admin;
- var layout=hbEl("div","hb-consult-layout"),index=hbEl("details","hb-consult-index"),summary=hbEl("summary",null,"All topics"),nav=hbEl("nav","hb-consult-topic-list"),pane=hbEl("article","hb-consult-pane"),heading=hbEl("h4","hb-consult-topic-title"),page=hbEl("span","hb-consult-page"),body=hbEl("div","hb-consult-copy"),steps=hbEl("nav","hb-consult-steps");
- heading.tabIndex=-1;index.open=window.matchMedia("(min-width: 720px)").matches;nav.setAttribute("aria-label","Consultation topics");index.append(summary,nav);
- var prev=hbButton("‹ Previous",function(){show(selected-1,true);},"hb-consult-link"),next=hbButton("Next ›",function(){show(selected+1,true);},"hb-consult-link");steps.setAttribute("aria-label","Move between topics");steps.append(prev,page,next);
- pane.append(heading,body,steps);layout.append(index,pane);root.append(layout);
- var links=groups.map(function(g,i){var b=hbButton(g.title,function(){if(current()){if(!window.matchMedia("(min-width: 720px)").matches)index.open=false;show(i,true);}},"hb-consult-topic");nav.append(b);return b;});
- function show(i,focus){
-  if(!current()||i<0||i>=groups.length)return;selected=i;var g=groups[i];heading.textContent=g.title;body.replaceChildren();
-  var lines=g.text.split(/\n/).filter(function(p){return p.trim();});lines.forEach(function(p){var t=p.replace(/^\s*•\s*/,""),ask=/^(Ask:|Before leaving:)/.test(t),item=hbEl("div",null);item.style.cssText=ask?"border-top:1px solid #b5a17a;padding:14px 0 4px;margin-top:8px;font-weight:600":"padding:10px 0;border-bottom:1px solid rgba(150,130,90,.18)";if(ask)item.append(hbEl("small",null,"DISCUSS WITH PROVIDER"));item.append(hbEl("p",null,t.replace(/^Ask:\s*/,"")));body.append(item);});
-  links.forEach(function(b,j){if(i===j)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
-  summary.textContent="All topics ("+groups.length+")";page.textContent=(i+1)+" of "+groups.length;prev.disabled=i===0;next.disabled=i===groups.length-1;
-  if(focus){heading.focus({preventScroll:true});heading.scrollIntoView({block:"nearest",behavior:"auto"});}
+ var phase="During",layer="Concerns",done={},phaseNav=hbEl("nav","hb-care-filter"),panel=hbEl("section"),icons=["♡","♧","◐","✳","◎","☾","◇","✚"],clinical=groups.filter(function(g){return !["Administrative","Sources","Priority concerns","Visit notes"].includes(g.title);});selected=0;
+ root.append(phaseNav,panel);
+ function draw(){if(!current())return;panel.replaceChildren();phaseNav.replaceChildren();["Before","During","After"].forEach(function(p){var b=hbButton(p,function(){phase=p;draw();},"hb-care-filter-link");b.setAttribute("aria-pressed",String(phase===p));phaseNav.append(b);});
+ function lines(g){return g?g.text.split(/\n/).filter(Boolean).map(function(t){return t.replace(/^\s*•\s*/,"");}):[];}
+ function entries(items){items.forEach(function(t){var p=hbEl("p",null,t);p.style.cssText="margin:0;padding:10px 0;border-bottom:1px solid rgba(160,140,100,.2)";panel.append(p);});}
+ if(phase==="Before"){panel.append(hbEl("h4",null,"Check-in"));entries(lines(groups.find(function(g){return g.title==="Administrative";})));return;}
+ if(phase==="After"){panel.append(hbEl("h4",null,"Before leaving"));entries(lines(groups.find(function(g){return g.title==="Care coordination";})));panel.append(hbButton("Private physician evaluation",function(){hbVisitReview(space,record,uid,readonly);},"hb-record-add"));return;}
+ var priority=groups.find(function(g){return g.title==="Priority concerns";});if(priority){var d=hbEl("details");d.append(hbEl("summary",null,"Priority clinical snapshot"));lines(priority).forEach(function(t){d.append(hbEl("p",null,t));});panel.append(d);}
+ panel.append(hbEl("h4",null,"Clinical discussion · "+Object.keys(done).filter(function(k){return done[k];}).length+"/"+clinical.length));
+ var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0";clinical.forEach(function(g,i){var b=hbButton("",function(){selected=i;draw();},"hb-consult-topic");b.style.cssText="display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal;padding:10px 3px;min-width:0;font-size:11px";b.append(hbEl("span",null,done[i]?"✓":icons[i]||"◇"),hbEl("span",null,g.title));b.firstChild.style.cssText="font-size:25px;color:#b39a6b";b.setAttribute("aria-current",String(selected===i));grid.append(b);});panel.append(grid);
+ var g=clinical[selected];if(!g)return;panel.append(hbEl("h4",null,g.title));var tabs=hbEl("nav","hb-care-filter");["Concerns","Questions","Goals"].forEach(function(t){var b=hbButton(t,function(){layer=t;draw();},"hb-care-filter-link");b.setAttribute("aria-pressed",String(layer===t));tabs.append(b);});panel.append(tabs);var ls=lines(g);entries(layer==="Questions"?ls.filter(function(t){return /^Ask:/.test(t);}).map(function(t){return t.replace(/^Ask:\s*/,"");}):layer==="Goals"?[({"Cardiovascular & respiratory":"Safe endurance and breath control","Musculoskeletal":"Resilient athletic movement","Hormonal & reproductive":"Understand cycle patterns and preserve emotional range","Nutrition & metabolism":"Adequate nutrition and healthy weight","Dermatology & allergies":"Identify and manage recurring skin concerns","Sleep & recovery":"Restorative sleep and recovery","Preventive medicine":"Longitudinal health baseline","Care coordination":"Connected healthcare team"})[g.title]||"Agree on next steps"]:ls.filter(function(t){return !/^Ask:/.test(t);}));
+ var label=hbEl("label"),check=hbEl("input");check.type="checkbox";check.checked=!!done[selected];check.onchange=function(){done[selected]=check.checked;draw();};label.append(check,document.createTextNode(" Discussed with provider (this session)"));panel.append(label);
  }
- show(selected,false);f._draftBaseline=formFingerprint(f);f._draftDirty=false;
+ draw();
+f._draftBaseline=formFingerprint(f);f._draftDirty=false;
 }
 function hbVisitReview(space,record,uid,readonly){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
