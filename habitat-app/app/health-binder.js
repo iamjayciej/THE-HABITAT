@@ -67,7 +67,7 @@ async function renderHealthBinder(){
    var confirmed=team.filter(function(r){return hbContent(r).status==="Confirmed provider";}).length;
    summary.append(hbEl("h4","hb-index-title","Care at a glance"));
    var stats=hbEl("div","hb-stats");[[confirmed,"Confirmed providers"],[upcoming.length,"Upcoming visits"]].forEach(function(x){var cell=hbEl("div","hb-stat");cell.append(hbEl("strong",null,String(x[0])),hbEl("span",null,x[1]));stats.append(cell);});summary.append(stats);
-   if(upcoming.length){var r=upcoming[0];var next=hbButton("",function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-next");next.append(hbEl("small",null,"Next appointment"),hbEl("strong",null,r.title),hbEl("span",null,hbDate(hbContent(r).date)));summary.append(next);}
+   if(upcoming.length){var r=upcoming[0];var next=hbButton("",function(){if(current()&&chosen)hbConsultation(chosen.id,r,uid,sharedWithMe);},"hb-next");next.append(hbEl("small",null,"Next appointment"),hbEl("strong",null,r.title),hbEl("span",null,hbDate(hbContent(r).date)));summary.append(next);}
    else summary.append(hbEl("p","hb-atlas-empty","No scheduled visits recorded."));
    var directory=hbEl("div","hb-binder-directory");directory.append(hbEl("h4","hb-index-title","Your records"));index.append(directory);
    healthSections.forEach(function(sec){var b=hbButton("",function(){healthNav.section=sec[0];draw();},"hb-index-entry");var copy=hbEl("span","hb-index-copy"),symbols={"Healthcare Team":"✚","Appointments":"◷","Medical History":"▤","Cycle & Hormonal Health":"◐","Mental & Emotional Health":"♡","Physical Performance":"↗","Nutrition & Supplements":"✳","Insurance & Benefits":"◇"};var symbol=hbEl("span","hb-index-symbol",symbols[sec[0]]||"◇");symbol.setAttribute("aria-hidden","true");copy.append(symbol,hbEl("strong",null,sec[0]));b.append(copy,hbEl("span","hb-index-count",String(records.filter(function(r){return hbCategory(r)===sec[0];}).length)));b.title=sec[1];directory.append(b);});return;
@@ -298,7 +298,7 @@ function hbConsultation(space,record,uid,readonly){
  if(c.date)head.append(hbEl("p","hb-consult-date",hbDate(c.date)));
  root.append(head);
  if(!groups.length){root.append(hbEl("p","hb-empty","No consultation notes yet."));f._draftBaseline=formFingerprint(f);f._draftDirty=false;return;}
- var priority=groups.findIndex(function(g){return g.title==="Priority concerns";});if(priority>=0)selected=priority;
+ var priority=groups.findIndex(function(g){return g.title==="Priority concerns";});if(priority>=0)selected=priority;var admin=groups.findIndex(function(g){return g.title==="Administrative";});if(admin>=0)selected=admin;
  var layout=hbEl("div","hb-consult-layout"),index=hbEl("details","hb-consult-index"),summary=hbEl("summary",null,"All topics"),nav=hbEl("nav","hb-consult-topic-list"),pane=hbEl("article","hb-consult-pane"),heading=hbEl("h4","hb-consult-topic-title"),page=hbEl("span","hb-consult-page"),body=hbEl("div","hb-consult-copy"),steps=hbEl("nav","hb-consult-steps");
  heading.tabIndex=-1;index.open=window.matchMedia("(min-width: 720px)").matches;nav.setAttribute("aria-label","Consultation topics");index.append(summary,nav);
  var prev=hbButton("‹ Previous",function(){show(selected-1,true);},"hb-consult-link"),next=hbButton("Next ›",function(){show(selected+1,true);},"hb-consult-link");steps.setAttribute("aria-label","Move between topics");steps.append(prev,page,next);
@@ -306,7 +306,7 @@ function hbConsultation(space,record,uid,readonly){
  var links=groups.map(function(g,i){var b=hbButton(g.title,function(){if(current()){if(!window.matchMedia("(min-width: 720px)").matches)index.open=false;show(i,true);}},"hb-consult-topic");nav.append(b);return b;});
  function show(i,focus){
   if(!current()||i<0||i>=groups.length)return;selected=i;var g=groups[i];heading.textContent=g.title;body.replaceChildren();
-  var paragraphs=g.text.split(/\n\s*\n/).filter(Boolean);if(!paragraphs.length)body.append(hbEl("p",null,"No notes for this topic."));else paragraphs.forEach(function(p){body.append(hbEl("p",null,p));});
+  var lines=g.text.split(/\n/).filter(function(p){return p.trim();});lines.forEach(function(p){var t=p.replace(/^\s*•\s*/,""),ask=/^(Ask:|Before leaving:)/.test(t),item=hbEl("div",null);item.style.cssText=ask?"border-top:1px solid #b5a17a;padding:14px 0 4px;margin-top:8px;font-weight:600":"padding:10px 0;border-bottom:1px solid rgba(150,130,90,.18)";if(ask)item.append(hbEl("small",null,"DISCUSS WITH PROVIDER"));item.append(hbEl("p",null,t.replace(/^Ask:\s*/,"")));body.append(item);});
   links.forEach(function(b,j){if(i===j)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
   summary.textContent="All topics ("+groups.length+")";page.textContent=(i+1)+" of "+groups.length;prev.disabled=i===0;next.disabled=i===groups.length-1;
   if(focus){heading.focus({preventScroll:true});heading.scrollIntoView({block:"nearest",behavior:"auto"});}
