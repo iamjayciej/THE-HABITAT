@@ -90,3 +90,30 @@ Care and Records are cross-department destinations, not new databases. Reuse the
 
 ### Calendar and ambient Pulse
 Pulse owns the combined Calendar, with Personal and Team filtering. Productions displays Team Events on its existing calendar instead of a duplicate calendar system. Care, Home, and other contextual views are future connections; no automatic category inference or shared access by default. Native lock-screen and wearable Pulse concepts are future work. Keep the creature gentle and non-judgmental: suggest, celebrate, remind, rest; never manufacture tasks just because a free slot exists.
+
+
+## Design standard — visual ease, not clerical work (approved December 16, 2026)
+
+**The Habitat should make accessing information feel quick, easy and fun. A long list of things to scroll through feels intimidating, not helpful.**
+
+This is a universal experience standard, not simply a Health & Wellness preference. It refines earlier language about avoiding stacked cards: JAYCIE enjoys cards. The problem is endless stacks of generic containers, walls of text and compulsory horizontal or vertical scrolling, not the card format itself.
+
+- **Purposeful cards are encouraged.** Give cards a recognizable visual identity, a useful image, symbol, data visualization or clearly visible primary action when it helps. Cards should be invitations to interact, not merely decorative containers for text. A small collection, a focused detail card or a visual gallery can be preferable to a long list. Do not impose a single-card pattern on every department; choose the appropriate information density for the task.
+- **Orientation before information.** Let the user see where they are, what is relevant and what they can do at a glance. Present the useful overview first, then reveal the associated records on demand. Use recognizable visuals, diagrams, meaningful progress indicators, spatial destinations and grouped content instead of repeating headings and rows.
+- **Interaction over walls of text.** Turn large information sets into navigable, focused experiences: select a region, division, date, topic, image or record to reveal its details. Keep detail available and accessible, never discard it merely to simplify a screen. Avoid nested boxes, needless taps or hiding important actions behind menus.
+- **Scroll is optional, not a discovery requirement.** Fit primary navigation and filters within the phone viewport; no mandatory sideways scrolling to find destinations or controls. Keep initial screens compact and progressively reveal collections, with actual item counts, accessible previous/next or relevant filtering when needed. Preserve normal scrolling when reading genuinely long notes or detailed records, and honor larger accessibility text.
+- **Fun and visual stimulation have functional value.** Use subtle gold highlights, responsive feedback, meaningful imagery and lightweight animation to make interactions feel alive. Prioritize the approved estate, dollhouse, avatar and Pulse assets over filler imagery. Preserve reduced-motion behavior, legibility, responsive layout, data accuracy, privacy and accessibility. Avoid decorative gamification of healthcare, invented progress or unnecessary downloads.
+- **Design for a life of ease.** The interface should invite exploration, reduce friction and support autonomy. Do not make the user maintain an administrative dashboard in order to live their life.
+
+### Health & Wellness — current implementation and priority
+
+Health & Wellness is the first department to bring to functional and visual completion before further department makeovers. The current implementation establishes the following patterns, subject to real-device visual refinement:
+
+- Body Explorer: anatomy illustration remains clean by default. Tap the body or select Show regions to reveal interactive surface markers; selecting a region hides markers and opens contextual details. Mobile detail replaces the body view in place, with an explicit return to body. Desktop retains the side detail panel. Keep the approved anatomy imagery and private access boundaries.
+- Care Team: visual care-division map and actual role-confirmation progress; division and status selection; focused provider-role cards rather than displaying the entire roster. Preserve all roles and record controls. Prospective provider evaluation is not equivalent to confirmed provider selection.
+- Appointments: date-led focused cards, selectable visit views, direct consultation brief and optional private post-visit evaluation. Consultation topics are navigable one at a time, with original notes preserved. Keep appointment eligibility, PCP designation and the user's care decision distinct; do not make an automatic medical or provider decision.
+- Health Binder: compact, selectable category cards with meaningful symbols and real record counts. Keep the underlying authorized record views intact.
+- The last mobile refinement fits workspace navigation and filters to the viewport, uses small page sizes for collections, and keeps the warm ivory, black text, gold accents and existing original artwork. Physical iPhone visual testing and the live visit-review save flow remain to be verified.
+
+### Review standard for future development
+Before calling a screen complete, check whether its key task can be accomplished without unnecessary scrolling, whether the primary destinations are obvious, whether cards/visuals carry useful information, whether interaction actually improves discovery, and whether the experience feels inviting rather than clerical. Confirm on mobile and desktop, preserve existing data and permissions, and commit and document changes in substantial, resource-conscious batches. Do not move on to the next department merely because the previous one has an attractive mockup.
