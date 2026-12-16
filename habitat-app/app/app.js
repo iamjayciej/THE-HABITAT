@@ -2500,7 +2500,7 @@ function renderCredentials() {
     var photo=images.cover||(person==="the-js"?(images[5]||images[0]):images[0]);
     if(photo && /^data:image\/(jpeg|png|webp);base64,/.test(photo.src)){
       var img=document.createElement("img");img.src=photo.src;img.alt=photo.alt||p.name;
-      img.style.cssText="display:block;width:100%;object-fit:cover;object-position:center top;aspect-ratio:"+(person==="the-js"?"1.6":"1")+(person==="the-js"?";max-height:220px":"")+";";
+      img.style.cssText=person==="the-js"?"display:block;width:100%;height:auto;object-fit:contain;":"display:block;width:100%;object-fit:cover;object-position:center top;aspect-ratio:1;";
       card.appendChild(img);
     }
     var name=document.createElement("h3");name.className="font-display";name.style.cssText="font-size:clamp(18px,4vw,26px);margin:10px 0 4px";name.textContent=p.name;card.appendChild(name);
