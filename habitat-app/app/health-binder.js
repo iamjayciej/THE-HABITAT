@@ -157,13 +157,13 @@ function editHealthRecord(space,record,uid,category,region){
 
 function hbConsultation(space,record,uid,readonly){
  if(!user||user.id!==uid||activeTab()!=="residence-health-wellness")return;
- var c=hbContent(record),f=openForm("Consultation Room",'<section data-consult-room></section><button type="button" class="btn ghost" data-consult-back>Back to appointment</button>',true),root=f.querySelector("[data-consult-room]");
+ var c=hbContent(record),f=openForm("Consultation Room",'<section data-consult-room></section><nav data-consult-actions style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-top:1px solid #b69a6655"><button type="button" data-consult-back>‹ Appointment</button></nav>',true),root=f.querySelector("[data-consult-room]");
  root.append(hbEl("span","hb-kicker","Appointment briefing"),hbEl("h3","hb-title",record.title),hbEl("p","hb-detail",hbDate(c.date)),hbEl("p","hb-detail",c.provider||""));
  var lines=String(c.notes||"").split(/\n+/).filter(Boolean),groups=[];
  lines.forEach(function(line){var m=/^([^:]{1,45}):\s*(.*)$/.exec(line);if(/^CONSULTATION BRIEF/i.test(line))return;if(m)groups.push([m[1],m[2]]);else groups.push(["Additional context",line]);});
  if(!groups.length)root.append(hbEl("p","hb-empty","No consultation notes yet."));
  groups.forEach(function(g,i){var section=hbEl("details","hb-record");section.style.cssText="margin:12px 0;padding:16px;border:1px solid #b69a6655;border-radius:12px";var heading=hbEl("summary","hb-record-title",g[0]);heading.style.cursor="pointer";var body=hbEl("p","hb-notes",g[1]);body.style.cssText="white-space:pre-wrap;line-height:1.65;margin-top:12px";section.append(heading,body);section.open=i===0;root.append(section);});
- if(!readonly)root.append(hbButton("Edit consultation notes",function(){editHealthRecord(space,record,uid,"Appointments");}));
+ var actions=f.querySelector("[data-consult-actions]");if(!readonly)actions.append(hbButton("Edit notes",function(){editHealthRecord(space,record,uid,"Appointments");},"hb-consult-action"));actions.querySelectorAll("button").forEach(function(b){b.style.cssText="appearance:none;background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 0;margin:0;font:inherit;font-size:13px;color:inherit;cursor:pointer;min-height:44px;width:auto";});
  f.querySelector("[data-consult-back]").onclick=function(){readHealthRecord(space,record,uid,readonly);};f._draftBaseline=formFingerprint(f);f._draftDirty=false;
 }
 
