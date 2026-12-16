@@ -2224,7 +2224,7 @@ function renderDossier() {
     var d = s.body || {};
     var div = document.createElement("div");
     div.className = "dossier-sec";
-    var html = dossierSecHead(s.title, s.subtitle);
+    var html = dossierSecHead(s.section_key === "press_brands" ? "Brands" : s.title, s.subtitle);
     html += '<div class="dossier-body">' + editableArtwork(d.section_artwork);
     if (s.section_key === "snapshot") {
       var identity=credentialPages.find(function(p){return p.person==="jaycie";});
@@ -2240,9 +2240,12 @@ function renderDossier() {
       if (d.book) html += '<p class="dossier-p"><b>Book:</b> ' + esc(d.book.title) + " &mdash; " + esc(d.book.subtitle) +
         (d.book.url ? ' <a href="' + esc(d.book.url) + '" target="_blank" rel="noopener">View on Amazon ↗</a>' : "") + "</p>";
     } else if (s.section_key === "watch") {
-      (d.videos || []).forEach(function (v) {
-        html += '<a class="dossier-link" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="play">&#9654;</span> ' + esc(v.title) + " ↗</a>";
-      });
+      html += '<div class="visual-grid video-grid">' + (d.videos || []).map(function (v) {
+        var id = "";
+        try { var u = new URL(v.url); id = u.hostname === "youtu.be" ? u.pathname.split("/")[1] : u.searchParams.get("v") || ""; } catch (e) {}
+        var thumb = /^[A-Za-z0-9_-]{11}$/.test(id) ? '<img loading="lazy" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' : '<span class="visual-monogram">▶</span>';
+        return '<a class="visual-card" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="visual-thumb">' + thumb + '<span class="visual-play">▶</span></span><strong>' + esc(v.title) + '</strong><small>Watch ↗</small></a>';
+      }).join("") + '</div>';
     } else if (s.section_key === "now_playing") {
       if (d.featured) {
         html += '<p class="dossier-p"><b>Featured:</b> ' + esc(d.featured.title) + " — " + esc(d.featured.artist || "") + "</p>" +
@@ -2250,27 +2253,25 @@ function renderDossier() {
           (d.featured.video_url ? '<a class="btn small" href="' + esc(d.featured.video_url) + '" target="_blank" rel="noopener">Watch ↗</a> ' : "") +
           (d.featured.spotify_url ? '<a class="btn small ghost" href="' + esc(d.featured.spotify_url) + '" target="_blank" rel="noopener">Spotify ↗</a>' : "") + "</p>";
       }
-      (d.tracks || []).forEach(function (t) {
-        html += '<div class="dossier-row"><span>' + esc(t.title) + '</span><span class="muted">' + esc(t.duration || "") + "</span></div>";
-      });
+      html += '<div class="visual-grid track-grid">' + (d.tracks || []).map(function (t, i) {
+        var art = t.artwork && /^data:image\/(jpeg|png|webp);base64,/.test(t.artwork) ? '<img loading="lazy" src="' + esc(t.artwork) + '" alt="">' : '<span class="visual-monogram">' + esc(String(t.title || "J").slice(0, 1)) + '</span>';
+        var inner = '<span class="visual-thumb square">' + art + '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span></span><strong>' + esc(t.title) + '</strong><small>' + esc(t.duration || "JAYCIE J") + '</small>';
+        return t.url ? '<a class="visual-card" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="visual-card">' + inner + '</div>';
+      }).join("") + '</div>';
     } else if (s.section_key === "highlights") {
-      (d.rows || []).forEach(function (r) {
-        html += '<div class="dossier-row"><span class="dossier-lab">' + esc(r.label) + '</span><span>' + esc(r.text) + "</span></div>";
-      });
+      html += '<div class="visual-grid highlight-grid">' + (d.rows || []).map(function (r) {
+        return '<div class="highlight-tile"><span>' + esc(r.label) + '</span><strong>' + esc(r.text) + '</strong></div>';
+      }).join("") + '</div>';
     } else if (s.section_key === "venues") {
       if (d.note) html += '<p class="dossier-p">' + esc(d.note) + "</p>";
-      var chips = venues.map(function (v) { return '<button type="button" class="venue-chip" data-venue="' + esc(v.name) + '">' + esc(v.name) + "</button>"; }).join("");
-      html += '<div class="venue-chips">' + chips + "</div>";
-      html += '<div class="venue-list" id="venueList"></div>';
+      html += '<div class="performance-map" id="performanceMap" aria-label="Map of performance venues"></div>';
+      html += '<div class="venue-detail" id="venueDetail"></div>';
+      html += '<div class="visual-grid venue-grid" id="venueList"></div>';
     } else if (s.section_key === "acting") {
       if (d.video) html += '<a class="dossier-link" href="' + esc(d.video.url) + '" target="_blank" rel="noopener"><span class="play">&#9654;</span> ' + esc(d.video.title) + " — " + esc(d.video.label) + " ↗</a>";
       if ((d.auditions || []).length) html += '<h4 class="dossier-h4">Auditions</h4><ul class="dossier-ul">' + d.auditions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
       if ((d.background || []).length) html += '<h4 class="dossier-h4">Background</h4><ul class="dossier-ul">' + d.background.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
     } else if (s.section_key === "press_brands") {
-      (d.press || []).filter(legacyMediaVisible).forEach(function (p) {
-        html += '<p class="dossier-p"><b>' + esc(p.outlet) + "</b> — " + esc(p.title) +
-          (p.url ? ' <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Read") + " ↗</a>" : "") + "</p>";
-      });
       html += '<div class="brandstrip">' + (d.brands || []).map(function (n) { return '<span class="blogo">' + brandLogoFor(n) + "</span>"; }).join("") + "</div>";
       if (d.footnote) html += '<p class="muted">' + esc(d.footnote) + "</p>";
     } else if (s.section_key === "testimonials") {
@@ -2287,54 +2288,75 @@ function renderDossier() {
     }
     html += "</div>";
     div.innerHTML = html;
-    box.appendChild(div); if(s.section_key==="press_brands")curatedMedia(div,"dossier","jaycie"); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
+    box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
   });
-  /* venue cards, in the Venue Photos Upload look: one expandable card per
-     venue, Playfair name, small-caps area/event, photo + one sentence. */
+  /* Performance map + venue thumbnails. Photos are visible up front;
+     selecting a pin or thumbnail opens one detail panel. */
   var list = el("venueList");
-  if (list) {
-    addAdminAction(list,"+ Add venue",function(){adminVenue(null);});
-    venues.forEach(function (v) {
-      var card = document.createElement("div");
-      card.className = "venue-card";
-      card.id = "venue-" + v.name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
-      var status = (v.photo_url ? "Photo saved" : "No photo yet") + " · " + (v.description ? "description saved" : "description missing");
-      var head = document.createElement("button");
-      head.type = "button"; head.className = "venue-head";
-      head.innerHTML = '<span class="vdot' + (v.photo_url ? " on" : "") + '"></span>' +
-        '<span class="vn">' + esc(v.name) + '</span>' +
-        '<span class="va">' + esc([v.city, v.event].filter(Boolean).join(" · ") || "") + '</span>' +
-        '<span class="vs">' + esc(status) + '</span><span class="vtg">+</span>';
-      var body = document.createElement("div");
-      body.className = "venue-body"; body.hidden = true;
-      var photoHtml = v.photo_url
-        ? '<button type="button" class="venue-photo" aria-label="View photo of ' + esc(v.name) + ' full screen"><img src="' + esc(v.photo_url) + '" alt="Photo of ' + esc(v.name) + '"></button>'
-        : '<div class="venue-photo empty"><span>No photo yet</span></div>';
-      body.innerHTML = photoHtml +
-        '<p class="muted" style="margin:10px 0 4px">That night, in a sentence or two</p>' +
-        '<p class="dossier-p" style="margin:0 0 10px">' + esc(v.description || "No description yet.") + "</p>" +
-        "";
-      head.addEventListener("click", function () {
-        body.hidden = !body.hidden;
-        head.querySelector(".vtg").textContent = body.hidden ? "+" : "−";
-      });
-      var img = body.querySelector(".venue-photo img");
+  var map = el("performanceMap");
+  var detail = el("venueDetail");
+  if (list && map && detail) {
+    addAdminAction(list, "+ Add venue", function () { adminVenue(null); });
+    var cityPoints = {
+      "Atlanta": [45, 27], "Jacksonville": [63, 39], "New Orleans": [38, 54],
+      "Hollywood": [69, 70], "Homestead": [66, 86], "Wynwood": [73, 76],
+      "Brickell": [75, 79], "Miami": [72, 79]
+    };
+    var cityCounts = {};
+    function venuePoint(v) {
+      var base = cityPoints[v.city] || [50, 50];
+      var n = cityCounts[v.city] || 0;
+      cityCounts[v.city] = n + 1;
+      var offsets = [[0,0],[-4,-3],[4,-3],[-5,3],[5,3],[-2,-6],[2,6],[-7,0],[7,0],[-3,7],[3,-7],[0,-9],[0,9]];
+      var o = offsets[n % offsets.length];
+      return [Math.max(5, Math.min(95, base[0] + o[0])), Math.max(7, Math.min(93, base[1] + o[1]))];
+    }
+    var points = venues.map(venuePoint);
+    map.innerHTML =
+      '<svg class="performance-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M45 27 C55 30 60 34 63 39 C55 45 46 50 38 54 C50 63 62 70 72 79" />' +
+      '<path d="M72 79 C70 76 69 73 69 70 M72 79 C70 82 68 84 66 86" /></svg>' +
+      '<span class="map-city" style="left:45%;top:20%">Atlanta</span>' +
+      '<span class="map-city" style="left:63%;top:32%">Jacksonville</span>' +
+      '<span class="map-city" style="left:38%;top:46%">New Orleans</span>' +
+      '<span class="map-city" style="left:72%;top:91%">Miami</span>';
+    function selectVenue(v, index) {
+      map.querySelectorAll(".map-pin").forEach(function (pin, i) { pin.classList.toggle("on", i === index); });
+      list.querySelectorAll(".venue-thumb-card").forEach(function (card, i) { card.classList.toggle("on", i === index); });
+      detail.innerHTML =
+        (v.photo_url ? '<button type="button" class="venue-detail-photo" aria-label="View photo of ' + esc(v.name) + ' full screen"><img src="' + esc(v.photo_url) + '" alt="Photo of ' + esc(v.name) + '"></button>' : '<div class="venue-detail-photo empty"><span>' + esc(v.name) + '</span></div>') +
+        '<div class="venue-detail-copy"><span>' + esc([v.city, v.event, v.event_date].filter(Boolean).join(" · ")) + '</span><h4>' + esc(v.name) + '</h4>' +
+        (v.description ? '<p>' + esc(v.description) + '</p>' : '') + '</div>';
+      var img = detail.querySelector(".venue-detail-photo img");
       if (img) img.addEventListener("click", function () { viewPhoto(v.photo_url); });
-      card.appendChild(head);
-      card.appendChild(body);
-      universalMenu(card,[["Edit venue",function(){adminVenue(v);}],["Delete venue",function(){deleteRecord("dossier_venues",v,"venue");}]]);list.appendChild(card);
+    }
+    venues.forEach(function (v, index) {
+      var pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "map-pin";
+      pin.style.left = points[index][0] + "%";
+      pin.style.top = points[index][1] + "%";
+      pin.textContent = String(index + 1);
+      pin.title = v.name + (v.city ? " · " + v.city : "");
+      pin.setAttribute("aria-label", "Show " + v.name);
+      pin.onclick = function () { selectVenue(v, index); };
+      map.appendChild(pin);
+
+      var wrap = document.createElement("div");
+      wrap.className = "venue-thumb-wrap";
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "visual-card venue-thumb-card";
+      card.innerHTML =
+        '<span class="visual-thumb">' + (v.photo_url ? '<img loading="lazy" src="' + esc(v.photo_url) + '" alt="Photo of ' + esc(v.name) + '">' : '<span class="visual-monogram">' + esc(v.name.slice(0, 1)) + '</span>') +
+        '<span class="visual-number">' + String(index + 1).padStart(2, "0") + '</span></span>' +
+        '<strong>' + esc(v.name) + '</strong><small>' + esc([v.city, v.event].filter(Boolean).join(" · ")) + '</small>';
+      card.onclick = function () { selectVenue(v, index); detail.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+      wrap.appendChild(card);
+      universalMenu(wrap, [["Edit venue", function () { adminVenue(v); }], ["Delete venue", function () { deleteRecord("dossier_venues", v, "venue"); }]]);
+      list.appendChild(wrap);
     });
-    /* name chips scroll to the matching card and open it */
-    box.querySelectorAll(".venue-chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        var target = el("venue-" + chip.getAttribute("data-venue").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase());
-        if (!target) return;
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        var b = target.querySelector(".venue-body");
-        var h = target.querySelector(".venue-head");
-        if (b && b.hidden) { b.hidden = false; h.querySelector(".vtg").textContent = "−"; }
-      });
-    });
+    if (venues.length) selectVenue(venues[0], 0);
   }
 }
 
@@ -2391,11 +2413,10 @@ function credPageBlock(page, mode) {
       (f.booking ? '<dt>Booking</dt><dd><a href="mailto:' + esc(f.booking) + '">' + esc(f.booking) + "</a></dd>" : "") +
       (f.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(f.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(f.instagram) + "</a></dd>" : "") + "</dl>" +
       '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">' + [6,7,8,9].map(function(i){return original(i,'height:36px;width:auto;max-width:100%');}).join('') + '</div>' +
-      ((d.tv_film || []).filter(legacyMediaVisible).map(function (t) {
-        return "<p><b>" + esc(t.title) + "</b> — " + esc(t.network) + (t.year ? " · " + esc(t.year) : "") +
-          (t.detail ? " — " + esc(t.detail) : "") +
-          "</p>" + credentialVideo(t.url,t.title);
-      }).join(""));
+      '<div class="visual-grid credit-grid">' + ((d.tv_film || []).filter(legacyMediaVisible).map(function (t) {
+        return '<article class="credit-card"><span>' + esc([t.network, t.year].filter(Boolean).join(" · ")) + '</span><strong>' + esc(t.title) + '</strong>' +
+          (t.detail ? '<small>' + esc(t.detail) + '</small>' : '') + credentialVideo(t.url,t.title) + '</article>';
+      }).join("")) + '</div>';
   } else if (page.person === "jacob") {
     var jf = d.facts || {};
     var joint = credentialPages.find(function(p){return p.person === "the-js";});
@@ -2409,15 +2430,15 @@ function credPageBlock(page, mode) {
       (jf.language ? "<dt>Language</dt><dd>" + esc(jf.language) + "</dd>" : "") +
       (jf.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(jf.email) + '">' + esc(jf.email) + "</a></dd>" : "") +
       (jf.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(jf.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(jf.instagram) + "</a></dd>" : "") + "</dl>" +
-      ((d.sections || []).filter(function(s){var screen=/^(Television|Music Video|Film|Screen)$/i.test(s.heading||"");return mode==="Casting"?screen:mode==="Professional"?!screen:true;}).map(function (s) {
+      '<div class="visual-grid credit-grid">' + ((d.sections || []).filter(function(s){var screen=/^(Television|Music Video|Film|Screen)$/i.test(s.heading||"");return mode==="Casting"?screen:mode==="Professional"?!screen:true;}).map(function (s) {
         var words=[s.heading,s.title,s.meta].join(" "); var logo=/\brbln\b/i.test(words)?0:/american dream/i.test(words)?1:/\bexp\b/i.test(words)?2:/music\s*(?:&|and)\s*lights/i.test(words)?3:-1;
-        return '<h4 class="cred-h2">' + esc(s.heading) + "</h4>" + (logo>=0?original("logo"+logo,"display:block;width:auto;max-width:160px;max-height:64px;object-fit:contain;margin:8px 0 12px"):"") +
-          (s.meta ? '<p class="cred-sub">' + esc(s.meta) + "</p>" : "") +
-          "<p><b>" + esc(s.title) + "</b></p>" +
-          (s.body ? "<p>" + esc(s.body) + "</p>" : "") +
+        return '<article class="credit-card"><span>' + esc(s.heading) + '</span>' + (logo>=0?original("logo"+logo,"display:block;width:auto;max-width:160px;max-height:64px;object-fit:contain;margin:8px 0 12px"):"") +
+          '<strong>' + esc(s.title) + '</strong>' +
+          (s.meta ? '<small>' + esc(s.meta) + '</small>' : '') +
+          (s.body ? '<p>' + esc(s.body) + '</p>' : '') +
           credentialVideo(s.video_url,s.title) +
-          (s.link_url ? '<p><a href="' + esc(s.link_url) + '" target="_blank" rel="noopener">' + esc(s.link_label || "Link") + " ↗</a></p>" : "");
-      }).join(""));
+          (s.link_url ? '<p><a href="' + esc(s.link_url) + '" target="_blank" rel="noopener">' + esc(s.link_label || "Link") + ' ↗</a></p>' : '') + '</article>';
+      }).join("")) + '</div>';
   }
   
   div.innerHTML = html;
@@ -2441,16 +2462,11 @@ function renderCredentials() {
     box.appendChild(back);
     var modes=document.createElement("div");modes.className="representation-nav";modes.style.cssText="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 16px;border-bottom:1px solid #75603e";box.appendChild(modes);
     if(isAdmin){var identityEdit=document.createElement("button");identityEdit.type="button";identityEdit.className="btn small ghost";identityEdit.dataset.buildOnly="";identityEdit.textContent="Edit identity";identityEdit.onclick=function(){openCredPageForm(selected);};box.appendChild(identityEdit);}
-    var choices=selected.person==="jaycie"?["Music","Casting","Press"]:selected.person==="the-js"?["Casting","Press"]:["Professional","Casting","Press"];
+    var choices=selected.person==="jaycie"?["Music","Casting"]:selected.person==="the-js"?["Casting"]:["Professional","Casting"];
     if(!choices.includes(representationMode))representationMode=choices[0];
     choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="representation-tab";b.style.cssText="background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 2px;color:inherit;font:inherit;border-bottom:2px solid "+(representationMode===mode?"#b49a63":"transparent");b.setAttribute("aria-pressed",String(representationMode===mode));b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
     if(representationMode==="Music"&&selected.person==="jaycie"){
       renderDossier();box.appendChild(el("dossierSections"));el("dossierSections").hidden=false;
-     }else if(representationMode==="Press"){
-      var media=document.createElement("div");media.className="grid2";box.appendChild(media);
-      var items=pressItems.filter(function(p){return (pressArtwork[p.id]||{}).person===selected.person;});
-      items.forEach(function(p){media.appendChild(mediaCard(p));});
-      if(!items.length)media.textContent="No media assigned to this identity yet.";
     }else{box.appendChild(credPageBlock(selected,representationMode));curatedMedia(box,"credentials",selected.person);}
     return;
   }
@@ -2570,11 +2586,24 @@ function renderMusic() {
     box.innerHTML = '<p class="muted">No music yet.</p>';
     return;
   }
-  musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (m) {
+  var sortedMusic = musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  var musicIndex = document.createElement("div");
+  musicIndex.className = "visual-grid music-index";
+  sortedMusic.forEach(function (m, i) {
+    var d0 = m.body || {};
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "visual-card";
+    card.innerHTML = '<span class="visual-thumb">' + (d0.cover_image && /^data:image\/(jpeg|png|webp);base64,/.test(d0.cover_image) ? '<img loading="lazy" src="' + esc(d0.cover_image) + '" alt="">' : '<span class="visual-monogram">' + esc(String(m.title || "M").slice(0, 1)) + '</span>') + '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span></span><strong>' + esc(m.title) + '</strong><small>' + esc(m.subtitle || d0.tagline || d0.byline || "Open") + '</small>';
+    card.onclick = function () { var target = el("music-item-" + m.id); if (target) target.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    musicIndex.appendChild(card);
+  });
+  box.appendChild(musicIndex);
+  sortedMusic.forEach(function (m) {
     var d = m.body || {};
     if (m.kind === "ep_mockup") {
       var div = document.createElement("div");
-      div.className = "epmock";
+      div.className = "epmock"; div.id = "music-item-" + m.id;
       var html = '<p class="ep-kicker">JAYCIE J · EP Sonic Mockup</p>' +
         '<h3 class="ep-h1">' + esc(m.title) + "</h3>" +
         '<p class="ep-tag">' + esc(d.tagline || "") + "</p>" +
@@ -2613,7 +2642,7 @@ function renderMusic() {
       div.dataset.projectSourceId=m.id;box.appendChild(div); attachProjectSource(div,"music_item_id",m);attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
-      card.className = "beatcard";
+      card.className = "beatcard"; card.id = "music-item-" + m.id;
       var bhtml = '<div class="beat-polaroid"><span class="beat-stamp">' + esc(d.stamp || "") + '</span>' + (d.cover_image && /^data:image\/(jpeg|png|webp);base64,/.test(d.cover_image) ? '<img style="display:block;width:100%;height:auto" src="' + esc(d.cover_image) + '" alt="Original cover artwork">' : "") + '<p class="beat-cap">' + esc(d.cover_caption || "") + "</p></div>" +
         '<p class="beat-byline">' + esc(d.byline || "") + "</p>" +
         '<h3 class="beat-h1">' + esc(m.title) + "</h3>" +
