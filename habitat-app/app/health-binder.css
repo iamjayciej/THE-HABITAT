@@ -117,3 +117,64 @@
 .hb-review-choice input{accent-color:#9d7b3d}
 .hb-review-label{display:flex;flex-direction:column;gap:5px;margin:14px 0;font-size:14px}
 @media(max-width:600px){.hb-care-map{grid-template-columns:1fr;gap:12px;margin-bottom:8px}.hb-care-meter{flex-direction:row;text-align:left;justify-content:center}.hb-care-dial{width:100px;flex:none;padding:4px}.hb-care-dial-text strong{font-size:25px}.hb-care-dial-text span{font-size:11px}.hb-care-divisions{gap:0 12px}.hb-care-division-copy strong{font-size:14px}.hb-care-meter p{max-width:125px}.hb-visit-filter{gap:12px}.hb-record.hb-visit-row{grid-template-columns:46px minmax(0,1fr);column-gap:10px}.hb-record.hb-visit-undated{grid-template-columns:1fr}.hb-visit-row .hb-visit-date{padding-right:8px}.hb-review-options{gap:4px 10px}}
+
+/* Wellness focus layouts: all room controls fit, and datasets open in small pages. */
+.hb-room-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible;margin-bottom:8px}
+.hb-room-tab{white-space:normal;text-align:center;line-height:1.2;min-width:0;padding:8px 3px}
+.hb-care-filter,.hb-visit-filter{display:grid;gap:0;overflow:visible;align-items:stretch;margin:4px 0 7px}
+.hb-care-filter{grid-template-columns:repeat(3,minmax(0,1fr))}.hb-visit-filter{grid-template-columns:repeat(5,minmax(0,1fr))}
+.hb-care-filter-link{white-space:normal;min-width:0;text-align:center;line-height:1.2;padding:8px 2px}
+.hb-pagination{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding-top:8px;min-height:44px}
+.hb-pagination[hidden]{display:none!important}.hb-pagination .hb-consult-link:last-child{text-align:right}.hb-pagination span{font-size:12px;text-align:center}
+.hb-pagination button:disabled{opacity:.4;cursor:default;text-decoration:none}
+.hb-binder-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.hb-binder-directory .hb-index-title{grid-column:1/-1;margin-bottom:2px}
+.hb-binder-directory .hb-index-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-height:72px;padding:8px 0;border-bottom:1px solid #d8c8aa}
+.hb-binder-directory .hb-index-copy{display:flex;flex-direction:column;gap:4px}
+.hb-index-symbol{font:22px Georgia,serif;color:#000;line-height:1}.hb-binder-directory .hb-index-copy strong{font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.hb-binder-directory .hb-index-count{font-size:11px;align-self:center;padding:0 2px}
+.hb-atlas-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.hb-atlas-detail[hidden]{display:none!important}
+@media(max-width:720px){
+ .hb-mast-primary .hb-title{display:none}.hb-mast-primary{padding:0!important}
+ .hb-room-tab{font-size:12px;min-height:42px}
+ .hb-care-map{grid-template-columns:88px minmax(0,1fr);gap:12px;margin:4px 0 8px;padding:4px 0 9px}
+ .hb-care-meter{flex-direction:column;text-align:center;gap:5px}
+ .hb-care-dial{width:86px;padding:4px}.hb-care-dial-text strong{font-size:23px}.hb-care-dial-text span{font-size:10px}.hb-care-meter p{font-size:11px}
+ .hb-care-divisions{gap:0 8px}.hb-care-division{min-height:49px;padding:4px 1px;gap:5px}.hb-care-division-copy strong{font-size:12px;line-height:1.15}.hb-care-division-copy small{font-size:10px}.hb-care-node{flex-basis:7px;width:7px;height:7px}
+ .hb-actions{margin:6px 0}.hb-record-add{min-height:40px;padding:6px 12px}
+ .hb-care-filter-link{font-size:11px;min-height:40px}
+ .hb-record-list .hb-group{margin:10px 0 2px}.hb-record{padding-top:10px;padding-bottom:10px}
+ .hb-record.hb-visit-row{padding-top:10px;padding-bottom:10px}
+ .hb-binder-index{gap:12px;padding:4px 0}.hb-binder-summary{padding-top:8px}.hb-binder-summary .hb-stats{margin:6px 0}.hb-index-title{font-size:20px;margin-bottom:6px}
+ .hb-binder-directory .hb-index-entry{min-height:61px}.hb-binder-directory .hb-index-copy strong{font-size:13px}
+ .hb-atlas{grid-template-columns:1fr;gap:5px;padding-top:0}.hb-atlas-visual{grid-row:1}.hb-atlas-nav{grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible;border-bottom:0;border-top:1px solid #d5c19b;padding:2px 0}
+ .hb-atlas-nav .hb-atlas-redundant{display:none}.hb-atlas-nav-link{white-space:normal;min-height:42px;font-size:12px;text-align:center;line-height:1.2}
+ .hb-atlas-figure{width:min(100%,calc(46svh * .565));max-width:300px}
+ .hb-layer-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:2px 0 4px}.hb-layer{font-size:13px;text-align:center;min-height:40px;padding:6px 1px}
+ .hb-angle-tabs{gap:12px}.hb-angle{min-height:36px;font-size:12px;padding:5px 2px}
+ .hb-atlas-note{margin:0;font-size:10px;min-height:12px}.hb-region-toggle{min-height:40px}
+ .hb-anatomy.hb-region-open .hb-layer-tabs,.hb-anatomy.hb-region-open .hb-atlas-visual,.hb-anatomy.hb-region-open .hb-atlas-nav{display:none}
+ .hb-anatomy.hb-region-open .hb-atlas-detail{grid-row:1;padding-top:0;border-top:0}
+ .hb-region-back{display:block;margin-bottom:6px}.hb-atlas-title{margin-bottom:8px}
+}
+
+/* Purposeful, independently selectable record cards, not wall-to-wall stacked boxes. */
+.hb-focus-collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:0}
+.hb-care-collection{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hb-visit-collection{grid-template-columns:1fr}
+.hb-focus-collection .hb-focus-card{background:#fffaf0;border:1px solid #cbb68d;border-radius:8px;padding:14px 32px 12px 13px;min-width:0}
+.hb-focus-card .hb-record-title{font:400 19px/1.2 Georgia,serif;overflow-wrap:anywhere}
+.hb-focus-card .hb-detail{font-size:13px;line-height:1.4;margin:6px 0}
+.hb-focus-card .hb-state{margin-top:4px}
+.hb-focus-card .quiet-edit{right:5px;top:6px}
+.hb-focus-card .hb-role-mark{display:grid;place-items:center;float:left;width:28px;height:28px;border:1px solid #b59a62;border-radius:50%;font:17px Georgia,serif;margin:0 9px 4px 0;color:#000}
+.hb-focus-card.hb-visit-row{padding:13px 32px 12px 12px}
+.hb-binder-directory{gap:8px}
+.hb-binder-directory .hb-index-entry{border:1px solid #d0bc94;border-radius:7px;background:#fffaf0;padding:8px 9px;min-height:75px}
+.hb-binder-directory .hb-index-entry:hover,.hb-binder-directory .hb-index-entry:focus-visible{border-color:#927136}
+@media(max-width:720px){
+ .hb-care-collection,.hb-visit-collection{grid-template-columns:1fr}.hb-focus-collection:not(.hb-care-collection):not(.hb-visit-collection){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hb-focus-card .hb-record-title{font-size:18px}.hb-focus-collection .hb-focus-card{padding:11px 30px 10px 11px}.hb-focus-card.hb-visit-row{padding:11px 29px 10px 10px}
+ .hb-binder-directory .hb-index-entry{min-height:68px}.hb-index-symbol{font-size:20px}
+}
