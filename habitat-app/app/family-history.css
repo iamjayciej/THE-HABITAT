@@ -1194,3 +1194,5 @@
 .fh-tree{background:transparent;max-width:100%;overflow:hidden}
 .fh-room{max-width:100%;overflow-x:hidden}
 .fh-generation-grid{padding-inline:12px}
+
+.fh-room,.fh-tree-wrap,.fh-tree{background:transparent!important;border:0!important;box-shadow:none!important}
