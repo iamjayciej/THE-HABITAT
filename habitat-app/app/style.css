@@ -819,3 +819,26 @@ body{padding-bottom:88px}
 
 #cred-jacob .cred-frame.head img{transform:translateY(-17%) scale(1.3)!important;transform-origin:50% 50%!important;object-position:center 72%!important}
 #cred-the-js .cred-half:last-of-type>img{transform:translateY(-14%) scale(1.22)!important;transform-origin:50% 50%!important;object-position:center 72%!important}
+
+/* Media Archive as a press wall, not a filing cabinet. */
+#tab-press .media-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+#tab-press .media-entry{border:0;border-top:3px double #a88a48;background:transparent;border-radius:0;overflow:visible}
+#tab-press .media-entry:first-child{grid-column:span 2}
+#tab-press .media-mast{border-bottom:0;padding:16px 34px 8px 0;font-family:"Playfair Display",Georgia,serif;font-size:28px}
+#tab-press .media-art{overflow:hidden;background:#efe6d2}
+#tab-press .media-art img{width:100%;height:100%;aspect-ratio:4/3;max-height:none!important;object-fit:cover;transition:transform .35s ease}
+#tab-press .media-entry:hover .media-art img{transform:scale(1.03)}
+#tab-press .media-copy{padding:14px 0 4px}
+#tab-press .media-copy h3{font-family:"Playfair Display",Georgia,serif;font-size:24px}
+#tab-press .media-link{text-decoration:underline;text-underline-offset:4px;font-weight:700}
+@media(max-width:640px){#tab-press .media-entry:first-child{grid-column:span 1}}
+/* Partnerships as a filming board. */
+#tab-partnerships #prodGrid{gap:16px}
+#tab-partnerships .seccard{border:0;border-radius:2px;box-shadow:0 14px 34px rgba(70,50,20,.14)}
+#tab-partnerships .seccard .ph{aspect-ratio:4/3}
+#tab-partnerships .seccard .foot{background:#fffaf0}
+#tab-partnerships .vcard{border:0;border-radius:2px;background:#fffaf0;box-shadow:0 12px 30px rgba(70,50,20,.12)}
+#tab-partnerships .vcard .ph{aspect-ratio:4/3;background:#f3ead8}
+#tab-partnerships .vcard .ph img{object-fit:contain;padding:10px;box-sizing:border-box}
+#tab-partnerships .vcard h4{font-family:"Playfair Display",Georgia,serif;font-size:18px}
+#tab-partnerships .duebadge{display:inline-block;margin-left:6px;padding:2px 7px;background:#2f2416;color:#fffaf0;border-radius:999px;font-size:11px;font-weight:700}
