@@ -80,3 +80,40 @@
 .hb-consult button:disabled{opacity:.4;cursor:default;text-decoration:none}
 .hb-consult button:focus-visible,.hb-consult summary:focus-visible{outline:2px solid #a48646;outline-offset:2px}
 @media(max-width:719px){.hb-consult-layout{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 0}.hb-consult-index summary{border-bottom:1px solid var(--consult-rule)}.hb-consult-topic-list{border-top:0}.hb-consult-copy{font-size:15px;line-height:1.6}.hb-consult-head{padding:12px 0}.hb-consult-title{font-size:25px}.hb-consult-tools,.hb-consult-steps{gap:8px}}
+
+/* A quiet atlas: markers are explicitly revealed, never permanently painted over the figure. */
+.hb-region-toggle{appearance:none;border:0;border-bottom:1px solid #ad8b48;border-radius:0;background:none;box-shadow:none;color:#000;font:13px Georgia,serif;min-height:44px;padding:6px 12px;cursor:pointer}
+.hb-region-toggle[hidden]{display:none!important}.hb-figure-interactive{cursor:pointer}
+.hb-atlas-dot:focus-visible,.hb-region-toggle:focus-visible{outline:2px solid #805d22;outline-offset:3px}
+/* Care team: an interactive, data-backed progress map; directory beneath. */
+.hb-care-map{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.35fr);gap:clamp(16px,5vw,48px);align-items:center;margin:8px 0 22px;padding:13px 0 18px;border-bottom:1px solid #ccb78d}
+.hb-care-meter{display:flex;align-items:center;flex-direction:column;gap:8px;text-align:center;min-width:0}
+.hb-care-dial{width:min(100%,164px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#b09151 0 var(--completion),#e1d4ba var(--completion) 100%);padding:5px}
+.hb-care-dial-text{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:50%;background:#f5efe3;color:#000}
+.hb-care-dial-text strong{font:400 clamp(24px,5vw,36px) Georgia,serif}.hb-care-dial-text span,.hb-care-meter p{font-size:12px;margin:0}
+.hb-care-divisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;min-width:0}
+.hb-care-division{display:flex;gap:8px;align-items:center;text-align:left;min-width:0;min-height:58px;background:none!important;border:0!important;border-bottom:1px solid #d8c8aa!important;border-radius:0!important;box-shadow:none!important;color:#000;padding:6px 2px;cursor:pointer}
+.hb-care-node{flex:0 0 10px;width:10px;height:10px;border-radius:50%;border:1px solid #ad8b48;background:#fff8e7}
+.hb-care-division[aria-pressed=true] .hb-care-node{background:#ad8b48;box-shadow:0 0 0 3px #c8a66445}
+.hb-care-division[aria-pressed=true] strong{font-weight:bold}
+.hb-care-division-copy{display:flex;flex-direction:column;gap:4px;min-width:0;color:#000}.hb-care-division-copy strong{font:400 15px/1.25 Georgia,serif;overflow-wrap:anywhere}.hb-care-division-copy small{font-size:11px}
+.hb-care-filter,.hb-visit-filter{display:flex;align-items:center;gap:16px;overflow:auto;scrollbar-width:thin;margin:4px 0 12px}
+.hb-care-filter-link{flex:none;color:#000;background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 1px;min-height:44px;white-space:nowrap;font:13px Georgia,serif;cursor:pointer}
+.hb-care-filter-link[aria-pressed=true]{border-bottom-color:#a48646!important;font-weight:700}
+.hb-care-division:focus-visible,.hb-care-filter-link:focus-visible{outline:2px solid #a48646;outline-offset:1px}
+/* Appointments as a calendar timeline, not a grid of cards. */
+.hb-record.hb-visit-row{display:grid;grid-template-columns:55px minmax(0,1fr);column-gap:13px;padding:13px 30px 13px 0}
+.hb-visit-row>*:not(.hb-visit-date):not(.quiet-edit){grid-column:2;min-width:0;justify-self:start}
+.hb-visit-row .hb-visit-date{grid-column:1;grid-row:1/span 8;align-self:start;border-right:1px solid #ccb78d;padding:3px 12px 9px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#000}
+.hb-visit-date span{font:13px Georgia,serif;text-transform:uppercase}.hb-visit-date strong{font:400 31px Georgia,serif}
+.hb-record.hb-visit-undated{grid-template-columns:1fr}.hb-visit-undated>*:not(.quiet-edit){grid-column:1!important}
+.hb-visit-reviewed{font-size:12px;border-left:2px solid #ad8b48;padding-left:6px;margin:4px 0}
+.hb-review-link{font-size:13px!important}
+.hb-visit-review{color:#000;min-width:0}
+.hb-visit-review .hb-review-criterion{border:0;border-bottom:1px solid #ccb78d;padding:12px 0;margin:0;min-width:0}
+.hb-review-criterion legend{padding-top:12px;color:#000;font:400 17px Georgia,serif}
+.hb-review-options{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#formOverlay .hb-review-options .hb-review-choice{display:inline-flex;align-items:center;gap:5px;min-height:40px;margin:0;font-size:13px}
+.hb-review-choice input{accent-color:#9d7b3d}
+.hb-review-label{display:flex;flex-direction:column;gap:5px;margin:14px 0;font-size:14px}
+@media(max-width:600px){.hb-care-map{grid-template-columns:1fr;gap:12px;margin-bottom:8px}.hb-care-meter{flex-direction:row;text-align:left;justify-content:center}.hb-care-dial{width:100px;flex:none;padding:4px}.hb-care-dial-text strong{font-size:25px}.hb-care-dial-text span{font-size:11px}.hb-care-divisions{gap:0 12px}.hb-care-division-copy strong{font-size:14px}.hb-care-meter p{max-width:125px}.hb-visit-filter{gap:12px}.hb-record.hb-visit-row{grid-template-columns:46px minmax(0,1fr);column-gap:10px}.hb-record.hb-visit-undated{grid-template-columns:1fr}.hb-visit-row .hb-visit-date{padding-right:8px}.hb-review-options{gap:4px 10px}}
