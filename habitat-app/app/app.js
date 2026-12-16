@@ -2599,25 +2599,80 @@ function openCredPageForm(page) {
    handwriting). Music content is edited in the source artifacts and
    re-seeded, not through an in-app form. */
 function renderMusic() {
-  el("musicCounts").textContent = musicItems.length + " items · EP sonic mockup + beat card";
+  el("musicCounts").textContent = "EPK · Discography · Music Videos · Producer Brief";
   var box = el("musicItems"); box.innerHTML = "";
-  if (!musicItems.length) {
-    box.innerHTML = '<p class="muted">No music yet.</p>';
-    return;
+  var covers = window.JAYCIE_MUSIC_COVERS || {};
+  var snapshot = (dossierSections.find(function (x) { return x.section_key === "snapshot"; }) || {}).body || {};
+  var highlights = ((dossierSections.find(function (x) { return x.section_key === "highlights"; }) || {}).body || {}).rows || [];
+  var audience = (dossierSections.find(function (x) { return x.section_key === "audience"; }) || {}).body || {};
+  var discography = [
+    ["Killing Spree", "2023", "Debut single", "https://open.spotify.com/track/2peEyFYRMyvUsxCasHkXRJ"],
+    ["Shut Up", "2023", "Single", "https://open.spotify.com/track/5E5ydnO8GZ3FWaS1qCZGpF"],
+    ["Killa Bitch", "2023", "EDM remix · with DAVID BLK", "https://open.spotify.com/track/0gA3Wikk2H0APbOMjmQlqe"],
+    ["Illusions", "2023", "Single · official video", "https://open.spotify.com/track/0hqUECsISZjHxXLrVCqC2r"],
+    ["TAG", "2024", "Single", "https://open.spotify.com/track/2vgjYPF5gCbeFmrTgq2TX0"],
+    ["POPPIN'", "2024", "Single", "https://open.spotify.com/track/6hpKFiI9m6sE5471YOM452"],
+    ["DO IT!", "2024", "Single · re-released 2025", "https://open.spotify.com/track/56ly5ESfY2aAiOrTOSxRiK"],
+    ["WACKADOODLE", "2024", "Freestyle single", "https://open.spotify.com/track/2bpx1eCOoAyDQrePxjbEag"],
+    ["TO THE TOP", "2026", "Feature · Baby Rouge FOCUS EP", "https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D"]
+  ];
+  var videos = [
+    ["Illusions", "Official Music Video", "https://www.youtube.com/watch?v=wotiMMckDBc"],
+    ["DO IT!", "Live at LitFest Jacksonville", "https://youtu.be/SWoy96pXkfw"],
+    ["Performance Reel", "JAYCIE J live", "https://youtube.com/shorts/a-PE-GKEnu8"]
+  ];
+  function musicCard(id, label, title, note, image) {
+    return '<button type="button" class="visual-card music-room-card" data-music-room="' + id + '">' +
+      '<span class="visual-thumb">' + (image ? '<img loading="lazy" src="' + esc(image) + '" alt="">' : '<span class="visual-monogram">J</span>') + '</span>' +
+      '<small>' + esc(label) + '</small><strong>' + esc(title) + '</strong><small>' + esc(note) + '</small></button>';
   }
-  var sortedMusic = musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
-  var musicIndex = document.createElement("div");
-  musicIndex.className = "visual-grid music-index";
-  sortedMusic.forEach(function (m, i) {
-    var d0 = m.body || {};
-    var card = document.createElement("button");
-    card.type = "button";
-    card.className = "visual-card";
-    card.innerHTML = '<span class="visual-thumb">' + (d0.cover_image && /^data:image\/(jpeg|png|webp);base64,/.test(d0.cover_image) ? '<img loading="lazy" src="' + esc(d0.cover_image) + '" alt="">' : '<span class="visual-monogram">' + esc(String(m.title || "M").slice(0, 1)) + '</span>') + '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span></span><strong>' + esc(m.title) + '</strong><small>' + esc(m.subtitle || d0.tagline || d0.byline || "Open") + '</small>';
-    card.onclick = function () { var target = el("music-item-" + m.id); if (target) target.scrollIntoView({ behavior: "smooth", block: "start" }); };
-    musicIndex.appendChild(card);
+  var epk = document.createElement("section");
+  epk.className = "music-epk";
+  epk.innerHTML =
+    '<div class="music-rooms visual-grid">' +
+      musicCard("music-epk", "01", "EPK", "Bio · highlights · booking", covers["JAYCIE J"]) +
+      musicCard("music-discography", "02", "Discography", "8 singles · 1 feature", covers["Killing Spree"]) +
+      musicCard("music-videos", "03", "Music Videos", "Official · live · reel", covers["Illusions"]) +
+      musicCard("music-producer", "04", "Producer Brief", "Before the Flood · Below Sea Level", covers["DO IT!"]) +
+    '</div>' +
+    '<section id="music-epk" class="music-section"><p class="ep-kicker">Electronic Press Kit</p><h3 class="music-h1">JAYCIE J</h3>' +
+    '<div class="music-epk-grid"><div>' + (covers["JAYCIE J"] ? '<img class="music-epk-photo" src="' + esc(covers["JAYCIE J"]) + '" alt="JAYCIE J at a studio microphone">' : '') + '</div><div>' +
+    '<p class="music-facts"><b>Based</b> ' + esc(snapshot.based || "New Orleans, Louisiana") + '<br><b>From</b> ' + esc(snapshot.from || "Houma, Louisiana") + '<br><b>Live</b> ' + dossierVenues.length + ' performance venues</p>' +
+    ((snapshot.bio || []).map(function (x) { return '<p class="dossier-p">' + esc(x) + '</p>'; }).join("")) +
+    '<div class="music-links"><a class="btn small" href="https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D" target="_blank" rel="noopener">Spotify ↗</a>' +
+    '<a class="btn small ghost" href="' + esc(snapshot.instagram_url || "https://instagram.com/iamjayciej") + '" target="_blank" rel="noopener">Instagram ↗</a>' +
+    (snapshot.booking ? '<a class="btn small ghost" href="mailto:' + esc(snapshot.booking) + '">Booking</a>' : '') + '</div></div></div>' +
+    '<div class="visual-grid highlight-grid">' + highlights.map(function (r) {
+      return '<div class="highlight-tile"><span>' + esc(r.label) + '</span><strong>' + esc(r.text) + '</strong></div>';
+    }).join("") + '</div>' +
+    (audience.instagram ? '<div class="aud-strip"><div><div class="aud-n">' + Number(audience.instagram).toLocaleString() + '</div><div class="aud-l">Instagram</div></div><div><div class="aud-n">' + Number(audience.tiktok || 0).toLocaleString() + '</div><div class="aud-l">TikTok</div></div><div><div class="aud-n">' + Number(audience.youtube || 0).toLocaleString() + '</div><div class="aud-l">YouTube</div></div></div><p class="muted">Audience counts as of ' + esc(audience.as_of || "the EPK build") + '.</p>' : '') +
+    '</section>' +
+    '<section id="music-discography" class="music-section"><p class="ep-kicker">Releases</p><h3 class="music-h1">Discography</h3>' +
+    '<div class="visual-grid discography-grid">' + discography.map(function (t, i) {
+      var art = covers[t[0]];
+      return '<a class="visual-card" href="' + esc(t[3]) + '" target="_blank" rel="noopener"><span class="visual-thumb square">' +
+        (art ? '<img loading="lazy" src="' + esc(art) + '" alt="' + esc(t[0]) + ' cover art">' : '<span class="visual-monogram">W</span>') +
+        '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span></span><strong>' + esc(t[0]) + '</strong><small>' + esc(t[1] + " · " + t[2]) + '</small></a>';
+    }).join("") + '</div></section>' +
+    '<section id="music-videos" class="music-section"><p class="ep-kicker">Watch</p><h3 class="music-h1">Music Videos</h3>' +
+    '<div class="visual-grid video-grid">' + videos.map(function (v) {
+      var id = "";
+      try { var u = new URL(v[2]); id = u.hostname === "youtu.be" ? u.pathname.split("/")[1] : u.pathname.indexOf("/shorts/") === 0 ? u.pathname.split("/")[2] : u.searchParams.get("v") || ""; } catch (e) {}
+      return '<a class="visual-card" href="' + esc(v[2]) + '" target="_blank" rel="noopener"><span class="visual-thumb">' +
+        (/^[A-Za-z0-9_-]{11}$/.test(id) ? '<img loading="lazy" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' : '<span class="visual-monogram">▶</span>') +
+        '<span class="visual-play">▶</span></span><strong>' + esc(v[0]) + '</strong><small>' + esc(v[1]) + '</small></a>';
+    }).join("") + '</div></section>' +
+    '<section id="music-producer" class="music-section"><p class="ep-kicker">Next Era</p><h3 class="music-h1">Producer Brief</h3><p class="dossier-p">Before the Flood and Below Sea Level live here, after the released work.</p></section>';
+  box.appendChild(epk);
+  epk.querySelectorAll("[data-music-room]").forEach(function (card) {
+    card.onclick = function () {
+      var target = el(card.getAttribute("data-music-room"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
   });
-  box.appendChild(musicIndex);
+  if (!musicItems.length) return;
+  var sortedMusic = musicItems.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+  var producerBox = el("music-producer");
   sortedMusic.forEach(function (m) {
     var d = m.body || {};
     if (m.kind === "ep_mockup") {
@@ -2658,7 +2713,7 @@ function renderMusic() {
       if (d.closing_line) html += '<p class="ep-close">' + esc(d.closing_line) + "</p>";
       if (d.footer) html += '<p class="ep-foot">' + esc(d.footer) + (d.footer_source ? "<br>" + esc(d.footer_source) : "") + "</p>";
       div.innerHTML = html;
-      div.dataset.projectSourceId=m.id;box.appendChild(div); attachProjectSource(div,"music_item_id",m);attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
+      div.dataset.projectSourceId=m.id;var wrap=document.createElement("details");wrap.className="producer-brief-item";wrap.innerHTML="<summary>"+esc(m.title)+"</summary>";wrap.appendChild(div);producerBox.appendChild(wrap); attachProjectSource(div,"music_item_id",m);attachArtworkEditor(div,"music_items",m,"cover_image","cover artwork"); universalMenu(div,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     } else if (m.kind === "beat_card") {
       var card = document.createElement("div");
       card.className = "beatcard"; card.id = "music-item-" + m.id;
@@ -2690,7 +2745,7 @@ function renderMusic() {
       }
       if (d.footer) bhtml += '<p class="beat-foot">' + esc(d.footer) + "</p>";
       card.innerHTML = bhtml;
-      card.dataset.projectSourceId=m.id;box.appendChild(card); attachProjectSource(card,"music_item_id",m);attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
+      card.dataset.projectSourceId=m.id;var wrap=document.createElement("details");wrap.className="producer-brief-item";wrap.innerHTML="<summary>"+esc(m.title)+"</summary>";wrap.appendChild(card);producerBox.appendChild(wrap); attachProjectSource(card,"music_item_id",m);attachArtworkEditor(card,"music_items",m,"cover_image","cover artwork"); universalMenu(card,[["Edit project content",function(){editStructuredRecord("music_items",m,"body");}],["Delete",function(){deleteRecord("music_items",m,"music items item");}]] );
     }
   });
 }

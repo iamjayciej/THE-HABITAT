@@ -724,3 +724,17 @@ input::placeholder,textarea::placeholder{color:#000;opacity:1}
 .credit-card>span{display:inline-block;border:1px solid #14100c;border-radius:999px;padding:3px 8px;margin-bottom:10px}
 .credit-card>strong{font-size:22px}
 @media(max-width:600px){.credit-grid{grid-template-columns:1fr 1fr;gap:8px}.credit-card{padding:10px;min-height:104px}.credit-card>strong{font-size:18px}}
+
+.music-rooms{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:28px}
+.music-room-card{border:1px solid #b9974f;background:#fffaf0;padding:10px}
+.music-section{border-top:2px solid #14100c;padding:24px 0 8px;margin-top:24px;scroll-margin-top:18px}
+.music-h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(34px,7vw,54px);line-height:1;margin:4px 0 18px}
+.music-epk-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.music-epk-photo{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid #14100c}
+.music-facts{line-height:1.8;margin-top:0}.music-facts b{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.music-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.discography-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.producer-brief-item{border:1px solid #b9974f;background:#fffaf0;margin:12px 0}
+.producer-brief-item>summary{cursor:pointer;padding:16px;font-family:Georgia,serif;font-size:22px;font-weight:700}
+.producer-brief-item .epmock,.producer-brief-item .beatcard{border:0;margin:0}
+@media(max-width:600px){.music-epk-grid{grid-template-columns:1fr}.discography-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
