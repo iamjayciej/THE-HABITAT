@@ -2338,7 +2338,7 @@ function renderDossier() {
       cluster.className = "map-pin map-cluster";
       cluster.style.left = "72%";
       cluster.style.top = "79%";
-      cluster.textContent = String(miamiVenues.length);
+      cluster.textContent = String(miamiVenues.length); cluster.style.color = "#fffaf0"; cluster.style.background = "#2f2416";
       cluster.title = miamiVenues.length + " Miami-area venues";
       cluster.setAttribute("aria-label", "Show " + miamiVenues.length + " Miami-area venues in the thumbnail grid");
       cluster.onclick = function () {
