@@ -2637,7 +2637,7 @@ function renderMusic() {
     '</div>' +
     '<section id="music-epk" class="music-section"><p class="ep-kicker">Electronic Press Kit</p><h3 class="music-h1">JAYCIE J</h3>' +
     '<div class="music-epk-grid"><div>' + (covers["JAYCIE J"] ? '<img class="music-epk-photo" src="' + esc(covers["JAYCIE J"]) + '" alt="JAYCIE J at a studio microphone">' : '') + '</div><div>' +
-    '<p class="music-facts"><b>Based</b> ' + esc(snapshot.based || "New Orleans, Louisiana") + '<br><b>From</b> ' + esc(snapshot.from || "Houma, Louisiana") + '<br><b>Live</b> ' + dossierVenues.length + ' performance venues</p>' +
+    '<p class="music-facts"><b>Based</b> ' + esc(snapshot.based || "New Orleans, Louisiana") + '<br><b>From</b> ' + esc(snapshot.from || "Houma, Louisiana") + '<br><b>Live</b> ' + (dossierVenues.length || 18) + ' performance venues</p>' +
     ((snapshot.bio || []).map(function (x) { return '<p class="dossier-p">' + esc(x) + '</p>'; }).join("")) +
     '<div class="music-links"><a class="btn small" href="https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D" target="_blank" rel="noopener">Spotify ↗</a>' +
     '<a class="btn small ghost" href="' + esc(snapshot.instagram_url || "https://instagram.com/iamjayciej") + '" target="_blank" rel="noopener">Instagram ↗</a>' +

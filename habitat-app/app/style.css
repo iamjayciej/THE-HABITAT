@@ -749,3 +749,5 @@ input::placeholder,textarea::placeholder{color:#000;opacity:1}
 .fountain-home span{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1}
 .fountain-home:focus-visible{outline:3px solid #b9974f;outline-offset:3px}
 body{padding-bottom:88px}
+
+.fountain-home{right:calc(16px + env(safe-area-inset-right))!important;max-width:62px;box-sizing:border-box;transform:none!important}
