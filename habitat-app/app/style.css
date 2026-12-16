@@ -789,3 +789,9 @@ body{padding-bottom:88px}
 .music-at-glance{font-family:"Playfair Display",Georgia,serif;font-size:24px;margin:24px 0 8px}
 .music-bio{max-width:68ch}
 @media(max-width:520px){.music-epk-grid{grid-template-columns:112px minmax(0,1fr);gap:14px}.music-epk-photo-wrap,.music-epk-photo{width:112px}.music-epk-photo{height:112px}}
+
+/* Discography is a cover-art rail, not a stack of boxes. */
+.discography-grid{display:flex!important;gap:14px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.discography-grid .visual-card{flex:0 0 148px;scroll-snap-align:start}
+.discography-grid .visual-thumb.square{aspect-ratio:1}
+@media(min-width:760px){.discography-grid .visual-card{flex-basis:168px}}
