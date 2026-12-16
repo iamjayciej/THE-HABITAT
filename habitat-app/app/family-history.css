@@ -1175,3 +1175,18 @@
 .fh-room{margin-inline:0;padding-inline:10px;overflow-x:clip}
 .fh-tree{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .fh-tree .fh-person-name{font-size:12px}
+
+/* Interactive drawn tree, not a photograph behind pasted portraits. */
+.fh-tree{background:radial-gradient(circle at 50% 38%,#fffaf0,#fbf5e8 68%);-webkit-mask-image:none;mask-image:none;position:relative}
+.fh-tree-art{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.92}
+.fh-tree-art svg{width:100%;height:100%;display:block}
+.fh-generation{position:relative;z-index:2}
+.fh-connectors{display:block!important;z-index:1}
+.fh-connectors path{stroke:#a98245;stroke-width:2;opacity:.72}
+.fh-tree .fh-person{transition:transform .25s ease,filter .25s ease}
+.fh-tree .fh-person:hover,.fh-tree .fh-person:focus-visible{filter:drop-shadow(0 14px 18px rgba(90,64,24,.35))}
+.fh-tree .fh-portrait-frame{animation:fh-sway 5.5s ease-in-out infinite alternate;transform-origin:50% -14px}
+.fh-tree .fh-branch .fh-person:nth-child(2n) .fh-portrait-frame{animation-delay:-2s}
+.fh-tree .fh-branch .fh-person:nth-child(3n) .fh-portrait-frame{animation-delay:-3.7s}
+@keyframes fh-sway{from{rotate:-1.1deg}to{rotate:1.1deg}}
+@media(prefers-reduced-motion:reduce){.fh-tree .fh-portrait-frame{animation:none}}

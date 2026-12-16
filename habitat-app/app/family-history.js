@@ -697,6 +697,9 @@
 
     var tree = fhEl("div", "fh-tree");
     treeWrap.append(tree);
+    var treeArt = fhEl("div", "fh-tree-art");
+    treeArt.innerHTML = '<svg viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#8a6834" stroke-linecap="round"><path d="M400 900 C390 760 405 650 398 540 C392 450 360 390 300 330 C235 265 150 240 70 250" stroke-width="17"/><path d="M398 540 C450 450 540 400 640 390 C705 383 755 350 790 300" stroke-width="13"/><path d="M398 470 C330 390 250 350 155 355 C95 358 45 330 12 285" stroke-width="11"/><path d="M400 430 C455 350 545 300 650 295 C720 292 770 260 795 215" stroke-width="10"/><path d="M395 390 C350 300 285 235 195 205 C125 182 65 190 20 225" stroke-width="9"/><path d="M400 380 C450 285 535 220 635 200 C710 185 765 195 795 230" stroke-width="9"/><path d="M398 330 C390 240 350 160 285 105 C235 62 175 45 115 58" stroke-width="8"/><path d="M402 325 C430 235 490 155 575 110 C645 73 715 70 770 100" stroke-width="8"/><path d="M400 900 C330 855 245 845 155 870 M400 900 C475 852 570 845 665 872 M400 900 C365 840 300 805 220 800 M400 900 C445 838 520 805 605 802" stroke-width="10"/></g><g fill="#7d8b4f" opacity=".78">' + Array.from({length:90},function(_,i){var x=(i*83)%800,y=35+((i*137)%430),r=(i*47)%70-35;return '<ellipse cx="'+x+'" cy="'+y+'" rx="15" ry="6" transform="rotate('+r+' '+x+' '+y+')"/>'}).join("") + '</g><g fill="#c9a050" opacity=".65">' + Array.from({length:45},function(_,i){var x=(i*113+40)%800,y=55+((i*97)%390);return '<circle cx="'+x+'" cy="'+y+'" r="4"/>'}).join("") + '</g></svg>';
+    tree.append(treeArt);
     if (!records.length) {
       tree.append(fhEl("p", "fh-empty", "The family register is ready. Add the first family member or import the private heirloom bundle from the Archive."));
     }
