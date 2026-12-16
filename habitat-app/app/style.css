@@ -811,3 +811,8 @@ body{padding-bottom:88px}
 #workspaceNavigation.fountain-home::before{content:"";position:absolute;inset:7px;border:1px solid rgba(169,130,69,.45);border-radius:50%;pointer-events:none}
 #workspaceNavigation.fountain-home svg{stroke:#7a5a22;filter:drop-shadow(0 1px 1px #fff)}
 #workspaceNavigation.fountain-home span{color:#6f521a;font-size:8px;letter-spacing:.18em}
+
+/* Jacob headshot: bring him forward, no swimming in background. */
+#cred-jacob .cred-frame.head{width:min(280px,72vw)!important;max-width:280px!important;margin-inline:auto;overflow:hidden}
+#cred-jacob .cred-frame.head img{transform:scale(1.42);transform-origin:50% 28%}
+#cred-the-js .cred-half:last-of-type>img{transform:scale(1.28);transform-origin:50% 28%}
