@@ -29,11 +29,11 @@
 @media(prefers-reduced-motion:reduce){#pulseCompanion *{animation:none!important}}
 
 /* Inner rooms reserve a dedicated left-hand berth instead of covering content. */
-body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion{width:54px;left:max(10px,env(safe-area-inset-left));bottom:calc(max(4px,env(safe-area-inset-bottom)) + 2px)}
-body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-creature-button{width:54px;height:48px}
-body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-bug{width:50px;height:44px}
-body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-count{right:0;top:0;min-width:17px;height:17px;font-size:10px;line-height:15px;padding:0 3px}
-body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompanion .pulse-bubble{bottom:62px}
+#pulseCompanion[data-placement="workspace"]{width:54px;left:max(10px,env(safe-area-inset-left));bottom:calc(max(4px,env(safe-area-inset-bottom)) + 2px)}
+#pulseCompanion[data-placement="workspace"] .pulse-creature-button{width:54px;height:48px}
+#pulseCompanion[data-placement="workspace"] .pulse-bug{width:50px;height:44px}
+#pulseCompanion[data-placement="workspace"] .pulse-count{right:0;top:0;min-width:17px;height:17px;font-size:10px;line-height:15px;padding:0 3px}
+#pulseCompanion[data-placement="workspace"] .pulse-bubble{bottom:62px}
 #workspaceNavigation:not([hidden]){padding-left:calc(max(12px,env(safe-area-inset-left)) + 62px)}
 /* Pulse room: ivory, ink, antique gold; controls grouped by purpose. */
 .pulse-room [hidden]{display:none!important}
@@ -99,3 +99,9 @@ body:has(#appView:not([hidden]) #workspaceNavigation:not([hidden])) #pulseCompan
 @media(prefers-reduced-motion:reduce){.pulse-room .pulse-bug{animation:none}}
 
 .pulse-room .pulse-source-toggle{display:flex;gap:9px;align-items:center;font-size:13px;letter-spacing:0;text-transform:none;min-height:44px}.pulse-room .pulse-source-toggle input{width:auto;flex:none}.pulse-reminder-actions.pulse-source-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Isolate the viewport berth from animated SVG descendants and scrolling content. */
+#pulseCompanion{transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;isolation:isolate}
+#pulseCompanion[data-scrolling="true"] .pulse-bug,
+#pulseCompanion[data-scrolling="true"] .pulse-wing,
+#pulseCompanion[data-scrolling="true"] .pulse-halo{animation-play-state:paused!important}

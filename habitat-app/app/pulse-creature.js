@@ -3,6 +3,7 @@
 "use strict";
 var app=document.getElementById("appView"), p=document.getElementById("pulseCompanion");
 if(!app||!p)return;
+var workspace=document.getElementById("workspaceNavigation"),scrollTimer=0;
 var creature=document.getElementById("pulseCreature"),bubble=document.getElementById("pulseBubble"),msg=document.getElementById("pulseMessage"),count=document.getElementById("pulseCount"),sound=document.getElementById("pulseSound");
 var owner=null,inbox=null,prefs=null,seen=null,schedule=null,calendarCheck=0,calendarSoonState=null,calendarPending=false,last=0,pending=false,epoch=0,audio=null,enabled=false;
 function uid(){return typeof user!=="undefined"&&user&&user.id||null;}
@@ -27,8 +28,8 @@ function render(){
  var due=inbox?inbox.length:0,soon=typeof hcPulseEventSoon==="function"&&hcPulseEventSoon(schedule,Date.now()),n=due+Number(soon&&!calendarPending),rest=quiet();
  if(schedule){if(calendarSoonState===false&&soon&&!calendarPending)chime();calendarSoonState=soon;}
  var label=n>99?"99+":String(n);count.hidden=!n;if(count.textContent!==label)count.textContent=label;
- p.dataset.mood=!bubble.hidden?"Listening":rest?"Resting":n?"Reminding":"Ambient";
- creature.setAttribute("aria-label",n?"Talk to Pulse, "+due+" reminders"+(soon?", calendar event soon":""):"Talk to Pulse");
+ var mood=!bubble.hidden?"Listening":rest?"Resting":n?"Reminding":"Ambient";if(p.dataset.mood!==mood)p.dataset.mood=mood;
+ var aria=n?"Talk to Pulse, "+due+" reminders"+(soon?", calendar event soon":""):"Talk to Pulse";if(creature.getAttribute("aria-label")!==aria)creature.setAttribute("aria-label",aria);
  if(!bubble.hidden){var message=soon?"Something on your calendar starts in the next 30 minutes. Want to take a look?":due?("You have "+due+(due===1?" reminder":" reminders")+" waiting. Want to look together?"):inbox===null?"I'm checking your reminders. You can open Pulse whenever you're ready.":context();if(msg.textContent!==message)msg.textContent=message;}
 }
 function chime(){if(!enabled||!audio||audio.state!=="running"||quiet()||document.hidden||blocked())return;var now=audio.currentTime;[660,880].forEach(function(f,i){var o=audio.createOscillator(),g=audio.createGain(),t=now+i*.14;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.3);});}
@@ -41,8 +42,11 @@ async function refresh(force){
  var next=r.data.inbox.map(function(x){return String(x.id);}),newItem=seen&&next.some(function(x){return !seen.has(x);});inbox=next;calendarPending=r.data.inbox.some(function(x){return x.kind==="source_reminder"&&String(x.source_key||"").startsWith("calendar:");});prefs=r.data.preferences||null;seen=new Set(next);if(newItem)chime();render();
  }catch(_){}finally{if(epoch===generation)pending=false;}
 }
+function syncPlacement(){var placement=workspace&&!workspace.hidden&&!app.hidden?"workspace":"world";if(p.dataset.placement!==placement)p.dataset.placement=placement;}
+function settleScroll(){scrollTimer=0;if(p.dataset.scrolling==="true")delete p.dataset.scrolling;}
+function onViewportMotion(){if(p.hidden)return;if(p.dataset.scrolling!=="true")p.dataset.scrolling="true";if(scrollTimer)clearTimeout(scrollTimer);scrollTimer=setTimeout(settleScroll,200);}
 function sync(){
- var id=uid();if(id!==owner)reset(id);
+ syncPlacement();var id=uid();if(id!==owner)reset(id);
  var hide=!id||app.hidden||blocked();
  if(hide&&!bubble.hidden)close();
  if(p.hidden!==hide)p.hidden=hide;
@@ -57,7 +61,11 @@ sound.addEventListener("click",async function(){
  try{var Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error("Unavailable");audio=audio||new Audio();await audio.resume();if(uid()!==id||epoch!==generation)return;enabled=audio.state==="running";sound.textContent=enabled?"Soft chime on · turn off":"Enable soft chime";sound.setAttribute("aria-pressed",String(enabled));}catch(_){sound.textContent="Chime unavailable on this device";}
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!bubble.hidden){e.preventDefault();close();render();creature.focus();}});
-window.addEventListener("hashchange",function(){close();sync();});
+window.addEventListener("hashchange",function(){close();if(scrollTimer)clearTimeout(scrollTimer);settleScroll();sync();});
+window.addEventListener("scroll",onViewportMotion,{passive:true});
+window.addEventListener("resize",onViewportMotion,{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener("scroll",onViewportMotion,{passive:true});window.visualViewport.addEventListener("resize",onViewportMotion,{passive:true});}
+if(workspace)new MutationObserver(syncPlacement).observe(workspace,{attributes:true,attributeFilter:["hidden"]});
 document.addEventListener("visibilitychange",sync);
 new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:["hidden"]});
 document.querySelectorAll(".overlay,.viewer").forEach(function(o){new MutationObserver(sync).observe(o,{attributes:true,attributeFilter:["hidden"]});});
