@@ -265,3 +265,11 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### Appointment form refinement
 - Removed Website from appointment create/edit and detail views; kept phone and other fields. Website remains available on Care Team records; previously saved appointment URLs are preserved in data. Bumped health-binder script cache version.
+
+
+## 2026-12-16 — Catch-up audit and consultation-room refinement
+- Audited eight intervening commits: changes limited to health-binder.js, app.js and the health-binder script URL. The intervening work added 12-hour ritual displays and a linked consultation briefing. No new migrations, world-art, navigation or privacy changes were found.
+- Corrected the owner's private primary-care role to Researching and recorded the current candidate as prospective, preserving the previous preferred physician history. Provider names and personal medical details remain in private database records only; no personal record data was added to repository files. The existing scheduled appointment and all consultation notes were left unchanged.
+- Refined the existing private appointment briefing into a responsive editorial reader: simple topic index, one active topic, previous/next controls, direct appointment return and owner-only editing. Mobile index collapses; desktop shows the index alongside the reading area. Original notes remain unchanged; recognized topic headings group their continuation lines, and unmatched text is preserved. No new routes, storage, external medical claims or permissions. Fixed app.js query version to deliver the prior 12-hour time adjustment and bumped health JS/CSS cache versions.
+- Pulse investigation: department and calendar cron jobs successfully executed; the appointment reminder was queued and its run succeeded, but Apple's push endpoint returned HTTP 400. A later scheduled delivery and test were accepted on the same active device; reason for the intermittent 400 is not captured beyond status. No key rotation, credential exposure, registration reset, duplicate pushes or unverified retry changes. Physical device receipt remains unverified.
+- JS syntax check and six synthetic consultation parser assertions passed. Mobile visual review and end-to-end receipt test remain pending.
