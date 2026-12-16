@@ -2630,12 +2630,14 @@ function renderMusic() {
   epk.className = "music-epk";
   epk.innerHTML =
     '<section id="music-epk" class="music-section music-lead"><p class="ep-kicker">Electronic Press Kit</p><h3 class="music-h1">JAYCIE J</h3>' +
-    '<div class="music-epk-grid"><div>' + (covers["JAYCIE J"] ? '<img class="music-epk-photo" src="' + esc(covers["JAYCIE J"]) + '" alt="JAYCIE J at a studio microphone">' : '') + '</div><div>' +
-    '<p class="music-facts"><b>Based</b> ' + esc(snapshot.based || "New Orleans, Louisiana") + '<br><b>From</b> ' + esc(snapshot.from || "Houma, Louisiana") + '<br><b>Live</b> ' + (dossierVenues.length || 18) + ' performance venues</p>' +
-    ((snapshot.bio || []).map(function (x) { return '<p class="dossier-p">' + esc(x) + '</p>'; }).join("")) +
-    '<div class="music-links"><a class="btn small" href="https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D" target="_blank" rel="noopener">Spotify ↗</a>' +
-    '<a class="btn small ghost" href="' + esc(snapshot.instagram_url || "https://instagram.com/iamjayciej") + '" target="_blank" rel="noopener">Instagram ↗</a>' +
-    (snapshot.booking ? '<a class="btn small ghost" href="mailto:' + esc(snapshot.booking) + '">Booking</a>' : '') + '</div></div></div>' +
+    '<div class="music-epk-grid"><div class="music-epk-photo-wrap">' + (covers["JAYCIE J"] ? '<img class="music-epk-photo" src="' + esc(covers["JAYCIE J"]) + '" alt="JAYCIE J at a studio microphone">' : '') + '</div><div class="music-epk-info">' +
+    '<p class="cred-role">The Performer</p>' +
+    '<dl class="music-facts-list"><dt>Based</dt><dd>' + esc(snapshot.based || "New Orleans, Louisiana") + '</dd><dt>From</dt><dd>' + esc(snapshot.from || "Houma, Louisiana") + '</dd><dt>Live</dt><dd>' + (dossierVenues.length || 18) + ' performance venues</dd></dl>' +
+    '<div class="music-socials"><a href="https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D" target="_blank" rel="noopener" aria-label="JAYCIE J on Spotify" title="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.2c3.4-1 6.8-.7 9.7.8M7.4 12c2.8-.8 5.6-.5 8 .7M7.8 14.6c2.2-.6 4.4-.4 6.3.6" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg></a>' +
+    '<a href="' + esc(snapshot.instagram_url || "https://instagram.com/iamjayciej") + '" target="_blank" rel="noopener" aria-label="JAYCIE J on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig)"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.25" fill="#fff"/></svg></a>' +
+    (snapshot.booking ? '<a class="music-booking" href="mailto:' + esc(snapshot.booking) + '">Booking ↗</a>' : '') + '</div></div></div>' +
+    '<h4 class="music-at-glance">JAYCIE J, at a glance</h4>' +
+    (((snapshot.bio || []).length ? snapshot.bio : ["JAYCIE J is a rapper, singer and songwriter from Houma, Louisiana, but knowing that only gets you so far. Her music has little interest in deciding which version of her gets the microphone. What matters more is what happens when all of it belongs to the same person."]).map(function (x) { return '<p class="dossier-p music-bio">' + esc(x) + '</p>'; }).join("")) +
     '<div class="visual-grid highlight-grid">' + highlights.map(function (r) {
       return '<div class="highlight-tile"><span>' + esc(r.label) + '</span><strong>' + esc(r.text) + '</strong></div>';
     }).join("") + '</div>' +

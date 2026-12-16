@@ -774,3 +774,18 @@ body{padding-bottom:88px}
 .cred-page .cred-half>img{width:112px!important;height:149px!important;max-width:112px!important;object-fit:cover!important;object-position:center top!important}
 
 .music-lead{border-top:0;margin-top:0;padding-top:4px}
+
+.music-epk-grid{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start;max-width:760px}
+.music-epk-photo-wrap{width:132px}
+.music-epk-photo{width:132px;height:132px;aspect-ratio:1;object-fit:cover;object-position:center top;display:block;border:3px double #aaa399;padding:2px;background:#fffaf0}
+.music-epk-info{min-width:0;padding-top:2px}
+.music-facts-list{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px 12px;margin:12px 0 16px;font-size:14px}
+.music-facts-list dt{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}
+.music-facts-list dd{margin:0}
+.music-socials{display:flex;align-items:center;gap:14px}
+.music-socials a{display:inline-flex;align-items:center;color:#000;text-decoration:none}
+.music-socials svg{width:30px;height:30px;display:block}
+.music-booking{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #a88a48;padding-bottom:2px}
+.music-at-glance{font-family:"Playfair Display",Georgia,serif;font-size:24px;margin:24px 0 8px}
+.music-bio{max-width:68ch}
+@media(max-width:520px){.music-epk-grid{grid-template-columns:112px minmax(0,1fr);gap:14px}.music-epk-photo-wrap,.music-epk-photo{width:112px}.music-epk-photo{height:112px}}
