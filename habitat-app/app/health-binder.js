@@ -72,11 +72,39 @@ async function renderHealthBinder(){
    if(upcoming.length){var r=upcoming[0];var next=hbButton("",function(){if(current()&&chosen)hbConsultation(chosen.id,r,uid,sharedWithMe);},"hb-next");next.append(hbEl("small",null,"Next appointment"),hbEl("strong",null,r.title),hbEl("span",null,hbDate(hbContent(r).date)));summary.append(next);}
    else summary.append(hbEl("p","hb-atlas-empty","No scheduled visits recorded."));
    var directory=hbEl("div","hb-binder-directory");directory.append(hbEl("h4","hb-index-title","Your records"));index.append(directory);
-   healthSections.forEach(function(sec){var b=hbButton("",function(){healthNav.section=sec[0];draw();},"hb-index-entry");var copy=hbEl("span","hb-index-copy"),symbols={"Healthcare Team":"✚","Appointments":"◷","Medical History":"▤","Cycle & Hormonal Health":"◐","Mental & Emotional Health":"♡","Physical Performance":"↗","Nutrition & Supplements":"✳","Insurance & Benefits":"◇"};var symbol=hbEl("span","hb-index-symbol",symbols[sec[0]]||"◇");symbol.setAttribute("aria-hidden","true");copy.append(symbol,hbEl("strong",null,sec[0]));b.append(copy,hbEl("span","hb-index-count",String(records.filter(function(r){return hbCategory(r)===sec[0];}).length)));b.title=sec[1];directory.append(b);});return;
+   healthSections.forEach(function(sec){var b=hbButton("",function(){healthNav.section=sec[0];draw();},"hb-index-entry");var copy=hbEl("span","hb-index-copy"),symbols={"Healthcare Team":"✚","Appointments":"◷","Medical History":"▤","Family History":"❦","Care Philosophy":"☼","Cycle & Hormonal Health":"◐","Mental & Emotional Health":"♡","Physical Performance":"↗","Nutrition & Supplements":"✳","Insurance & Benefits":"◇"};var symbol=hbEl("span","hb-index-symbol",symbols[sec[0]]||"◇");symbol.setAttribute("aria-hidden","true");copy.append(symbol,hbEl("strong",null,sec[0]));b.append(copy,hbEl("span","hb-index-count",String(records.filter(function(r){return hbCategory(r)===sec[0];}).length)));b.title=sec[1];directory.append(b);});return;
   }
   var key=healthNav.section,rows=records.filter(function(r){return hbCategory(r)===key;});
-  var actions=hbEl("div","hb-actions");if(!sharedWithMe)actions.append(hbButton(key==="Appointments"?"+ Add appointment":key==="Healthcare Team"?"+ Add care role":"+ Add record",function(){add(key);},"hb-record-add"));shell.append(actions);
-  if(key==="Family History"&&rows.length){var tree=hbEl("section");tree.append(hbEl("h4","hb-index-title","Bloodlines & inheritance"));[0,1,2].forEach(function(g){var tier=hbEl("div");tier.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0";tree.append(hbEl("small",null,["Earlier generations","Grandparents & their siblings","Parents & their siblings"][g]));rows.filter(function(r){return hbContent(r).generation===g;}).forEach(function(r){var b=hbButton("",function(){readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-index-entry");b.style.cssText="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;white-space:normal";b.append(hbEl("strong",null,r.title),hbEl("small",null,hbContent(r).relation||""));tier.append(b);});tree.append(tier,hbEl("div",null,"↓"));});tree.append(hbEl("h4","hb-index-title","My inherited health history"));shell.append(tree);}
+  function refreshHealth(){if(current())renderHealthBinder();}
+  function familyContext(){return {spaceId:chosen?chosen.id:null,records:rows,uid:uid,readonly:!!sharedWithMe,current:current,ensureSpace:ensureSpace,refresh:refreshHealth};}
+  var actions=hbEl("div","hb-actions");
+  if(key==="Family History"){
+   if(!sharedWithMe)actions.append(hbButton("+ Add family member",async function(){
+    if(!current())return;
+    var id=await ensureSpace();if(!id||!current())return;
+    if(typeof editFamilyMember==="function")editFamilyMember(id,null,uid,tab,rows,refreshHealth);
+    else showError("Family History editing is unavailable right now.");
+   },"hb-record-add"));
+  }else if(key==="Care Philosophy"){
+   if(rows.length||!sharedWithMe)actions.append(hbButton(rows.length?"Open care philosophy":"+ Add care philosophy",async function(){
+    if(!current())return;
+    var id=chosen?chosen.id:await ensureSpace();if(!id||!current())return;
+    if(rows.length){
+     if(typeof openCarePhilosophy==="function")openCarePhilosophy(id,rows,uid,sharedWithMe,tab,refreshHealth);
+     else showError("Care Philosophy is unavailable right now.");
+    }else if(typeof editCarePhilosophy==="function")editCarePhilosophy(id,null,uid,tab,refreshHealth);
+    else showError("Care Philosophy editing is unavailable right now.");
+   },"hb-record-add"));
+  }else if(!sharedWithMe)actions.append(hbButton(key==="Appointments"?"+ Add appointment":key==="Healthcare Team"?"+ Add care role":"+ Add record",function(){add(key);},"hb-record-add"));
+  shell.append(actions);
+  if(key==="Family History"||key==="Care Philosophy"){
+   var moduleRoot=hbEl("section",key==="Family History"?"hb-family-history-clinical":"hb-care-philosophy");
+   shell.append(moduleRoot);
+   var renderer=key==="Family History"?(typeof renderClinicalFamilyHistory==="function"?renderClinicalFamilyHistory:null):(typeof renderCarePhilosophy==="function"?renderCarePhilosophy:null);
+   if(!renderer){moduleRoot.append(hbEl("p","hb-empty",key+" is unavailable right now. Please reload THE HABITAT and try again."));return;}
+   Promise.resolve(renderer(moduleRoot,familyContext())).catch(function(){if(current())moduleRoot.replaceChildren(hbEl("p","hb-empty",key+" could not be displayed. Please reload THE HABITAT and try again."));});
+   return;
+  }
   if(!rows.length){shell.append(hbEl("p","hb-empty","No entries yet."));return;}
   var list=hbEl("div","hb-record-list hb-focus-collection"+(key==="Healthcare Team"?" hb-care-collection":key==="Appointments"?" hb-visit-collection":""));shell.append(list);var pagination=hbEl("nav","hb-pagination");pagination.setAttribute("aria-label","Browse records");pagination.hidden=true;shell.append(pagination);
   function showPage(items,page,perPage,onPage){var total=Math.max(1,Math.ceil(items.length/perPage)),safe=Math.max(0,Math.min(page,total-1));items.slice(safe*perPage,(safe+1)*perPage).forEach(recordCard);pagination.hidden=total<=1;pagination.replaceChildren();if(total>1){var prev=hbButton("‹ Previous",function(){onPage(safe-1);},"hb-consult-link"),next=hbButton("Next ›",function(){onPage(safe+1);},"hb-consult-link");prev.disabled=safe===0;next.disabled=safe===total-1;pagination.append(prev,hbEl("span",null,(safe*perPage+1)+"–"+Math.min((safe+1)*perPage,items.length)+" of "+items.length),next);}return safe;}
@@ -250,9 +278,30 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
 }
 function hbDate(v){if(!v)return "";var d=new Date(v);return Number.isNaN(+d)?v:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short",hour12:true});}
 function hbOptions(values){return values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");}
+async function hbCategoryRecords(space,category,record){
+ try{
+  var rr=await db.from("private_space_records").select("id,title,content,created_at,updated_at").eq("space_id",space).eq("content->>category",category).order("created_at",{ascending:false});
+  if(!rr.error&&Array.isArray(rr.data))return rr.data;
+ }catch(_){}
+ return record?[record]:[];
+}
 function editHealthRecord(space,record,uid,category,region,structure){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
  var c=record?hbContent(record):{},cat=record?hbCategory(record):category||"Medical History",team=cat==="Healthcare Team",visit=cat==="Appointments";
+ if(cat==="Family History"&&typeof editFamilyMember==="function"){
+  hbCategoryRecords(space,cat,record).then(function(contextRecords){
+   if(user&&user.id===uid&&activeTab()===tab)editFamilyMember(space,record,uid,tab,contextRecords,function(){if(user&&user.id===uid&&activeTab()===tab)renderHealthBinder();});
+  });return;
+ }
+ if(cat==="Care Philosophy"&&(typeof editCarePhilosophy==="function"||typeof openCarePhilosophy==="function")){
+  hbCategoryRecords(space,cat,record).then(function(contextRecords){
+   if(!user||user.id!==uid||activeTab()!==tab)return;
+   var refresh=function(){if(user&&user.id===uid&&activeTab()===tab)renderHealthBinder();};
+   if(!record&&contextRecords.length&&typeof openCarePhilosophy==="function")openCarePhilosophy(space,contextRecords,uid,false,tab,refresh);
+   else if(typeof editCarePhilosophy==="function")editCarePhilosophy(space,record,uid,tab,refresh);
+   else if(typeof openCarePhilosophy==="function")openCarePhilosophy(space,contextRecords,uid,false,tab,refresh);
+  });return;
+ }
  var fields='<label>Title<input name="title" maxlength="200" required autocomplete="off"></label>';
  if(team)fields+='<label>Care division<select name="group">'+hbOptions(healthGroups.concat(["Other"]))+'</select></label>';
  if(team||visit)fields+='<label>Provider / practice<input name="provider" maxlength="200" autocomplete="off"></label><label>Status<select name="status">'+hbOptions(team?["Not selected","Researching","In-network verified","Confirmed provider","Inactive"]:["To schedule","Scheduled","Confirmed","Completed","Cancelled"])+'</select></label><label>Phone<input name="phone" type="tel" maxlength="80" autocomplete="off"></label><label>Address<input name="address" maxlength="300" autocomplete="off"></label>'+(team?'<label>Website<input name="website" type="url" maxlength="500" autocomplete="off"></label>':'')+'<label>Insurance verification / source<input name="insurance" maxlength="400" autocomplete="off"></label>';
@@ -292,31 +341,197 @@ function hbConsultation(space,record,uid,readonly){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
  var c=hbContent(record),f=openForm("Consultation brief",'<section class="hb-consult" data-consult-room></section>',true),root=f.querySelector("[data-consult-room]"),groups=hbBriefTopics(c.notes),selected=0;
  function current(){return user&&user.id===uid&&activeTab()===tab&&f.isConnected&&!el("formOverlay").hidden;}
- var tools=hbEl("nav","hb-consult-tools"),back=hbButton("‹ Appointment",function(){if(current())readHealthRecord(space,record,uid,readonly);},"hb-consult-link");
+ function reopen(){if(user&&user.id===uid&&activeTab()===tab)hbConsultation(space,record,uid,readonly);}
+ function confirmLeave(){return !f._draftDirty||confirm("Discard unsaved Before / After changes?");}
+ var tools=hbEl("nav","hb-consult-tools"),back=hbButton("‹ Appointment",function(){if(current()&&confirmLeave())readHealthRecord(space,record,uid,readonly);},"hb-consult-link");
  tools.setAttribute("aria-label","Consultation actions");tools.append(back);
- if(!readonly)tools.append(hbButton("Edit notes",function(){if(current())editHealthRecord(space,record,uid,"Appointments");},"hb-consult-link"));
+ tools.append(hbButton("Care philosophy",function(){
+  if(!current()||!confirmLeave())return;
+  if(typeof openCarePhilosophyFromConsultation==="function")openCarePhilosophyFromConsultation(space,uid,readonly,tab,reopen);
+  else showError("Care Philosophy is unavailable right now.");
+ },"hb-consult-link"));
+ tools.append(hbButton("Family history",function(){
+  if(!current()||!confirmLeave())return;
+  if(typeof openFamilyHistoryFromConsultation==="function")openFamilyHistoryFromConsultation(space,uid,readonly,tab,reopen);
+  else showError("Family History is unavailable right now.");
+ },"hb-consult-link"));
+ if(!readonly)tools.append(hbButton("Edit notes",function(){if(current()&&confirmLeave())editHealthRecord(space,record,uid,"Appointments");},"hb-consult-link"));
  root.append(tools);
  var head=hbEl("header","hb-consult-head");head.append(hbEl("h3","hb-consult-title",record.title));
  if(c.provider)head.append(hbEl("p","hb-consult-provider",c.provider));
  if(c.date)head.append(hbEl("p","hb-consult-date",hbDate(c.date)));
  root.append(head);
- if(!groups.length){root.append(hbEl("p","hb-empty","No consultation notes yet."));f._draftBaseline=formFingerprint(f);f._draftDirty=false;return;}
- var priority=groups.findIndex(function(g){return g.title==="Priority concerns";});if(priority>=0)selected=priority;var admin=groups.findIndex(function(g){return g.title==="Administrative";});if(admin>=0)selected=admin;
- var phase="During",layer="Concerns",done=Object.assign({},c.discussion_progress||{}),phaseNav=hbEl("nav","hb-care-filter"),panel=hbEl("section"),icons=["♡","♧","◐","✳","◎","☾","◇","✚"],clinical=groups.filter(function(g){return !["Administrative","Sources","Priority concerns","Visit notes"].includes(g.title);});selected=0;
+ function plainObject(value){return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}
+ function groupLines(title){
+  var group=groups.find(function(g){return g.title===title;});
+  return group?group.text.split(/\n/).filter(Boolean).map(function(t){return t.replace(/^\s*•\s*/,"");}):[];
+ }
+ var beforeFields=[
+  ["transportation","Transportation"],
+  ["payment","Payment"],
+  ["insurance","Insurance"],
+  ["provider_relations","Provider Relations"],
+  ["administrative_preparation","Administrative preparation"]
+ ],afterFields=[
+  ["orders_referrals","Orders and referrals"],
+  ["follow_up_instructions","Follow-up instructions"],
+  ["after_visit_summary","After-visit summary"],
+  ["outstanding_administrative_matters","Outstanding administrative matters"]
+ ];
+ function seededBefore(){
+  var stored=plainObject(c.before_visit),buckets={transportation:[],payment:[],insurance:[],provider_relations:[],administrative_preparation:[]};
+  groupLines("Administrative").forEach(function(line){
+   var text=line.toLowerCase(),key="administrative_preparation";
+   if(/provider relations|primary care designation|pcp designation|designation|referral|authorization|in-network|out-of-network/.test(text))key="provider_relations";
+   else if(/insurance|coverage|benefit|eligibility|member id|policy/.test(text))key="insurance";
+   else if(/payment|pay\b|cost|balance|billing|bill\b|copay|co-pay|deductible/.test(text))key="payment";
+   else if(/transport|ride|drive|driving|parking|travel|arrival|arrive/.test(text))key="transportation";
+   buckets[key].push(line);
+  });
+  var values={};
+  beforeFields.forEach(function(field){
+   values[field[0]]=Object.prototype.hasOwnProperty.call(stored,field[0])&&typeof stored[field[0]]==="string"?stored[field[0]]:buckets[field[0]].join("\n");
+  });
+  return values;
+ }
+ function storedAfter(){
+  var stored=plainObject(c.after_visit),values={};
+  afterFields.forEach(function(field){values[field[0]]=typeof stored[field[0]]==="string"?stored[field[0]]:"";});
+  return values;
+ }
+ var drafts={before_visit:seededBefore(),after_visit:storedAfter()};
+ function canonical(value){
+  if(!value||typeof value!=="object")return JSON.stringify(value);
+  if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";
+  return "{"+Object.keys(value).sort().map(function(key){return JSON.stringify(key)+":"+canonical(value[key]);}).join(",")+"}";
+ }
+ var baselines={
+  before_visit:canonical(plainObject(c.before_visit)),
+  after_visit:canonical(plainObject(c.after_visit))
+ };
+ var phase="During",layer="Concerns",done=Object.assign({},plainObject(c.discussion_progress)),phaseNav=hbEl("nav","hb-care-filter"),panel=hbEl("section"),icons=["♡","♧","◐","✳","◎","☾","◇","✚"],clinical=groups.filter(function(g){return !["Administrative","Sources","Priority concerns","Visit notes"].includes(g.title);});
  root.append(phaseNav,panel);
- function draw(){if(!current())return;panel.replaceChildren();phaseNav.replaceChildren();["Before","During","After"].forEach(function(p){var b=hbButton(p,function(){phase=p;draw();},"hb-care-filter-link");b.setAttribute("aria-pressed",String(phase===p));phaseNav.append(b);});
- function lines(g){return g?g.text.split(/\n/).filter(Boolean).map(function(t){return t.replace(/^\s*•\s*/,"");}):[];}
- function entries(items){items.forEach(function(t){var p=hbEl("p",null,t);p.style.cssText="margin:0;padding:10px 0;border-bottom:1px solid rgba(160,140,100,.2)";panel.append(p);});}
- if(phase==="Before"){panel.append(hbEl("h4",null,"Check-in"));entries(lines(groups.find(function(g){return g.title==="Administrative";})));return;}
- if(phase==="After"){panel.append(hbEl("h4",null,"Before leaving"));entries(lines(groups.find(function(g){return g.title==="Care coordination";})));panel.append(hbButton("Private physician evaluation",function(){hbVisitReview(space,record,uid,readonly);},"hb-record-add"));return;}
- var priority=groups.find(function(g){return g.title==="Priority concerns";});if(priority){var d=hbEl("details");d.append(hbEl("summary",null,"Priority clinical snapshot"));lines(priority).forEach(function(t){d.append(hbEl("p",null,t));});panel.append(d);}
- panel.append(hbEl("h4",null,"Clinical discussion · "+Object.keys(done).filter(function(k){return done[k];}).length+"/"+clinical.length));
- var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0";clinical.forEach(function(g,i){var b=hbButton("",function(){selected=i;draw();},"hb-consult-topic");b.style.cssText="display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal;padding:10px 3px;min-width:0;font-size:11px";b.append(hbEl("span",null,done[clinical[i].title]?"✓":icons[i]||"◇"),hbEl("span",null,g.title));b.firstChild.style.cssText="font-size:25px;color:#b39a6b";b.setAttribute("aria-current",String(selected===i));grid.append(b);});panel.append(grid);
- var g=clinical[selected];if(!g)return;panel.append(hbEl("h4",null,g.title));var tabs=hbEl("nav","hb-care-filter");["Concerns","Questions","Goals"].forEach(function(t){var b=hbButton(t,function(){layer=t;draw();},"hb-care-filter-link");b.setAttribute("aria-pressed",String(layer===t));tabs.append(b);});panel.append(tabs);var ls=lines(g);entries(layer==="Questions"?ls.filter(function(t){return /^Ask:/.test(t);}).map(function(t){return t.replace(/^Ask:\s*/,"");}):layer==="Goals"?[({"Cardiovascular & respiratory":"Safe endurance and breath control","Musculoskeletal":"Resilient athletic movement","Hormonal & reproductive":"Understand cycle patterns and preserve emotional range","Nutrition & metabolism":"Adequate nutrition and healthy weight","Dermatology & allergies":"Identify and manage recurring skin concerns","Sleep & recovery":"Restorative sleep and recovery","Preventive medicine":"Longitudinal health baseline","Care coordination":"Connected healthcare team"})[g.title]||"Agree on next steps"]:ls.filter(function(t){return !/^Ask:/.test(t);}));
- var label=hbEl("label"),check=hbEl("input");check.type="checkbox";check.checked=!!done[clinical[selected].title];check.disabled=!!readonly;check.onchange=async function(){var key=clinical[selected].title,value=check.checked;check.disabled=true;try{var latest=await db.from("private_space_records").select("content,updated_at").eq("id",record.id).eq("space_id",space).single();if(latest.error)throw latest.error;var payload=Object.assign({},latest.data.content);payload.discussion_progress=Object.assign({},payload.discussion_progress||{},{[key]:value});var saved=await db.from("private_space_records").update({content:payload,updated_at:new Date().toISOString()}).eq("id",record.id).eq("space_id",space).eq("updated_at",latest.data.updated_at).select("id").maybeSingle();if(saved.error||!saved.data)throw Error("Could not save progress");done=payload.discussion_progress;record.content=payload;}catch(e){showError("Progress not saved. Please try again.");}if(current())draw();};label.append(check,document.createTextNode(" Discussed with provider"));panel.append(label);
+ async function saveStructured(kind,fields,status,button){
+  if(!current()||readonly||button.disabled)return;
+  var cleaned={};fields.forEach(function(field){cleaned[field[0]]=String(drafts[kind][field[0]]||"").trim();});
+  button.disabled=true;status.textContent="Saving…";
+  try{
+   var latest=await db.from("private_space_records").select("content,updated_at").eq("id",record.id).eq("space_id",space).single();
+   if(!current())return;
+   if(latest.error||!latest.data)throw Error("Could not load the current appointment.");
+   var latestContent=plainObject(latest.data.content);
+   if(canonical(plainObject(latestContent[kind]))!==baselines[kind])throw Error("This section changed elsewhere. Reopen the appointment and try again.");
+   var payload=Object.assign({},latestContent);payload[kind]=cleaned;
+   var saved=await db.from("private_space_records").update({content:payload,updated_at:new Date().toISOString()}).eq("id",record.id).eq("space_id",space).eq("updated_at",latest.data.updated_at).select("id,updated_at").maybeSingle();
+   if(!current())return;
+   if(saved.error||!saved.data)throw Error("Appointment changed or could not be saved. Reopen and try again.");
+   record.content=payload;c=payload;record.updated_at=saved.data.updated_at;
+   drafts[kind]=Object.assign({},cleaned);baselines[kind]=canonical(cleaned);
+   status.textContent="Saved.";
+   f._draftDirty=false;f._draftBaseline=formFingerprint(f);
+  }catch(e){
+   if(current())status.textContent=e.message||"Could not save this section.";
+  }finally{
+   if(current())button.disabled=false;
+  }
+ }
+ function drawStructured(kind,fields,heading){
+  panel.append(hbEl("h4",null,heading));
+  fields.forEach(function(field){
+   var label=hbEl("label","hb-review-label",field[1]),input=hbEl("textarea");
+   input.name=kind+"_"+field[0];input.rows=3;input.maxLength=6000;input.value=drafts[kind][field[0]]||"";
+   input.readOnly=!!readonly;input.disabled=!!readonly;input.style.cssText="width:100%;box-sizing:border-box";
+   input.oninput=function(){drafts[kind][field[0]]=input.value;f._draftDirty=true;};
+   label.append(input);panel.append(label);
+  });
+  if(!readonly){
+   var status=hbEl("p","hb-status");status.setAttribute("role","status");
+   var save=hbButton(kind==="before_visit"?"Save Before details":"Save After details",function(){saveStructured(kind,fields,status,save);},"hb-record-add");
+   panel.append(save,status);
+  }
+ }
+ function draw(){
+  if(!current())return;
+  panel.replaceChildren();phaseNav.replaceChildren();
+  ["Before","During","After"].forEach(function(p){
+   var b=hbButton(p,function(){phase=p;draw();},"hb-care-filter-link");
+   b.setAttribute("aria-pressed",String(phase===p));phaseNav.append(b);
+  });
+  function entries(items){
+   items.forEach(function(t){
+    var p=hbEl("p",null,t);
+    p.style.cssText="margin:0;padding:10px 0;border-bottom:1px solid rgba(160,140,100,.2)";
+    panel.append(p);
+   });
+  }
+  if(phase==="Before"){
+   drawStructured("before_visit",beforeFields,"Before the visit");
+   var adminLines=groupLines("Administrative");
+   if(adminLines.length){
+    var adminDetails=hbEl("details");
+    adminDetails.append(hbEl("summary",null,"Administrative notes"));
+    adminLines.forEach(function(line){adminDetails.append(hbEl("p",null,line));});
+    panel.append(adminDetails);
+   }
+   return;
+  }
+  if(phase==="After"){
+   drawStructured("after_visit",afterFields,"After the visit");
+   var coordination=groupLines("Care coordination");
+   if(coordination.length){panel.append(hbEl("h4",null,"Care coordination"));entries(coordination);}
+   panel.append(hbButton("Private physician evaluation",function(){if(current()&&confirmLeave())hbVisitReview(space,record,uid,readonly);},"hb-record-add"));
+   return;
+  }
+  var priority=groups.find(function(g){return g.title==="Priority concerns";});
+  if(priority){
+   var details=hbEl("details");
+   details.append(hbEl("summary",null,"Priority clinical snapshot"));
+   groupLines("Priority concerns").forEach(function(line){details.append(hbEl("p",null,line));});
+   panel.append(details);
+  }
+  panel.append(hbEl("h4",null,"Clinical discussion · "+Object.keys(done).filter(function(k){return done[k];}).length+"/"+clinical.length));
+  if(!clinical.length){
+   panel.append(hbEl("p","hb-empty",groups.length?"No clinical discussion categories yet.":"No consultation notes yet."));
+   return;
+  }
+  if(selected<0||selected>=clinical.length)selected=0;
+  var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0";
+  clinical.forEach(function(g,i){
+   var b=hbButton("",function(){selected=i;draw();},"hb-consult-topic");
+   b.style.cssText="display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal;padding:10px 3px;min-width:0;font-size:11px";
+   b.append(hbEl("span",null,done[clinical[i].title]?"✓":icons[i]||"◇"),hbEl("span",null,g.title));
+   b.firstChild.style.cssText="font-size:25px;color:#b39a6b";
+   b.setAttribute("aria-current",String(selected===i));grid.append(b);
+  });
+  panel.append(grid);
+  var g=clinical[selected];panel.append(hbEl("h4",null,g.title));
+  var tabs=hbEl("nav","hb-care-filter");
+  ["Concerns","Questions","Goals"].forEach(function(t){
+   var b=hbButton(t,function(){layer=t;draw();},"hb-care-filter-link");
+   b.setAttribute("aria-pressed",String(layer===t));tabs.append(b);
+  });
+  panel.append(tabs);
+  var ls=groupLines(g.title);
+  entries(layer==="Questions"?ls.filter(function(t){return /^Ask:/.test(t);}).map(function(t){return t.replace(/^Ask:\s*/,"");}):layer==="Goals"?[({"Cardiovascular & respiratory":"Safe endurance and breath control","Musculoskeletal":"Resilient athletic movement","Hormonal & reproductive":"Understand cycle patterns and preserve emotional range","Nutrition & metabolism":"Adequate nutrition and healthy weight","Dermatology & allergies":"Identify and manage recurring skin concerns","Sleep & recovery":"Restorative sleep and recovery","Preventive medicine":"Longitudinal health baseline","Care coordination":"Connected healthcare team"})[g.title]||"Agree on next steps"]:ls.filter(function(t){return !/^Ask:/.test(t);}));
+  var label=hbEl("label"),check=hbEl("input");
+  check.type="checkbox";check.checked=!!done[clinical[selected].title];check.disabled=!!readonly;
+  check.onchange=async function(){
+   var key=clinical[selected].title,value=check.checked;check.disabled=true;
+   try{
+    var latest=await db.from("private_space_records").select("content,updated_at").eq("id",record.id).eq("space_id",space).single();
+    if(latest.error||!latest.data)throw Error("Could not load the current appointment.");
+    var payload=Object.assign({},plainObject(latest.data.content));
+    payload.discussion_progress=Object.assign({},plainObject(payload.discussion_progress),{[key]:value});
+    var saved=await db.from("private_space_records").update({content:payload,updated_at:new Date().toISOString()}).eq("id",record.id).eq("space_id",space).eq("updated_at",latest.data.updated_at).select("id,updated_at").maybeSingle();
+    if(saved.error||!saved.data)throw Error("Could not save progress");
+    done=payload.discussion_progress;record.content=payload;c=payload;record.updated_at=saved.data.updated_at;
+   }catch(e){showError("Progress not saved. Please try again.");}
+   if(current())draw();
+  };
+  label.append(check,document.createTextNode(" Discussed with provider"));panel.append(label);
  }
  draw();
-f._draftBaseline=formFingerprint(f);f._draftDirty=false;
+ f._draftBaseline=formFingerprint(f);f._draftDirty=false;
 }
 function hbVisitReview(space,record,uid,readonly){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
@@ -345,7 +560,17 @@ function hbVisitReview(space,record,uid,readonly){
 }
 function readHealthRecord(space,record,uid,readonly){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
- var c=hbContent(record);
+ var c=hbContent(record),cat=hbCategory(record);
+ if(cat==="Family History"&&typeof openFamilyProfile==="function"){
+  hbCategoryRecords(space,cat,record).then(function(contextRecords){
+   if(user&&user.id===uid&&activeTab()===tab)openFamilyProfile(space,record,uid,readonly,tab,contextRecords,function(){if(user&&user.id===uid&&activeTab()===tab)renderHealthBinder();});
+  });return;
+ }
+ if(cat==="Care Philosophy"&&typeof openCarePhilosophy==="function"){
+  hbCategoryRecords(space,cat,record).then(function(contextRecords){
+   if(user&&user.id===uid&&activeTab()===tab)openCarePhilosophy(space,contextRecords.length?contextRecords:[record],uid,readonly,tab,function(){if(user&&user.id===uid&&activeTab()===tab)renderHealthBinder();});
+  });return;
+ }
  var f=openForm(record.title,'<article data-hb-reader class="residence-reader"></article><button type="button" data-hb-edit class="btn ghost">Edit record</button><button type="button" class="btn ghost" data-close-form>Close</button>',true),a=f.querySelector("[data-hb-reader]");
  a.append(hbEl("p",null,hbCategory(record)));
  [["Body region","body_region"],["Anatomical structure","anatomy_structure"],["Provider","provider"],["Division","group"],["Status","status"],["Appointment","date"],["Phone","phone"],["Address","address"],["Website","website"],["Insurance","insurance"]].forEach(function(x){if(!c[x[1]]||(x[1]==="website"&&hbCategory(record)==="Appointments"))return;var row=hbEl("div","hb-reader-field");row.append(hbEl("strong",null,x[0]),hbEl("p",null,x[1]==="date"?hbDate(c.date):c[x[1]]));a.append(row);});

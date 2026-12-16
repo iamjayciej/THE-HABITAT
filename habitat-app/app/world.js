@@ -16,8 +16,9 @@ function sync(){
  if(!key)return;
  const group=groups.find(g=>g.keys.includes(key)),world=key==="home"||key==="residence";
  footer.hidden=world;
+ const activeTarget=key==="residence-heirloom"?"records":key;
  app.querySelectorAll(".world-bottom button").forEach(b=>{
-   const target=b.dataset.homeTarget,active=target===key;
+   const target=b.dataset.homeTarget,active=target===activeTarget;
    if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
  context.hidden=!group||world;
