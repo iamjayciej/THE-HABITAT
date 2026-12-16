@@ -300,3 +300,15 @@
  .hb-atlas-v2 .hb-atlas-history{margin:4px 0 0}
 }
 @media(max-height:520px){#appView:not([hidden]):has(> #tab-residence-health-wellness:not([hidden]) .hb-atlas-v2):not(:has(> #departmentMenu:not([hidden]))){height:auto;min-height:100svh}.hb-atlas-v2 .hb-atlas{min-height:340px}}
+
+/* Organ study shares the same one-screen anatomy card. */
+.hb-atlas-v2 .hb-organ-pager{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:5px 0 0;border-top:1px solid #d6c29b}
+.hb-atlas-v2 .hb-organ-pager .hb-region-toggle{min-width:44px;min-height:44px;font:22px Georgia,serif;text-align:center;padding:4px;border-bottom:0}
+.hb-atlas-v2 .hb-organ-pager small{font-size:11px;white-space:nowrap}
+.hb-atlas-v2 .hb-atlas-event small{display:block;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .hb-atlas-v2 .hb-organ-pager{margin-top:4px}
+ .hb-atlas-v2 .hb-atlas-detail{padding:7px}
+ .hb-atlas-v2 .hb-atlas-explanation{font-size:13px;line-height:1.35}
+ .hb-atlas-v2 .hb-atlas-command{margin-top:5px}
+}
