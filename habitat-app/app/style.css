@@ -740,3 +740,12 @@ input::placeholder,textarea::placeholder{color:#000;opacity:1}
 @media(max-width:600px){.music-epk-grid{grid-template-columns:1fr}.discography-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .performance-map .map-cluster{color:#fffaf0!important;background:#2f2416!important}
+
+/* No repeated bottom bar. Pulse keeps his corner; fountain medallion returns Home. */
+.world-bottom{display:none!important}
+.fountain-home{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:80;width:62px;height:62px;border-radius:50%;border:1px solid #b9974f;background:#fffaf0ee;color:#2f2416;box-shadow:0 8px 24px #0003;display:grid;place-items:center;cursor:pointer;padding:7px 5px 4px}
+.fountain-home[hidden]{display:none}
+.fountain-home svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fountain-home span{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.fountain-home:focus-visible{outline:3px solid #b9974f;outline-offset:3px}
+body{padding-bottom:88px}

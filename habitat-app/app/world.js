@@ -15,12 +15,8 @@ function sync(){
  const selected=menu.querySelector(".tab[data-tab][aria-selected=true]"),key=selected&&selected.dataset.tab;
  if(!key)return;
  const group=groups.find(g=>g.keys.includes(key)),world=key==="home"||key==="residence";
- footer.hidden=world;
- const activeTarget=key==="residence-heirloom"?"records":key;
- app.querySelectorAll(".world-bottom button").forEach(b=>{
-   const target=b.dataset.homeTarget,active=target===activeTarget;
-   if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
- });
+ footer.hidden=key==="home";
+
  context.hidden=!group||world;
  if(context.hidden){links.replaceChildren();return;}
  const entry=allowed(group.entry);
