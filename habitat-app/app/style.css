@@ -762,3 +762,13 @@ body{padding-bottom:88px}
 .cred-frame img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}
 .cred-page .cred-half>img{aspect-ratio:3/4;height:auto!important;object-fit:cover!important;object-position:center top!important}
 .music-epk-photo{object-position:center top}
+
+/* Final presentation corrections from Jaycie's phone screenshot. */
+#workspaceNavigation.fountain-home{padding:6px!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;right:18px!important;bottom:18px!important;display:grid!important;grid-template-rows:34px 10px;place-items:center!important;overflow:hidden!important}
+#workspaceNavigation.fountain-home svg{width:30px!important;height:30px!important}
+#workspaceNavigation.fountain-home span{display:block!important}
+#appView .performance-map .map-cluster{background:#fffaf0!important;color:#2f2416!important;border:2px solid #6f521a!important}
+#appView .performance-map .map-cluster span{color:#2f2416!important;-webkit-text-fill-color:#2f2416!important}
+.cred-trio .cred-frame{aspect-ratio:3/4!important}
+.cred-page .cred-frame.head{aspect-ratio:3/4!important}
+.cred-page .cred-half>img{width:112px!important;height:149px!important;max-width:112px!important;object-fit:cover!important;object-position:center top!important}
