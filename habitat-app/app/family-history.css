@@ -1190,3 +1190,7 @@
 .fh-tree .fh-branch .fh-person:nth-child(3n) .fh-portrait-frame{animation-delay:-3.7s}
 @keyframes fh-sway{from{rotate:-1.1deg}to{rotate:1.1deg}}
 @media(prefers-reduced-motion:reduce){.fh-tree .fh-portrait-frame{animation:none}}
+
+.fh-tree{background:transparent;max-width:100%;overflow:hidden}
+.fh-room{max-width:100%;overflow-x:hidden}
+.fh-generation-grid{padding-inline:12px}
