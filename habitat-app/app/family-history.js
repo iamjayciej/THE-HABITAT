@@ -437,21 +437,47 @@
     section.append(fhEl("p", "fh-section-note", "Photographs, documents, and artifacts kept with the family register. Originals remain in private storage."));
     var gallery = fhEl("div", "fh-gallery");
     var documents = [];
+    var photoGroups = new Map();
+    function archivePhotoKey(photo) {
+      var source = fhText(photo.canonical_source) || fhText(photo.visual_key) || fhText(photo.source_file) || fhText(photo.name) || fhText(photo.path);
+      source = source.toLowerCase().replace(/\.[a-z0-9]+$/, "");
+      var previous;
+      do {
+        previous = source;
+        source = source.replace(/-(?:small|large|duplicate|copy)$/, "");
+      } while (source !== previous);
+      return source;
+    }
     register.records.forEach(function (record) {
       fhMediaItems(record, "photos").forEach(function (photo) {
-        var item = fhButton("", function () { onOpenPerson(record); }, "fh-gallery-item");
-        var placeholder = fhEl("span", "fh-gallery-placeholder", "❦");
-        item.append(placeholder);
-        fhInsertPrivateImage(placeholder, photo, uid, current, fhText(photo.alt) || ("Photograph of " + fhFullName(record)));
-        var caption = fhEl("span", "fh-gallery-caption");
-        caption.append(fhEl("strong", null, fhFullName(record)));
-        caption.append(document.createTextNode(fhText(photo.caption) || fhText(fhContent(record).relation) || "Family photograph"));
-        item.append(caption);
-        gallery.append(item);
+        var key = archivePhotoKey(photo);
+        if (!photoGroups.has(key)) photoGroups.set(key, { record: record, photo: photo, names: [] });
+        var group = photoGroups.get(key);
+        var name = fhFullName(record);
+        if (group.names.indexOf(name) < 0) group.names.push(name);
+        var currentIsDuplicate = /duplicate/i.test(fhText(group.photo.source_file));
+        var candidateIsDuplicate = /duplicate/i.test(fhText(photo.source_file));
+        if ((currentIsDuplicate && !candidateIsDuplicate) || (!group.photo.primary && photo.primary && !candidateIsDuplicate)) {
+          group.record = record;
+          group.photo = photo;
+        }
       });
       fhMediaItems(record, "documents").forEach(function (doc) {
         documents.push({ record: record, doc: doc });
       });
+    });
+    photoGroups.forEach(function (group) {
+      var record = group.record;
+      var photo = group.photo;
+      var item = fhButton("", function () { onOpenPerson(record); }, "fh-gallery-item");
+      var placeholder = fhEl("span", "fh-gallery-placeholder", "❦");
+      item.append(placeholder);
+      fhInsertPrivateImage(placeholder, photo, uid, current, fhText(photo.alt) || ("Photograph of " + group.names.join(", ")));
+      var caption = fhEl("span", "fh-gallery-caption");
+      caption.append(fhEl("strong", null, group.names.join(", ")));
+      caption.append(document.createTextNode(fhText(photo.caption) || fhText(fhContent(record).relation) || "Family photograph"));
+      item.append(caption);
+      gallery.append(item);
     });
     if (gallery.children.length) section.append(gallery);
     else section.append(fhEl("p", "fh-empty", "No family photographs have been added yet."));

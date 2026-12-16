@@ -176,8 +176,8 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
    {name:"Ovaries & fallopian tubes",description:"Ovaries release egg cells; the tubes carry egg cells toward the uterus.",source:"https://medlineplus.gov/ency/presentations/100131_1.htm",plate:[50,81],surface:[50,50],rx:15,ry:5}
   ],
   "Chest":[
-   {name:"Heart",description:"Circulates blood, delivering oxygen and nutrients throughout the body.",source:"https://www.nhlbi.nih.gov/health/heart"},
-   {name:"Lungs",description:"Transfer oxygen to the blood and remove carbon dioxide during breathing.",source:"https://www.nhlbi.nih.gov/health/lungs"}
+   {name:"Heart",description:"Circulates blood, delivering oxygen and nutrients throughout the body.",source:"https://www.nhlbi.nih.gov/health/heart",plate:[50,38],surface:[51,32],rx:9,ry:5},
+   {name:"Lungs",description:"Transfer oxygen to the blood and remove carbon dioxide during breathing.",source:"https://www.nhlbi.nih.gov/health/lungs",plate:[50,36],surface:[50,32],rx:17,ry:7}
   ]
  };
  function organStudy(){var list=layer==="Organs"&&organStudies[selected];if(!list)return null;organIndex=Math.max(0,Math.min(organIndex,list.length-1));return list[organIndex];}
@@ -217,7 +217,7 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
  };
  function lesson(region){var key=(region||"whole body").toLowerCase().replace(/^(right|left|upper|lower) /,"");if(key==="arms & hands")key="arm";if(key==="legs & feet")key="lower leg";var v=education[key]||education["whole body"],i={Surface:1,Muscles:2,Bones:3,Organs:4}[layer];return [v[0],v[i]||v[1]];}
  function live(){return current()&&explorer.isConnected;}
- function availablePoints(){if(organPlate()&&!revealActive)return [["Abdomen",50,63],["Pelvis",50,83]];var p=(layer!=="Surface"&&layer!=="Organs"&&!revealActive&&plates[view]?plates[view]:points[view])||[];return layer==="Organs"?p.filter(function(a){return ["Head & neck","Chest","Abdomen","Pelvis"].includes(a[0]);}):p;}
+ function availablePoints(){if(organPlate()&&!revealActive)return [["Chest",50,38],["Abdomen",50,63],["Pelvis",50,83]];var p=(layer!=="Surface"&&layer!=="Organs"&&!revealActive&&plates[view]?plates[view]:points[view])||[];return layer==="Organs"?p.filter(function(a){return ["Head & neck","Chest","Abdomen","Pelvis"].includes(a[0]);}):p;}
  function locationFor(region){if(region===selected&&organPlate()){var p=organPair();return revealActive?p.surface:p.plate;}return availablePoints().find(function(p){return p[0]===region;});}
  function renderFocus(){explorer.classList.toggle("hb-detail-open",!detail.hidden);var p=selected&&locationFor(selected),focus=!!(zoomed&&p&&!img.hidden&&!sharedWithMe);figure.classList.toggle("hb-atlas-zoom",focus);explorer.classList.toggle("hb-atlas-focused",focus);if(p){figure.style.setProperty("--focus-x",p[1]+"%");figure.style.setProperty("--focus-y",p[2]+"%");}revealToggle.hidden=!selected||img.hidden||sharedWithMe||!(revealEligible()||(layer==="Surface"&&revealPair(selected)));revealToggle.textContent=layer==="Surface"?"Reveal inside":revealActive?"Anatomy only":"Surface reveal";zoomToggle.hidden=!selected||!p||img.hidden;zoomToggle.textContent=focus?"Zoom out":"Zoom in";detailToggle.textContent=selected?"← Full body":detail.hidden?"Choose region":"Close regions";detailToggle.setAttribute("aria-expanded",String(!detail.hidden));renderMarkers();}
  function setRegions(on){if(figure.classList.contains("hb-atlas-zoom"))return;regionsVisible=!!on&&!img.hidden&&!sharedWithMe;renderMarkers();}
@@ -274,7 +274,7 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
   img=loaded[0];if(want){inside=loaded[1];lens.replaceChildren(inside);}art.replaceChildren(img,lens);
   loading=false;figure.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;figure.style.setProperty("--atlas-ratio",String(img.naturalWidth/img.naturalHeight));img.hidden=false;revealActive=want;art.classList.toggle("has-reveal",want);
   if(want){alignLens();lens.hidden=false;note.textContent="Surface + "+layer.toLowerCase()+" · illustrative alignment";}
-  else note.textContent=organPlate()?"Digestive & pelvic plate · illustrative":view==="Side"&&layer!=="Surface"?"Combined side anatomy · illustrative reference":"Illustrative "+layer.toLowerCase()+" · approximate regions";
+  else note.textContent=organPlate()?"Chest, digestive & pelvic plate · illustrative":view==="Side"&&layer!=="Surface"?"Combined side anatomy · illustrative reference":"Illustrative "+layer.toLowerCase()+" · approximate regions";
   renderFocus();
  }
  if(selected)showRegion(selected,true,true);refresh();
