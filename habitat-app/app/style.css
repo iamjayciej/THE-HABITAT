@@ -751,3 +751,7 @@ input::placeholder,textarea::placeholder{color:#000;opacity:1}
 body{padding-bottom:88px}
 
 .fountain-home{right:calc(16px + env(safe-area-inset-right))!important;max-width:62px;box-sizing:border-box;transform:none!important}
+
+#appView .performance-map .map-cluster,#appView .performance-map .map-cluster span{color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important}
+.fountain-home{left:auto!important;right:24px!important;width:58px!important;height:58px!important;max-width:58px!important;overflow:visible!important}
+.fountain-home svg{width:28px;height:28px}.fountain-home span{letter-spacing:.08em}
