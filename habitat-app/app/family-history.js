@@ -85,6 +85,20 @@
     return fhText(content.person_key) || fhSlug(record && record.title);
   }
 
+  function fhBaseName(value) {
+    return fhText(value).replace(/\s*\([^)]*\)\s*$/, "").trim();
+  }
+
+  function fhNameKeys(values) {
+    var keys = {};
+    fhArray(values).forEach(function (value) {
+      [value, fhBaseName(value)].forEach(function (name) {
+        if (fhText(name)) keys[fhSlug(name)] = true;
+      });
+    });
+    return keys;
+  }
+
   function fhFullName(record) {
     var content = fhContent(record);
     return fhText(content.full_name) || fhText(record && record.title) || "Family member";
@@ -560,7 +574,7 @@
         var result = await fhImportHeirloomBundle(file, uid, current);
         if (!current()) return;
         showError("");
-        window.alert("Heirloom import complete: " + result.people + " people, " + result.photos + " photographs, " + result.documents + " documents.");
+        window.alert("Heirloom import complete: " + result.people + " people, " + result.photos + " photographs, " + result.documents + " documents" + (result.duplicates_removed ? ", " + result.duplicates_removed + " legacy duplicates removed" : "") + (result.duplicates_remaining ? ". " + result.duplicates_remaining + " legacy duplicate still needs review." : "."));
         refresh();
       } catch (error) {
         if (current()) showError(error && error.message ? error.message : "The heirloom bundle could not be imported.");
@@ -1530,7 +1544,7 @@
     if (!register || !current()) throw new Error("Family register is unavailable.");
     var spaceId = register.space.id;
     var existingRecords = register.records.slice();
-    var counts = { people: 0, photos: 0, documents: 0 };
+    var counts = { people: 0, photos: 0, documents: 0, duplicates_removed: 0, duplicates_remaining: 0 };
 
     async function uploadBundleFile(recordId, fileKey, importKey) {
       var entry = bundle.files[fileKey];
@@ -1556,10 +1570,18 @@
       if (!current()) throw new Error("Import stopped because the Family History room changed.");
       var person = bundle.people[p] || {};
       var personKey = fhSlug(person.person_key || person.full_name);
-      var existing = existingRecords.find(function (record) { return fhPersonKey(record) === personKey; }) ||
+      var personNameKeys = fhNameKeys([person.full_name]);
+      var existing = existingRecords.find(function (record) { return fhText(fhContent(record).person_key) === personKey; }) ||
         existingRecords.find(function (record) {
-          return fhFullName(record).toLowerCase() === fhText(person.full_name).toLowerCase();
-        });
+          var recordNameKeys = fhNameKeys([record.title, fhContent(record).full_name]);
+          return Object.keys(personNameKeys).some(function (key) { return recordNameKeys[key]; });
+        }) ||
+        (personKey.indexOf("unknown-maternal-great-grandparent-") === 0
+          ? existingRecords.find(function (record) {
+              return !fhText(fhContent(record).person_key) &&
+                fhSlug(fhBaseName(record.title)) === "maternal-great-grandparents";
+            })
+          : null);
       var oldContent = existing ? fhContent(existing) : {};
       var content = Object.assign({}, oldContent, {
         category: "Family History",
@@ -1685,6 +1707,66 @@
       if (existingIndex >= 0) existingRecords[existingIndex] = record;
       else existingRecords.push(record);
       counts.people++;
+    }
+
+    var bundlePeopleByBase = {};
+    bundle.people.forEach(function (person) {
+      bundlePeopleByBase[fhSlug(fhBaseName(person.full_name))] = fhSlug(person.person_key || person.full_name);
+    });
+    var legacyDuplicates = existingRecords.filter(function (record) {
+      var content = fhContent(record);
+      if (fhText(content.person_key)) return false;
+      var baseKey = fhSlug(fhBaseName(record.title));
+      return !!bundlePeopleByBase[baseKey] || baseKey === "maternal-great-grandparents";
+    });
+    for (var duplicateIndex = 0; duplicateIndex < legacyDuplicates.length; duplicateIndex++) {
+      var legacy = legacyDuplicates[duplicateIndex];
+      var legacyBaseKey = fhSlug(fhBaseName(legacy.title));
+      var canonicalKey = bundlePeopleByBase[legacyBaseKey] ||
+        (legacyBaseKey === "maternal-great-grandparents" ? "unknown-maternal-great-grandparent-1" : "");
+      var canonical = existingRecords.find(function (record) {
+        return fhText(fhContent(record).person_key) === canonicalKey;
+      });
+      var legacyContent = fhContent(legacy);
+      if (!canonical || legacyContent.portrait || fhArray(legacyContent.photos).length || fhArray(legacyContent.documents).length) {
+        counts.duplicates_remaining++;
+        continue;
+      }
+      var legacyFiles = await db.storage.from("habitat-private").list(legacy.id, { limit: 1000 });
+      if (legacyFiles.error || (legacyFiles.data || []).some(function (item) { return item.id; })) {
+        counts.duplicates_remaining++;
+        continue;
+      }
+      var legacyNotes = fhText(legacyContent.notes);
+      var canonicalContent = Object.assign({}, fhContent(canonical));
+      if (legacyNotes && fhText(canonicalContent.notes).indexOf(legacyNotes) === -1) {
+        canonicalContent.notes = [fhText(canonicalContent.notes), legacyNotes].filter(Boolean).join("\n\n");
+        var canonicalSaved = await db.from("private_space_records")
+          .update({ content: canonicalContent, updated_at: new Date().toISOString() })
+          .eq("id", canonical.id)
+          .eq("space_id", spaceId)
+          .eq("updated_at", canonical.updated_at)
+          .select("id,space_id,title,content,created_at,updated_at")
+          .maybeSingle();
+        if (canonicalSaved.error || !canonicalSaved.data) {
+          counts.duplicates_remaining++;
+          continue;
+        }
+        var canonicalIndex = existingRecords.findIndex(function (record) { return record.id === canonical.id; });
+        if (canonicalIndex >= 0) existingRecords[canonicalIndex] = canonicalSaved.data;
+      }
+      var duplicateDeleted = await db.from("private_space_records")
+        .delete()
+        .eq("id", legacy.id)
+        .eq("space_id", spaceId)
+        .eq("updated_at", legacy.updated_at)
+        .select("id")
+        .maybeSingle();
+      if (duplicateDeleted.error || !duplicateDeleted.data) counts.duplicates_remaining++;
+      else {
+        counts.duplicates_removed++;
+        existingRecords = existingRecords.filter(function (record) { return record.id !== legacy.id; });
+      }
     }
 
     if (bundle.care_philosophy) {
