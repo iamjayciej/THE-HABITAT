@@ -599,7 +599,7 @@
     var chronology = fhEl("nav", "fh-chronology");
     chronology.setAttribute("aria-label", "Family History views");
     var viewButtons = {};
-    var treeWrap = fhEl("div");
+    var treeWrap = fhEl("div", "fh-tree-wrap");
     var archive;
     var searchWrap = fhEl("div", "fh-search");
     searchWrap.hidden = true;

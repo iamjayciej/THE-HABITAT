@@ -1104,3 +1104,31 @@
   flex: 1 1 100%;
   text-align: left;
 }
+
+/* Tree-first presentation: no scrolled box, portraits hang from branches. */
+.fh-room{display:flex;flex-direction:column;border:0;box-shadow:none;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 520px));overflow:visible}
+.fh-room::before,.fh-room::after{display:none}
+.fh-masthead{order:1;padding-bottom:2px}
+.fh-tree-wrap{order:2}
+.fh-chronology{order:3}
+.fh-actions{order:4}
+.fh-search{order:5}
+.fh-status{order:6}
+.fh-archive{order:7}
+.fh-intro{display:none}
+.fh-tree{padding-top:26px}
+.fh-tree::before{width:11px;clip-path:polygon(38% 0,62% 0,88% 100%,12% 100%);background:linear-gradient(90deg,#8a6834,#c9a050 45%,#76551f);box-shadow:none;opacity:.9}
+.fh-generation{padding:30px 0 34px}
+.fh-generation + .fh-generation{border-top:0}
+.fh-generation::before{content:"";position:absolute;left:4%;right:4%;top:8px;height:74px;border-top:3px solid rgba(118,85,31,.55);border-radius:50%;pointer-events:none}
+.fh-generation-label{border:0;border-radius:0;background:transparent;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic;letter-spacing:.04em;text-transform:none;padding:0 12px}
+.fh-branch-heads span:first-child{border-right:0}
+.fh-branch::before{display:none}
+.fh-branch .fh-person:nth-child(2n){transform:translateY(22px)}
+.fh-branch .fh-person:nth-child(3n){transform:translateY(10px)}
+.fh-person-name{text-shadow:0 1px 8px #fbf5e8,0 0 14px #fbf5e8}
+.fh-person-relation,.fh-person-nickname{text-shadow:0 1px 8px #fbf5e8}
+.fh-connectors path{stroke:rgba(118,85,31,.78);stroke-width:2.4}
+.fh-action{border-radius:2px;background:transparent}
+.fh-search input{border-radius:2px;background:transparent}
+@media(max-width:720px){.fh-room{margin-inline:-16px;padding-inline:10px}.fh-generation::before{left:0;right:0}}

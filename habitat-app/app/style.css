@@ -805,3 +805,9 @@ body{padding-bottom:88px}
 .discography-player{max-width:760px;margin:4px 0 8px}
 .discography-player p{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
 .discography-player iframe{border:0;border-radius:12px}
+
+/* Fountain home medallion: a little estate seal, not a toolbar button. */
+#workspaceNavigation.fountain-home{width:64px!important;height:64px!important;min-width:64px!important;max-width:64px!important;border:1px solid #a98245!important;background:radial-gradient(circle at 50% 32%,#fffdf6 0%,#fff6df 52%,#ead9b8 100%)!important;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #c9a050,0 10px 26px rgba(79,58,28,.28)!important;color:#6f521a!important}
+#workspaceNavigation.fountain-home::before{content:"";position:absolute;inset:7px;border:1px solid rgba(169,130,69,.45);border-radius:50%;pointer-events:none}
+#workspaceNavigation.fountain-home svg{stroke:#7a5a22;filter:drop-shadow(0 1px 1px #fff)}
+#workspaceNavigation.fountain-home span{color:#6f521a;font-size:8px;letter-spacing:.18em}
