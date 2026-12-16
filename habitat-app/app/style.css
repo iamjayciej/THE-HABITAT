@@ -816,3 +816,6 @@ body{padding-bottom:88px}
 #cred-jacob .cred-frame.head{width:min(280px,72vw)!important;max-width:280px!important;margin-inline:auto;overflow:hidden}
 #cred-jacob .cred-frame.head img{transform:scale(1.42);transform-origin:50% 28%}
 #cred-the-js .cred-half:last-of-type>img{transform:scale(1.28);transform-origin:50% 28%}
+
+#cred-jacob .cred-frame.head img{transform:translateY(-17%) scale(1.3)!important;transform-origin:50% 50%!important;object-position:center 72%!important}
+#cred-the-js .cred-half:last-of-type>img{transform:translateY(-14%) scale(1.22)!important;transform-origin:50% 50%!important;object-position:center 72%!important}
