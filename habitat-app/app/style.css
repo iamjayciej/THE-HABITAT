@@ -755,3 +755,10 @@ body{padding-bottom:88px}
 #appView .performance-map .map-cluster,#appView .performance-map .map-cluster span{color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important}
 .fountain-home{left:auto!important;right:24px!important;width:58px!important;height:58px!important;max-width:58px!important;overflow:visible!important}
 .fountain-home svg{width:28px;height:28px}.fountain-home span{letter-spacing:.08em}
+
+/* Headshots keep portrait proportions; never square-squish faces. */
+.cred-frame{aspect-ratio:3/4}
+.cred-frame.wide{aspect-ratio:16/9}
+.cred-frame img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}
+.cred-page .cred-half>img{aspect-ratio:3/4;height:auto!important;object-fit:cover!important;object-position:center top!important}
+.music-epk-photo{object-position:center top}

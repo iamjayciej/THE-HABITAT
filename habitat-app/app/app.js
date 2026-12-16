@@ -2402,7 +2402,7 @@ function credPageBlock(page, mode) {
   var html = "";
   function original(i, style) {
     var a = (d.original_images || {})[i];
-    return a && /^data:image\/(jpeg|png|webp);base64,/.test(a.src) ? '<img loading="lazy" style="' + (style || 'width:100%;height:auto;display:block') + '" src="' + esc(a.src) + '" alt="' + esc(a.alt || '') + '">' : '';
+    return a && /^data:image\/(jpeg|png|webp);base64,/.test(a.src) ? '<img loading="lazy" style="' + (style || 'width:100%;height:100%;object-fit:cover;object-position:center top;display:block') + '" src="' + esc(a.src) + '" alt="' + esc(a.alt || '') + '">' : '';
   }
   if (page.person === "the-js") {
     html += '<p class="cred-kicker">Call Us The J&rsquo;s</p>' +
