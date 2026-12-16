@@ -2646,10 +2646,12 @@ function renderMusic() {
     '<section id="music-discography" class="music-section"><p class="ep-kicker">Releases</p><h3 class="music-h1">Discography</h3>' +
     '<div class="visual-grid discography-grid">' + discography.map(function (t, i) {
       var art = covers[t[0]];
-      return '<a class="visual-card" href="' + esc(t[3]) + '" target="_blank" rel="noopener"><span class="visual-thumb square">' +
-        (art ? '<img loading="lazy" src="' + esc(art) + '" alt="' + esc(t[0]) + ' cover art">' : '<span class="visual-monogram">W</span>') +
-        '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span></span><strong>' + esc(t[0]) + '</strong><small>' + esc(t[1] + " · " + t[2]) + '</small></a>';
-    }).join("") + '</div></section>' +
+      var trackId = (t[3].match(/track\/([A-Za-z0-9]+)/) || [])[1] || "";
+      return '<article class="visual-card discography-card"><button type="button" class="discography-play" data-track-id="' + esc(trackId) + '" data-track-title="' + esc(t[0]) + '" aria-label="Play a snippet of ' + esc(t[0]) + '"><span class="visual-thumb square">' +
+        (art ? '<img loading="lazy" src="' + esc(art) + '" alt="' + esc(t[0]) + ' cover art">' : '<span class="visual-monogram">J</span>') +
+        '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span><span class="discography-play-mark">▶</span></span></button>' +
+        '<a class="discography-title" href="' + esc(t[3]) + '" target="_blank" rel="noopener">' + esc(t[0]) + '</a><small>' + esc(t[1] + " · " + t[2]) + '</small></article>';
+    }).join("") + '</div><div id="discographyPlayer" class="discography-player" hidden><p id="discographyNow"></p><div id="discographyEmbed"></div></div></section>' +
     '<section id="music-videos" class="music-section"><p class="ep-kicker">Watch</p><h3 class="music-h1">Music Videos</h3>' +
     '<div class="visual-grid video-grid">' + videos.map(function (v) {
       var id = "";
@@ -2660,6 +2662,33 @@ function renderMusic() {
     }).join("") + '</div></section>' +
     '<section id="music-producer" class="music-section"><p class="ep-kicker">Next Era</p><h3 class="music-h1">Producer Brief</h3><p class="dossier-p">Before the Flood and Below Sea Level live here, after the released work.</p></section>';
   box.appendChild(epk);
+  epk.querySelectorAll(".discography-play").forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.getAttribute("data-track-id"), title = btn.getAttribute("data-track-title");
+      if (!id) { window.open("https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D", "_blank", "noopener"); return; }
+      var player = el("discographyPlayer"), embed = el("discographyEmbed"), now = el("discographyNow");
+      player.hidden = false; now.textContent = "Now playing · " + title;
+      epk.querySelectorAll(".discography-card").forEach(function (c) { c.classList.remove("playing"); });
+      btn.closest(".discography-card").classList.add("playing");
+      embed.innerHTML = "";
+      function mount(api) {
+        api.createController(embed, { uri: "spotify:track:" + id, width: "100%", height: 80 }, function (controller) {
+          window.__habitatSpotifyController = controller;
+          controller.addListener("ready", function () { controller.play(); });
+        });
+      }
+      if (window.__habitatSpotifyApi) mount(window.__habitatSpotifyApi);
+      else {
+        window.onSpotifyIframeApiReady = function (api) { window.__habitatSpotifyApi = api; mount(api); };
+        if (!document.querySelector('script[src*="spotify.com/embed/iframe-api"]')) {
+          var script = document.createElement("script");
+          script.src = "https://open.spotify.com/embed/iframe-api/v1"; script.async = true;
+          document.body.appendChild(script);
+        }
+      }
+      player.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+  });
   epk.querySelectorAll("[data-music-room]").forEach(function (card) {
     card.onclick = function () {
       var target = el(card.getAttribute("data-music-room"));

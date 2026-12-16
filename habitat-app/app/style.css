@@ -795,3 +795,13 @@ body{padding-bottom:88px}
 .discography-grid .visual-card{flex:0 0 148px;scroll-snap-align:start}
 .discography-grid .visual-thumb.square{aspect-ratio:1}
 @media(min-width:760px){.discography-grid .visual-card{flex-basis:168px}}
+
+.discography-card{display:flex;flex-direction:column;gap:5px}
+.discography-play{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.discography-play .visual-thumb{display:block;position:relative}
+.discography-play-mark{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#fffaf0e8;color:#2f2416;display:grid;place-items:center;font-size:13px;box-shadow:0 3px 12px #0003}
+.discography-card.playing .discography-play-mark{background:#1db954;color:#fff}
+.discography-title{color:#000;font-weight:700;text-decoration:underline;text-decoration-color:#a88a48;text-underline-offset:3px}
+.discography-player{max-width:760px;margin:4px 0 8px}
+.discography-player p{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+.discography-player iframe{border:0;border-radius:12px}
