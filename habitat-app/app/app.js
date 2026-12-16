@@ -2330,17 +2330,36 @@ function renderDossier() {
       var img = detail.querySelector(".venue-detail-photo img");
       if (img) img.addEventListener("click", function () { viewPhoto(v.photo_url); });
     }
+    var miamiArea = ["Miami", "Wynwood", "Brickell"];
+    var miamiVenues = venues.map(function (v, i) { return { v: v, i: i }; }).filter(function (x) { return miamiArea.indexOf(x.v.city) >= 0; });
+    if (miamiVenues.length) {
+      var cluster = document.createElement("button");
+      cluster.type = "button";
+      cluster.className = "map-pin map-cluster";
+      cluster.style.left = "72%";
+      cluster.style.top = "79%";
+      cluster.textContent = String(miamiVenues.length);
+      cluster.title = miamiVenues.length + " Miami-area venues";
+      cluster.setAttribute("aria-label", "Show " + miamiVenues.length + " Miami-area venues in the thumbnail grid");
+      cluster.onclick = function () {
+        selectVenue(miamiVenues[0].v, miamiVenues[0].i);
+        list.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      map.appendChild(cluster);
+    }
     venues.forEach(function (v, index) {
-      var pin = document.createElement("button");
-      pin.type = "button";
-      pin.className = "map-pin";
-      pin.style.left = points[index][0] + "%";
-      pin.style.top = points[index][1] + "%";
-      pin.textContent = String(index + 1);
-      pin.title = v.name + (v.city ? " · " + v.city : "");
-      pin.setAttribute("aria-label", "Show " + v.name);
-      pin.onclick = function () { selectVenue(v, index); };
-      map.appendChild(pin);
+      if (miamiArea.indexOf(v.city) < 0) {
+        var pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "map-pin";
+        pin.style.left = points[index][0] + "%";
+        pin.style.top = points[index][1] + "%";
+        pin.textContent = String(index + 1);
+        pin.title = v.name + (v.city ? " · " + v.city : "");
+        pin.setAttribute("aria-label", "Show " + v.name);
+        pin.onclick = function () { selectVenue(v, index); };
+        map.appendChild(pin);
+      }
 
       var wrap = document.createElement("div");
       wrap.className = "venue-thumb-wrap";
@@ -2467,7 +2486,7 @@ function renderCredentials() {
     choices.forEach(function(mode){var b=document.createElement("button");b.type="button";b.className="representation-tab";b.style.cssText="background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 2px;color:inherit;font:inherit;border-bottom:2px solid "+(representationMode===mode?"#b49a63":"transparent");b.setAttribute("aria-pressed",String(representationMode===mode));b.textContent=mode;b.onclick=function(){representationMode=mode;renderCredentials();};modes.appendChild(b);});
     if(representationMode==="Music"&&selected.person==="jaycie"){
       renderDossier();box.appendChild(el("dossierSections"));el("dossierSections").hidden=false;
-    }else{box.appendChild(credPageBlock(selected,representationMode));curatedMedia(box,"credentials",selected.person);}
+    }else{box.appendChild(credPageBlock(selected,representationMode));}
     return;
   }
   var grid=document.createElement("div");grid.className="credential-entrance";

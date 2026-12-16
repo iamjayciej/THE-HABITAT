@@ -437,34 +437,54 @@
     section.append(fhEl("p", "fh-section-note", "Photographs, documents, and artifacts kept with the family register. Originals remain in private storage."));
     var gallery = fhEl("div", "fh-gallery");
     var documents = [];
-    var photoGroups = new Map();
-    function archivePhotoKey(photo) {
+    var photoEntries = [];
+    function archiveSourceKey(photo) {
       var source = fhText(photo.canonical_source) || fhText(photo.visual_key) || fhText(photo.source_file) || fhText(photo.name) || fhText(photo.path);
-      source = source.toLowerCase().replace(/\.[a-z0-9]+$/, "");
-      var previous;
-      do {
-        previous = source;
-        source = source.replace(/-(?:small|large|duplicate|copy)$/, "");
-      } while (source !== previous);
-      return source;
+      source = source.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/^p\d+-/, "");
+      return source.split("-").filter(function (token) {
+        return ["oval", "portrait", "lineage", "small", "large", "duplicate", "copy"].indexOf(token) < 0;
+      }).join("-");
+    }
+    function archiveCaptionKey(photo) {
+      return fhText(photo.caption).toLowerCase()
+        .replace(/ai-assisted restoration/g, "")
+        .replace(/in the lineage portrait/g, "")
+        .replace(/[^a-z0-9]+/g, " ").trim();
     }
     register.records.forEach(function (record) {
       fhMediaItems(record, "photos").forEach(function (photo) {
-        var key = archivePhotoKey(photo);
-        if (!photoGroups.has(key)) photoGroups.set(key, { record: record, photo: photo, names: [] });
-        var group = photoGroups.get(key);
-        var name = fhFullName(record);
-        if (group.names.indexOf(name) < 0) group.names.push(name);
-        var currentIsDuplicate = /duplicate/i.test(fhText(group.photo.source_file));
-        var candidateIsDuplicate = /duplicate/i.test(fhText(photo.source_file));
-        if ((currentIsDuplicate && !candidateIsDuplicate) || (!group.photo.primary && photo.primary && !candidateIsDuplicate)) {
-          group.record = record;
-          group.photo = photo;
-        }
+        photoEntries.push({ record: record, photo: photo, names: [fhFullName(record)] });
       });
       fhMediaItems(record, "documents").forEach(function (doc) {
         documents.push({ record: record, doc: doc });
       });
+    });
+    var photoParent = photoEntries.map(function (_, i) { return i; });
+    function photoRoot(i) { while (photoParent[i] !== i) { photoParent[i] = photoParent[photoParent[i]]; i = photoParent[i]; } return i; }
+    function photoUnion(a, b) { a = photoRoot(a); b = photoRoot(b); if (a !== b) photoParent[b] = a; }
+    photoEntries.forEach(function (entry, i) {
+      photoEntries.forEach(function (other, j) {
+        if (j <= i) return;
+        var sameSource = archiveSourceKey(entry.photo) && archiveSourceKey(entry.photo) === archiveSourceKey(other.photo);
+        var sameCaptionDifferentPage = archiveCaptionKey(entry.photo) &&
+          archiveCaptionKey(entry.photo) === archiveCaptionKey(other.photo) &&
+          entry.photo.source_page && other.photo.source_page &&
+          entry.photo.source_page !== other.photo.source_page;
+        if (sameSource || sameCaptionDifferentPage) photoUnion(i, j);
+      });
+    });
+    var photoGroups = new Map();
+    photoEntries.forEach(function (entry, i) {
+      var key = photoRoot(i);
+      if (!photoGroups.has(key)) photoGroups.set(key, { record: entry.record, photo: entry.photo, names: [] });
+      var group = photoGroups.get(key);
+      entry.names.forEach(function (name) { if (group.names.indexOf(name) < 0) group.names.push(name); });
+      var currentIsDuplicate = /duplicate|oval/i.test(fhText(group.photo.source_file));
+      var candidateIsDuplicate = /duplicate|oval/i.test(fhText(entry.photo.source_file));
+      if ((currentIsDuplicate && !candidateIsDuplicate) || (!group.photo.primary && entry.photo.primary && !candidateIsDuplicate)) {
+        group.record = entry.record;
+        group.photo = entry.photo;
+      }
     });
     photoGroups.forEach(function (group) {
       var record = group.record;
