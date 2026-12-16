@@ -2629,13 +2629,7 @@ function renderMusic() {
   var epk = document.createElement("section");
   epk.className = "music-epk";
   epk.innerHTML =
-    '<div class="music-rooms visual-grid">' +
-      musicCard("music-epk", "01", "EPK", "Bio · highlights · booking", covers["JAYCIE J"]) +
-      musicCard("music-discography", "02", "Discography", "8 singles · 1 feature", covers["Killing Spree"]) +
-      musicCard("music-videos", "03", "Music Videos", "Official · live · reel", covers["Illusions"]) +
-      musicCard("music-producer", "04", "Producer Brief", "Before the Flood · Below Sea Level", covers["DO IT!"]) +
-    '</div>' +
-    '<section id="music-epk" class="music-section"><p class="ep-kicker">Electronic Press Kit</p><h3 class="music-h1">JAYCIE J</h3>' +
+    '<section id="music-epk" class="music-section music-lead"><p class="ep-kicker">Electronic Press Kit</p><h3 class="music-h1">JAYCIE J</h3>' +
     '<div class="music-epk-grid"><div>' + (covers["JAYCIE J"] ? '<img class="music-epk-photo" src="' + esc(covers["JAYCIE J"]) + '" alt="JAYCIE J at a studio microphone">' : '') + '</div><div>' +
     '<p class="music-facts"><b>Based</b> ' + esc(snapshot.based || "New Orleans, Louisiana") + '<br><b>From</b> ' + esc(snapshot.from || "Houma, Louisiana") + '<br><b>Live</b> ' + (dossierVenues.length || 18) + ' performance venues</p>' +
     ((snapshot.bio || []).map(function (x) { return '<p class="dossier-p">' + esc(x) + '</p>'; }).join("")) +
