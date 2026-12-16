@@ -215,11 +215,55 @@
     var key = uid + ":" + clean;
     if (!fhImageCache.has(key)) {
       fhImageCache.set(key, db.storage.from("habitat-private").download(clean).then(function (result) {
-        if (result.error || !result.data) return null;
-        return URL.createObjectURL(result.data);
-      }).catch(function () { return null; }));
+        if (result.error || !result.data) {
+          fhImageCache.delete(key);
+          if (window.console && console.warn) console.warn("A private family photograph could not be loaded.", result.error && result.error.message ? result.error.message : "No image data returned.");
+          return null;
+        }
+        var blob = result.data;
+        if (!blob.type || blob.type === "application/octet-stream") {
+          var ext = clean.split(".").pop().toLowerCase();
+          var mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : "image/jpeg";
+          blob = new Blob([blob], { type: mime });
+        }
+        return URL.createObjectURL(blob);
+      }).catch(function (error) {
+        fhImageCache.delete(key);
+        if (window.console && console.warn) console.warn("A private family photograph could not be loaded.", error && error.message ? error.message : error);
+        return null;
+      }));
     }
     return fhImageCache.get(key);
+  }
+
+  function fhInsertPrivateImage(placeholder, photo, uid, current, alt) {
+    if (!placeholder || !photo || !photo.path) return;
+    placeholder.dataset.imageState = "loading";
+    fhPrivateImageUrl(photo.path, uid).then(function (url) {
+      if (!url) {
+        placeholder.dataset.imageState = "unavailable";
+        return;
+      }
+      if ((current && !current()) || !placeholder.isConnected) {
+        placeholder.dataset.imageState = "stale";
+        return;
+      }
+      var img = fhEl("img");
+      img.alt = alt;
+      img.loading = "eager";
+      img.decoding = "async";
+      img.dataset.imageState = "loading";
+      if (Array.isArray(photo.focal_point) && photo.focal_point.length === 2) {
+        img.style.objectPosition = Number(photo.focal_point[0]) + "% " + Number(photo.focal_point[1]) + "%";
+      }
+      img.onload = function () { img.dataset.imageState = "loaded"; };
+      img.onerror = function () {
+        placeholder.dataset.imageState = "decode-error";
+        if (img.isConnected) img.replaceWith(placeholder);
+      };
+      placeholder.replaceWith(img);
+      img.src = url;
+    });
   }
 
   function fhSilhouette() {
@@ -232,22 +276,11 @@
     var frame = fhEl("span", "fh-portrait-frame");
     var inner = fhEl("span", "fh-portrait-inner");
     var portrait = fhPortrait(record);
-    inner.append(fhSilhouette());
+    var placeholder = fhSilhouette();
+    inner.append(placeholder);
     frame.append(inner);
     if (portrait && portrait.path) {
-      fhPrivateImageUrl(portrait.path, uid).then(function (url) {
-        if (!url || (current && !current()) || !inner.isConnected) return;
-        var img = fhEl("img");
-        img.alt = fhText(portrait.alt) || ("Portrait of " + fhFullName(record));
-        img.loading = "lazy";
-        img.decoding = "async";
-        if (Array.isArray(portrait.focal_point) && portrait.focal_point.length === 2) {
-          img.style.objectPosition = Number(portrait.focal_point[0]) + "% " + Number(portrait.focal_point[1]) + "%";
-        }
-        img.onload = function () { inner.replaceChildren(img); };
-        img.onerror = function () {};
-        img.src = url;
-      });
+      fhInsertPrivateImage(placeholder, portrait, uid, current, fhText(portrait.alt) || ("Portrait of " + fhFullName(record)));
     }
     return frame;
   }
@@ -409,18 +442,7 @@
         var item = fhButton("", function () { onOpenPerson(record); }, "fh-gallery-item");
         var placeholder = fhEl("span", "fh-gallery-placeholder", "❦");
         item.append(placeholder);
-        fhPrivateImageUrl(photo.path, uid).then(function (url) {
-          if (!url || !current() || !item.isConnected) return;
-          var img = fhEl("img");
-          img.alt = fhText(photo.alt) || ("Photograph of " + fhFullName(record));
-          img.loading = "lazy";
-          img.decoding = "async";
-          if (Array.isArray(photo.focal_point) && photo.focal_point.length === 2) {
-            img.style.objectPosition = Number(photo.focal_point[0]) + "% " + Number(photo.focal_point[1]) + "%";
-          }
-          img.onload = function () { placeholder.replaceWith(img); };
-          img.src = url;
-        });
+        fhInsertPrivateImage(placeholder, photo, uid, current, fhText(photo.alt) || ("Photograph of " + fhFullName(record)));
         var caption = fhEl("span", "fh-gallery-caption");
         caption.append(fhEl("strong", null, fhFullName(record)));
         caption.append(document.createTextNode(fhText(photo.caption) || fhText(fhContent(record).relation) || "Family photograph"));
@@ -819,18 +841,7 @@
         var figure = fhEl("figure");
         var placeholder = fhEl("div", "fh-gallery-placeholder", "❦");
         figure.append(placeholder);
-        fhPrivateImageUrl(photo.path, uid).then(function (url) {
-          if (!url || !current() || !figure.isConnected) return;
-          var img = fhEl("img");
-          img.alt = fhText(photo.alt) || ("Photograph of " + fhFullName(record));
-          img.loading = "lazy";
-          img.decoding = "async";
-          if (Array.isArray(photo.focal_point) && photo.focal_point.length === 2) {
-            img.style.objectPosition = Number(photo.focal_point[0]) + "% " + Number(photo.focal_point[1]) + "%";
-          }
-          img.onload = function () { placeholder.replaceWith(img); };
-          img.src = url;
-        });
+        fhInsertPrivateImage(placeholder, photo, uid, current, fhText(photo.alt) || ("Photograph of " + fhFullName(record)));
         var caption = fhText(photo.caption);
         if (photo.source_page) caption += (caption ? " · " : "") + "Heirloom chapter, page " + photo.source_page;
         if (caption) figure.append(fhEl("figcaption", null, caption));
