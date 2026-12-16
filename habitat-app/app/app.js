@@ -2432,7 +2432,7 @@ function credPageBlock(page, mode) {
       (f.booking ? '<dt>Booking</dt><dd><a href="mailto:' + esc(f.booking) + '">' + esc(f.booking) + "</a></dd>" : "") +
       (f.instagram ? '<dt>Instagram</dt><dd><a href="' + esc(f.instagram_url || "") + '" target="_blank" rel="noopener">' + esc(f.instagram) + "</a></dd>" : "") + "</dl>" +
       '<h4 class="cred-h2">Television &amp; Film</h4><p class="cred-sub">As Seen On — Universal Pictures · VH1 · Netflix · JACK TV</p>' + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">' + [6,7,8,9].map(function(i){return original(i,'height:36px;width:auto;max-width:100%');}).join('') + '</div>' +
-      '<div class="visual-grid credit-grid">' + ((d.tv_film || []).filter(legacyMediaVisible).map(function (t) {
+      '<div class="visual-grid credit-grid">' + ((d.tv_film || []).map(function (t) {
         return '<article class="credit-card"><span>' + esc([t.network, t.year].filter(Boolean).join(" · ")) + '</span><strong>' + esc(t.title) + '</strong>' +
           (t.detail ? '<small>' + esc(t.detail) + '</small>' : '') + credentialVideo(t.url,t.title) + '</article>';
       }).join("")) + '</div>';

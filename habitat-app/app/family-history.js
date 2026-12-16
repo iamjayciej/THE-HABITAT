@@ -442,7 +442,7 @@
       var source = fhText(photo.canonical_source) || fhText(photo.visual_key) || fhText(photo.source_file) || fhText(photo.name) || fhText(photo.path);
       source = source.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/^p\d+-/, "");
       return source.split("-").filter(function (token) {
-        return ["oval", "portrait", "lineage", "small", "large", "duplicate", "copy"].indexOf(token) < 0;
+        return ["oval", "portrait", "lineage", "small", "large", "duplicate", "copy", "pink", "different", "chapter"].indexOf(token) < 0;
       }).join("-");
     }
     function archiveCaptionKey(photo) {

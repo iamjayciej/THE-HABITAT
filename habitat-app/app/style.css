@@ -738,3 +738,5 @@ input::placeholder,textarea::placeholder{color:#000;opacity:1}
 .producer-brief-item>summary{cursor:pointer;padding:16px;font-family:Georgia,serif;font-size:22px;font-weight:700}
 .producer-brief-item .epmock,.producer-brief-item .beatcard{border:0;margin:0}
 @media(max-width:600px){.music-epk-grid{grid-template-columns:1fr}.discography-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.performance-map .map-cluster{color:#fffaf0!important;background:#2f2416!important}
