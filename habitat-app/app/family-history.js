@@ -363,12 +363,13 @@
     return wrap;
   }
 
-  function fhPersonButton(record, uid, current, onOpen) {
+  function fhPersonButton(record, uid, current, onOpen, onEdit) {
     var content = fhContent(record);
     var button = fhButton("", function () { onOpen(record); }, "fh-person" + (fhPersonKey(record) === "jaycie-jones" ? " fh-person-self" : ""));
     button.dataset.personKey = fhPersonKey(record);
     button.setAttribute("aria-label", "Open " + fhFullName(record) + ", " + (fhText(content.relation) || fhBranchLabel(record)));
     button.append(fhPortraitFrame(record, uid, current));
+    if (onEdit) { var edit = fhEl("span", "fh-person-edit", "✎"); edit.setAttribute("role", "button"); edit.setAttribute("aria-label", "Edit " + fhFullName(record)); edit.title = "Edit profile and photos"; edit.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); onEdit(record); }); button.append(edit); }
     button.append(fhEl("span", "fh-person-name", fhFullName(record)));
     if (fhNickname(record)) button.append(fhEl("span", "fh-person-nickname", fhNickname(record)));
     if (fhText(content.relation)) button.append(fhEl("span", "fh-person-relation", fhText(content.relation)));
@@ -715,15 +716,15 @@
       generationRecords.forEach(function (record) {
         if (generation === 3 && fhPersonKey(record) === "jaycie-jones") return;
         var branch = fhBranch(record);
-        if (branch === "paternal" || branch === "by-marriage" && /father|paternal/i.test(fhText(fhContent(record).relation))) paternal.append(fhPersonButton(record, uid, current, openPerson));
-        else maternal.append(fhPersonButton(record, uid, current, openPerson));
+        if (branch === "paternal" || branch === "by-marriage" && /father|paternal/i.test(fhText(fhContent(record).relation))) paternal.append(fhPersonButton(record, uid, current, openPerson, function(r){editFamilyMember(register.space.id,r,uid,tab,records,refresh);}));
+        else maternal.append(fhPersonButton(record, uid, current, openPerson, function(r){editFamilyMember(register.space.id,r,uid,tab,records,refresh);}));
       });
-      if (!maternal.children.length) maternal.append(fhEl("span", "fh-branch-empty", generation === 0 ? "Names to document" : "Branch to document"));
-      if (!paternal.children.length) paternal.append(fhEl("span", "fh-branch-empty", generation === 0 ? "Earlier Brown line to document" : "Branch to document"));
+      if (!maternal.children.length) maternal.append(fhButton("＋ " + (generation === 0 ? "Names to document" : "Branch to document"), function(){editFamilyMember(register.space.id,null,uid,tab,records,refresh);}, "fh-branch-empty fh-branch-add"));
+      if (!paternal.children.length) paternal.append(fhButton("＋ " + (generation === 0 ? "Earlier Brown line to document" : "Branch to document"), function(){editFamilyMember(register.space.id,null,uid,tab,records,refresh);}, "fh-branch-empty fh-branch-add"));
       if (generation === 3) {
         var self = records.find(function (record) { return fhPersonKey(record) === "jaycie-jones"; });
         var selfWrap = fhEl("div", "fh-self-wrap");
-        if (self) selfWrap.append(fhPersonButton(self, uid, current, openPerson));
+        if (self) selfWrap.append(fhPersonButton(self, uid, current, openPerson, function(r){editFamilyMember(register.space.id,r,uid,tab,records,refresh);}));
         else selfWrap.append(fhEl("span", "fh-branch-empty", "JAYCIE"));
         grid.append(maternal, selfWrap, paternal);
       } else {

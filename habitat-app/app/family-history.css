@@ -1196,3 +1196,7 @@
 .fh-generation-grid{padding-inline:12px}
 
 .fh-room,.fh-tree-wrap,.fh-tree{background:transparent!important;border:0!important;box-shadow:none!important}
+
+.fh-person{position:relative}
+.fh-person-edit{position:absolute;top:2px;right:2px;z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fffaf0;border:1px solid #a88a48;color:#6f521a;font-size:15px;box-shadow:0 4px 12px rgba(70,50,20,.25)}
+.fh-branch-add{cursor:pointer;text-decoration:underline;text-underline-offset:4px;background:rgba(255,250,240,.85);border:1px dashed #a88a48;border-radius:999px;padding:8px 12px}
