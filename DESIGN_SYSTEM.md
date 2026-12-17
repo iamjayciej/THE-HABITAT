@@ -130,3 +130,8 @@ The atlas now includes an individual organ study pager with concise sourced lear
 
 ## Color law (Jaycie, 2026-12-16)
 No dark backgrounds anywhere in THE HABITAT: no dark buttons, no dark navigation, no dark pages. Everything matches the Home page color story: ivory cream surfaces, black text, antique gold borders. Active/selected states stay ivory with a stronger gold border, never a dark fill. No pill buttons; controls use soft rectangular corners. Circular controls are only for true medallions/companion/edit badges.
+
+## Living World architecture — Zahra handoff 2026-12-16
+Locked/recovered: Pulse groundskeeper, five contextual modes (Groundskeeper, Personal Care, Nourishment, Residence, Creative Companion, Recovery; Concierge proposed), autonomy boundaries, golden pathways as connective tissue, Pulse intelligence traveling through it, rooms where life happens, real weather/time, Sims agency, privacy architecture, cohesive elevated scroll-less law.
+Proposed elaborations, not individually approved: animation vocabulary, sample dialogue, weather treatments, room anchors, sound, implementation phases A-E.
+Acceptance: enter estate and intuitively know where she is, where she can go, what she can do without managing interface. Pulse present not demanding. Weather authentic not distracting. Rooms distinct not disconnected.
