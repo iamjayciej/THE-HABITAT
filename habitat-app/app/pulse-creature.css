@@ -157,3 +157,15 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #pulseCompanion.pulse-attention,#pulseCompanion[data-placement="workspace"].pulse-attention{bottom:calc(clamp(58px,10dvh,100px) + env(safe-area-inset-bottom,0px))!important}
 #pulseCompanion .pulse-bubble{max-height:calc(100dvh - 250px - env(safe-area-inset-bottom,0px));}
 @media(max-height:460px){#pulseCompanion,#pulseCompanion[data-placement="workspace"],#pulseCompanion.pulse-attention,#pulseCompanion[data-placement="workspace"].pulse-attention{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}#pulseCompanion .pulse-bubble{max-height:calc(100dvh - 140px - env(safe-area-inset-bottom,0px))}}
+
+/* Arrival flight and distinct attention halo. Original SVG retained. */
+#pulseCompanion,#pulseCompanion[data-placement="workspace"]{transition:left .8s cubic-bezier(.22,.7,.2,1),bottom .8s cubic-bezier(.22,.7,.2,1),transform .8s cubic-bezier(.22,.7,.2,1)!important}
+#pulseCompanion.pulse-welcome,#pulseCompanion[data-placement="workspace"].pulse-welcome{left:calc(50% - 42px)!important;bottom:calc(50dvh - 38px)!important;transform:scale(1.65)!important;z-index:95!important}
+#pulseCompanion.pulse-welcome .pulse-bubble{left:50%!important;bottom:82px!important;transform:translateX(-50%) scale(.606)!important;transform-origin:center bottom;width:min(320px,85vw)!important;max-height:35dvh}
+#pulseCompanion .pulse-creature-button:before,#pulseCompanion .pulse-creature-button:after{content:"";position:absolute;inset:-12px;border-radius:50%;pointer-events:none;opacity:0}
+#pulseCompanion.pulse-welcome .pulse-creature-button:before{background:radial-gradient(circle,#ffda6f99,transparent 70%);animation:pulse-sensory-breathe 2s ease-in-out infinite}
+#pulseCompanion.pulse-attention .pulse-creature-button:before{background:radial-gradient(circle,#ff9a3299,transparent 72%);animation:pulse-sensory-breathe 1.5s ease-in-out infinite}
+#pulseCompanion.pulse-attention .pulse-creature-button:after{border:3px solid #e99328;animation:pulse-sensory-ring 1.5s ease-out infinite}
+@keyframes pulse-sensory-breathe{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes pulse-sensory-ring{0%{opacity:.9;transform:scale(.75)}100%{opacity:0;transform:scale(1.65)}}
+@media(prefers-reduced-motion:reduce){#pulseCompanion,#pulseCompanion[data-placement="workspace"]{transition:none!important}#pulseCompanion .pulse-creature-button:before,#pulseCompanion .pulse-creature-button:after{animation:none!important}#pulseCompanion.pulse-attention .pulse-creature-button:after,#pulseCompanion.pulse-welcome .pulse-creature-button:before{opacity:.8}}
