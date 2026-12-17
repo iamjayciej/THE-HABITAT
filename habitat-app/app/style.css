@@ -846,3 +846,9 @@ body{padding-bottom:88px}
 /* Universal editing: no Live/Build gate for Jaycie. */
 #habitatMode,.habitat-overlay-mode,[data-build-toolbar]{display:none!important}
 body.habitat-build .quiet-edit,body.habitat-build [data-build-only]{display:revert!important}
+
+/* Partnership source thumbs are 96px; show them at honest size. */
+#tab-partnerships .vcard .ph{aspect-ratio:auto;height:150px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fffaf0,#efe3cb)}
+#tab-partnerships .vcard .ph img{position:static;width:96px;height:96px;max-width:96px;max-height:96px;object-fit:cover;padding:0;border:3px double #c9b58a;background:#fff}
+#tab-partnerships .partnership-collage{display:grid!important;grid-template-columns:repeat(2,96px);grid-template-rows:repeat(2,96px);place-content:center;gap:8px;aspect-ratio:auto!important;height:216px;background:#efe3cb}
+#tab-partnerships .partnership-collage img{position:static;width:96px;height:96px;object-fit:cover;border:2px solid #fffaf0}

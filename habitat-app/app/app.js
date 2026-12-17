@@ -1170,9 +1170,9 @@ function renderPartnerships() {
     categories.forEach(function(cat){
       var members=list.filter(function(p){return industry(p)===cat;});var visible=members.filter(matches);
       if(prodFilter!=="all"&&!visible.length)return;
-      var cover=members.find(function(p){return !!p.image_data_uri;});
+      var covers=members.filter(function(p){return !!p.image_data_uri;}).slice(0,4);var cover=covers[0];
       var card=document.createElement("button");card.type="button";card.className="seccard";
-      card.innerHTML='<span class="ph">'+(cover?'<img src="'+esc(cover.image_data_uri)+'" alt="" loading="lazy">':'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#000;font-weight:400;margin-top:4px">'+visible.length+' products</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      card.innerHTML='<span class="ph partnership-collage">'+(covers.length?covers.map(function(p){return '<img src="'+esc(p.image_data_uri)+'" alt="" loading="lazy">';}).join(''):'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#000;font-weight:400;margin-top:4px">'+visible.length+' products</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       card.onclick=function(){selectedPartnershipIndustry=cat;renderPartnerships();g.scrollIntoView({block:"start"});};g.appendChild(card);
     });if(!g.children.length)g.innerHTML='<p class="muted">No matching products.</p>';return;
   }
