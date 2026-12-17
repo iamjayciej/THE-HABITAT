@@ -327,3 +327,8 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 - Consolidated autonomous approach lifecycle in pulse-creature.js; removed competing legacy observers and timers from world.js; unified companion positioning and viewport-safe bubble in pulse-creature.css.
 - Automatic approach cooldown 120 seconds, message timeout 8.5 seconds, route settling 1.8 seconds. Quiet hours, menu/overlay suppression and manual interaction preserved. Removed unconditional session greeting and count-driven repeated animations; new reminders trigger approaches instead.
 - Asset versions behavior-2. Main source re-fetched and verified. Push delivery backend untouched. Authenticated visual/runtime testing and deployment confirmation pending.
+
+## 2026-12-17 — Discovery consolidation and university campus, batches 3–4
+- Opportunity Desk moved to Talent & Representation; Resource Directory remains independently accessible. Existing data and routes retained. Former Discovery hotspot now opens university; nine hotspots retained.
+- University campus: six expandable academic rooms, eight faculties, academic pathways, research trails and portfolio roadmap. Static public-safe framework only; no personal clinical records, private credentials or user-specific progress stored in source. Exact charter archive pending full source recovery; current charter explicitly labeled summary. No persistent academic editing or progress storage yet.
+- Main source re-fetched and verified across index.html, app.js and world.js. Live authenticated testing pending.
