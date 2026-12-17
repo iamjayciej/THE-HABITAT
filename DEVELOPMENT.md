@@ -336,3 +336,5 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 ## 2026-12-17 — University visual refinement
 - Read DESIGN_SYSTEM.md; replaced stacked campus accordions with six unboxed icon entrances and individual reading rooms, compact masthead, antique gold linework and explicit local return. Existing academic content retained. Commit c76d76673b58581ffd8a703c8a25ded3348dd006.
 - Source verified six entrances, six rooms and local controller. Original architectural illustration, richer room-specific visual compositions and authenticated mobile testing remain pending. No new storage or permission changes.
+
+- Estate-only plaque refinement: compact transparent editorial labels, reduced offsets, no decorative plaque backing. Existing hotspot coordinates, artwork and Residence untouched. Commit d07b163ac12de10b3acf5439669b7f62da05a0d7; source verified, mobile visual check pending.
