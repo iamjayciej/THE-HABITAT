@@ -166,3 +166,11 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 .pulse-room .pulse-room-nav button:focus-visible{outline:2px solid #976e2e;outline-offset:-3px}
 
 .pulse-room [data-fw-section] article.pulse-accomplishment{padding-left:22px}.pulse-room [data-fw-section] article.pulse-accomplishment:before{content:'✓';background:none;border:0;color:#286746;font-size:16px;font-weight:700;width:16px;height:20px;top:8px;left:0}.pulse-room .pulse-accomplishment strong{color:#000}
+
+/* Operating quarters: companion alcove, not another dashboard. */
+.pulse-room .pulse-quarters-berth{position:relative;flex:0 0 116px;height:112px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 65%,#e6c98744,transparent 70%)}
+.pulse-room .pulse-quarters-berth>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pulse-room .pulse-quarters-berth>[data-fw-avatar]{position:relative;z-index:1}
+.pulse-room .pulse-quarters-kicker{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px}
+.pulse-room .pulse-room-hero{border-bottom:1px solid #b9974f55;padding-bottom:12px!important}
+@media(max-width:360px){.pulse-room .pulse-quarters-berth{flex-basis:92px;height:96px}}
