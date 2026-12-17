@@ -390,3 +390,4 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 #workspaceNavigation{display:flex!important}
 #tab-residence .world-label{font-size:12px!important;padding:3px 8px!important;background:#fffaf0cc!important;transform:translate(-50%,18px)}
 #tab-residence .world-label{transform:translate(-50%,-42px)!important}
+.world-label{background:linear-gradient(#fffdf6f2,#f7ecd4f2)!important;border:1px solid #b9974f!important;box-shadow:0 6px 22px #3a2a1240,inset 0 0 0 3px #fffaf0!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-style:italic;font-weight:600;letter-spacing:.02em;border-radius:3px!important}
