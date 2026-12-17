@@ -1214,3 +1214,27 @@ body.habitat-build .quiet-edit summary{font-size:0!important;width:auto!importan
 body.habitat-build .quiet-edit summary::after{content:"Edit"!important;font-size:12px!important;font-weight:600!important}
 
 button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}
+
+/* Heirloom overview: compact real relationships, quiet navigation. */
+#tab-residence-heirloom .fh-room{margin-bottom:12px;padding:8px 10px 16px}
+#tab-residence-heirloom .fh-chronology{order:2;width:100%;margin:8px auto;max-width:600px}
+#tab-residence-heirloom .fh-tree-wrap{order:3}
+#tab-residence-heirloom .fh-tree{min-height:0;padding:8px 0;gap:12px;overflow:visible}
+#tab-residence-heirloom .fh-tree-art{opacity:.13}
+#tab-residence-heirloom .fh-generation{flex:none;padding:0;margin:0}
+#tab-residence-heirloom .fh-generation-grid{padding:0;gap:10px}
+#tab-residence-heirloom .fh-branch{gap:8px 4px}
+#tab-residence-heirloom .fh-tree .fh-person{width:clamp(58px,16vw,92px);transform:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#tab-residence-heirloom .fh-tree .fh-portrait-frame{width:clamp(40px,11vw,65px);padding:3px;box-sizing:border-box;animation:none;box-shadow:0 2px 5px #76551f33}
+#tab-residence-heirloom .fh-tree .fh-portrait-frame::before,#tab-residence-heirloom .fh-tree .fh-portrait-frame::after{display:none}
+#tab-residence-heirloom .fh-tree .fh-person-name{background:transparent;border-radius:0;padding:0;margin-top:4px;font-size:12px;line-height:1.1}
+#tab-residence-heirloom .fh-tree .fh-person-self .fh-portrait-frame{width:clamp(55px,15vw,84px)}
+#tab-residence-heirloom .fh-branch-heads{display:grid;margin:4px auto 8px}
+#tab-residence-heirloom .fh-branch-heads span{font-size:15px}
+#tab-residence-heirloom .fh-branch-add{display:none!important}
+body.habitat-build #tab-residence-heirloom .fh-branch-add{display:block!important}
+#tab-residence-heirloom .fh-actions{display:flex;gap:10px;margin:8px auto}
+#tab-residence-heirloom .fh-actions button,#tab-residence-heirloom .fh-chronology button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px;font-size:14px}
+#tab-residence-heirloom .fh-actions button:nth-child(2),#tab-residence-heirloom .fh-actions button:nth-child(4){display:none}
+body.habitat-build #tab-residence-heirloom .fh-actions button{display:inline-block}
+#tab-residence-heirloom .fh-connectors path{stroke-width:1.5;opacity:.8}
