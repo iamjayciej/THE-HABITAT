@@ -126,3 +126,4 @@ sync();
 })();
 
 (function(){var img=document.querySelector("#tab-residence .world-art");if(img&&window.HABITAT_RESIDENCE_TALL)img.src=window.HABITAT_RESIDENCE_TALL;})();
+(function(){var map=document.querySelector("#tab-residence .world-map");if(!map)return;for(var i=0;i<14;i++){var f=document.createElement("span");f.className="residence-firefly";f.style.left=(8+Math.random()*84)+"%";f.style.top=(48+Math.random()*48)+"%";f.style.animationDelay=(Math.random()*6)+"s";map.appendChild(f);}map.addEventListener("click",function(e){var b=e.target.closest(".world-hotspot");if(!b)return;map.classList.add("zooming");setTimeout(function(){map.classList.remove("zooming")},1150);},true);})();

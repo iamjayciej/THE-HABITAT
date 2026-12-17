@@ -338,3 +338,12 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 .credential-entrance button,#tab-partnerships .vcard,#tab-callsheets .calwrap,#tab-callsheets .calcell,#tab-callsheets td{background:transparent!important;border:0!important;border-top:1px solid #dcc69c!important;border-radius:0!important;box-shadow:none!important}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* Residence alive: fireflies, room glow, zoom-in transition. */
+#tab-residence .world-map{overflow:hidden}
+#tab-residence .world-art{transition:transform 1.1s cubic-bezier(.22,1,.36,1);transform-origin:50% 42%}
+#tab-residence .world-map.zooming .world-art{transform:scale(1.65)}
+#tab-residence .world-hotspot .world-light{transition:box-shadow .35s,transform .35s}
+#tab-residence .world-hotspot:active .world-light,#tab-residence .world-hotspot:focus-visible .world-light{transform:scale(1.7);box-shadow:0 0 0 10px #f8d68f66,0 0 42px 16px #f8d68f!important}
+.residence-firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 12px 4px #f8d68f;pointer-events:none;animation:residenceDrift 7s ease-in-out infinite alternate;z-index:3}
+@keyframes residenceDrift{from{transform:translate(0,0);opacity:.35}50%{opacity:1}to{transform:translate(26px,-44px);opacity:.5}}
