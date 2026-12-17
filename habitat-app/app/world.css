@@ -357,3 +357,7 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #tab-residence .world-art{width:100%;height:100%;object-fit:cover;object-position:center top}
 #tab-residence .world-art{object-fit:cover!important;object-position:center 0!important;transform:none}
 #tab-residence .world-map.zooming .world-art{transform:scale(1.55)}
+
+/* No fountain Home medallion: THE HABITAT title is Home. No bottom housing. */
+.fountain-home,.home-medallion,#fountain-home{display:none!important}
+body{padding-bottom:0!important}
