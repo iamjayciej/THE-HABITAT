@@ -388,3 +388,4 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 .residence-firefly{animation-duration:5s}
 @media(prefers-reduced-motion:reduce){#tab-residence .world-art,#tab-residence .world-hotspot .world-light{animation:none}}
 #workspaceNavigation{display:flex!important}
+#tab-residence .world-label{font-size:12px!important;padding:3px 8px!important;background:#fffaf0cc!important;transform:translate(-50%,18px)}
