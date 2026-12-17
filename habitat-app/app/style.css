@@ -943,3 +943,5 @@ p{line-height:1.55}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .fountain-home,.home-medallion,#fountain-home{display:none!important}
 body{padding-bottom:0!important}
+.anatomy-plate,.body-plate,.explorer-plate{background:transparent!important;box-shadow:none!important;border:0!important}
+.anatomy-plate img,.body-plate img,.explorer-plate img{mix-blend-mode:multiply;background:transparent!important}

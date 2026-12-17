@@ -344,3 +344,7 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 #workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
 
 button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}
+
+/* Body Explorer: no white box behind figure. */
+.anatomy-plate,.body-plate,.explorer-plate{background:transparent!important;box-shadow:none!important;border:0!important}
+.anatomy-plate img,.body-plate img,.explorer-plate img{mix-blend-mode:multiply;background:transparent!important}
