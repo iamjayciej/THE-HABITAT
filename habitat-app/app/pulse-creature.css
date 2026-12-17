@@ -112,3 +112,9 @@
 #pulseCompanion .pulse-bug,#pulseCompanion[data-placement="workspace"] .pulse-bug{width:68px!important;height:60px!important}
 #pulseCompanion .pulse-count,#pulseCompanion[data-placement="workspace"] .pulse-count{right:0!important;top:0!important}
 #workspaceNavigation:not([hidden]){padding-left:6px!important}
+
+/* Pulse is one size everywhere he appears. */
+#pulseCompanion,#pulseCompanion[data-placement="workspace"]{width:72px!important}
+#pulseCompanion .pulse-creature-button,#pulseCompanion[data-placement="workspace"] .pulse-creature-button{width:72px!important;height:64px!important}
+.pulse-bug,.pulse-room-hero .pulse-bug,.habitat-journey-guide .pulse-bug{width:68px!important;height:60px!important}
+.pulse-room-hero [data-fw-avatar]{width:72px!important;height:64px!important;flex:0 0 72px!important}
