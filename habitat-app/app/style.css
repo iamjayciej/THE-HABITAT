@@ -900,3 +900,9 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 #departmentContext,.dept-context{background:transparent!important;border:0!important;box-shadow:none!important}
 #departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 8px!important;color:#5c4a26!important}
 #departmentLocalLinks button[aria-current="page"]{background:transparent!important;border:0!important;color:#000!important;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#b9974f!important;text-underline-offset:5px!important}
+
+/* Dropdown rooms: quiet text rows, no boxes. */
+#departmentMenu button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#departmentMenu .tab{padding:9px 12px 9px 52px!important;color:#3d2f16!important;font-weight:500!important}
+#departmentMenu .tab::before{content:"·";color:#b9974f;margin-right:8px;font-weight:700}
+#departmentMenu .tab.active,#departmentMenu .tab[aria-selected="true"]{color:#000!important;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#b9974f!important;text-underline-offset:4px!important}
