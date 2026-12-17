@@ -258,3 +258,10 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 #tab-residence .world-scene{position:fixed!important;inset:0!important;z-index:0}
 #tab-residence .world-map{width:100vw!important;height:100svh!important}
 #tab-residence>*:not(.world-scene){position:relative;z-index:2}
+
+/* Jaycie color law: ivory cream everywhere, no dark buttons/nav/pages, no pill buttons. */
+html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:#f7efdd!important}
+button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.ep-stat,.ep-beat,.credit-card>span,#departmentLocalLinks button,.fh-action,.fh-branch-add{background-color:#fffaf0!important;color:#000!important;border:1px solid #b9974f!important;border-radius:8px!important}
+button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
+nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
+#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}

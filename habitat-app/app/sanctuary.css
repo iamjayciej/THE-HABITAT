@@ -18,3 +18,10 @@
 .sanctuary-directory button[hidden],.sanctuary-room button[hidden]{display:none!important}
 .sanctuary-directory button:focus-visible,.sanctuary-link:focus-visible{outline:2px solid #a8813c;outline-offset:3px}
 @media(max-width:640px){.sanctuary-landscape{width:100vw;margin-inline:calc(50% - 50vw);aspect-ratio:1.85}.sanctuary-spread{grid-template-columns:1fr;gap:16px;padding:16px 0 20px}.sanctuary-focus{border-inline-end:0;border-bottom:1px solid #b9974f;padding:0 0 12px}#careNext{min-height:48px}.sanctuary-directory button{min-height:57px}.records-spread{gap:22px}}
+
+/* Jaycie color law: ivory cream everywhere, no dark buttons/nav/pages, no pill buttons. */
+html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:#f7efdd!important}
+button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.ep-stat,.ep-beat,.credit-card>span,#departmentLocalLinks button,.fh-action,.fh-branch-add{background-color:#fffaf0!important;color:#000!important;border:1px solid #b9974f!important;border-radius:8px!important}
+button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
+nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
+#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
