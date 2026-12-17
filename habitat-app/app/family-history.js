@@ -388,7 +388,7 @@
     svg.setAttribute("preserveAspectRatio", "none");
     function point(key) {
       var node = tree.querySelector('[data-person-key="' + CSS.escape(key) + '"] .fh-portrait-frame');
-      if (!node) return null;
+      if (!node || !node.getClientRects().length) return null;
       var rect = node.getBoundingClientRect();
       return {
         x: rect.left - treeRect.left + rect.width / 2,
@@ -662,15 +662,15 @@
       var archiveView = view === "Archive";
       archive.hidden = !archiveView;
       treeWrap.hidden = archiveView;
-      if (archiveView) archive.scrollIntoView({ behavior: "smooth", block: "start" });
-      else {
-        var target = treeWrap.querySelector('[data-generation="' + ({ Origins: 0, Heritage: 1, Generations: 2 }[view] ?? 0) + '"]');
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      treeWrap.querySelectorAll(".fh-generation").forEach(function(section){
+        section.hidden = view !== "Tree" && view !== "Archive" && Number(section.dataset.generation) !== ({Origins:0,Heritage:1,Generations:2,Present:3}[view]);
+        section.style.display = section.hidden ? "none" : "";
+      });
+      if (!archiveView) requestAnimationFrame(function(){ if(current()) fhDrawConnectors(tree,records); });
     }
-    ["Origins", "Heritage", "Generations", "Archive"].forEach(function (view) {
+    ["Tree", "Origins", "Heritage", "Generations", "Present", "Archive"].forEach(function (view) {
       var button = fhButton(view, function () { setView(view); }, "");
-      button.setAttribute("aria-pressed", String(view === "Origins"));
+      button.setAttribute("aria-pressed", String(view === "Tree"));
       viewButtons[view] = button;
       chronology.append(button);
     });
