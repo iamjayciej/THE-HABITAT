@@ -98,6 +98,14 @@ async function renderHealthBinder(){
    },"hb-record-add"));
   }else if(!sharedWithMe)actions.append(hbButton(key==="Appointments"?"+ Add appointment":key==="Healthcare Team"?"+ Add care role":"+ Add record",function(){add(key);},"hb-record-add"));
   shell.append(actions);
+  if(key==="Healthcare Team"||key==="Appointments"){
+   var referrals=records.filter(function(r){var c=hbContent(r);return hbCategory(r)==="Healthcare Team"&&/referral|authorization|pending|discussed/i.test(String(c.status||""));});
+   var desk=hbEl("details","hb-referral-desk");desk.append(hbEl("summary",null,"Referral coordination · "+referrals.length+" to review"));
+   desk.append(hbEl("p","hb-detail","Review clinical urgency and dependencies with your care team before choosing appointment dates. This list does not assign medical priority."));
+   referrals.forEach(function(r){var c=hbContent(r),line=hbEl("div","hb-referral-line");line.append(hbButton(r.title,function(){if(current()&&chosen)readHealthRecord(chosen.id,r,uid,sharedWithMe);},"hb-record-title"),hbEl("span","hb-detail",c.status||"Review needed"));if(!sharedWithMe)line.append(hbButton("Update",function(){if(current()&&chosen)editHealthRecord(chosen.id,r,uid,"Healthcare Team");},"hb-consult-link"));desk.append(line);});
+   if(!referrals.length)desk.append(hbEl("p","hb-empty","No referral-status records to review."));
+   shell.append(desk);
+  }
   if(key==="Family History"||key==="Care Philosophy"){
    var moduleRoot=hbEl("section",key==="Family History"?"hb-family-history-clinical":"hb-care-philosophy");
    shell.append(moduleRoot);
