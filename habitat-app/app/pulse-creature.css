@@ -123,3 +123,5 @@
 #pulseCompanion .pulse-creature-button,#pulseCompanion[data-placement="workspace"] .pulse-creature-button{width:84px!important;height:76px!important;overflow:visible!important}
 .pulse-bug,.pulse-room-hero .pulse-bug,.habitat-journey-guide .pulse-bug{width:84px!important;height:74px!important}
 .pulse-room-hero [data-fw-avatar]{width:84px!important;height:76px!important;flex-basis:84px!important}
+
+#pulseCompanion{position:fixed!important;z-index:90!important;transform:none!important}

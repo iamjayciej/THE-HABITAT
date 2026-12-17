@@ -254,3 +254,7 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 
 #appView>.habitat-world:not([hidden]) .world-scene{inset:0!important}
 .world-map{height:100svh!important}
+
+#tab-residence .world-scene{position:fixed!important;inset:0!important;z-index:0}
+#tab-residence .world-map{width:100vw!important;height:100svh!important}
+#tab-residence>*:not(.world-scene){position:relative;z-index:2}
