@@ -316,3 +316,9 @@ These principles arose from JAYCIE's concerns about clutter, notification fricti
 
 ### 2026-12-16 — Living World handoff received
 Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveling intelligence, rooms where life happens. Pulse modes and autonomy recovered; animation/dialogue/weather/anchors/phases proposed. Next phases: spatial continuity, Pulse behavioral intelligence, environmental continuity, room maturation, cross-environment intelligence.
+
+
+## 2026-12-17 — Navigation restoration, batch 1
+- Commit `58d9f80dfabc10458a3ccd4b5dec383f1fc524f5`: scoped viewport-safe department menu, wrapping workspace links, visible back control and mobile header containment in app/index.html.
+- Verified main branch source and all nine world hotspots retained. No artwork, plaque coordinates, routing logic, Pulse behavior or private data changed.
+- Authenticated mobile visual verification and deployment confirmation pending. Next: Pulse behavioral rehabilitation.
