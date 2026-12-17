@@ -287,3 +287,11 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 .world-map .world-hotspot::before{display:block!important}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;padding:7px 9px!important;font-style:italic!important;top:calc(50% + 26px)!important}
 #tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{top:auto!important;bottom:calc(50% + 25px)!important}
+
+/* Residence restored to full-bleed house, original heading. */
+#tab-residence .world-scene{position:absolute!important;inset:0!important;background:#e9dcc2!important}
+#tab-residence .world-scene::before{display:none!important}
+#tab-residence .world-map{width:100vw!important;height:100svh!important}
+#tab-residence .world-map .world-art{object-fit:cover!important;object-position:center 38%!important}
+.world-heading{left:clamp(15px,4vw,54px)!important;transform:none!important;text-align:left!important;top:64px!important}
+.world-heading h2{background:transparent!important;border:0!important;padding:0!important;font-size:clamp(30px,5vw,54px)!important}
