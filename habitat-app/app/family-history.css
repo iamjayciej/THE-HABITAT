@@ -1212,3 +1212,5 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 body:not(.habitat-build) .quiet-edit,body:not(.habitat-build) [data-build-only],body:not(.habitat-build) .fh-person-edit{display:none!important}
 body.habitat-build .quiet-edit summary{font-size:0!important;width:auto!important;min-width:44px!important;height:30px!important;min-height:30px!important;border-radius:8px!important;background:#fffaf0!important;border:1px solid #b9974f!important}
 body.habitat-build .quiet-edit summary::after{content:"Edit"!important;font-size:12px!important;font-weight:600!important}
+
+button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}

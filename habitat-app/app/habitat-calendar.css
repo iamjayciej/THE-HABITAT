@@ -12,3 +12,5 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 #departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important}
 #departmentMenu{overflow-x:hidden!important}
 #departmentMenu *{max-width:100%!important;box-sizing:border-box!important}
+
+button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}

@@ -330,3 +330,5 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 #tab-residence .world-scene{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100vw!important;height:calc(100svh - 64px)!important;margin-left:calc(50% - 50vw)!important}
 #tab-residence .world-map{position:relative!important;width:100%!important;height:100%!important;left:auto!important;transform:none!important}
 #tab-residence .world-map .world-art{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 58%!important}
+
+button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}

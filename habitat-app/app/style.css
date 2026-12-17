@@ -921,3 +921,17 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 #departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important}
 #departmentMenu{overflow-x:hidden!important}
 #departmentMenu *{max-width:100%!important;box-sizing:border-box!important}
+
+/* Cohesion system: elevated, scroll-less, no stacked boxes/walls/pills. */
+:root{--habitat-ivory:#f7efdd;--habitat-surface:#fffaf0;--habitat-gold:#b9974f;--habitat-ink:#17130c}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;color:var(--habitat-ink)}
+h1,h2,h3,.font-display,.music-h1,.cred-h1{font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:600!important;letter-spacing:.01em}
+.tabpage h2{font-size:clamp(32px,7vw,50px)!important;line-height:1.05!important;margin:.2em 0 .35em!important}
+.tabpage h3{font-size:clamp(24px,5vw,36px)!important;line-height:1.1!important}
+.card,.vcard,.visual-card,.credit-card,.highlight-tile,.stat,.panel,.box{background:transparent!important;border:0!important;border-top:1px solid #dcc69c!important;border-radius:0!important;box-shadow:none!important}
+button,.btn,.tab,.linkbtn,input,select,textarea{border-radius:8px!important}
+button,.btn{background:var(--habitat-surface)!important;color:#000!important;border:1px solid var(--habitat-gold)!important}
+#departmentContext button,#departmentLocalLinks button,#departmentMenu button,.world-map .world-hotspot{background:transparent!important;border:0!important;box-shadow:none!important}
+input,select,textarea{background:var(--habitat-surface)!important;border:1px solid #d8c49a!important;color:#000!important}
+.filters,.toolbar,.filterbar{background:transparent!important;border:0!important;box-shadow:none!important}
+p{line-height:1.55}
