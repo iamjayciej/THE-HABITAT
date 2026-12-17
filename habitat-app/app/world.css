@@ -245,3 +245,9 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
  .world-map .world-art{object-fit:cover!important;object-position:center bottom!important}
  .world-scene{background:#d8c5a5}
 }
+
+/* Fill the screen with the place itself; no dead land under the rooms. */
+.world-map{width:100vw!important;height:calc(100svh - 54px)!important;aspect-ratio:auto!important;margin:0!important}
+.world-map .world-art{object-fit:cover!important;object-position:center center!important;mask-image:none!important;-webkit-mask-image:none!important}
+#tab-home .world-map{height:100%!important;width:100%!important}
+.world-map .world-label{font-size:clamp(14px,3.4vw,18px)}
