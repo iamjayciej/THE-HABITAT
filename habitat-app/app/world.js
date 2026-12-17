@@ -124,3 +124,5 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){pending=nu
 reduced.addEventListener?.("change",()=>{if(reduced.matches){pending=null;stop();}});
 sync();
 })();
+
+(function(){var img=document.querySelector("#tab-residence .world-art");if(img&&window.HABITAT_RESIDENCE_TALL)img.src=window.HABITAT_RESIDENCE_TALL;})();
