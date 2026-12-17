@@ -169,3 +169,13 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 @keyframes pulse-sensory-breathe{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
 @keyframes pulse-sensory-ring{0%{opacity:.9;transform:scale(.75)}100%{opacity:0;transform:scale(1.65)}}
 @media(prefers-reduced-motion:reduce){#pulseCompanion,#pulseCompanion[data-placement="workspace"]{transition:none!important}#pulseCompanion .pulse-creature-button:before,#pulseCompanion .pulse-creature-button:after{animation:none!important}#pulseCompanion.pulse-attention .pulse-creature-button:after,#pulseCompanion.pulse-welcome .pulse-creature-button:before{opacity:.8}}
+
+/* Confirmed accomplishment: emerald radiance and gold starburst. */
+#pulseCompanion.pulse-success .pulse-creature-button:before,.pulse-room-hero [data-fw-avatar].pulse-success:before{content:"";position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,#6be6a8dd 8%,#3cae7955 45%,transparent 72%);animation:pulse-sensory-breathe .9s ease-in-out 3;pointer-events:none}
+#pulseCompanion.pulse-success .pulse-creature-button:after,.pulse-room-hero [data-fw-avatar].pulse-success:after{content:"✦　✧　✦";position:absolute;inset:-12px;color:#bd8c24;font-size:22px;text-align:center;text-shadow:0 0 8px #ffe49a;animation:pulse-celebrate-stars .9s ease-out 3;pointer-events:none}
+@keyframes pulse-celebrate-stars{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:0;transform:scale(1.6) translateY(-12px)}}
+.pulse-sensory-settings{padding:8px 0 16px;border-bottom:1px solid #b9974f}
+.pulse-sensory-settings input[type=range]{width:100%;accent-color:#a88a48}
+.pulse-preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pulse-preview-actions button{flex:1;min-height:44px;font-size:12px}
+@media(prefers-reduced-motion:reduce){.pulse-success:before,.pulse-success:after,.pulse-success .pulse-creature-button:before,.pulse-success .pulse-creature-button:after{animation:none!important;opacity:1}}
