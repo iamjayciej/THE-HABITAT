@@ -5,8 +5,8 @@ const app=document.getElementById("appView"),menu=document.getElementById("depar
 if(!app||!menu||!context||!title||!overview||!links||!footer)return;
 const groups=[
  {name:"Creative Studio",entry:"storyboard",keys:["storyboard","ideabank","music","callsheets","equipment"],local:true},
- {name:"Talent & Representation",entry:"credentials",keys:["credentials","press","brands","partnerships"],local:true},
- {name:"Discovery",entry:"casting",keys:["casting","resources"],local:true},
+ {name:"Talent & Representation",entry:"credentials",keys:["credentials","press","brands","partnerships","casting"],local:true},
+ {name:"JAYCIE UNIVERSITY™",entry:"university",keys:["university"],local:false},
  {name:"The Residence",entry:"residence",keys:["residence","residence-health-wellness","residence-heirloom","residence-bayou-blend","residence-home-management","residence-personal-routines"],local:false}
 ];
 function allowed(key){const t=document.getElementById("tabbtn-"+key);return t&&!t.hidden&&t.style.display!=="none"?t:null;}
