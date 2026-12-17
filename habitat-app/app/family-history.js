@@ -666,7 +666,7 @@
         section.hidden = view !== "Tree" && view !== "Archive" && Number(section.dataset.generation) !== ({Origins:0,Heritage:1,Generations:2,Present:3}[view]);
         section.style.display = section.hidden ? "none" : "";
       });
-      if (!archiveView) requestAnimationFrame(function(){ if(current()) fhDrawConnectors(tree,records); });
+      if (!archiveView) requestAnimationFrame(function(){ if(current()){fitTree();fhDrawConnectors(tree,records);} });
     }
     ["Tree", "Origins", "Heritage", "Generations", "Present", "Archive"].forEach(function (view) {
       var button = fhButton(view, function () { setView(view); }, "");
@@ -734,7 +734,22 @@
       tree.append(section);
     });
     tree.append(fhRootsArt());
+    var viewport = fhEl("div","fh-fit-viewport");
+    treeWrap.insertBefore(viewport,tree);
+    viewport.append(tree);
+    var zoom=1, fit=1, x=0,y=0, drag=null;
+    function paint(){tree.style.transform="translate("+x+"px,"+y+"px) scale("+(fit*zoom)+")";}
+    function fitTree(){if(!viewport.clientWidth||!viewport.clientHeight)return;fit=Math.min(viewport.clientWidth/tree.offsetWidth,viewport.clientHeight/tree.offsetHeight,1);x=(viewport.clientWidth-tree.offsetWidth*fit)/2;y=(viewport.clientHeight-tree.offsetHeight*fit)/2;zoom=1;paint();}
+    var controls=fhEl("div","fh-canvas-controls");
+    controls.append(fhButton("−",function(){zoom=Math.max(1,zoom/1.3);if(zoom===1)fitTree();else paint();}),fhButton("Fit",fitTree),fhButton("+",function(){zoom=Math.min(4,zoom*1.3);paint();}));
+    treeWrap.append(controls);
+    viewport.addEventListener("pointerdown",function(e){if(zoom<=1||e.target.closest("button"))return;drag={x:e.clientX-x,y:e.clientY-y};viewport.setPointerCapture(e.pointerId);});
+    viewport.addEventListener("pointermove",function(e){if(drag){x=e.clientX-drag.x;y=e.clientY-drag.y;paint();}});
+    ["pointerup","pointercancel"].forEach(function(event){viewport.addEventListener(event,function(){drag=null;});});
     room.append(treeWrap, archive);
+    requestAnimationFrame(fitTree);
+    if(typeof ResizeObserver!=="undefined"){var observer=new ResizeObserver(function(){if(!viewport.isConnected){observer.disconnect();return;}fitTree();});observer.observe(viewport);observer.observe(tree);}
+
 
     searchInput.addEventListener("input", function () {
       var query = searchInput.value.trim().toLowerCase();
