@@ -362,3 +362,8 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 .fountain-home,.home-medallion,#fountain-home{display:none!important}
 body{padding-bottom:0!important}
 #workspaceNavigation{display:none!important}
+
+/* Bottom nav gone, Residence plaques gone. */
+#workspaceNavigation,.fountain-home{display:none!important}
+#tab-residence .world-label{display:none!important}
+#tab-residence .world-map{top:0!important}
