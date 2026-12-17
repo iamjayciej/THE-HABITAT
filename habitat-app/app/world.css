@@ -393,3 +393,18 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 .world-label{background:linear-gradient(#fffdf6f2,#f7ecd4f2)!important;border:1px solid #b9974f!important;box-shadow:0 6px 22px #3a2a1240,inset 0 0 0 3px #fffaf0!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-style:italic;font-weight:600;letter-spacing:.02em;border-radius:3px!important}
 #tab-home .world-label{transform:translate(-50%,-54px)!important;white-space:nowrap}
 #tab-residence .world-label{transform:translate(-50%,-38px)!important;white-space:nowrap}
+
+/* Shared architectural anchors: plaque and light use the same center. */
+#appView .habitat-world .world-map .world-hotspot .world-label{
+ position:absolute!important;left:50%!important;top:auto!important;
+ bottom:calc(50% + 17px)!important;transform:translateX(-50%)!important;
+ margin:0!important;white-space:normal!important;width:max-content;
+ max-width:min(38vw,230px);text-align:center;box-sizing:border-box;
+}
+#appView .habitat-world .world-map .world-hotspot .world-light{
+ position:absolute!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;
+}
+#appView .habitat-world .world-map .world-hotspot::before{
+ display:none!important;
+}
