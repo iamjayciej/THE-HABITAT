@@ -978,9 +978,7 @@
     actions.append(close);
     root.append(actions);
 
-    if (typeof mountResidenceAttachments === "function") {
-      mountResidenceAttachments(form, record.id, uid, tab, readonly);
-    }
+    // Family photographs and documents are displayed by the dedicated profile gallery.
     form._draftBaseline = formFingerprint(form);
     form._draftDirty = false;
   }
@@ -1111,6 +1109,8 @@
     galleryFiles.name = "gallery_files";
     galleryFiles.accept = "image/*";
     galleryFiles.multiple = true;
+    var existingPhotos=fhArray(content.photos).filter(function(p){return p&&p.path;});
+    if(existingPhotos.length){var choose=fhEl("select");choose.name="existing_portrait";choose.append(new Option("Keep current portrait",""));existingPhotos.forEach(function(p,i){choose.append(new Option(p.caption||p.name||("Photograph "+(i+1)),p.path));});media.append(fhField("Use existing photograph as portrait",choose));}
     media.append(fhField("Add photographs", galleryFiles));
     var documentFiles = fhEl("input");
     documentFiles.type = "file";
@@ -1120,9 +1120,7 @@
     media.append(fhEl("p", "hint", "Files upload to private storage under this person’s record. Existing photographs and documents are preserved."));
     root.append(media);
 
-    if (record && typeof mountResidenceAttachments === "function") {
-      mountResidenceAttachments(form, record.id, uid, tab, false);
-    }
+    // Dedicated family media fields replace the generic attachments panel.
     form._draftBaseline = formFingerprint(form);
     form._draftDirty = false;
 
@@ -1201,6 +1199,8 @@
         var nextContent = Object.assign({}, fhContent(savedRecord));
         var changedMedia = false;
         var portraitUpload = form.elements.portrait_file && form.elements.portrait_file.files[0];
+        var chosenPath=formVal(form,"existing_portrait");
+        if(!portraitUpload&&chosenPath){var chosen=fhArray(nextContent.photos).find(function(p){return p.path===chosenPath;});if(chosen){var old=nextContent.portrait;nextContent.photos=fhArray(nextContent.photos).filter(function(p){return p.path!==chosenPath;});if(old&&old.path&&old.path!==chosenPath)nextContent.photos=nextContent.photos.concat([Object.assign({},old,{primary:false})]);nextContent.portrait=Object.assign({},chosen,{primary:true});changedMedia=true;}}
         if (portraitUpload) {
           var portraitPath = await fhUploadPrivateFile(savedRecord.id, portraitUpload);
           if (!current()) return;
