@@ -393,3 +393,8 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 .world-label{background:linear-gradient(#fffdf6f2,#f7ecd4f2)!important;border:1px solid #b9974f!important;box-shadow:0 6px 22px #3a2a1240,inset 0 0 0 3px #fffaf0!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-style:italic;font-weight:600;letter-spacing:.02em;border-radius:3px!important}
 #tab-home .world-label{transform:translate(-50%,-54px)!important;white-space:nowrap}
 #tab-residence .world-label{transform:translate(-50%,-38px)!important;white-space:nowrap}
+
+/* Restore original plaque placement; preserve artwork and plaque appearance. */
+#tab-home .world-map .world-hotspot .world-label{left:50%!important;transform:translateX(-50%)!important;white-space:normal!important;top:calc(50% + 26px)!important;bottom:auto!important}
+#tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{top:auto!important;bottom:calc(50% + 25px)!important}
+#tab-residence .world-map .world-hotspot .world-label{left:50%!important;top:auto!important;bottom:calc(50% + 12px)!important;transform:translateX(-50%)!important;white-space:normal!important}
