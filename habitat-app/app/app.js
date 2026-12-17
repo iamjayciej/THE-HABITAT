@@ -1152,6 +1152,7 @@ function bindPills(root) {
 }
 
 var selectedPartnershipIndustry=null;
+function productImage(p){var n=Number(p&&p.sort_order);return (window.HABITAT_PRODUCT_IMAGES||{})[n]||(p&&p.image_data_uri);}
 function renderPartnerships() {
   var have = products.filter(function (p) { return p.have_it; }).length;
   var filmed = products.filter(function (p) { return p.filmed_it; }).length;
@@ -1170,9 +1171,9 @@ function renderPartnerships() {
     categories.forEach(function(cat){
       var members=list.filter(function(p){return industry(p)===cat;});var visible=members.filter(matches);
       if(prodFilter!=="all"&&!visible.length)return;
-      var covers=members.filter(function(p){return !!p.image_data_uri;}).slice(0,4);var cover=covers[0];
+      var covers=members.filter(function(p){return !!productImage(p);}).slice(0,4);var cover=covers[0];
       var card=document.createElement("button");card.type="button";card.className="seccard";
-      card.innerHTML='<span class="ph partnership-collage">'+(covers.length?covers.map(function(p){return '<img src="'+esc(p.image_data_uri)+'" alt="" loading="lazy">';}).join(''):'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#000;font-weight:400;margin-top:4px">'+visible.length+' products</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
+      card.innerHTML='<span class="ph partnership-collage">'+(covers.length?covers.map(function(p){return '<img src="'+esc(productImage(p))+'" alt="" loading="lazy">';}).join(''):'<span class="nocover">'+esc(cat)+'</span>')+'</span><span class="rule" style="display:block"></span><span class="foot"><span class="nm">'+esc(cat)+'<span style="display:block;font-size:11px;color:#000;font-weight:400;margin-top:4px">'+visible.length+' products</span></span><span class="disc" aria-hidden="true">&rarr;</span></span>';
       card.onclick=function(){selectedPartnershipIndustry=cat;renderPartnerships();g.scrollIntoView({block:"start"});};g.appendChild(card);
     });if(!g.children.length)g.innerHTML='<p class="muted">No matching products.</p>';return;
   }
@@ -1184,7 +1185,7 @@ function renderPartnerships() {
     var card = document.createElement("div");
     card.className = "vcard";
     var thumb = p.image_data_uri
-      ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+      ? '<img src="' + esc(productImage(p)) + '" alt="">'
       : '<span class="nophoto">No photo yet</span>';
     var dueBadge = p.post_by ? '<span class="duebadge">Post by ' + esc(p.post_by) + "</span>" : "";
     var ideaCount = productIdeas(p.id).length;
@@ -1212,9 +1213,9 @@ function openProductDetail(id) {
   el("prodTitle").textContent = p.name;
   el("prodMeta").textContent = (p.shop || "") + (p.price ? " · " + p.price : "") + (p.post_by ? " · Post by " + p.post_by : "");
   el("prodFrames").innerHTML = p.image_data_uri
-    ? '<div class="frame"><button type="button" id="prodPhotoBtn" aria-label="View this product photo full screen"><img src="' + esc(p.image_data_uri) + '" alt="Photo of ' + esc(p.name) + '"></button><div class="cap">Product</div></div>'
+    ? '<div class="frame"><button type="button" id="prodPhotoBtn" aria-label="View this product photo full screen"><img src="' + esc(productImage(p)) + '" alt="Photo of ' + esc(p.name) + '"></button><div class="cap">Product</div></div>'
     : "";
-  var pb = el("prodPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(p.image_data_uri); });
+  var pb = el("prodPhotoBtn"); if (pb) pb.addEventListener("click", function () { viewPhoto(productImage(p)); });
   el("prodStatus").innerHTML = pillsHtml(p);
   bindPills(el("prodStatus"));
   var html = fieldRow("Post by", p.post_by ? "Post by " + p.post_by : "");
@@ -1260,7 +1261,7 @@ function ideaRowHtml(idea) {
 function ideaCardHtml(idea, p) {
   var st = idea.status || "idea";
   var thumb = p && p.image_data_uri
-    ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+    ? '<img src="' + esc(productImage(p)) + '" alt="">'
     : '<span class="nophoto">No photo yet</span>';
   var admin = '<span class="mini">' +
     '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
@@ -1544,7 +1545,7 @@ function openBrandDetail(id) {
       var card = document.createElement("div");
       card.className = "vcard";
       var thumb = p.image_data_uri
-        ? '<img src="' + esc(p.image_data_uri) + '" alt="">'
+        ? '<img src="' + esc(productImage(p)) + '" alt="">'
         : '<span class="nophoto">No photo yet</span>';
       card.innerHTML = '<span class="ph">' + thumb + "</span>" +
         '<span class="cb"><h4>' + esc(p.name) + "</h4>" +

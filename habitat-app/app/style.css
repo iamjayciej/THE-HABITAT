@@ -880,3 +880,7 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 .world-map .world-hotspot::before{display:block!important}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;padding:7px 9px!important;font-style:italic!important;top:calc(50% + 26px)!important}
 #tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{top:auto!important;bottom:calc(50% + 25px)!important}
+
+#tab-partnerships .vcard .ph{height:210px}
+#tab-partnerships .vcard .ph img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border:0;background:#fffaf0}
+#tab-partnerships .partnership-collage img{object-fit:cover}
