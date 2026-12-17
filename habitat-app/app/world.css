@@ -311,3 +311,10 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 #tab-residence .world-scene{position:relative!important;inset:auto!important;width:100%!important;height:calc(100svh - 185px)!important;aspect-ratio:auto!important;border-radius:10px!important;overflow:hidden!important}
 #tab-residence .world-map{width:100%!important;height:100%!important}
 #tab-residence .world-map .world-art{object-fit:cover!important;object-position:center 42%!important}
+
+/* Residence full screen like estate: house seen, path runs to bottom. */
+#tab-residence.habitat-world{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#tab-residence .world-heading{display:none!important}
+#tab-residence .world-scene{position:fixed!important;top:64px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:auto!important;border-radius:0!important;overflow:hidden!important}
+#tab-residence .world-map{position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;height:100%!important;width:calc((100svh - 64px) * 1122 / 1402)!important;min-width:100vw!important}
+#tab-residence .world-map .world-art{width:100%!important;height:100%!important;object-fit:fill!important}
