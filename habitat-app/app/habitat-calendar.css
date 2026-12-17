@@ -20,3 +20,17 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 .credential-entrance button,#tab-partnerships .vcard,#tab-callsheets .calwrap,#tab-callsheets .calcell,#tab-callsheets td{background:transparent!important;border:0!important;border-top:1px solid #dcc69c!important;border-radius:0!important;box-shadow:none!important}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* Shared agenda typography; quiet calendar controls, no boxed day tiles. */
+.hc-room .hc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}
+.hc-room .hc-filters{flex:1;margin:0;gap:4px}
+.hc-room .hc-filters button,.hc-room .hc-filters button[aria-pressed=true],.hc-room .hc-today,.hc-room .hc-monthnav button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:44px}
+.hc-room .hc-filters button[aria-pressed=true]{border-bottom:2px solid #976e2e!important;font-weight:600}
+.hc-room .hc-grid .hc-day{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:40px}
+.hc-room .hc-grid .hc-day[aria-pressed=true]{background:#ead9b4!important;box-shadow:inset 0 -2px #976e2e!important}
+.hc-room .hc-grid .hc-day[aria-current=date]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.hc-room .hc-grid .hc-day.out{opacity:1;color:#000!important;font-size:12px}
+.hc-room button:focus-visible{outline:2px solid #976e2e;outline-offset:-2px}
+.hc-event{display:grid;grid-template-columns:minmax(78px,.65fr) minmax(0,1.35fr);gap:10px;padding:8px 0}
+.hc-event-meta strong{font:600 18px/1.2 "Cormorant Garamond",Georgia,serif}
+.hc-time{min-width:0}
