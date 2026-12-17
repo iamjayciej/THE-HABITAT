@@ -295,3 +295,11 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 #tab-residence .world-map .world-art{object-fit:cover!important;object-position:center 38%!important}
 .world-heading{left:clamp(15px,4vw,54px)!important;transform:none!important;text-align:left!important;top:64px!important}
 .world-heading h2{background:transparent!important;border:0!important;padding:0!important;font-size:clamp(30px,5vw,54px)!important}
+
+/* Residence keeps its own proportions, centered, never stretched. */
+#tab-residence.habitat-world{width:min(100%,710px,calc((100svh - 195px) * .8))!important;margin-inline:auto!important}
+#tab-residence .world-scene{position:relative!important;inset:auto!important;aspect-ratio:1122/1402!important;background:transparent!important}
+#tab-residence .world-map{width:100%!important;height:100%!important}
+#tab-residence .world-map .world-art{object-fit:fill!important;object-position:center!important}
+.world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#pulseCompanion .pulse-creature-button{background:transparent!important;border:0!important;box-shadow:none!important}

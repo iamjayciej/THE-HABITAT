@@ -132,3 +132,11 @@ button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.e
 button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
 nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
 #workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+
+/* Residence keeps its own proportions, centered, never stretched. */
+#tab-residence.habitat-world{width:min(100%,710px,calc((100svh - 195px) * .8))!important;margin-inline:auto!important}
+#tab-residence .world-scene{position:relative!important;inset:auto!important;aspect-ratio:1122/1402!important;background:transparent!important}
+#tab-residence .world-map{width:100%!important;height:100%!important}
+#tab-residence .world-map .world-art{object-fit:fill!important;object-position:center!important}
+.world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#pulseCompanion .pulse-creature-button{background:transparent!important;border:0!important;box-shadow:none!important}
