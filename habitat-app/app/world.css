@@ -367,3 +367,6 @@ body{padding-bottom:0!important}
 #workspaceNavigation,.fountain-home{display:none!important}
 #tab-residence .world-label{display:none!important}
 #tab-residence .world-map{top:0!important}
+#tab-residence{position:fixed!important;inset:0!important;height:100dvh!important}
+#tab-residence .world-scene,#tab-residence .world-map{position:absolute!important;inset:0!important;height:100dvh!important}
+#tab-residence .world-art{height:100dvh!important;width:100%!important;object-fit:cover!important;object-position:center bottom!important}
