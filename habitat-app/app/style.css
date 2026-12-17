@@ -892,3 +892,6 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 #tab-residence .world-map .world-art{object-fit:fill!important;object-position:center!important}
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #pulseCompanion .pulse-creature-button{background:transparent!important;border:0!important;box-shadow:none!important}
+
+#cred-jacob .cred-frame.head{float:none!important;width:min(260px,70vw)!important;max-width:260px!important;margin:0 auto 14px!important}
+#cred-jacob .cred-h1,#cred-jacob .cred-facts{clear:both!important}
