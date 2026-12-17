@@ -668,9 +668,9 @@
       });
       if (!archiveView) requestAnimationFrame(function(){ if(current()){fitTree();fhDrawConnectors(tree,records);} });
     }
-    ["Tree", "Origins", "Heritage", "Generations", "Present", "Archive"].forEach(function (view) {
+    ["Origins", "Heritage", "Generations", "Present", "Archive"].forEach(function (view) {
       var button = fhButton(view, function () { setView(view); }, "");
-      button.setAttribute("aria-pressed", String(view === "Tree"));
+      button.setAttribute("aria-pressed", String(view === "Generations"));
       viewButtons[view] = button;
       chronology.append(button);
     });
@@ -746,7 +746,10 @@
     viewport.addEventListener("pointerdown",function(e){if(zoom<=1||e.target.closest("button"))return;drag={x:e.clientX-x,y:e.clientY-y};viewport.setPointerCapture(e.pointerId);});
     viewport.addEventListener("pointermove",function(e){if(drag){x=e.clientX-drag.x;y=e.clientY-drag.y;paint();}});
     ["pointerup","pointercancel"].forEach(function(event){viewport.addEventListener(event,function(){drag=null;});});
-    room.append(treeWrap, archive);
+    room.insertBefore(treeWrap, chronology);
+    room.append(archive);
+    controls.hidden = true;
+    setView("Generations");
     requestAnimationFrame(fitTree);
     if(typeof ResizeObserver!=="undefined"){var observer=new ResizeObserver(function(){if(!viewport.isConnected){observer.disconnect();return;}fitTree();});observer.observe(viewport);observer.observe(tree);}
 
