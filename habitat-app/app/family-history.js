@@ -1112,6 +1112,7 @@
     galleryFiles.multiple = true;
     var existingPhotos=fhArray(content.photos).filter(function(p){return p&&p.path;});
     if(existingPhotos.length){var choose=fhEl("select");choose.name="existing_portrait";choose.append(new Option("Keep current portrait",""));existingPhotos.forEach(function(p,i){choose.append(new Option(p.caption||p.name||("Photograph "+(i+1)),p.path));});media.append(fhField("Use existing photograph as portrait",choose));}
+    if(existingPhotos.length){var galleryEditor=fhEl("div","fh-gallery-editor");existingPhotos.forEach(function(photo,i){var row=fhEl("fieldset");row.append(fhEl("legend",null,photo.name||("Photograph "+(i+1))));var preview=fhEl("div","fh-gallery-placeholder","❦");row.append(preview);fhInsertPrivateImage(preview,photo,uid,current,photo.alt||"Family photograph");var caption=fhInput("gallery_caption_"+i,fhText(photo.caption),{maxlength:"500"});row.append(fhField("Caption",caption));var remove=fhEl("input");remove.type="checkbox";remove.name="gallery_remove_"+i;var label=fhEl("label");label.append(remove,document.createTextNode(" Remove from gallery on save"));row.append(label);galleryEditor.append(row);});media.append(galleryEditor);}
     media.append(fhField("Add photographs", galleryFiles));
     var documentFiles = fhEl("input");
     documentFiles.type = "file";
@@ -1225,6 +1226,7 @@
           });
           changedMedia = true;
         }
+        existingPhotos.forEach(function(photo,i){var remove=form.elements["gallery_remove_"+i],caption=form.elements["gallery_caption_"+i];if(remove&&remove.checked){nextContent.photos=fhArray(nextContent.photos).filter(function(p){return p.path!==photo.path;});changedMedia=true;}else if(caption){nextContent.photos=fhArray(nextContent.photos).map(function(p){return p.path===photo.path?Object.assign({},p,{caption:caption.value.trim()}):p;});if(nextContent.portrait&&nextContent.portrait.path===photo.path)nextContent.portrait=Object.assign({},nextContent.portrait,{caption:caption.value.trim()});changedMedia=true;}});
         var galleryUploads = form.elements.gallery_files ? Array.from(form.elements.gallery_files.files || []) : [];
         for (var i = 0; i < galleryUploads.length; i++) {
           var galleryPath = await fhUploadPrivateFile(savedRecord.id, galleryUploads[i]);
