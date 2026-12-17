@@ -2615,7 +2615,7 @@ function renderMusic() {
     ["POPPIN'", "2024", "Single", "https://open.spotify.com/track/6hpKFiI9m6sE5471YOM452"],
     ["DO IT!", "2024", "Single · re-released 2025", "https://open.spotify.com/track/56ly5ESfY2aAiOrTOSxRiK"],
     ["WACKADOODLE", "2024", "Freestyle single", "https://open.spotify.com/track/2bpx1eCOoAyDQrePxjbEag"],
-    ["TO THE TOP", "2026", "Feature · Baby Rouge FOCUS EP", "https://open.spotify.com/artist/6cF5WKpdlgt1ABI1QcAy2D"]
+    ["TO THE TOP", "2026", "Feature · Baby Rouge FOCUS EP", "https://open.spotify.com/track/7KzsHFtmjcIwoLEee0hquQ"]
   ];
   var videos = [
     ["Illusions", "Official Music Video", "https://www.youtube.com/watch?v=wotiMMckDBc"],
@@ -2687,7 +2687,7 @@ function renderMusic() {
           document.body.appendChild(script);
         }
       }
-      player.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      var rail=btn.closest(".discography-grid");if(rail)rail.scrollLeft=rail.scrollLeft;
     };
   });
   epk.querySelectorAll("[data-music-room]").forEach(function (card) {
