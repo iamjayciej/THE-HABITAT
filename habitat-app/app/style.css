@@ -895,3 +895,8 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 
 #cred-jacob .cred-frame.head{float:none!important;width:min(260px,70vw)!important;max-width:260px!important;margin:0 auto 14px!important}
 #cred-jacob .cred-h1,#cred-jacob .cred-facts{clear:both!important}
+
+/* Page navigation: no box, no line, quiet text links. */
+#departmentContext,.dept-context{background:transparent!important;border:0!important;box-shadow:none!important}
+#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 8px!important;color:#5c4a26!important}
+#departmentLocalLinks button[aria-current="page"]{background:transparent!important;border:0!important;color:#000!important;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#b9974f!important;text-underline-offset:5px!important}
