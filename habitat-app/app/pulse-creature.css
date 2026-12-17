@@ -151,3 +151,5 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #pulseCompanion{transition:left .8s cubic-bezier(.22,1,.36,1),bottom .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)!important;will-change:left,bottom,transform}
 #pulseCompanion.pulse-attention{transform:none!important;left:18px!important;bottom:24%!important}
 #pulseCompanion{transition:bottom .8s cubic-bezier(.22,1,.36,1)!important}
+.pulse-bubble{transition:opacity .5s ease}
+.pulse-bubble.pulse-fading{opacity:0}
