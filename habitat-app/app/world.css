@@ -361,3 +361,4 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 /* No fountain Home medallion: THE HABITAT title is Home. No bottom housing. */
 .fountain-home,.home-medallion,#fountain-home{display:none!important}
 body{padding-bottom:0!important}
+#workspaceNavigation{display:none!important}
