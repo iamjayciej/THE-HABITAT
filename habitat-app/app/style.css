@@ -842,3 +842,7 @@ body{padding-bottom:88px}
 #tab-partnerships .vcard .ph img{object-fit:contain;padding:10px;box-sizing:border-box}
 #tab-partnerships .vcard h4{font-family:"Playfair Display",Georgia,serif;font-size:18px}
 #tab-partnerships .duebadge{display:inline-block;margin-left:6px;padding:2px 7px;background:#2f2416;color:#fffaf0;border-radius:999px;font-size:11px;font-weight:700}
+
+/* Universal editing: no Live/Build gate for Jaycie. */
+#habitatMode,.habitat-overlay-mode,[data-build-toolbar]{display:none!important}
+body.habitat-build .quiet-edit,body.habitat-build [data-build-only]{display:revert!important}
