@@ -1252,3 +1252,20 @@ body.habitat-build #tab-residence-heirloom .fh-actions button{display:inline-blo
 .fh-room .fh-masthead{padding:0!important;margin:0!important}
 .fh-room .fh-chronology{margin:4px 0!important;flex-wrap:wrap}
 .fh-room .fh-actions{margin:4px 0!important}
+
+/* Reference composition: illustrated heirloom above quiet chronology. */
+#tab-residence-heirloom .fh-room{display:flex;flex-direction:column;gap:4px}
+#tab-residence-heirloom .fh-masthead{order:0}
+#tab-residence-heirloom .fh-intro,#tab-residence-heirloom .fh-kicker{display:none}
+#tab-residence-heirloom .fh-tree-wrap{order:1}
+#tab-residence-heirloom .fh-chronology{order:2;justify-content:space-evenly;border-top:1px solid #b79a60}
+#tab-residence-heirloom .fh-actions{order:3}
+#tab-residence-heirloom .fh-search{order:4}
+#tab-residence-heirloom .fh-canvas-controls{display:none!important}
+#tab-residence-heirloom .fh-branch-heads{display:none}
+#tab-residence-heirloom .fh-fit-viewport{height:clamp(220px,calc(100svh - 310px),520px);background:radial-gradient(ellipse,#fff8e9,#f3e7d1)}
+#tab-residence-heirloom .fh-fit-viewport .fh-tree{width:420px!important;min-height:460px!important;justify-content:center}
+#tab-residence-heirloom .fh-tree-art{opacity:.65}
+#tab-residence-heirloom .fh-generation-label{display:none}
+#tab-residence-heirloom .fh-tree .fh-portrait-frame{width:76px!important;border-radius:50%;background:#e9d5ae}
+#tab-residence-heirloom .fh-tree .fh-person{width:90px!important}
