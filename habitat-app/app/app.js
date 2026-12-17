@@ -2948,13 +2948,13 @@ function mountResidenceAttachments(form,recordId,uid,tab,readOnly){
 
 /* Live / Build is presentation state only; existing authorization remains unchanged. */
 function setHabitatBuildMode(on){
- var enabled=!!(user&&isAdmin);
+ var enabled=!!(user&&isAdmin&&on);
  document.body.classList.toggle("habitat-build",enabled);
  document.body.classList.toggle("habitat-edit-tool",enabled);
- document.querySelectorAll("#habitatMode,[data-overlay-mode],[data-build-toolbar]").forEach(function(b){b.hidden=true;});
+ document.querySelectorAll("#habitatMode,[data-overlay-mode],[data-build-toolbar]").forEach(function(b){b.hidden=true;});var bt=el("habitatBuildToggle");if(bt){bt.hidden=!(user&&isAdmin);bt.querySelector("span").textContent=enabled?"Live mode":"Build mode";bt.setAttribute("aria-pressed",String(enabled));}
 }
-function toggleHabitatMode(){if(!user||!isAdmin)return;var next=!true;if(editorHasChanges()){requestEditorExit(function(){setHabitatBuildMode(next);});return;}setHabitatBuildMode(next);}
-el("habitatMode").addEventListener("click",toggleHabitatMode);
+function toggleHabitatMode(){if(!user||!isAdmin)return;var next=!document.body.classList.contains("habitat-build");if(editorHasChanges()){requestEditorExit(function(){setHabitatBuildMode(next);});return;}setHabitatBuildMode(next);}
+el("habitatMode").addEventListener("click",toggleHabitatMode);var buildToggle=el("habitatBuildToggle");if(buildToggle)buildToggle.addEventListener("click",function(){toggleHabitatMode();var m=el("departmentMenu");if(m)m.hidden=true;});
 function ensureOverlayMode(node){return;if(!node||node.querySelector("[data-overlay-mode]"))return;var b=document.createElement("button");b.type="button";b.dataset.overlayMode="";b.className="habitat-overlay-mode";b.hidden=!(user&&isAdmin);var enabled=true;paintHabitatMode(b,enabled);b.setAttribute("aria-pressed",String(enabled));b.onclick=toggleHabitatMode;var heading=node.querySelector(".ovtitle");if(heading)heading.after(b);else node.prepend(b);ensureBuildTools(b);}
 
 function readResidenceRecord(space,record,uid,tab){

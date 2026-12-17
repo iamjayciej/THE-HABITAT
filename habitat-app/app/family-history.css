@@ -1207,3 +1207,8 @@ button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.e
 button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
 nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
 #workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+
+/* Quiet Build: Live is clean, edit tools only appear in Build. */
+body:not(.habitat-build) .quiet-edit,body:not(.habitat-build) [data-build-only],body:not(.habitat-build) .fh-person-edit{display:none!important}
+body.habitat-build .quiet-edit summary{font-size:0!important;width:auto!important;min-width:44px!important;height:30px!important;min-height:30px!important;border-radius:8px!important;background:#fffaf0!important;border:1px solid #b9974f!important}
+body.habitat-build .quiet-edit summary::after{content:"Edit"!important;font-size:12px!important;font-weight:600!important}
