@@ -35,7 +35,7 @@ function render(){
  var aria=n?"Talk to Pulse, "+due+" reminders"+(soon?", calendar event soon":""):"Talk to Pulse";if(creature.getAttribute("aria-label")!==aria)creature.setAttribute("aria-label",aria);
  if(!bubble.hidden){var message=p.classList.contains('pulse-welcome')?('Hey! Welcome home. '+(n?'You have '+n+' things awaiting your attention.':'Make yourself at home.')):soon?"Something on your calendar starts in the next 30 minutes. Want to take a look?":due?("You have "+due+(due===1?" reminder":" reminders")+" waiting. Want to look together?"):inbox===null?"I'm checking your reminders. You can open Pulse whenever you're ready.":context();if(msg.textContent!==message)msg.textContent=message;}
 }
-function chime(kind){if(!enabled||!audio||audio.state!=="running"||quiet()||document.hidden||blocked())return;var now=audio.currentTime;(kind==='arrival'?[523.25,659.25,783.99]:kind==='success'?[523.25,659.25,783.99,1046.5]:[587.33,880,587.33]).forEach(function(f,i){var o=audio.createOscillator(),g=audio.createGain(),t=now+i*.19;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(Math.max(.002,.15*volume),t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.57);});}
+function chime(kind,preview){if(!volume||!enabled||!audio||audio.state!=="running"||document.hidden||(!preview&&(quiet()||blocked()&&kind!=='success')))return;var now=audio.currentTime;(kind==='arrival'?[523.25,659.25,783.99]:kind==='success'?[523.25,659.25,783.99,1046.5]:[587.33,880,587.33]).forEach(function(f,i){var o=audio.createOscillator(),g=audio.createGain(),t=now+i*.19;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,.15*volume),t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.57);});}
 async function refresh(force){
  var id=uid(),generation=epoch;
  if(!id||id!==owner||app.hidden||document.hidden||blocked()||pending||(!force&&Date.now()-last<60000)||typeof db==="undefined"||!db)return;
@@ -45,6 +45,15 @@ async function refresh(force){
  var first=seen===null;var next=r.data.inbox.map(function(x){return String(x.id);}),newItem=seen&&next.some(function(x){return !seen.has(x);});inbox=next;calendarPending=r.data.inbox.some(function(x){return x.kind==="source_reminder"&&String(x.source_key||"").startsWith("calendar:");});prefs=r.data.preferences||null;seen=new Set(next);if(newItem||(first&&next.length)){queued=true;if(newItem)chime();}render();
  }catch(_){}finally{if(epoch===generation)pending=false;}
 }
+var celebrationTimer=0;
+window.habitatPulseSensory={
+ settings:function(){return {enabled:enabled,volume:volume};},
+ volume:function(v){volume=Math.max(0,Math.min(1,Number(v)||0));try{localStorage.setItem('pulse-volume',String(volume));}catch(_){}},
+ enable:async function(on){if(!on){enabled=false;try{localStorage.setItem('pulse-audio','off');}catch(_){}return false;}try{var Audio=window.AudioContext||window.webkitAudioContext;audio=audio||new Audio();await audio.resume();enabled=audio.state==='running';if(enabled)localStorage.setItem('pulse-audio','on');return enabled;}catch(_){return false;}},
+ preview:async function(kind){if(await this.enable(true))chime(kind,true);return enabled;},
+ celebrate:function(){if(!uid())return;var avatar=document.querySelector('.pulse-room-hero [data-fw-avatar]');var target=avatar&&avatar.getClientRects().length?avatar:p;target.classList.remove('pulse-success');void target.offsetWidth;target.classList.add('pulse-success');clearTimeout(celebrationTimer);celebrationTimer=setTimeout(function(){target.classList.remove('pulse-success');},2800);chime('success');}
+};
+document.addEventListener('pointerdown',function(){try{if(uid()&&localStorage.getItem('pulse-audio')==='on'&&!enabled)window.habitatPulseSensory.enable(true);}catch(_){}},{passive:true});
 function syncPlacement(){var placement=workspace&&!workspace.hidden&&!app.hidden?"workspace":"world";if(p.dataset.placement!==placement)p.dataset.placement=placement;}
 function settleScroll(){scrollTimer=0;if(p.dataset.scrolling==="true")delete p.dataset.scrolling;}
 function onViewportMotion(){if(p.hidden)return;if(p.dataset.scrolling!=="true")p.dataset.scrolling="true";if(scrollTimer)clearTimeout(scrollTimer);scrollTimer=setTimeout(settleScroll,200);}
@@ -60,8 +69,8 @@ document.getElementById("pulseClose").addEventListener("click",function(){close(
 document.getElementById("pulseOpen").addEventListener("click",function(){close();render();var button=document.getElementById("habitatFreeWill");if(button)button.click();});
 sound.addEventListener("click",async function(){
  var id=uid(),generation=epoch;
- if(enabled){enabled=false;sound.textContent="Enable soft chime";sound.setAttribute("aria-pressed","false");return;}
- try{var Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error("Unavailable");audio=audio||new Audio();await audio.resume();if(uid()!==id||epoch!==generation)return;enabled=audio.state==="running";sound.textContent=enabled?"Soft chime on · turn off":"Enable soft chime";sound.setAttribute("aria-pressed",String(enabled));if(enabled)chime('arrival');}catch(_){sound.textContent="Chime unavailable on this device";}
+ if(enabled){enabled=false;try{localStorage.setItem('pulse-audio','off');}catch(_){}sound.textContent="Enable soft chime";sound.setAttribute("aria-pressed","false");return;}
+ try{var Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error("Unavailable");audio=audio||new Audio();await audio.resume();if(uid()!==id||epoch!==generation)return;enabled=audio.state==="running";sound.textContent=enabled?"Soft chime on · turn off":"Enable soft chime";sound.setAttribute("aria-pressed",String(enabled));if(enabled){try{localStorage.setItem('pulse-audio','on');}catch(_){}chime('arrival',true);}}catch(_){sound.textContent="Chime unavailable on this device";}
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!bubble.hidden){e.preventDefault();close();render();creature.focus();}});
 window.addEventListener("hashchange",function(){close();readyAt=Date.now()+1800;if(scrollTimer)clearTimeout(scrollTimer);settleScroll();sync();});
