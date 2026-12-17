@@ -373,3 +373,9 @@ body{padding-bottom:0!important}
 #tab-residence .world-label{display:block!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;color:#fffaf0;text-shadow:0 1px 8px #0009;padding:2px 4px}
 #tab-residence .world-art{object-fit:fill!important;object-position:center center!important}
 #tab-residence .world-label{display:block!important;background:#fffaf0e8!important;color:#000!important;text-shadow:none!important;font-size:15px!important;letter-spacing:0;text-transform:none;padding:6px 12px;border:1px solid #c9aa70}
+body[data-estate-time="night"] .world-art{filter:brightness(.82) saturate(1.05)}
+body[data-estate-time="dawn"] .world-art{filter:brightness(1.02) sepia(.12)}
+body[data-estate-time="golden"] .world-art{filter:sepia(.18) saturate(1.1)}
+body[data-estate-weather="rain"] .world-map:after,body[data-estate-weather="storm"] .world-map:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 18px,#ffffff55 19px 20px,transparent 21px 42px);animation:estateRain .45s linear infinite;z-index:4}
+@keyframes estateRain{to{background-position:-40px 80px}}
+body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;inset:0;background:linear-gradient(#fffaf055,#fffaf022);pointer-events:none;z-index:4}
