@@ -1238,3 +1238,17 @@ body.habitat-build #tab-residence-heirloom .fh-branch-add{display:block!importan
 #tab-residence-heirloom .fh-actions button:nth-child(2),#tab-residence-heirloom .fh-actions button:nth-child(4){display:none}
 body.habitat-build #tab-residence-heirloom .fh-actions button{display:inline-block}
 #tab-residence-heirloom .fh-connectors path{stroke-width:1.5;opacity:.8}
+
+/* Bounded family canvas: fit overview instead of page-length generations. */
+.fh-room .fh-fit-viewport{position:relative;width:100%;height:clamp(190px,calc(100svh - 320px),480px);overflow:hidden;touch-action:none}
+.fh-room .fh-fit-viewport .fh-tree{position:absolute!important;top:0;left:0;width:720px!important;max-width:none!important;min-height:0!important;height:auto!important;transform-origin:top left;overflow:visible!important;margin:0!important;gap:4px}
+.fh-room .fh-fit-viewport .fh-generation{flex:none;padding:2px 0!important;margin:0!important}
+.fh-room .fh-fit-viewport .fh-generation-grid{padding:0 8px!important;gap:8px!important}
+.fh-room .fh-fit-viewport .fh-person{width:76px!important;transform:none!important}
+.fh-room .fh-fit-viewport .fh-portrait-frame{width:56px!important;animation:none!important}
+.fh-room .fh-fit-viewport .fh-person-name{font-size:13px!important}
+.fh-room .fh-canvas-controls{display:flex;justify-content:center;gap:12px;margin:2px 0}
+.fh-room .fh-canvas-controls button{min-width:36px;min-height:30px;background:transparent!important;border:0!important;box-shadow:none!important}
+.fh-room .fh-masthead{padding:0!important;margin:0!important}
+.fh-room .fh-chronology{margin:4px 0!important;flex-wrap:wrap}
+.fh-room .fh-actions{margin:4px 0!important}
