@@ -332,3 +332,7 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 - Opportunity Desk moved to Talent & Representation; Resource Directory remains independently accessible. Existing data and routes retained. Former Discovery hotspot now opens university; nine hotspots retained.
 - University campus: six expandable academic rooms, eight faculties, academic pathways, research trails and portfolio roadmap. Static public-safe framework only; no personal clinical records, private credentials or user-specific progress stored in source. Exact charter archive pending full source recovery; current charter explicitly labeled summary. No persistent academic editing or progress storage yet.
 - Main source re-fetched and verified across index.html, app.js and world.js. Live authenticated testing pending.
+
+## 2026-12-17 — University visual refinement
+- Read DESIGN_SYSTEM.md; replaced stacked campus accordions with six unboxed icon entrances and individual reading rooms, compact masthead, antique gold linework and explicit local return. Existing academic content retained. Commit c76d76673b58581ffd8a703c8a25ded3348dd006.
+- Source verified six entrances, six rooms and local controller. Original architectural illustration, richer room-specific visual compositions and authenticated mobile testing remain pending. No new storage or permission changes.
