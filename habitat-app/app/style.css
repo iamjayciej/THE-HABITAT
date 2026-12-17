@@ -852,3 +852,7 @@ body.habitat-build .quiet-edit,body.habitat-build [data-build-only]{display:reve
 #tab-partnerships .vcard .ph img{position:static;width:96px;height:96px;max-width:96px;max-height:96px;object-fit:cover;padding:0;border:3px double #c9b58a;background:#fff}
 #tab-partnerships .partnership-collage{display:grid!important;grid-template-columns:repeat(2,96px);grid-template-rows:repeat(2,96px);place-content:center;gap:8px;aspect-ratio:auto!important;height:216px;background:#efe3cb}
 #tab-partnerships .partnership-collage img{position:static;width:96px;height:96px;object-fit:cover;border:2px solid #fffaf0}
+
+#cred-jacob .cred-frame.head img{transform:translateY(-30%) scale(1.5)!important;object-position:center 82%!important}
+#cred-the-js .cred-half:last-of-type>img{transform:translateY(-24%) scale(1.35)!important;object-position:center 82%!important}
+.dept-context{scroll-margin-top:64px}.tabpage h2,.tabpage h3{scroll-margin-top:120px}
