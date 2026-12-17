@@ -238,3 +238,10 @@ body:has(> #appView:not([hidden]) > .habitat-world:not([hidden])){
 #departmentLocalLinks{gap:8px;border-bottom:0;padding-bottom:8px;scroll-snap-type:x proximity}
 #departmentLocalLinks button{scroll-snap-align:start;border:1px solid #d7c8a9!important;border-radius:999px;padding:8px 14px!important;background:#fffaf0}
 #departmentLocalLinks button[aria-current="page"]{background:#2f2416;color:#fffaf0;border-color:#2f2416!important}
+
+/* Extend the land to the bottom of the screen. */
+@media(orientation:landscape){
+ .world-map{width:100vw!important;height:calc(100svh - 54px)!important;aspect-ratio:auto!important}
+ .world-map .world-art{object-fit:cover!important;object-position:center bottom!important}
+ .world-scene{background:#d8c5a5}
+}
