@@ -848,6 +848,7 @@
     heroCopy.append(meta);
     hero.append(heroCopy);
     root.append(hero);
+    if(!readonly)root.append(fhButton("Edit photographs",function(){if(current())editFamilyMember(spaceId,record,uid,tab,records,onChange,true);},"fh-action"));
 
     var relationshipGroups = [
       ["Parents", fhRelationshipKeys(record, "parent_keys")],
@@ -1058,7 +1059,7 @@
     return fieldset;
   }
 
-  function editFamilyMember(spaceId, record, uid, tab, contextRecords, onChange) {
+  function editFamilyMember(spaceId, record, uid, tab, contextRecords, onChange, mediaFirst) {
     if (!user || user.id !== uid || activeTab() !== tab) return;
     var records = (contextRecords || []).slice().sort(fhCompare);
     var content = record ? fhContent(record) : {};
@@ -1119,6 +1120,7 @@
     media.append(fhField("Add documents", documentFiles));
     media.append(fhEl("p", "hint", "Files upload to private storage under this person’s record. Existing photographs and documents are preserved."));
     root.append(media);
+    if(mediaFirst){root.prepend(media);media.scrollIntoView({block:"start"});}
 
     // Dedicated family media fields replace the generic attachments panel.
     form._draftBaseline = formFingerprint(form);
@@ -1212,13 +1214,13 @@
             name: portraitUpload.name,
             alt: "Portrait of " + fullName,
             caption: "",
-            focal_point: [Number(formVal(form, "focal_x")) || 50, Number(formVal(form, "focal_y")) || 35],
+            focal_point: [formVal(form, "focal_x")===""?50:Number(formVal(form, "focal_x")), formVal(form, "focal_y")===""?35:Number(formVal(form, "focal_y"))],
             primary: true
           };
           changedMedia = true;
         } else if (nextContent.portrait) {
           nextContent.portrait = Object.assign({}, nextContent.portrait, {
-            focal_point: [Number(formVal(form, "focal_x")) || 50, Number(formVal(form, "focal_y")) || 35],
+            focal_point: [formVal(form, "focal_x")===""?50:Number(formVal(form, "focal_x")), formVal(form, "focal_y")===""?35:Number(formVal(form, "focal_y"))],
             primary: true
           });
           changedMedia = true;
