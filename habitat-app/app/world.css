@@ -265,3 +265,9 @@ button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.e
 button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
 nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
 #workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+
+/* Estate markers stay inconspicuous, like a game. */
+.world-map .world-light{width:7px!important;height:7px!important;border:1px solid rgba(255,244,196,.85)!important;background:rgba(234,184,93,.75)!important;box-shadow:0 0 6px rgba(248,214,143,.55)!important;animation:none!important}
+.world-map .world-hotspot::before{display:none!important}
+.world-map .world-label{top:calc(50% + 10px)!important}
+#tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{bottom:calc(50% + 10px)!important}
