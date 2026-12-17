@@ -338,3 +338,5 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 - Source verified six entrances, six rooms and local controller. Original architectural illustration, richer room-specific visual compositions and authenticated mobile testing remain pending. No new storage or permission changes.
 
 - Estate-only plaque refinement: compact transparent editorial labels, reduced offsets, no decorative plaque backing. Existing hotspot coordinates, artwork and Residence untouched. Commit d07b163ac12de10b3acf5439669b7f62da05a0d7; source verified, mobile visual check pending.
+
+- University architectural entrance: original inline SVG collegiate hall with six arches, celestial motif and botanical accents; existing HTML entrances and room content retained. No new image downloads, data or permission changes. Commit 32a0c7203319e1844d0f35e5a0bd873821ece908; source verified, actual viewport alignment and deployment pending.
