@@ -914,3 +914,10 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 .credit-card{background:transparent!important;border:0!important;border-top:1px solid #d8c49a!important;border-radius:0!important;box-shadow:none!important;padding:14px 2px!important}
 .cred-section,.cred-block{background:transparent!important;border:0!important;box-shadow:none!important}
 #cred-jacob .cred-frame.head{width:min(220px,58vw)!important;max-width:220px!important}
+
+/* Productions editorial makeover + nav/dropdown cleanup. */
+#tab-callsheets .card,#tab-callsheets .stat,#tab-callsheets .calwrap,#tab-callsheets .shoot-card{background:transparent!important;border:0!important;border-top:1px solid #d8c49a!important;border-radius:0!important;box-shadow:none!important}
+#tab-callsheets h2{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(34px,7vw,52px)!important}
+#departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important}
+#departmentMenu{overflow-x:hidden!important}
+#departmentMenu *{max-width:100%!important;box-sizing:border-box!important}
