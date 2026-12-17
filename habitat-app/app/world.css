@@ -271,3 +271,12 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 .world-map .world-hotspot::before{display:none!important}
 .world-map .world-label{top:calc(50% + 10px)!important}
 #tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{bottom:calc(50% + 10px)!important}
+
+/* Residence: whole house, land extends softly, titles as estate plaques. */
+#tab-residence .world-scene{background:#e9dcc2!important}
+#tab-residence .world-scene::before{display:block!important;opacity:.55!important;filter:blur(26px)!important}
+#tab-residence .world-map{width:100vw!important;height:100svh!important}
+#tab-residence .world-map .world-art{object-fit:contain!important;object-position:center center!important}
+.world-heading{left:50%!important;right:auto!important;top:64px!important;transform:translateX(-50%);text-align:center;max-width:min(88vw,560px)!important}
+.world-heading h2{display:inline-block;background:rgba(255,250,240,.88);border:1px solid rgba(169,130,69,.65);border-radius:8px;padding:6px 18px;font-size:clamp(24px,4vw,38px)!important;letter-spacing:.04em}
+.world-map .world-label{background:rgba(255,250,240,.9)!important;border:1px solid rgba(169,130,69,.55)!important;border-radius:8px!important;padding:4px 10px!important;font-style:normal!important}

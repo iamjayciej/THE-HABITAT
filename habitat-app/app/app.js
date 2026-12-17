@@ -2287,7 +2287,7 @@ function renderDossier() {
         (d.as_of ? '<p class="muted">As of ' + esc(d.as_of) + ". " + esc(d.note || "") + "</p>" : "");
     }
     html += "</div>";
-    div.innerHTML = html; if(page.person==="jacob"){var ji=div.querySelector(".cred-frame.head img"); if(ji){ji.style.cssText="width:100%;height:100%;object-fit:cover;object-position:center 82%;display:block;transform:translateY(-30%) scale(1.5)";}} if(page.person==="the-js"){var halves=div.querySelectorAll(".cred-half>img"); if(halves[1])halves[1].style.cssText="width:100%;height:100%;object-fit:cover;object-position:center 82%;display:block;transform:translateY(-24%) scale(1.35)";}
+    div.innerHTML = html; if(page.person==="jacob"){var ji=div.querySelector(".cred-frame.head img"); if(ji){ji.style.cssText="width:100%;height:100%;object-fit:cover;object-position:center;display:block;";}} if(page.person==="the-js"){var halves=div.querySelectorAll(".cred-half>img"); if(halves[1])halves[1].style.cssText="width:100%;height:100%;object-fit:cover;object-position:center;display:block;";}
     box.appendChild(div); attachArtworkEditor(div,"dossier_sections",s,"section_artwork","section artwork"); universalMenu(div,[["Edit section content",function(){editStructuredRecord("dossier_sections",s,"body");}],["Delete",function(){deleteRecord("dossier_sections",s,"dossier sections item");}]] );
   });
   /* Performance map + venue thumbnails. Photos are visible up front;
@@ -2440,7 +2440,7 @@ function credPageBlock(page, mode) {
     var jf = d.facts || {};
     var joint = credentialPages.find(function(p){return p.person === "the-js";});
     var portrait = joint && ((joint.details || {}).original_images || {})[4];
-    var jointPortrait = portrait && /^data:image\/(jpeg|png|webp);base64,/.test(portrait.src) ? '<img loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 82%;display:block;transform:translateY(-30%) scale(1.5)" src="' + esc(portrait.src) + '" alt="Jacob Martinolich">' : '';
+    var jointPortrait = portrait && /^data:image\/(jpeg|png|webp);base64,/.test(portrait.src) ? '<img loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" src="' + esc(portrait.src) + '" alt="Jacob Martinolich">' : '';
     html += '<div class="cred-frame head">' + (original(0) || jointPortrait || '<span>No photo yet</span>') + '</div>' +
       '<h3 class="cred-h1">' + esc(page.name) + "</h3>" +
       '<dl class="cred-facts">' +
