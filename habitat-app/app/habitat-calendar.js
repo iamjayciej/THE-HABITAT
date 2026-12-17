@@ -6,7 +6,7 @@ async function hcRequest(action,body){if(!user)throw Error("Sign in to use Calen
 function hcDay(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function hcBounds(month){var first=new Date(month.getFullYear(),month.getMonth(),1);var start=new Date(first.getFullYear(),first.getMonth(),1-first.getDay());var end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+42);return [start,end];}
 function hcOnDay(e,d){if(!e.start)return false;if(e.allDay){var day=hcDay(d);return e.start<=day&&(e.end?e.end>day:e.start===day);}var start=new Date(e.start),end=new Date(e.end||e.start),lo=new Date(d.getFullYear(),d.getMonth(),d.getDate()),hi=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return start<hi&&(end>lo||start>=lo);}
-function hcWhen(e){return e.allDay?"All day":new Date(e.start).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});}
+function hcWhen(e){return e.allDay?"All day":new Date(e.start).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",hour12:true});}
 function hcList(root,events,empty){root.replaceChildren();if(!events.length){root.append(hcNode("p","hc-empty",empty));return;}events.slice().sort(function(a,b){return String(a.start).localeCompare(String(b.start));}).forEach(function(e){var row=hcNode("div","hc-event"),meta=hcNode("div","hc-event-meta");row.dataset.slot=e.slot;row.append(hcNode("span","hc-time",hcWhen(e)));meta.append(hcNode("strong",null,e.title),hcNode("small",null,e.calendar));row.append(meta);root.append(row);});}
 
 /* Pulse's private, short-lived calendar snapshot. No event content is persisted.
@@ -52,10 +52,10 @@ function hcRenderPulseDay(root,openCalendar,force){
  hcPulseSnapshot(force).then(function(s){
   if(!alive())return;
   root.replaceChildren();
-  var head=hcNode("div","pulse-agenda-head"),title=hcNode("h3",null,"On your horizon"),link=hcButton("Calendar ›",openCalendar,"pulse-text-action");head.append(title,link);root.append(head);
+  var head=hcNode("div","pulse-agenda-head"),title=hcNode("h3",null,"Your daily agenda"),link=hcButton("Calendar ›",openCalendar,"pulse-text-action");head.append(title,link);root.append(head);
   if(!s){root.append(hcNode("p","pulse-agenda-empty","Calendar unavailable. Open Calendar to check your connection."));return;}
   if(!s.connected){root.append(hcNode("p","pulse-agenda-empty","Connect a calendar to see what’s coming."));return;}
-  var now=Date.now(),up=hcUpcoming(s.events,now).slice(0,3),conflict=hcConflicts(s.events,now);
+  var now=Date.now(),today=new Date(now),seen=new Set(),todayEvents=s.events.filter(function(e){return hcOnDay(e,today);}).sort(function(a,b){return Number(b.allDay)-Number(a.allDay)||String(a.start).localeCompare(String(b.start));}).filter(function(e){var k=hcEventKey(e);if(seen.has(k))return false;seen.add(k);return true;}),up=todayEvents.concat(hcUpcoming(s.events,now).filter(function(e){return !seen.has(hcEventKey(e));}).slice(0,3)),conflict=hcConflicts(s.events,now);
   if(!up.length)root.append(hcNode("p","pulse-agenda-empty",s.partial?"Calendar partially loaded.":"Nothing scheduled in the next seven days."));
   up.forEach(function(e){
    var day=e.allDay?new Date(e.start+"T00:00:00"):new Date(e.start),r=hcNode("div","pulse-agenda-line"),time=hcNode("span","pulse-agenda-time"),meta=hcNode("div","pulse-agenda-meta");
@@ -76,15 +76,15 @@ function renderHabitatCalendar(root){
  var nav=hcNode("div","hc-monthnav"),label=hcNode("h3","hc-month"),grid=hcNode("div","hc-grid"),filters=hcNode("div","hc-filters"),agendaTitle=hcNode("h3","hc-agenda-title"),agenda=hcNode("div","hc-agenda"),status=hcNode("p","hc-status","Checking calendar connections…"),settings=hcNode("details","hc-connections"),summary=hcNode("summary",null,"Calendar connections"),accountPanel=hcNode("div","hc-account-panel");
  status.setAttribute("role","status");settings.append(summary,accountPanel);
  nav.append(hcButton("‹",function(){changeMonth(-1);}),label,hcButton("›",function(){changeMonth(1);}));
- var today=hcButton("Today",function(){month=new Date();day=new Date();draw();load();});
+ var today=hcButton("Today",function(){month=new Date();day=new Date();events=[];draw();load();},"hc-today");nav.firstChild.setAttribute("aria-label","Previous month");nav.lastChild.setAttribute("aria-label","Next month");
  ["all","personal","team"].forEach(function(k){var b=hcButton(k==="all"?"All":k==="personal"?"Personal":"Team",function(){filter=k;filters.querySelectorAll("button").forEach(function(n){n.setAttribute("aria-pressed",String(n===b));});draw();});b.setAttribute("aria-pressed",String(k==="all"));filters.append(b);});
- root.append(nav,today,filters,grid,agendaTitle,agenda,status,settings);
+ var toolbar=hcNode("div","hc-toolbar");toolbar.append(filters,today);root.append(nav,toolbar,grid,agendaTitle,agenda,status,settings);
  function changeMonth(delta){month=new Date(month.getFullYear(),month.getMonth()+delta,1);day=new Date(month);events=[];draw();load();}
  function visible(){return events.filter(function(e){return filter==="all"||e.slot===filter;});}
  function draw(){
   label.textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});agendaTitle.textContent=day.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});grid.replaceChildren();
   ["S","M","T","W","T","F","S"].forEach(function(n){grid.append(hcNode("span","hc-weekday",n));});
-  var start=hcBounds(month)[0];for(var i=0;i<42;i++){let d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),b=hcButton(String(d.getDate()),function(){day=d;draw();});b.className="hc-day";b.setAttribute("aria-label",d.toLocaleDateString(undefined,{dateStyle:"full"}));b.setAttribute("aria-pressed",String(hcDay(d)===hcDay(day)));if(d.getMonth()!==month.getMonth())b.classList.add("out");
+  var start=hcBounds(month)[0];for(var i=0;i<42;i++){let d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),b=hcButton(String(d.getDate()),function(){day=d;if(d.getMonth()!==month.getMonth()||d.getFullYear()!==month.getFullYear()){month=new Date(d);events=[];draw();load();}else draw();});b.className="hc-day";b.setAttribute("aria-label",d.toLocaleDateString(undefined,{dateStyle:"full"}));b.setAttribute("aria-pressed",String(hcDay(d)===hcDay(day)));if(d.getMonth()!==month.getMonth())b.classList.add("out");if(hcDay(d)===hcDay(new Date()))b.setAttribute("aria-current","date");
    if(visible().some(function(e){return hcOnDay(e,d);}))b.classList.add("has-events");grid.append(b);}
   hcList(agenda,visible().filter(function(e){return hcOnDay(e,day);}),configuration&&configuration.configured?"No loaded events on this day.":"Connect Google Calendar to see your agenda.");
  }
