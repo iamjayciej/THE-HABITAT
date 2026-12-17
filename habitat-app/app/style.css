@@ -873,3 +873,10 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 #cred-jacob .cred-frame.head{width:min(340px,84vw)!important;max-width:340px!important;aspect-ratio:auto!important;background:#fffaf0!important}
 #cred-jacob .cred-frame.head img{width:100%!important;height:auto!important;max-height:380px!important;object-fit:contain!important;object-position:center!important;transform:none!important}
 #cred-the-js .cred-half:last-of-type>img{object-fit:contain!important;transform:none!important;background:#fffaf0}
+
+/* Estate hotspots restored: transparent tap areas, original quiet game dots. */
+.world-map .world-hotspot{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.world-map .world-light{width:13px!important;height:13px!important;border:2px solid #fff4c4!important;background:#eab85d!important;box-shadow:0 0 0 5px #eec36b52,0 0 24px 8px #f8d68f!important;animation:worldGlow 3s ease-in-out infinite!important}
+.world-map .world-hotspot::before{display:block!important}
+.world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;padding:7px 9px!important;font-style:italic!important;top:calc(50% + 26px)!important}
+#tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{top:auto!important;bottom:calc(50% + 25px)!important}
