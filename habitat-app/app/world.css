@@ -326,3 +326,7 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 .credit-card{background:transparent!important;border:0!important;border-top:1px solid #d8c49a!important;border-radius:0!important;box-shadow:none!important;padding:14px 2px!important}
 .cred-section,.cred-block{background:transparent!important;border:0!important;box-shadow:none!important}
 #cred-jacob .cred-frame.head{width:min(220px,58vw)!important;max-width:220px!important}
+
+#tab-residence .world-scene{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100vw!important;height:calc(100svh - 64px)!important;margin-left:calc(50% - 50vw)!important}
+#tab-residence .world-map{position:relative!important;width:100%!important;height:100%!important;left:auto!important;transform:none!important}
+#tab-residence .world-map .world-art{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 58%!important}
