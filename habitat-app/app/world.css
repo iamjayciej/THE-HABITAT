@@ -387,3 +387,4 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 @keyframes roomGlow{0%,100%{box-shadow:0 0 0 4px #f8d68f33,0 0 18px 6px #f8d68f66}50%{box-shadow:0 0 0 8px #f8d68f44,0 0 34px 12px #f8d68f99}}
 .residence-firefly{animation-duration:5s}
 @media(prefers-reduced-motion:reduce){#tab-residence .world-art,#tab-residence .world-hotspot .world-light{animation:none}}
+#workspaceNavigation{display:flex!important}
