@@ -164,3 +164,5 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 .pulse-room .pulse-room-nav button,.pulse-room .pulse-room-nav button[aria-pressed="true"]{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:2px solid transparent!important}
 .pulse-room .pulse-room-nav button[aria-pressed="true"]{border-bottom-color:#976e2e!important;font-weight:600}
 .pulse-room .pulse-room-nav button:focus-visible{outline:2px solid #976e2e;outline-offset:-3px}
+
+.pulse-room [data-fw-section] article.pulse-accomplishment{padding-left:22px}.pulse-room [data-fw-section] article.pulse-accomplishment:before{content:'✓';background:none;border:0;color:#286746;font-size:16px;font-weight:700;width:16px;height:20px;top:8px;left:0}.pulse-room .pulse-accomplishment strong{color:#000}
