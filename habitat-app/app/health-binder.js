@@ -56,7 +56,8 @@ async function renderHealthBinder(){
    if(healthNav.room===pair[1]&&(healthNav.section===pair[2]||(pair[0]==="Health Binder"&&!["Healthcare Team","Appointments"].includes(healthNav.section))))b.setAttribute("aria-current","page");
    sections.append(b);
   });
-  shell.append(mast,sections);
+  shell.append(mast);
+  if(healthNav.section){var localBack=hbButton("‹ Health Binder",function(){if(!current())return;healthNav.room="binder";healthNav.section=null;draw();},"hb-room-return");shell.append(localBack);}else shell.append(sections);
   if(peer){var chooser=hbEl("select","hb-space-select");chooser.setAttribute("aria-label","Health space");[["own","My health space"],["peer","Shared with me"]].forEach(function(o){var opt=hbEl("option",null,o[1]);opt.value=o[0];chooser.append(opt);});chooser.value=sharedWithMe?"peer":"own";chooser.onchange=function(){healthNav.space=chooser.value;healthNav.section=null;renderHealthBinder();};shell.append(chooser);}
   var team=records.filter(function(r){return hbCategory(r)==="Healthcare Team";}),appointments=records.filter(function(r){return hbCategory(r)==="Appointments";});
   var upcoming=appointments.filter(function(r){var c=hbContent(r);return c.date&&["Scheduled","Confirmed"].includes(c.status)&&new Date(c.date)>=new Date();}).sort(function(a,b){return hbContent(a).date.localeCompare(hbContent(b).date);});
