@@ -372,3 +372,4 @@ body{padding-bottom:0!important}
 #tab-residence .world-art{height:100dvh!important;width:100%!important;object-fit:cover!important;object-position:center bottom!important}
 #tab-residence .world-label{display:block!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;color:#fffaf0;text-shadow:0 1px 8px #0009;padding:2px 4px}
 #tab-residence .world-art{object-fit:fill!important;object-position:center center!important}
+#tab-residence .world-label{display:block!important;background:#fffaf0e8!important;color:#000!important;text-shadow:none!important;font-size:15px!important;letter-spacing:0;text-transform:none;padding:6px 12px;border:1px solid #c9aa70}
