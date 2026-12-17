@@ -906,3 +906,11 @@ button:active,button:focus,button:focus-visible,.btn:active,.tab:active,.tab[ari
 #departmentMenu .tab{padding:9px 12px 9px 52px!important;color:#3d2f16!important;font-weight:500!important}
 #departmentMenu .tab::before{content:"·";color:#b9974f;margin-right:8px;font-weight:700}
 #departmentMenu .tab.active,#departmentMenu .tab[aria-selected="true"]{color:#000!important;font-weight:700!important;text-decoration:underline!important;text-decoration-color:#b9974f!important;text-underline-offset:4px!important}
+
+/* Residence full screen without cropping house away. */
+#tab-residence .world-map{width:100vw!important;min-width:0!important;left:0!important;transform:none!important}
+#tab-residence .world-map .world-art{object-fit:cover!important;object-position:center 62%!important}
+/* Credentials solo upgrade: editorial, no boxed cards. */
+.credit-card{background:transparent!important;border:0!important;border-top:1px solid #d8c49a!important;border-radius:0!important;box-shadow:none!important;padding:14px 2px!important}
+.cred-section,.cred-block{background:transparent!important;border:0!important;box-shadow:none!important}
+#cred-jacob .cred-frame.head{width:min(220px,58vw)!important;max-width:220px!important}
