@@ -358,3 +358,5 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 #tab-residence-health-wellness .hb-room-tabs .hb-room-tab{flex:1 1 auto;padding:7px 8px;font-size:13px}
 #tab-residence-health-wellness .hb-room-tabs .hb-room-tab[aria-current=page]{border-bottom:2px solid #976e2e!important;font-weight:600}
 #tab-residence-health-wellness .hb-room-return{display:block;padding:4px 0;text-align:left;text-decoration:underline;text-decoration-color:#b9974f;text-underline-offset:4px}
+
+.hb-referral-desk{margin:12px 0;border-block:1px solid #b9974f66;padding:12px 0}.hb-referral-desk>summary{cursor:pointer;font-family:Georgia,serif;font-size:18px}.hb-referral-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid #b9974f33}.hb-referral-line .hb-detail{grid-column:1}.hb-referral-line .hb-consult-link{grid-column:2;grid-row:1 / span 2;align-self:center}
