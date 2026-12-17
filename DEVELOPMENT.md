@@ -322,3 +322,8 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 - Commit `58d9f80dfabc10458a3ccd4b5dec383f1fc524f5`: scoped viewport-safe department menu, wrapping workspace links, visible back control and mobile header containment in app/index.html.
 - Verified main branch source and all nine world hotspots retained. No artwork, plaque coordinates, routing logic, Pulse behavior or private data changed.
 - Authenticated mobile visual verification and deployment confirmation pending. Next: Pulse behavioral rehabilitation.
+
+## 2026-12-17 — Pulse rehabilitation, batch 2
+- Consolidated autonomous approach lifecycle in pulse-creature.js; removed competing legacy observers and timers from world.js; unified companion positioning and viewport-safe bubble in pulse-creature.css.
+- Automatic approach cooldown 120 seconds, message timeout 8.5 seconds, route settling 1.8 seconds. Quiet hours, menu/overlay suppression and manual interaction preserved. Removed unconditional session greeting and count-driven repeated animations; new reminders trigger approaches instead.
+- Asset versions behavior-2. Main source re-fetched and verified. Push delivery backend untouched. Authenticated visual/runtime testing and deployment confirmation pending.
