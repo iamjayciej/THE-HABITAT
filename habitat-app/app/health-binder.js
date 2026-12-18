@@ -52,7 +52,7 @@ async function renderHealthBinder(){
   var mast=hbEl("header","hb-mast"+(!healthNav.section||["Healthcare Team","Appointments"].includes(healthNav.section)?" hb-mast-primary":"")),intro=hbEl("div");intro.append(hbEl("span","hb-kicker",privacy),hbEl("h3","hb-title",healthNav.section||(healthNav.room==="binder"?"Health Binder":"Body Explorer")));
   mast.append(intro);
   var sections=hbEl("nav","hb-room-tabs");sections.setAttribute("aria-label","Health workspace");
-  [["Body Explorer","body",null],["Care Team","binder","Healthcare Team"],["Appointments","binder","Appointments"],["Health Binder","binder",null]].forEach(function(pair){
+  [["Health Binder","binder",null],["Body Explorer","body",null],["Care Team","binder","Healthcare Team"],["Appointments","binder","Appointments"]].forEach(function(pair){
    var b=hbButton(pair[0],function(){if(!current())return;healthNav.room=pair[1];healthNav.section=pair[2];draw();},"hb-room-tab");
    if(healthNav.room===pair[1]&&(healthNav.section===pair[2]||(pair[0]==="Health Binder"&&!["Healthcare Team","Appointments"].includes(healthNav.section))))b.setAttribute("aria-current","page");
    sections.append(b);
