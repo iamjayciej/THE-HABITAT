@@ -51,3 +51,16 @@ button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
 #formOverlay #formBody legend{font-family:var(--habitat-display)!important;font-size:var(--habitat-subtitle)}
 #formOverlay #formBody [data-editor-save]{background:var(--habitat-paper)!important;border:1px solid var(--habitat-gold)!important;border-radius:2px!important;box-shadow:none!important;color:var(--habitat-ink)!important}
 #formOverlay #formBody [data-close-form]{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--habitat-ink)!important}
+
+/* Reusable editorial and chart primitives */
+.habitat-entry,.habitat-disclosure{background:transparent!important;border:0!important;border-bottom:1px solid var(--habitat-rule)!important;box-shadow:none!important;border-radius:0!important;padding:var(--habitat-space-4) 0;min-width:0}
+.habitat-entry-date,.habitat-entry-detail{font:400 var(--habitat-caption) var(--habitat-body);color:var(--habitat-ink);margin:4px 0}
+.habitat-entry-title,.habitat-disclosure summary{font:600 var(--habitat-subtitle) var(--habitat-display)!important;color:var(--habitat-ink)!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left;cursor:pointer;padding:8px 0;overflow-wrap:anywhere}
+.habitat-entry-title{display:block;width:100%;min-height:44px}
+.habitat-disclosure summary{min-height:44px}
+.habitat-disclosure-body{padding:8px 0 0}
+.habitat-trend{display:block;width:100%;max-height:240px;overflow:visible}
+.habitat-trend text{font:10px var(--habitat-body);fill:var(--habitat-ink)}
+.habitat-chart-grid{stroke:var(--habitat-rule);stroke-width:1}
+.habitat-chart-line{stroke:var(--habitat-gold);stroke-width:2;fill:none;stroke-linejoin:round}
+.habitat-chart-point{fill:var(--habitat-gold);stroke:var(--habitat-paper);stroke-width:1}
