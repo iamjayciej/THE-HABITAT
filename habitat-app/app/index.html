@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="style.css?v=no-white-box-1" />
 <link rel="stylesheet" href="health-binder.css?v=referral-desk-1" />
 <link rel="stylesheet" href="world.css?v=plaque-placement-1" />
-  <link rel="stylesheet" href="pulse-creature.css?v=pulse-badge-5" />
-<link rel="stylesheet" href="sanctuary.css?v=apothecary-salon-5" />
+  <link rel="stylesheet" href="pulse-creature.css?v=pulse-badge-6" />
+<link rel="stylesheet" href="sanctuary.css?v=apothecary-salon-6" />
 <link rel="stylesheet" href="habitat-calendar.css?v=quarters-2" />
 <link rel="stylesheet" href="family-history.css?v=cohesion-1" />
 <style>
@@ -163,7 +163,13 @@ button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled
 #tab-university .ju-explorer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;border-top:1px solid #b9974f;padding:8px 0}
 #tab-university .ju-explorer-links button{display:flex;flex-direction:row;gap:5px;font:14px Georgia,serif!important;min-height:44px!important}
 #tab-university .ju-explorer-links svg{width:18px!important;height:18px!important}
-</style><style>#tab-university .ju-celestial-motion{transform-origin:180px 180px;animation:ju-celestial-turn 36s linear infinite}@keyframes ju-celestial-turn{to{transform:rotate(360deg)}}#tab-university .ju-charter-link{display:block;margin:0 auto;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px}#tab-university .ju-scholar-orbit .ju-orbit-node small{font-size:clamp(11px,3vw,15px)}@media(prefers-reduced-motion:reduce){#tab-university .ju-celestial-motion{animation:none}}</style></head>
+</style><style>#tab-university .ju-celestial-motion{transform-origin:180px 180px;animation:ju-celestial-turn 36s linear infinite}@keyframes ju-celestial-turn{to{transform:rotate(360deg)}}#tab-university .ju-charter-link{display:block;margin:0 auto;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:underline;text-underline-offset:4px}#tab-university .ju-scholar-orbit .ju-orbit-node small{font-size:clamp(11px,3vw,15px)}@media(prefers-reduced-motion:reduce){#tab-university .ju-celestial-motion{animation:none}}
+/* Final alignment overrides: SVG centered inside its own hit target. */
+#pulseCompanion #pulseCreature{position:relative!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;outline-offset:2px}
+#pulseCompanion #pulseCreature .pulse-bug{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important}
+#pulseCompanion:not(.pulse-attention):not(.pulse-welcome):not(.pulse-success) #pulseCreature:before,#pulseCompanion:not(.pulse-attention):not(.pulse-welcome):not(.pulse-success) #pulseCreature:after{display:none!important}
+.pulse-room .pulse-agenda-head button.pulse-text-action{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important;min-height:44px;white-space:nowrap;text-decoration:none!important;font-size:13px!important;line-height:1.3!important}
+</style></head>
 <body>
 
 <!-- ============ LOGIN VIEW ============ -->
