@@ -19,7 +19,7 @@
 .pulse-bubble{pointer-events:auto;position:absolute;left:6px;right:auto;bottom:102px;width:min(282px,calc(100vw - 36px));box-sizing:border-box;padding:14px 16px;background:#fffaf0;border:1px solid #c9aa70;border-radius:19px 19px 19px 5px;box-shadow:0 7px 32px #283b302c;color:#000;line-height:1.45}
 .pulse-bubble:after{content:"";position:absolute;left:28px;bottom:-8px;width:15px;height:15px;transform:rotate(45deg);background:#fffaf0;border-right:1px solid #c9aa70;border-bottom:1px solid #c9aa70}
 .pulse-bubble-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pulse-bubble-top strong{font:600 23px/1.1 "Cormorant Garamond",Georgia,serif}
+.pulse-bubble-top strong{font:600 23px/1.1 var(--habitat-display)}
 .pulse-bubble-top button{border:0;background:none;color:#000;font-size:24px;line-height:1;padding:4px 7px;cursor:pointer}
 #pulseMessage{margin:9px 0 12px;font-size:14px;white-space:normal}
 .pulse-primary,.pulse-sound{display:block;width:100%;font:500 13px/1.4 Jost,system-ui;cursor:pointer;padding:9px 10px;border-radius:10px}
@@ -42,30 +42,30 @@
 .pulse-room-hero [data-fw-avatar]{position:relative;width:112px;height:104px;flex:0 0 112px}
 .pulse-room-hero .pulse-bug{width:112px;height:98px}
 .pulse-room-date{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#000}
-.pulse-room .pulse-room-hero h3{font:600 clamp(1.5rem,4.5vw,2.2rem)/1.15 "Cormorant Garamond",Georgia,serif;margin:5px 0;color:#000}
+.pulse-room .pulse-room-hero h3{font:600 clamp(1.5rem,4.5vw,2.2rem)/1.15 var(--habitat-display);margin:5px 0;color:#000}
 .pulse-room-hero p{font-size:.9rem;margin:4px 0}
 .pulse-room-nav{display:flex;gap:4px;justify-content:space-between;border-bottom:1px solid #d7bf90;margin:12px 0}
 .pulse-room .pulse-room-nav button{flex:1;min-width:0;padding:8px 3px;background:none;color:#000;border:0;border-radius:0;box-shadow:none;font:500 14px Jost,system-ui}
 .pulse-room .pulse-room-nav button[aria-pressed=true]{border-bottom:2px solid #976e2e;font-weight:600}
 .pulse-room [data-fw-status]{font-size:.8rem;margin:10px 0;color:#000}
-.pulse-room [data-fw-section] h3,.pulse-room [data-fw-extra] h3{font:600 1.55rem/1.2 "Cormorant Garamond",Georgia,serif;color:#000;margin:24px 0 8px}
+.pulse-room [data-fw-section] h3,.pulse-room [data-fw-extra] h3{font:600 1.55rem/1.2 var(--habitat-display);color:#000;margin:24px 0 8px}
 .pulse-room [data-fw-section] article{position:relative;padding:12px 0 12px 20px;border-bottom:1px solid #d7bf9070}
 .pulse-room [data-fw-section] article:before{content:"";position:absolute;top:20px;left:2px;width:8px;height:8px;border-radius:50%;border:1px solid #a6823f;background:#f2dfb2}
-.pulse-room [data-fw-section] article strong{font:600 1.2rem/1.2 "Cormorant Garamond",Georgia,serif}
+.pulse-room [data-fw-section] article strong{font:600 1.2rem/1.2 var(--habitat-display)}
 .pulse-room [data-fw-section] article button{background:#fffaf0;color:#000;border:1px solid #c9aa70;border-radius:7px;padding:7px 11px;font-size:.82rem}
 .pulse-room [data-fw-extra=rituals]{border-top:1px solid #b9974f;margin-top:20px}
 @media(prefers-reduced-motion:reduce){.pulse-room-hero *{animation:none!important}}
 
 /* Compact Pulse room — a private agenda and timeline, not a dashboard stack. */
 #formOverlay:has(.pulse-room) .ovwrap{max-width:800px;padding:12px clamp(14px,4vw,28px) calc(18px + env(safe-area-inset-bottom,0px))}
-#formOverlay:has(.pulse-room) .ovtitle{font:500 clamp(30px,6vw,42px)/1.1 "Cormorant Garamond",Georgia,serif;margin:9px 0 4px}
+#formOverlay:has(.pulse-room) .ovtitle{font:500 clamp(30px,6vw,42px)/1.1 var(--habitat-display);margin:9px 0 4px}
 #formOverlay:has(.pulse-room) .goldrule{margin:5px 0 8px;width:36px}
 .pulse-room{min-width:0;width:100%}
 .pulse-room .pulse-room-hero{gap:14px;min-height:100px;padding:5px 0 11px;background:none}
 .pulse-room-hero [data-fw-avatar]{width:90px;height:89px;flex:0 0 90px;isolation:isolate}
 .pulse-room-hero [data-fw-avatar]::before{content:"";position:absolute;inset:1px;border-radius:50%;background:radial-gradient(ellipse,#fff5d4 10%,#d4b36d66 42%,transparent 68%);border:1px solid #c9ad744d}
 .pulse-room-hero .pulse-bug{width:88px;height:77px}
-.pulse-room .pulse-room-hero h3{font:600 clamp(22px,5.8vw,30px)/1.04 "Cormorant Garamond",Georgia,serif;margin:4px 0}
+.pulse-room .pulse-room-hero h3{font:600 clamp(22px,5.8vw,30px)/1.04 var(--habitat-display);margin:4px 0}
 .pulse-room-hero p{font-size:13px;line-height:1.25}
 .pulse-room-date{font-size:11px;letter-spacing:.04em}
 .pulse-room-nav{margin:4px 0 5px;gap:0}
@@ -73,18 +73,18 @@
 .pulse-room [data-fw-status]{margin:6px 0;font-size:11px;line-height:1.2;opacity:.82}
 .pulse-horizon{border-bottom:1px solid #b9974f;padding:3px 0 9px;min-width:0}
 .pulse-agenda-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pulse-room .pulse-agenda-head h3{font:600 23px/1.03 "Cormorant Garamond",Georgia,serif;margin:3px 0}
+.pulse-room .pulse-agenda-head h3{font:600 23px/1.03 var(--habitat-display);margin:3px 0}
 .pulse-room button.pulse-text-action{min-height:44px;border:0;border-radius:0;background:none;color:#000;padding:5px 0;text-decoration:underline;text-decoration-color:#a88a48;text-underline-offset:4px;font:500 13px Jost,system-ui}
 .pulse-agenda-line{display:grid;grid-template-columns:minmax(85px,.73fr) minmax(0,1.27fr);align-items:start;gap:10px;padding:6px 0;border-bottom:1px solid #d7bf9060}
 .pulse-agenda-line:last-child{border-bottom:0}
 .pulse-agenda-time{font-size:11px;padding:3px 0;line-height:1.25}
 .pulse-agenda-meta{border-left:2px solid #b9974f;padding-left:9px;min-width:0;overflow-wrap:anywhere}
 .pulse-agenda-line[data-slot=personal] .pulse-agenda-meta{border-color:#a88dad}
-.pulse-agenda-meta strong{display:block;font:600 17px/1.12 "Cormorant Garamond",Georgia,serif}
+.pulse-agenda-meta strong{display:block;font:600 17px/1.12 var(--habitat-display)}
 .pulse-agenda-meta small{display:block;font-size:10px;margin-top:2px}
 .pulse-agenda-empty,.pulse-agenda-alert{font-size:12px;margin:6px 0;line-height:1.35;overflow-wrap:anywhere}
 .pulse-agenda-alert{border-left:2px solid #b9974f;padding-left:8px}
-.pulse-room [data-fw-section] h3{font:600 23px/1.1 "Cormorant Garamond",Georgia,serif;margin:15px 0 3px}
+.pulse-room [data-fw-section] h3{font:600 23px/1.1 var(--habitat-display);margin:15px 0 3px}
 .pulse-room [data-fw-section] article{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 0 9px 15px;min-width:0}
 .pulse-room [data-fw-section] article:before{top:15px;width:6px;height:6px}
 .pulse-room [data-fw-section] article strong{font-size:18px;overflow-wrap:anywhere}
@@ -113,12 +113,7 @@
 .pulse-room-hero [data-fw-avatar]{width:84px!important;height:76px!important;flex-basis:84px!important}
 #pulseCompanion .pulse-count,#pulseCompanion[data-placement="workspace"] .pulse-count{right:0!important;top:0!important}
 #workspaceNavigation:not([hidden]){padding-left:6px!important}
-/* Jaycie color law: ivory cream everywhere, no dark buttons/nav/pages, no pill buttons. */
-html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:#f7efdd!important}
-button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.ep-stat,.ep-beat,.credit-card>span,#departmentLocalLinks button,.fh-action,.fh-branch-add{background-color:#fffaf0!important;color:#000!important;border:1px solid #b9974f!important;border-radius:8px!important}
-button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
-nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
-#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+/* Global control contract: design-system.css */
 
 /* Residence keeps its own proportions, centered, never stretched. */
 #tab-residence.habitat-world{width:min(100%,710px,calc((100svh - 195px) * .8))!important;margin-inline:auto!important}
@@ -128,7 +123,7 @@ nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-c
 .world-map .world-label{background:radial-gradient(ellipse,#fff2dbfa 35%,#fff2dbd9 80%,#fff2db00 100%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #pulseCompanion .pulse-creature-button{background:transparent!important;border:0!important;box-shadow:none!important}
 
-button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}
+button{border-radius:8px!important}h1,h2,h3{font-family:var(--habitat-display)!important}
 
 /* Single viewport positioning contract, including short screens. */
 #pulseCompanion,#pulseCompanion[data-placement="workspace"]{position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;bottom:calc(clamp(38px,6dvh,64px) + env(safe-area-inset-bottom,0px))!important;z-index:65!important;transform:none!important}
