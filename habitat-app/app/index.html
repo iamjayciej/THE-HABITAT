@@ -218,7 +218,17 @@ html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,butt
 #residence-content-personal-routines .personal-residence-return{background:transparent!important;border:0!important;box-shadow:none!important;color:#000!important;width:auto!important;padding:6px 10px!important;font:italic 14px Georgia,serif!important}
 #residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-residence-return{position:fixed!important;left:12px;top:calc(env(safe-area-inset-top,0px) + 76px);background:#fff8e8e8!important;border-radius:0!important;z-index:31}
 </style>
-<style>#residence-content-apothecary .personal-residence-return{background:none!important;border:0!important;box-shadow:none!important;color:#000!important;padding:8px 0!important}#appView:has(#tab-residence-apothecary:not([hidden]))>#habitatBack{display:none!important}#appView:has(#tab-residence-apothecary:not([hidden])) #departmentContext{display:none!important}</style></head>
+<style>#residence-content-apothecary .personal-residence-return{background:none!important;border:0!important;box-shadow:none!important;color:#000!important;padding:8px 0!important}#appView:has(#tab-residence-apothecary:not([hidden]))>#habitatBack{display:none!important}#appView:has(#tab-residence-apothecary:not([hidden])) #departmentContext{display:none!important}</style><style>
+.vanity-drawers{display:grid;gap:5px;margin:0 auto 16px;max-width:480px;padding:10px;background:linear-gradient(90deg,#d4b68b,#f4e4cb 15%,#e7d0ac 85%,#b99a70)}
+.vanity-drawers[hidden],.vanity-shelf[hidden]{display:none!important}
+.vanity-drawer{position:relative;min-height:56px;background:linear-gradient(#fff3dc,#e8d1ab)!important;border:1px solid #b18d56!important;border-radius:0!important;color:#302316!important;font:italic 17px Georgia,serif!important;padding:8px 8px 22px!important;box-shadow:inset 0 0 0 3px #f6e6cd!important}
+.vanity-drawer:after{content:"";position:absolute;bottom:9px;left:calc(50% - 17px);width:34px;height:6px;border:2px solid #9a7136;border-top:0;border-radius:0 0 8px 8px}
+.vanity-shelf{padding:14px;background:#f6ead7;border:1px solid #c6a773}
+.vanity-object-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;padding:12px 0}
+.vanity-object{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:110px;background:none!important;border:0!important;box-shadow:none!important;color:#000!important;font-size:12px!important;overflow-wrap:anywhere}
+.vanity-object-shape{display:block;width:35px;height:58px;border:1px solid #b69b72;border-radius:5px 5px 8px 8px;background:linear-gradient(90deg,#d7c3a2,#fff8e7 40%,#e4cfac);position:relative;margin-top:10px}
+.vanity-object-shape:before{content:"";position:absolute;left:6px;right:6px;top:-10px;height:10px;background:#b9974f;border-radius:2px}
+</style></head>
 <body>
 
 <!-- ============ LOGIN VIEW ============ -->
@@ -715,7 +725,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 <script src="music-covers.js?v=covers-2"></script>
 <script src="product-images.js?v=real-products-1"></script>
 <script src="vanity-room.js?v=vanity-1"></script>
-<script src="app.js?v=apothecary-door-18"></script>
+<script src="app.js?v=vanity-drawers-19"></script>
 <script src="family-history.js?v=heirloom-edit-4"></script>
 <script src="residence-tall.js?v=tall-1"></script>
 <script src="world.js?v=apothecary-door-18"></script>
