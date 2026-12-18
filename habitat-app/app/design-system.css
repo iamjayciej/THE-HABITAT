@@ -64,3 +64,11 @@ button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
 .habitat-chart-grid{stroke:var(--habitat-rule);stroke-width:1}
 .habitat-chart-line{stroke:var(--habitat-gold);stroke-width:2;fill:none;stroke-linejoin:round}
 .habitat-chart-point{fill:var(--habitat-gold);stroke:var(--habitat-paper);stroke-width:1}
+
+/* Shared editorial headings and flat category filters. */
+.habitat-entry-heading{font:600 var(--habitat-subtitle) var(--habitat-display)!important;margin:0 0 6px;color:var(--habitat-ink)}
+#appView .vanity-detail>.vanity-return{display:block;float:none;min-height:44px;padding:8px 0!important}
+#appView .vanity-list>.habitat-entry{border-top:0!important;padding-inline:0!important}
+#appView .filters{display:flex;flex-wrap:wrap;gap:4px 14px;max-width:100%}
+#appView .filters button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;min-height:44px;padding:8px 2px!important}
+#appView .filters button:is(.on,.active,[aria-pressed=true]){border-bottom:1px solid var(--habitat-gold)!important;background:transparent!important;box-shadow:none!important}
