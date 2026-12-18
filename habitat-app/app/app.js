@@ -2852,7 +2852,7 @@ var residenceAreas=[
 ];
 var residenceChoice={};
 async function renderApothecary(root,uid,current){
- var section=document.createElement("section");section.className="hb-shell";root.append(section);
+ var section=document.createElement("section");section.className="hb-shell apothecary-salon";root.append(section);
  section.append(hbEl("h3","hb-title","The Apothecary"),hbEl("p","hint","Private cabinet · inventory, not a prescribed regimen"));
  var sp=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","health-wellness").maybeSingle();
  if(!current())return;if(sp.error||!sp.data){section.append(hbEl("p","hint","Health space unavailable."));return;}
@@ -2951,12 +2951,12 @@ async function renderApothecary(root,uid,current){
  f.onsubmit=async function(e){e.preventDefault();if(!current())return;var d=new FormData(f),next=Object.assign({},c,{category:"Apothecary"});["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){next[k]=String(d.get(k)||"");});var payload={title:String(d.get("title")),content:next};var w=record?await db.from("private_space_records").update(payload).eq("space_id",space).eq("id",record.id):await db.from("private_space_records").insert(Object.assign({space_id:space},payload));if(w.error){showError("Could not save supplement.");return;}if(current()){f._draftDirty=false;renderResidence();}};
  }
  section.append(hbButton("+ Add supplement",function(){edit(null);}));
- var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px";section.append(grid);
+ var grid=hbEl("div","apothecary-cabinet");section.append(grid);
  var search=hbEl("input");search.type="search";search.placeholder="Find a supplement";search.setAttribute("aria-label","Find a supplement");section.insertBefore(search,grid);search.oninput=function(){Array.from(grid.children).forEach(function(card){card.hidden=!card.textContent.toLowerCase().includes(search.value.toLowerCase());});};
- (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","typecard"),b=hbEl("div","cb");card.dataset.recordId=r.id;
+ (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","apothecary-compartment"),b=hbEl("div","cb");card.dataset.recordId=r.id;
   var cover=coverOf(c),legacy=legacyPhoto(c),photos=photosOf(c);
-  if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";img.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;img.onclick=function(){viewPhoto(url);};}else if(current()){img.remove();card.prepend(hbEl("p","hint","Photo unavailable"));}});card.append(img);}
-  else if(legacy){var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};card.append(legacyImg);}
+  if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";img.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;img.onclick=function(){viewPhoto(url);};}else if(current()){img.remove();card.prepend(hbEl("p","hint","Photo unavailable"));}});card.append(img);}
+  else if(legacy){var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};card.append(legacyImg);}
   else card.append(hbEl("p","hint","Photo pending"));
   b.append(hbEl("h3",null,r.title),hbEl("p","hint",[c.brand,c.status].filter(Boolean).join(" · ")),hbEl("p",null,c.label_dose||"Label dose not recorded"));
   if(photos.length||legacy)b.append(hbEl("p","hint",(photos.length+(legacy?1:0))+" photograph"+(photos.length+(legacy?1:0)===1?"":"s")));
