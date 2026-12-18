@@ -26,3 +26,15 @@ body{font-family:var(--habitat-body);font-size:var(--habitat-copy);color:var(--h
 :is(#appView,.overlay,#formOverlay) :is(.hb-detail,.fh-kicker,.hb-kicker,.secsub,.ovsub){font-family:var(--habitat-body)!important;color:var(--habitat-ink)!important}
 :is(#appView,.overlay,#formOverlay) :focus-visible{outline:2px solid var(--habitat-gold);outline-offset:3px}
 [hidden]{display:none!important}
+
+/* Centralized replacement for the repeated global color-law blocks. */
+html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:var(--habitat-ivory)!important}
+nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{color:var(--habitat-ink)}
+button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
+:is(.btn,.linkbtn,.markbtn,.flipbtn,.hb-record-add,.fh-action){background:var(--habitat-paper);border:1px solid var(--habitat-gold);border-radius:2px;box-shadow:none}
+:is(.btn,.linkbtn,.markbtn,.flipbtn,.hb-record-add,.fh-action)[aria-pressed=true]{background:var(--habitat-parchment);border:1px solid var(--habitat-gold);box-shadow:none}
+#departmentMenu .tab,#departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important}
+#departmentMenu .tab[aria-selected=true]{background:var(--habitat-parchment)!important;border:0!important;box-shadow:none!important}
+:is(#appView,.overlay,#formOverlay) button:focus:not(:focus-visible){outline:none!important}
+:is(#appView,.overlay,#formOverlay) button:focus-visible{outline:2px solid var(--habitat-gold)!important;outline-offset:3px}
+#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
