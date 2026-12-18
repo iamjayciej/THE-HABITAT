@@ -523,3 +523,5 @@ Shared runtime contract: `habitat-app/app/design-system.css` loaded after room s
 - Music refinement: removed Releases/Watch kicker labels and suppressed heading pseudo-elements for Discography and Music Videos only. Music Videos now use horizontal snap rail with widescreen thumbnails; original links and discography unchanged. No explicit emoji found in current music heading source, so exact reported icon removal needs visual confirmation. JS syntax checked, cache versions updated.
 
 - Care Team: dedicated provider identity reader with optional HTTPS portrait, initials fallback, structured practice/coverage/referral facts, contact actions and expandable notes. Existing edit/attachment and readonly guards preserved. Portraits not populated; no records changed. JS syntax checked; live verification pending. Design principle: progressive disclosure over walls of text.
+
+- Health workspace navigation: Health Binder moved to first position to match existing return destination. Remaining tabs retain relative order. No routing or data changes; JS syntax checked, live verification pending.
