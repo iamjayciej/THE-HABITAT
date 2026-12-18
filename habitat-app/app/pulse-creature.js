@@ -66,7 +66,7 @@ function sync(){
  if(!hide){render();refresh(false);greet();approach();}
 }
 creature.addEventListener("click",function(){if(!uid()||blocked())return;if(bubble.hidden){close();var target=document.getElementById('habitatFreeWill');if(target)target.click();return;}if(!bubble.hidden){if(autoOpen){clearTimeout(approachTimer);autoOpen=false;p.classList.remove("pulse-attention");return;}close();render();return;}bubble.hidden=false;creature.setAttribute("aria-expanded","true");render();refresh(true);});
-document.getElementById("pulseClose").addEventListener("click",function(){close();render();creature.focus();});
+document.getElementById("pulseClose").addEventListener("click",function(event){close();render();if(event.detail===0)creature.focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();});
 document.getElementById("pulseOpen").addEventListener("click",function(){close();render();var button=document.getElementById("habitatFreeWill");if(button)button.click();});
 sound.addEventListener("click",async function(){
  var id=uid(),generation=epoch;
