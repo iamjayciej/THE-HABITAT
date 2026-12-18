@@ -940,3 +940,11 @@ p{line-height:1.55}
 body{padding-bottom:0!important}
 .anatomy-plate,.body-plate,.explorer-plate{background:transparent!important;box-shadow:none!important;border:0!important}
 .anatomy-plate img,.body-plate img,.explorer-plate img{mix-blend-mode:multiply;background:transparent!important}
+
+/* Music videos follow the existing discography rail, with widescreen thumbnails. */
+#tab-music .video-grid{display:flex!important;flex-wrap:nowrap;gap:14px;overflow-x:auto;overflow-y:hidden;max-width:100%;min-width:0;padding:2px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#tab-music .video-grid>.visual-card{flex:0 0 min(260px,78vw);min-width:0;scroll-snap-align:start}
+#tab-music .video-grid .visual-thumb{aspect-ratio:16/9}
+#tab-music .video-grid .visual-thumb img{object-fit:cover}
+#tab-music .video-grid:focus-visible{outline:1px solid var(--habitat-gold);outline-offset:3px}
+#tab-music :is(#music-discography,#music-videos)>.music-h1::before,#tab-music :is(#music-discography,#music-videos)>.music-h1::after{content:none!important}
