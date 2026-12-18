@@ -494,3 +494,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Restore named Residence return in personal care rooms using existing residence tab navigation; compact overlay on Vanity scene, no new header row. Syntax checked; live verification pending.
 
 - Apothecary independent Residence route: remove Vanity sibling switch, add dedicated dollhouse hotspot and tab, reuse existing owner-only health inventory renderer. Hotspot coordinates provisional; no new room art or database changes. JS syntax checked; live visual and routing verification pending.
+
+- Dressing table first interaction batch: Skin opens three compartment controls, then filtered inventory object grid and individual record details/edit/delete. Existing private records reused; no new data or reminders. CSS drawer and generic bottle representations are provisional, not actual product photographs or illustrated drawer interiors. Syntax checked; live verification pending.
