@@ -1,3 +1,40 @@
+.vanity-room{position:relative;width:min(100vw,calc((100svh - 330px)*1.5));margin:0 auto}
+@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 330px)*0.667))}}
+.vanity-scene{position:relative;overflow:hidden;background:#faf6ed;aspect-ratio:3/2}
+@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}
+.vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-dot{left:var(--lx)!important;top:var(--ly)!important}}
+.vanity-title{display:none}
+.vanity-title h3{margin:0;font-family:var(--habitat-display);font-size:22px;color:#000}
+.vanity-title p{margin:2px 0 0;font-size:12px;color:#000}
+.vanity-room .vanity-dot{position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;min-width:44px;padding:0;margin:-22px 0 0 -22px;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;border-radius:50%}
+.vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:7px!important;height:7px!important;margin:-4px 0 0 -4px;border-radius:50%;border:1px solid rgba(255,244,196,.85);background:rgba(234,184,93,.75);box-shadow:0 0 6px rgba(248,214,143,.55)}
+.vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}
+.vanity-dot[aria-pressed='true']::after{background:rgba(234,184,93,.95);box-shadow:0 0 9px rgba(248,214,143,.8)}
+.vanity-nav{position:absolute;left:0;right:0;bottom:76px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:8px 12px;background:rgba(250,246,237,.82);backdrop-filter:blur(6px)}
+.vanity-room .vanity-nav button{background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid transparent;color:#000;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer}
+.vanity-room .vanity-nav button[aria-pressed='true']{border-bottom:2px solid #b9974f!important}
+.vanity-detail{position:absolute;left:12px;right:12px;bottom:124px;z-index:6;max-width:980px;margin:0 auto;max-height:56%;overflow:auto;background:rgba(250,246,237,.97);border:1px solid #b9974f;border-radius:10px;padding:16px 18px;box-shadow:0 12px 34px rgba(24,19,9,.22)}
+.vanity-detail h4{font-family:var(--habitat-display);font-size:24px;margin:0;color:#000}
+.vanity-detail .hint{color:#000}
+.vanity-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.vanity-tools input[type=search]{flex:1;min-width:180px;background:#fffdf7;border:1px solid #b9974f;border-radius:8px;padding:9px 11px;color:#000;font:inherit}
+.vanity-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.vanity-card{border-top:2px solid #b9974f;background:rgba(255,253,247,.65);border-radius:0 0 8px 8px;padding:12px}
+.vanity-card h5{margin:0 0 4px;font-family:var(--habitat-display);font-size:18px;color:#000}
+.vanity-card p{margin:3px 0;font-size:13px;color:#000;white-space:pre-wrap}
+.vanity-card .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.vanity-room .vanity-dot::after{width:7px!important;height:7px!important;background:rgba(234,184,93,.9)!important;border:1px solid rgba(255,244,196,.9)!important}
+.personal-room-nav{background:transparent!important}
+.personal-room-nav button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;font-family:var(--habitat-display);font-style:italic}
+.vanity-room .vanity-nav button{font-family:var(--habitat-display);font-style:italic}
+@media (orientation:portrait){.vanity-room{width:100vw;margin-left:calc(50% - 50vw)}.vanity-scene{aspect-ratio:auto;height:calc(100svh - 205px);min-height:460px}.vanity-nav{bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 14px;background:linear-gradient(transparent,rgba(250,246,237,.88) 35%)}.vanity-nav button{white-space:nowrap;font-size:15px}.vanity-detail{bottom:54px;max-height:64%}}
+.vanity-room .vanity-card .row button{width:auto;background:none!important;border:0!important;box-shadow:none!important;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}
+.vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}
+.vanity-room .vanity-scene[hidden],.vanity-room .vanity-detail[hidden]{display:none!important}.vanity-room .vanity-nav,.vanity-room .vanity-title{display:none!important}.vanity-room .vanity-detail{position:relative;inset:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent;padding:18px 20px}.vanity-room .vanity-list{grid-template-columns:1fr}.vanity-room .vanity-card{background:transparent;border-radius:0;border-top:1px solid #d6c6a1}.vanity-room .vanity-card .row button{text-decoration:none}.vanity-room .vanity-scene{height:auto;min-height:0}.vanity-room .vanity-scene img{height:auto;object-fit:contain}.vanity-room:has(.vanity-scene:not([hidden])){width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:0!important}.vanity-room .vanity-scene{width:100%;aspect-ratio:auto!important}.vanity-room .vanity-scene img{width:100%;height:auto;display:block}.vanity-room:has(.vanity-scene[hidden]){width:100%;margin:0 auto}
+@media (orientation:portrait){.vanity-room:has(.vanity-scene:not([hidden])){height:calc(100svh - 145px);overflow:hidden}.vanity-room .vanity-scene:not([hidden]){position:absolute;left:50%;top:50%;width:max(100vw,calc((100svh - 145px)*0.666667));height:auto;transform:translate(-50%,-50%);aspect-ratio:2/3!important}.vanity-room .vanity-scene img{width:100%;height:auto}.vanity-room:has(.vanity-scene[hidden]){height:auto;overflow:visible}}
+.vanity-room:has(.vanity-scene:not([hidden])){height:var(--vanity-height,calc(100svh - 145px));overflow:hidden}.vanity-room .vanity-scene:not([hidden]){position:absolute;left:50%;top:50%;width:max(100vw,calc(var(--vanity-height, 70svh)*.666667));height:auto;transform:translate(-50%,-50%);aspect-ratio:2/3!important}.vanity-room .vanity-scene img{width:100%;height:auto}@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,70svh)*1.5));aspect-ratio:3/2!important}}.vanity-room .vanity-approach{position:relative;overflow:hidden;height:clamp(160px,35vh,300px);margin:12px -20px 18px;background:#eee1ca}.vanity-approach img{width:100%;height:100%;object-fit:cover;transform:scale(2.1);transform-origin:var(--focus-x) var(--focus-y)}.vanity-room .vanity-return{background:none!important;border:0!important;box-shadow:none!important;text-decoration:none!important;padding:8px 0;color:#000}.vanity-room .vanity-detail h4{clear:both}
+/* Existing static room refinements take precedence over Vanity base layout. */
 /* Existing layout block 1; preserved cascade order. */
 
 #departmentMenu{max-height:70vh;overflow-y:auto;width:min(330px,calc(100vw - 32px));}
