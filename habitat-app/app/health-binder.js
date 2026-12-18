@@ -46,6 +46,17 @@ async function renderHealthBinder(){
   if(!current())return null;if(w.error||!w.data){showError("Could not create your health space.");return null;}chosen=w.data;return chosen.id;
  }
  async function add(category){if(!current())return;var id=await ensureSpace();if(id&&current())editHealthRecord(id,null,uid,category);}
+ function navigateHealth(room,section){
+  if(!current()||(healthNav.room===room&&healthNav.section===section))return;
+  var trail=healthNav.trail||(healthNav.trail=[]),snapshot={};Object.keys(healthNav).forEach(function(k){if(k!=="trail")snapshot[k]=healthNav[k];});trail.push(snapshot);if(trail.length>40)trail.shift();
+  healthNav.room=room;healthNav.section=section;draw();
+ }
+ function backHealth(){
+  if(!current())return;var trail=healthNav.trail||[],previous=trail.pop();
+  if(previous){Object.keys(healthNav).forEach(function(k){if(k!=="trail")delete healthNav[k];});Object.assign(healthNav,previous);}
+  else{healthNav.room="binder";healthNav.section=null;}
+  draw();
+ }
  function draw(){
   if(!current())return;root.replaceChildren();
   var shell=hbEl("div","hb-shell");root.append(shell);
@@ -53,13 +64,13 @@ async function renderHealthBinder(){
   mast.append(intro);
   var sections=hbEl("nav","hb-room-tabs");sections.setAttribute("aria-label","Health workspace");
   [["Health Binder","binder",null],["Body Explorer","body",null],["Care Team","binder","Healthcare Team"],["Appointments","binder","Appointments"]].forEach(function(pair){
-   var b=hbButton(pair[0],function(){if(!current())return;healthNav.room=pair[1];healthNav.section=pair[2];draw();},"hb-room-tab");
+   var b=hbButton(pair[0],function(){if(!current())return;navigateHealth(pair[1],pair[2]);},"hb-room-tab");
    if(healthNav.room===pair[1]&&(healthNav.section===pair[2]||(pair[0]==="Health Binder"&&!["Healthcare Team","Appointments"].includes(healthNav.section))))b.setAttribute("aria-current","page");
    sections.append(b);
   });
   shell.append(mast);
-  if(healthNav.section){var localBack=hbButton("‹ Health Binder",function(){if(!current())return;healthNav.room="binder";healthNav.section=null;draw();},"hb-room-return");shell.append(localBack);}else shell.append(sections);
-  if(peer){var chooser=hbEl("select","hb-space-select");chooser.setAttribute("aria-label","Health space");[["own","My health space"],["peer","Shared with me"]].forEach(function(o){var opt=hbEl("option",null,o[1]);opt.value=o[0];chooser.append(opt);});chooser.value=sharedWithMe?"peer":"own";chooser.onchange=function(){healthNav.space=chooser.value;healthNav.section=null;renderHealthBinder();};shell.append(chooser);}
+  if(healthNav.section){var localBack=hbButton("‹ Back",backHealth,"hb-room-return");shell.append(localBack);if(["Healthcare Team","Appointments"].includes(healthNav.section))shell.append(sections);}else shell.append(sections);
+  if(peer){var chooser=hbEl("select","hb-space-select");chooser.setAttribute("aria-label","Health space");[["own","My health space"],["peer","Shared with me"]].forEach(function(o){var opt=hbEl("option",null,o[1]);opt.value=o[0];chooser.append(opt);});chooser.value=sharedWithMe?"peer":"own";chooser.onchange=function(){healthNav.space=chooser.value;healthNav.trail=[];healthNav.section=null;renderHealthBinder();};shell.append(chooser);}
   var team=records.filter(function(r){return hbCategory(r)==="Healthcare Team";}),appointments=records.filter(function(r){return hbCategory(r)==="Appointments";});
   var upcoming=appointments.filter(function(r){var c=hbContent(r);return c.date&&["Scheduled","Confirmed"].includes(c.status)&&new Date(c.date)>=new Date();}).sort(function(a,b){return hbContent(a).date.localeCompare(hbContent(b).date);});
   if(!healthNav.section){
@@ -74,7 +85,7 @@ async function renderHealthBinder(){
    if(upcoming.length){var r=upcoming[0];var next=hbButton("",function(){if(current()&&chosen)hbConsultation(chosen.id,r,uid,sharedWithMe);},"hb-next");next.append(hbEl("small",null,"Next appointment"),hbEl("strong",null,r.title),hbEl("span",null,hbDate(hbContent(r).date)));summary.append(next);}
    else summary.append(hbEl("p","hb-atlas-empty","No scheduled visits recorded."));
    var directory=hbEl("div","hb-binder-directory");directory.append(hbEl("h4","hb-index-title","Your records"));index.append(directory);
-   healthSections.forEach(function(sec){var b=hbButton("",function(){healthNav.section=sec[0];draw();},"hb-index-entry");var copy=hbEl("span","hb-index-copy"),symbols={"Healthcare Team":"✚","Appointments":"◷","Medical History":"▤","Family History":"❦","Care Philosophy":"☼","Cycle & Hormonal Health":"◐","Mental & Emotional Health":"♡","Physical Performance":"↗","Nutrition & Supplements":"✳","Insurance & Benefits":"◇"};var symbol=hbEl("span","hb-index-symbol",symbols[sec[0]]||"◇");symbol.setAttribute("aria-hidden","true");copy.append(symbol,hbEl("strong",null,sec[0]));b.append(copy,hbEl("span","hb-index-count",String(records.filter(function(r){return hbCategory(r)===sec[0];}).length)));b.title=sec[1];directory.append(b);});return;
+   healthSections.forEach(function(sec){var b=hbButton("",function(){navigateHealth("binder",sec[0]);},"hb-index-entry");var copy=hbEl("span","hb-index-copy"),symbols={"Healthcare Team":"✚","Appointments":"◷","Medical History":"▤","Family History":"❦","Care Philosophy":"☼","Cycle & Hormonal Health":"◐","Mental & Emotional Health":"♡","Physical Performance":"↗","Nutrition & Supplements":"✳","Insurance & Benefits":"◇"};var symbol=hbEl("span","hb-index-symbol",symbols[sec[0]]||"◇");symbol.setAttribute("aria-hidden","true");copy.append(symbol,hbEl("strong",null,sec[0]));b.append(copy,hbEl("span","hb-index-count",String(records.filter(function(r){return hbCategory(r)===sec[0];}).length)));b.title=sec[1];directory.append(b);});return;
   }
   var key=healthNav.section,rows=records.filter(function(r){return hbCategory(r)===key;});
   function refreshHealth(){if(current())renderHealthBinder();}
@@ -184,7 +195,7 @@ function renderAnatomyRoom(shell,records,chosen,sharedWithMe,uid,current,ensureS
  var atlasActions=hbEl("div","hb-atlas-actions");var revealToggle=hbButton("Reveal inside",function(){if(layer==="Surface"){layer="Muscles";revealWanted=true;}else revealWanted=!revealWanted;refresh();},"hb-region-toggle hb-reveal-toggle");revealToggle.hidden=true;atlasActions.append(regionToggle,detailToggle,zoomToggle,revealToggle);
  shell.append(explorer);explorer.append(layers,stage);stage.append(angles,nav,visual,detail,atlasActions,note);visual.append(figure);figure.append(art,markers);img.hidden=true;img.alt="Private illustrative anatomy";note.setAttribute("role","status");regionToggle.hidden=true;zoomToggle.hidden=true;detail.hidden=true;
  figure.addEventListener("click",function(e){if(e.target===img||e.target===figure||e.target===art||e.target===inside||e.target===lens){if(selected){closeRegion();}else if(regionsVisible&&!img.hidden){var rect=figure.getBoundingClientRect(),nearest=null,distance=26;availablePoints().forEach(function(p){var d=Math.hypot(e.clientX-(rect.left+rect.width*p[1]/100),e.clientY-(rect.top+rect.height*p[2]/100));if(d<distance){distance=d;nearest=p;}});if(nearest)showRegion(nearest[0]);else setRegions(false);}else setRegions(true);}});
- [["Movement","Physical Performance","↗"],["Cycle","Cycle & Hormonal Health","◐"],["Mind","Mental & Emotional Health","✧"],["Nutrition","Nutrition & Supplements","♧"]].forEach(function(pair){var b=hbButton("",function(){if(!current())return;healthNav.section=pair[1];healthNav.room="binder";draw();},"hb-atlas-nav-link");var mark=hbEl("span","hb-atlas-nav-symbol",pair[2]);mark.setAttribute("aria-hidden","true");b.append(mark,hbEl("span",null,pair[0]));nav.append(b);});
+ [["Movement","Physical Performance","↗"],["Cycle","Cycle & Hormonal Health","◐"],["Mind","Mental & Emotional Health","✧"],["Nutrition","Nutrition & Supplements","♧"]].forEach(function(pair){var b=hbButton("",function(){if(!current())return;navigateHealth("binder",pair[1]);},"hb-atlas-nav-link");var mark=hbEl("span","hb-atlas-nav-symbol",pair[2]);mark.setAttribute("aria-hidden","true");b.append(mark,hbEl("span",null,pair[0]));nav.append(b);});
  // Landmark coordinates are normalized to each inspected plate, not clinical measurements.
  var points={
  Front:[["Head & neck",50,16],["Right shoulder",33,26],["Left shoulder",69,26],["Chest",50,32],["Abdomen",50,43],["Pelvis",50,51],["Right arm",32,43],["Left arm",69,43],["Right hand",40,62],["Left hand",56,62],["Right thigh",43,66],["Left thigh",57,66],["Right knee",46,76],["Left knee",57,76],["Right lower leg",47,86],["Left lower leg",57,86],["Right ankle & foot",46,95],["Left ankle & foot",58,95]],
