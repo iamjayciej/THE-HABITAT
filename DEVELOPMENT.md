@@ -408,3 +408,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 ## 2026-12-18 — Apothecary salon first architectural pass
 - Replaced inventory grid presentation with responsive ivory/brass cabinet compartments and warm shelf lighting using CSS. Existing photographs, private storage, search, editing and photograph controls retained; no inventory or permissions changed.
 - JavaScript syntax checked before commit. Authenticated device rendering pending; botanical ornament and room artwork remain future refinements.
+
+- Salon second pass: continuous shelf runs, compact product displays with expandable information and existing photo manager, marble-inspired ledger counter. CSS only architectural materials; no generated art. Syntax checked; signed-in visual verification pending.
