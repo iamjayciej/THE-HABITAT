@@ -198,6 +198,17 @@ html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,butt
 #tab-home .world-map .world-hotspot .world-label{background:#fff8e8!important;color:#000!important;border-color:#b9974f!important}
 #pulseCompanion .pulse-count{background:#fffaf0!important;color:#000!important;border-color:#b9974f!important}
 </style>
+<style id="personal-care-fullbleed">
+#tab-residence-personal-routines>h2{display:none!important}
+#appView:has(#tab-residence-personal-routines:not([hidden])) #departmentContext,#appView:has(#tab-residence-personal-routines:not([hidden])) #departmentLocalLinks{display:none!important}
+#appView:has(#tab-residence-personal-routines:not([hidden]) .vanity-scene:not([hidden]))>#habitatBack{display:none!important}
+#residence-content-personal-routines .personal-room-nav{display:flex!important;justify-content:flex-end;padding:0!important;margin:0!important;background:none!important}
+#residence-content-personal-routines .personal-room-switch{border:0!important;background:transparent!important;box-shadow:none!important;color:#000!important;padding:8px 12px!important;font:italic 15px Georgia,serif!important}
+#residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-room-nav{position:fixed!important;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:12;background:#fff8e8e8!important}
+#residence-content-personal-routines .vanity-room:has(.vanity-scene:not([hidden])){position:fixed!important;top:var(--vanity-top,64px)!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:auto!important;margin:0!important;overflow:hidden!important}
+#residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,90dvh)*.666667))!important;max-width:none!important}
+@media(orientation:landscape) and (min-width:700px){#residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,90dvh)*1.5))!important}}
+</style>
 </head>
 <body>
 
@@ -694,7 +705,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 <script src="music-covers.js?v=covers-2"></script>
 <script src="product-images.js?v=real-products-1"></script>
 <script src="vanity-room.js?v=vanity-1"></script>
-<script src="app.js?v=vanity-approach-15"></script>
+<script src="app.js?v=vanity-fullbleed-16"></script>
 <script src="family-history.js?v=heirloom-edit-4"></script>
 <script src="residence-tall.js?v=tall-1"></script>
 <script src="world.js?v=living-climate-1"></script>
