@@ -210,6 +210,11 @@ html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,butt
 @media(orientation:landscape) and (min-width:700px){#residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,90dvh)*1.5))!important}}
 #residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;aspect-ratio:auto!important}
 #residence-content-personal-routines .vanity-room .vanity-scene img{width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important}
+/* Keep the global masthead above the room and clear the Home dock. */
+#appView:has(#tab-residence-personal-routines:not([hidden]) .vanity-scene:not([hidden])) .toprow{position:relative!important;z-index:30!important}
+#residence-content-personal-routines .vanity-room:has(.vanity-scene:not([hidden])){top:max(var(--vanity-top,0px),calc(env(safe-area-inset-top,0px) + 64px))!important}
+#residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-room-nav{right:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 112px)!important;background:transparent!important;width:auto!important;max-width:calc(100vw - 24px)!important}
+#residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-room-switch{width:auto!important;min-width:0!important;white-space:nowrap!important;background:#fff8e8e8!important;padding:5px 9px!important;font-size:13px!important;border-radius:0!important}
 </style>
 </head>
 <body>
