@@ -419,3 +419,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Packshot refinement: consistent bottom-aligned image area, removed rectangular photo shadows, conservative display-only edge-connected pale background removal and optical cropping for readable same-origin/private images. Original photos preserved; cross-origin or unsuitable images fall back unchanged. Syntax checked; actual product-by-product visual QA pending.
 
 - Cabinet finishing pass: grouped existing products into display-only purpose shelves, search hides empty shelf groups, removed repeated information labels and irrelevant empty personal-routine message, scoped compact Pulse berth. No inventory or regimen changes. JS syntax checked; signed-in visual QA pending.
+
+- Pulse unread badge anchored to character button at body height using proportional offsets, including compact room berth. Count logic unchanged. Signed-in visual verification pending.
