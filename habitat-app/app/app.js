@@ -2943,10 +2943,12 @@ async function renderVanity(root,uid,current){
    list.replaceChildren();
    var q=search.value.trim().toLowerCase();
    var items=areaRecords(key).filter(function(r){return !q||(r.title+" "+JSON.stringify(r.content||{})).toLowerCase().includes(q);});
+   var weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
+   if(key==="tray")items.sort(function(a,b){return (b.title.includes(weekday)?1:0)-(a.title.includes(weekday)?1:0);});
    if(!items.length){list.append(vEl("p","hint",q?"Nothing matches that search yet.":"Nothing here yet. Add the first entry when you are ready."));return;}
    items.forEach(function(r){
     var c=r.content||{},card=vEl("article","vanity-card");
-    card.append(vEl("h5",null,r.title));
+    card.append(vEl("h5",null,r.title+(key==="tray"&&r.title.includes(weekday)?" · Today":"")));
     if(c.brand)card.append(vEl("p",null,c.brand));
     if(c.kind)card.append(vEl("p",null,c.kind));
     if(c.status)card.append(vEl("p",null,"Status · "+c.status));
