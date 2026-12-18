@@ -2868,10 +2868,9 @@ function vEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=
 async function renderVanity(root,uid,current){
  if(!document.getElementById("vanity-style")){
   var st=document.createElement("style");st.id="vanity-style";st.textContent=
-  ".vanity-room{position:relative;max-width:min(980px,calc(76vh*1.5));margin:0 auto}"+
-  "@media (orientation:portrait){.vanity-room{max-width:min(980px,calc(76vh*0.667))}}"+
-  ".vanity-scene{position:relative;border-radius:10px;overflow:hidden;border:1px solid #b9974f;background:#faf6ed}"+
-  ".vanity-scene img{display:block;width:100%;height:auto}"+
+  ".vanity-room{position:relative;width:100vw;margin-left:calc(50% - 50vw)}"+
+  ".vanity-scene{position:relative;overflow:hidden;background:#faf6ed;height:calc(100svh - 168px);min-height:520px}"+
+  ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
   ""+
   "@media (orientation:landscape) and (min-width:700px){.vanity-dot{left:var(--lx);top:var(--ly)}}"+
   ".vanity-title{position:absolute;left:14px;top:12px;background:rgba(250,246,237,.88);border:1px solid #b9974f;border-radius:8px;padding:8px 12px}"+
@@ -2882,10 +2881,10 @@ async function renderVanity(root,uid,current){
   ".vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}"+
   ".vanity-dot[aria-pressed='true']::after{background:rgba(234,184,93,.95);box-shadow:0 0 9px rgba(248,214,143,.8)}"+
   ""+
-  ".vanity-nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:10px 4px 2px}"+
+  ".vanity-nav{position:absolute;left:0;right:0;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:8px 12px;background:rgba(250,246,237,.82);backdrop-filter:blur(6px)}"+
   ".vanity-room .vanity-nav button{background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid transparent;color:#000;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer}"+
   ".vanity-room .vanity-nav button[aria-pressed='true']{border-bottom:2px solid #b9974f!important}"+
-  ".vanity-detail{max-width:980px;margin:8px auto 0;border-top:1px solid #b9974f;padding:14px 4px 6px}"+
+  ".vanity-detail{position:absolute;left:12px;right:12px;bottom:56px;z-index:6;max-width:980px;margin:0 auto;max-height:56%;overflow:auto;background:rgba(250,246,237,.97);border:1px solid #b9974f;border-radius:10px;padding:16px 18px;box-shadow:0 12px 34px rgba(24,19,9,.22)}"+
   ".vanity-detail h4{font-family:Georgia,serif;font-size:24px;margin:0;color:#000}"+
   ".vanity-detail .hint{color:#000}"+
   ".vanity-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}"+
@@ -2930,7 +2929,7 @@ async function renderVanity(root,uid,current){
   section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.area===key?"true":"false");});
   var meta=vanityAreas.find(function(a){return a[0]===key;});
   detail.replaceChildren();detail.hidden=false;
-  detail.append(vEl("h4",null,meta[2]),vEl("p","hint",meta[3]));
+  var closeBtn=vEl("button",null,"Close");closeBtn.type="button";closeBtn.style.cssText="float:right;background:none;border:0;color:#000;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0";closeBtn.onclick=function(){detail.hidden=true;vanityArea=null;section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed","false");});};detail.append(closeBtn,vEl("h4",null,meta[2]),vEl("p","hint",meta[3]));
   var tools=vEl("div","vanity-tools");
   var search=document.createElement("input");search.type="search";search.placeholder="Search "+meta[2].toLowerCase();search.setAttribute("aria-label","Search "+meta[2]);
   tools.append(search);
@@ -2977,7 +2976,7 @@ async function renderVanity(root,uid,current){
    });
   }
   search.oninput=draw;draw();
-  detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+  
  }
  async function ensureSpace(){
   if(space)return space;
@@ -3039,7 +3038,7 @@ async function renderVanity(root,uid,current){
   }catch(e){showError("That bundle could not be imported.");}
  };
  importLabel.append(importInput);importRow.append(importLabel);
- section.append(scene,nav,detail,importRow);
+ scene.append(nav,detail);section.append(scene,importRow);
  if(vanityArea)openArea(vanityArea);
 }
 async function renderApothecary(root,uid,current){
