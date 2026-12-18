@@ -38,7 +38,7 @@
   --fh-green: #52634a;
   --fh-line: rgba(139, 105, 53, .38);
   color: var(--fh-ink);
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family:var(--habitat-display);
 }
 
 .fh-room {
@@ -89,7 +89,7 @@
 
 .fh-title {
   margin: 4px 0 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(38px, 9vw, 64px);
   line-height: .98;
   font-weight: 700;
@@ -248,7 +248,7 @@
 
 .fh-branch-heads span {
   padding: 0 8px 8px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(18px, 4vw, 26px);
   font-style: italic;
   color: #4d4232;
@@ -461,7 +461,7 @@
 .fh-person-name {
   display: block;
   margin-top: 17px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(16px, 3.8vw, 20px);
   line-height: 1.05;
   font-weight: 700;
@@ -545,7 +545,7 @@
 
 .fh-section-title {
   margin: 0 0 6px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(28px, 6vw, 40px);
   line-height: 1.05;
   text-align: center;
@@ -601,7 +601,7 @@
 
 .fh-gallery-caption strong {
   display: block;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 17px;
 }
 
@@ -625,7 +625,7 @@
 
 .fh-document strong,
 .fh-artifact strong {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 19px;
 }
 
@@ -655,7 +655,7 @@
   --fh-gold-deep: #76551f;
   --fh-line: rgba(139,105,53,.38);
   color: var(--fh-ink);
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family:var(--habitat-display);
 }
 
 .fh-profile-hero {
@@ -673,7 +673,7 @@
 
 .fh-profile-name {
   margin: 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(34px, 8vw, 54px);
   line-height: .98;
 }
@@ -729,7 +729,7 @@
 .fh-clinical h4,
 .fh-philosophy h4 {
   margin: 0 0 9px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 25px;
   line-height: 1.1;
 }
@@ -763,7 +763,7 @@
 }
 
 .fh-condition strong {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 20px;
 }
 
@@ -830,7 +830,7 @@
 
 .fh-editor legend {
   padding: 0 8px;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 22px;
   font-weight: 700;
 }
@@ -905,7 +905,7 @@
 .fh-clinical-head h3,
 .fh-philosophy-head h3 {
   margin: 4px 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: clamp(32px, 7vw, 48px);
   line-height: 1;
 }
@@ -974,7 +974,7 @@
   top: 17px;
   width: 34px;
   color: var(--fh-gold-deep);
-  font-family: "Playfair Display", Georgia, serif;
+  font-family:var(--habitat-display);
   font-size: 17px;
   text-align: center;
 }
@@ -1121,7 +1121,7 @@
 .fh-generation{padding:30px 0 34px}
 .fh-generation + .fh-generation{border-top:0}
 .fh-generation::before{content:"";position:absolute;left:4%;right:4%;top:8px;height:74px;border-top:3px solid rgba(118,85,31,.55);border-radius:50%;pointer-events:none}
-.fh-generation-label{border:0;border-radius:0;background:transparent;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic;letter-spacing:.04em;text-transform:none;padding:0 12px}
+.fh-generation-label{border:0;border-radius:0;background:transparent;font-family:var(--habitat-display);font-size:19px;font-style:italic;letter-spacing:.04em;text-transform:none;padding:0 12px}
 .fh-branch-heads span:first-child{border-right:0}
 .fh-branch::before{display:none}
 .fh-branch .fh-person:nth-child(2n){transform:translateY(22px)}
@@ -1201,19 +1201,14 @@
 .fh-person-edit{position:absolute;top:2px;right:2px;z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fffaf0;border:1px solid #a88a48;color:#6f521a;font-size:15px;box-shadow:0 4px 12px rgba(70,50,20,.25)}
 .fh-branch-add{cursor:pointer;text-decoration:underline;text-underline-offset:4px;background:rgba(255,250,240,.85);border:1px dashed #a88a48;border-radius:999px;padding:8px 12px}
 
-/* Jaycie color law: ivory cream everywhere, no dark buttons/nav/pages, no pill buttons. */
-html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:#f7efdd!important}
-button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.ep-stat,.ep-beat,.credit-card>span,#departmentLocalLinks button,.fh-action,.fh-branch-add{background-color:#fffaf0!important;color:#000!important;border:1px solid #b9974f!important;border-radius:8px!important}
-button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
-nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
-#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+/* Shared color and control contract lives in design-system.css. */
 
 /* Quiet Build: Live is clean, edit tools only appear in Build. */
 body:not(.habitat-build) .quiet-edit,body:not(.habitat-build) [data-build-only],body:not(.habitat-build) .fh-person-edit{display:none!important}
 body.habitat-build .quiet-edit summary{font-size:0!important;width:auto!important;min-width:44px!important;height:30px!important;min-height:30px!important;border-radius:8px!important;background:#fffaf0!important;border:1px solid #b9974f!important}
 body.habitat-build .quiet-edit summary::after{content:"Edit"!important;font-size:12px!important;font-weight:600!important}
 
-button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}
+
 
 /* Heirloom overview: compact real relationships, quiet navigation. */
 #tab-residence-heirloom .fh-room{margin-bottom:12px;padding:8px 10px 16px}
