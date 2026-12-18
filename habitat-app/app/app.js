@@ -2874,7 +2874,7 @@ async function renderVanity(root,uid,current){
   "@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}"+
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
   ""+
-  "@media (orientation:landscape) and (min-width:700px){.vanity-dot{left:var(--lx);top:var(--ly)}}"+
+  "@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-dot{left:var(--lx);top:var(--ly)}}"+
   ".vanity-title{position:absolute;left:14px;top:12px;background:rgba(250,246,237,.88);border:1px solid #b9974f;border-radius:8px;padding:8px 12px}"+
   ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
   ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
