@@ -398,3 +398,12 @@ body[data-estate-weather="fog"] .world-map:after{content:"";position:absolute;in
 #tab-home .world-map .world-hotspot .world-label{left:50%!important;transform:translateX(-50%)!important;white-space:normal!important;top:calc(50% + 26px)!important;bottom:auto!important}
 #tab-home .world-map .world-hotspot:nth-of-type(-n+2) .world-label{top:auto!important;bottom:calc(50% + 25px)!important}
 #tab-residence .world-map .world-hotspot .world-label{left:50%!important;top:auto!important;bottom:calc(50% + 12px)!important;transform:translateX(-50%)!important;white-space:normal!important}
+
+/* Estate climate: keep the original art and fountain aligned. */
+#tab-home .estate-foliage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:1}
+#tab-home .estate-foliage[hidden]{display:none!important}
+body[data-estate-time="night"] #tab-home .world-art,body[data-estate-time="night"] #tab-home .estate-foliage{filter:brightness(.64) saturate(.85) sepia(.08)}
+body[data-estate-time="dawn"] #tab-home .world-art,body[data-estate-time="dawn"] #tab-home .estate-foliage{filter:brightness(.95) sepia(.14)}
+body[data-estate-time="golden"] #tab-home .world-art,body[data-estate-time="golden"] #tab-home .estate-foliage{filter:sepia(.22) saturate(1.12) brightness(.94)}
+body[data-estate-weather="cloudy"][data-estate-time="day"] #tab-home .world-art,body[data-estate-weather="cloudy"][data-estate-time="day"] #tab-home .estate-foliage{filter:brightness(.92) saturate(.85)}
+@media(prefers-reduced-motion:reduce){#tab-home .estate-foliage{display:none!important}}
