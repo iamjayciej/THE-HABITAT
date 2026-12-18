@@ -2903,7 +2903,7 @@ async function renderVanity(root,uid,current){
   "@media (orientation:portrait){.vanity-room{width:100vw;margin-left:calc(50% - 50vw)}.vanity-scene{aspect-ratio:auto;height:calc(100svh - 205px);min-height:460px}.vanity-nav{bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 14px;background:linear-gradient(transparent,rgba(250,246,237,.88) 35%)}.vanity-nav button{white-space:nowrap;font-size:15px}.vanity-detail{bottom:54px;max-height:64%}}"+
   ".vanity-room .vanity-card .row button{width:auto;background:none!important;border:0!important;box-shadow:none!important;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
   ".vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}";
-  document.head.append(st);
+  st.textContent += ".vanity-room .vanity-scene[hidden],.vanity-room .vanity-detail[hidden]{display:none!important}.vanity-room .vanity-nav,.vanity-room .vanity-title{display:none!important}.vanity-room .vanity-detail{position:relative;inset:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent;padding:18px 20px}.vanity-room .vanity-list{grid-template-columns:1fr}.vanity-room .vanity-card{background:transparent;border-radius:0;border-top:1px solid #d6c6a1}.vanity-room .vanity-card .row button{text-decoration:none}.vanity-room .vanity-scene{height:auto;min-height:0}.vanity-room .vanity-scene img{height:auto;object-fit:contain}@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 210px)*0.666667));margin:0 auto}.vanity-room .vanity-scene{aspect-ratio:2/3}.vanity-room:has(.vanity-scene[hidden]){width:100%}}";document.head.append(st);
  }
  var section=vEl("section","vanity-room");root.append(section);
  var sp=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","personal-routines").maybeSingle();
@@ -2935,8 +2935,8 @@ async function renderVanity(root,uid,current){
   vanityArea=key;
   section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.area===key?"true":"false");});
   var meta=vanityAreas.find(function(a){return a[0]===key;});
-  detail.replaceChildren();detail.hidden=false;
-  var closeBtn=vEl("button",null,"Close");closeBtn.type="button";closeBtn.style.cssText="float:right;background:none;border:0;color:#000;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0";closeBtn.onclick=function(){detail.hidden=true;vanityArea=null;section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed","false");});};detail.append(closeBtn,vEl("h4",null,meta[2]),vEl("p","hint",meta[3]));
+  detail.replaceChildren();detail.hidden=false;scene.hidden=true;
+  var closeBtn=vEl("button",null,"← The Vanity");closeBtn.type="button";closeBtn.style.cssText="float:right;background:none;border:0;color:#000;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0";closeBtn.onclick=function(){detail.hidden=true;scene.hidden=false;vanityArea=null;section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed","false");});};detail.append(closeBtn,vEl("h4",null,meta[2]),vEl("p","hint",meta[3]));
   var tools=vEl("div","vanity-tools");
   var search=document.createElement("input");search.type="search";search.placeholder="Search "+meta[2].toLowerCase();search.setAttribute("aria-label","Search "+meta[2]);
   tools.append(search);
@@ -3023,7 +3023,7 @@ async function renderVanity(root,uid,current){
  vanityAreas.forEach(function(a){
   var dot=vEl("button","vanity-dot");dot.type="button";dot.dataset.area=a[0];
   dot.style.setProperty("--x",a[4]+"%");dot.style.setProperty("--y",a[5]+"%");dot.style.setProperty("--lx",a[6]+"%");dot.style.setProperty("--ly",a[7]+"%");
-  dot.setAttribute("aria-label",a[1]+": "+a[2]);dot.setAttribute("aria-pressed","false");
+  dot.setAttribute("aria-label",a[1]+": "+a[2]);dot.title=a[2];dot.setAttribute("aria-pressed","false");
   dot.onclick=function(){openArea(a[0]);};scene.append(dot);
   var link=vEl("button",null,a[2]);link.type="button";link.dataset.area=a[0];link.setAttribute("aria-pressed","false");
   link.onclick=function(){openArea(a[0]);};nav.append(link);
@@ -3047,7 +3047,7 @@ async function renderVanity(root,uid,current){
   }catch(e){showError("That bundle could not be imported.");}
  };
  importLabel.append(importInput);importRow.append(importLabel);
- importRow.style.cssText="position:absolute;top:12px;right:14px;z-index:5;background:rgba(250,246,237,.85);border-radius:8px;padding:2px 8px";scene.append(nav,detail);section.append(scene);
+ importRow.style.cssText="position:absolute;top:12px;right:14px;z-index:5;background:rgba(250,246,237,.85);border-radius:8px;padding:2px 8px";section.append(scene,detail);
  if(vanityArea)openArea(vanityArea);
 }
 async function renderApothecary(root,uid,current){
