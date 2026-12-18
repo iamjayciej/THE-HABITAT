@@ -385,3 +385,7 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 - Clinical import: populated existing unshared private health space with source-keyed numeric clinical observations from connected provider summary, retaining dates, units and available reported intervals. Verified counts and distinct source keys in database. No personal measurements or identifiers committed to repository. Historical and nonnumeric observations, diagnostic documents and authenticated UI verification remain outstanding.
 
 - Clinical journal: imported source-keyed diagnostic report text and completed immunization summary into existing unshared private health space; verified category counts. No private report contents committed to GitHub. Historical observations and authenticated UI testing remain outstanding.
+
+
+### 2026-12-18 — Health Binder Call Desk
+Added a reusable Call Desk category, editable phone, script, questions, notes, status and follow-up date, plus click-to-call in the reader. Uses existing private-space records and permissions; no schema changes. Personal call details stored only in the private database. JavaScript syntax checked; authenticated device rendering pending.
