@@ -469,3 +469,6 @@ The Vanity and The Apothecary are separate rooms under Residence → Personal Ca
 
 ### 2026-12-18 — Vanity interface correction
 Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and furniture destinations; remove obstructive title and navigation strip, preserve portrait image ratio, open furnishing details separately with named return. Existing record operations and privacy unchanged. Source verified; live mobile rendering and furnishing-specific interior designs remain to be verified/completed.
+
+
+- Vanity full-bleed correction (`994a9efa90599284778d805487e9e5ca0651b96e`): room entrance uses viewport width, removes height-based width cap, preserves natural artwork ratio and percentage hotspots. Detail views retain normal width. Source verified; live visual check pending.
