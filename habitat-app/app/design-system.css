@@ -11,9 +11,9 @@
 }
 body{font-family:var(--habitat-body);font-size:var(--habitat-copy);color:var(--habitat-ink)}
 :is(#appView,.overlay,#formOverlay) :is(h1,h2,h3,h4,.hb-title,.fh-title,.ovtitle,.secttl,.fh-section-title,.fh-profile-name,.hb-clinical-title){font-family:var(--habitat-display)!important;color:var(--habitat-ink)!important;font-weight:600!important;line-height:1.15}
-:is(#appView,.overlay,#formOverlay) :is(h1,.ovtitle,.hb-title,.fh-title){font-size:var(--habitat-title)!important}
-:is(#appView,.overlay,#formOverlay) h2{font-size:var(--habitat-section)!important}
-:is(#appView,.overlay,#formOverlay) :is(h3,h4,.hb-clinical-title,.fh-section-title){font-size:var(--habitat-subtitle)!important}
+:where(#appView,.overlay,#formOverlay) :is(h1,.ovtitle,.hb-title,.fh-title){font-size:var(--habitat-title)}
+:where(#appView,.overlay,#formOverlay) h2{font-size:var(--habitat-section)}
+:where(#appView,.overlay,#formOverlay) :is(h3,h4,.hb-clinical-title,.fh-section-title){font-size:var(--habitat-subtitle)}
 #appView .toprow :is(h1,.bookname){font-size:13px!important;letter-spacing:.14em;font-family:var(--habitat-display)!important}
 :is(#appView,.overlay,#formOverlay) :is(input,textarea,select,button){font-family:var(--habitat-body);color:var(--habitat-ink)}
 :is(#appView,.overlay,#formOverlay) :is(input,textarea,select){font-size:16px;border-radius:2px;box-shadow:none}
@@ -88,3 +88,8 @@ button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
 .hb-provider-facts dd{margin:5px 0;overflow-wrap:anywhere}
 .hb-provider-links{display:flex;flex-wrap:wrap;gap:16px}
 @media(max-width:360px){.hb-provider-id{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}.hb-provider-facts dl{grid-template-columns:1fr}}
+
+/* Shared typography is a default, not a room geometry override. */
+#appView{min-width:0}
+#appView>.toprow{min-width:0}
+#appView>.toprow>*{min-width:0}
