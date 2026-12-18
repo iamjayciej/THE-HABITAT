@@ -465,3 +465,7 @@ Status: design decisions approved in conversation; implementation, security test
 
 ### The Vanity foundation, separate room (2026-12-18)
 The Vanity and The Apothecary are separate rooms under Residence → Personal Care & Routines, one at a time, Vanity default, flat text switch. The Vanity is a full-page first-person dressing suite scene (portrait and landscape artwork) with quiet gold dots matching the estate dots, furnishing navigation overlay, and detail sheets over the scene. Notion Vanity/Beauty Cabinet content imported once: 70 entries (Skin 16, Hair 24, Tray 14, Maintenance 12, Body 3, Mirror 1, Chaise 0). Tray marks today's weekday routines first. Historical frequencies remain notes; no reminders activated. Owner-only private records; no new database. Jaycie's phone read pending.
+
+
+### 2026-12-18 — Vanity interface correction
+Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and furniture destinations; remove obstructive title and navigation strip, preserve portrait image ratio, open furnishing details separately with named return. Existing record operations and privacy unchanged. Source verified; live mobile rendering and furnishing-specific interior designs remain to be verified/completed.
