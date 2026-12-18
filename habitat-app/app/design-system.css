@@ -38,3 +38,16 @@ button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
 :is(#appView,.overlay,#formOverlay) button:focus:not(:focus-visible){outline:none!important}
 :is(#appView,.overlay,#formOverlay) button:focus-visible{outline:2px solid var(--habitat-gold)!important;outline-offset:3px}
 #workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+
+/* Shared editorial surfaces and editor controls. Architectural furniture is excluded. */
+.hb-shell:not(.apothecary-salon),.fh-profile,.fh-clinical,.fh-philosophy{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-inline:0!important}
+.hb-record-list>.hb-record{background:transparent!important;border:0!important;border-bottom:1px solid var(--habitat-rule)!important;border-radius:0!important;box-shadow:none!important;padding-block:var(--habitat-space-4)}
+.hb-record-title,.hb-category-title,.hb-group,.hb-stat strong,.hb-atlas-title,.hb-atlas-nav-link{font-family:var(--habitat-display)!important}
+.hb-record-title,.hb-category-title{font-size:var(--habitat-subtitle)!important}
+#formOverlay #formBody{background:transparent!important;border:0!important;box-shadow:none!important}
+#formOverlay #formBody :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:var(--habitat-paper)!important;color:var(--habitat-ink)!important;border:1px solid var(--habitat-rule)!important;border-radius:2px!important;box-shadow:none!important;font:400 16px var(--habitat-body)!important}
+#formOverlay #formBody label{font-family:var(--habitat-body)!important;font-size:14px;color:var(--habitat-ink)!important}
+#formOverlay #formBody fieldset{border:0!important;border-top:1px solid var(--habitat-rule)!important;border-radius:0!important;box-shadow:none!important;min-width:0}
+#formOverlay #formBody legend{font-family:var(--habitat-display)!important;font-size:var(--habitat-subtitle)}
+#formOverlay #formBody [data-editor-save]{background:var(--habitat-paper)!important;border:1px solid var(--habitat-gold)!important;border-radius:2px!important;box-shadow:none!important;color:var(--habitat-ink)!important}
+#formOverlay #formBody [data-close-form]{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--habitat-ink)!important}
