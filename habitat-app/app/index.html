@@ -177,6 +177,12 @@ html body :is(#appView,.overlay,.pulse-bubble) :is(button.backbtn,button.linkbtn
 html body :is(#appView,.overlay,.pulse-bubble) :is(.pulse-room-nav button[aria-pressed="true"],.filters button.on,.filters button.active,button.pill.on,#departmentLocalLinks button[aria-current="page"]){border:0!important;border-bottom:2px solid #a88a48!important;border-radius:0!important;font-weight:700!important;box-shadow:none!important}
 html body :is(#appView,.overlay,.pulse-bubble) :is(button.btn,button:not([class])):not(.backbtn):not(.linkbtn):not(.pulse-text-action):not([data-fw-tab]):not(#departmentLocalLinks button):not(.filters button){text-decoration:none!important}
 html body :is(#appView,.overlay,.pulse-bubble) :is(button.backbtn,button.linkbtn,button.pulse-text-action,button.ju-charter-link,#departmentLocalLinks button,.ju-explorer-links button,.sanctuary-directory button,.pulse-room-nav button,.filters button):focus-visible{outline:2px solid #976e2e!important;outline-offset:2px}
+
+/* One parent navigation control: named department link replaces generic Back. */
+#appView:has(#departmentContext:not([hidden]) #departmentOverviewLink:not([hidden]))>#habitatBack{display:none!important}
+#appView #departmentContext{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+#appView #departmentOverviewLink{background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important;border-radius:0!important;padding:8px 0!important;min-height:44px;font-weight:500!important}
+#residence-content-personal-routines>p[role="status"]:empty{display:none!important}
 </style></head>
 <body>
 
@@ -672,7 +678,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 <script src="habitat-calendar.js?v=quarters-2"></script>
 <script src="music-covers.js?v=covers-2"></script>
 <script src="product-images.js?v=real-products-1"></script>
-<script src="app.js?v=apothecary-transparent-1"></script>
+<script src="app.js?v=single-parent-nav-1"></script>
 <script src="family-history.js?v=heirloom-edit-4"></script>
 <script src="residence-tall.js?v=tall-1"></script>
 <script src="world.js?v=university-1"></script>
