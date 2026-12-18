@@ -2875,7 +2875,7 @@ async function renderVanity(root,uid,current){
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
   ""+
   "@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-dot{left:var(--lx)!important;top:var(--ly)!important}}"+
-  ".vanity-title{position:absolute;left:14px;top:12px;background:rgba(250,246,237,.88);border:1px solid #b9974f;border-radius:8px;padding:8px 12px}"+
+  ".vanity-title{display:none}"+
   ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
   ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
   ".vanity-room .vanity-dot{position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;min-width:44px;padding:0;margin:-22px 0 0 -22px;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;border-radius:50%}"+
@@ -2896,9 +2896,11 @@ async function renderVanity(root,uid,current){
   ".vanity-card h5{margin:0 0 4px;font-family:Georgia,serif;font-size:18px;color:#000}"+
   ".vanity-card p{margin:3px 0;font-size:13px;color:#000;white-space:pre-wrap}"+
   ".vanity-card .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}"+
+  ".vanity-room .vanity-dot::after{width:7px!important;height:7px!important;background:rgba(234,184,93,.9)!important;border:1px solid rgba(255,244,196,.9)!important}"+
+  ".personal-room-nav{background:transparent!important}"+
   ".personal-room-nav button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;font-family:Georgia,serif;font-style:italic}"+
   ".vanity-room .vanity-nav button{font-family:Georgia,serif;font-style:italic}"+
-  "@media (orientation:portrait){.vanity-room{width:100vw;margin-left:calc(50% - 50vw)}.vanity-scene{aspect-ratio:auto;height:calc(100svh - 238px);min-height:500px}.vanity-nav{bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 14px;background:linear-gradient(transparent,rgba(250,246,237,.88) 35%)}.vanity-nav button{white-space:nowrap;font-size:15px}.vanity-detail{bottom:54px;max-height:64%}}"+
+  "@media (orientation:portrait){.vanity-room{width:100vw;margin-left:calc(50% - 50vw)}.vanity-scene{aspect-ratio:auto;height:calc(100svh - 205px);min-height:460px}.vanity-nav{bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 14px;background:linear-gradient(transparent,rgba(250,246,237,.88) 35%)}.vanity-nav button{white-space:nowrap;font-size:15px}.vanity-detail{bottom:54px;max-height:64%}}"+
   ".vanity-room .vanity-card .row button{width:auto;background:none!important;border:0!important;box-shadow:none!important;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
   ".vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}";
   document.head.append(st);
