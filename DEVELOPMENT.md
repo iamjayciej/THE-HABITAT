@@ -427,3 +427,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Fixed detached Pulse SVG caused by inline transform override, removed decorative cabinet perch circle and narrowed its room selector; restored flat Calendar agenda link against global button styling. Cabinet inventory and layout untouched. Device visual QA pending.
 
 - Applied shared final-cascade control styling to known text navigation, back links, directory links, Pulse agenda links, filters and room tabs. Outlined actions lose text underlines; selected flat navigation retains a single indicator. No room layout, artwork, data or behavior changes. Full authenticated visual audit pending.
+
+- Navigation cleanup: named department parent link replaces duplicate generic Back when visible; removed department context panel styling and underline. Corrected app.js cache version (previous cache token did not match replacement), exposing existing personal-routines empty-state suppression. No cabinet or navigation destination changes. Device QA pending.
