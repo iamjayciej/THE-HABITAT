@@ -1,0 +1,28 @@
+/* Shared visual contract. Loaded after room styles; rooms own composition, not typography or control chrome. */
+:root {
+ --habitat-display:"Cormorant Garamond",Georgia,serif;
+ --habitat-body:"Jost","Avenir Next",Arial,sans-serif;
+ --habitat-ivory:#f6efe3; --habitat-paper:#fffaf0; --habitat-parchment:#efe6d3;
+ --habitat-gold:#b9974f; --habitat-ink:#000; --habitat-rule:#ddd0b8;
+ --habitat-space-1:4px; --habitat-space-2:8px; --habitat-space-3:12px; --habitat-space-4:16px; --habitat-space-6:24px;
+ --habitat-title:clamp(28px,5vw,38px); --habitat-section:24px; --habitat-subtitle:20px; --habitat-copy:15px; --habitat-caption:12px;
+ --bg:var(--habitat-ivory); --surface:var(--habitat-paper); --surface2:var(--habitat-parchment); --accent:var(--habitat-gold); --border:var(--habitat-rule); --text:var(--habitat-ink);
+ color-scheme:light;
+}
+body{font-family:var(--habitat-body);font-size:var(--habitat-copy);color:var(--habitat-ink)}
+:is(#appView,.overlay,#formOverlay) :is(h1,h2,h3,h4,.hb-title,.fh-title,.ovtitle,.secttl,.fh-section-title,.fh-profile-name,.hb-clinical-title){font-family:var(--habitat-display)!important;color:var(--habitat-ink)!important;font-weight:600!important;line-height:1.15}
+:is(#appView,.overlay,#formOverlay) :is(h1,.ovtitle,.hb-title,.fh-title){font-size:var(--habitat-title)!important}
+:is(#appView,.overlay,#formOverlay) h2{font-size:var(--habitat-section)!important}
+:is(#appView,.overlay,#formOverlay) :is(h3,h4,.hb-clinical-title,.fh-section-title){font-size:var(--habitat-subtitle)!important}
+#appView .toprow :is(h1,.bookname){font-size:13px!important;letter-spacing:.14em;font-family:var(--habitat-display)!important}
+:is(#appView,.overlay,#formOverlay) :is(input,textarea,select,button){font-family:var(--habitat-body);color:var(--habitat-ink)}
+:is(#appView,.overlay,#formOverlay) :is(input,textarea,select){font-size:16px;border-radius:2px;box-shadow:none}
+:is(#appView,.overlay,#formOverlay) :is(.backbtn,.hb-consult-link,.hb-care-filter-link,.hb-room-return,.hb-room-tab,.vanity-return,.personal-residence-return,#habitatBack,#departmentContext button,#departmentLocalLinks button){border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;text-decoration:none!important;color:var(--habitat-ink)!important;font-family:var(--habitat-body)!important;font-size:14px!important}
+:is(#appView,.overlay,#formOverlay) :is(.hb-care-filter-link,.hb-room-tab,#departmentLocalLinks button)[aria-pressed=true],:is(#appView,.overlay,#formOverlay) :is(.hb-room-tab,#departmentLocalLinks button)[aria-current=page]{border-bottom:1px solid var(--habitat-gold)!important}
+:is(#appView,.overlay,#formOverlay) :is(.btn,.linkbtn,.hb-record-add){border-radius:2px!important;box-shadow:none!important;text-decoration:none!important;font-family:var(--habitat-body)!important}
+:is(#appView,.overlay,#formOverlay) :is(.hb-clinical-journal,.hb-lab-trends,.hb-record-list,.hb-lab-folder,.hb-clinical-entry,.fh-room,.fh-tree-wrap){background:transparent!important;box-shadow:none!important;border:0!important}
+:is(#appView,.overlay,#formOverlay) :is(.hb-lab-folder,.hb-clinical-entry){border-bottom:1px solid var(--habitat-rule)!important}
+:is(#appView,.overlay,#formOverlay) :is(.hb-lab-value strong,.hb-lab-folder summary,.seccard .nm,.shootcard .t){font-family:var(--habitat-display)!important;font-weight:600}
+:is(#appView,.overlay,#formOverlay) :is(.hb-detail,.fh-kicker,.hb-kicker,.secsub,.ovsub){font-family:var(--habitat-body)!important;color:var(--habitat-ink)!important}
+:is(#appView,.overlay,#formOverlay) :focus-visible{outline:2px solid var(--habitat-gold);outline-offset:3px}
+[hidden]{display:none!important}
