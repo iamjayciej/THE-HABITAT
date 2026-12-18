@@ -425,3 +425,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Restored continuous cabinet layout after user reported regression from category grouping. Kept photo controls, simplified labels, empty-state fix and Pulse badge adjustment. No data changes. Device verification pending.
 
 - Fixed detached Pulse SVG caused by inline transform override, removed decorative cabinet perch circle and narrowed its room selector; restored flat Calendar agenda link against global button styling. Cabinet inventory and layout untouched. Device visual QA pending.
+
+- Applied shared final-cascade control styling to known text navigation, back links, directory links, Pulse agenda links, filters and room tabs. Outlined actions lose text underlines; selected flat navigation retains a single indicator. No room layout, artwork, data or behavior changes. Full authenticated visual audit pending.
