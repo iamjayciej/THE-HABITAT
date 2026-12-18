@@ -484,3 +484,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Vanity viewport and furnishing approach (`cc44068056bfc8904e72f2e42f08c4a156886ce3`): measure remaining viewport rather than fixed masthead allowance; preserve artwork and hotspot coordinate plane; add cropped furnishing view above existing private records. JS syntax checked, cache refreshed. Crops are provisional, not individual drawer illustrations; live calibration pending. Estate motion remains unconfirmed by resident.
 
 - Browser ivory parity: enforce only-light color scheme and explicit ivory header, menu, estate plaques and Pulse badge in final head style; refresh stylesheet URL. Browser screenshot verification pending; exact cause of prior browser-only dark palette unconfirmed.
+
+- Vanity full bleed: remove duplicate personal-care heading/context and stacked room tabs; use one sibling-room switch, stop generic record rendering after dedicated rooms, fix scene to viewport below actual global masthead. No records deleted. Source syntax checked; live layout pending. Sibling switch temporarily bottom right in Vanity.
