@@ -4,13 +4,13 @@
 .hb-mast{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--hb-line)}
 .hb-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#000}.hb-title{font-family:var(--habitat-display);font-size:clamp(25px,5vw,38px);font-weight:400;margin:8px 0 5px;line-height:1.15;color:#000}.hb-subtitle{margin:4px 0;color:#000;font-size:14px}
 .hb-back,.hb-next,.hb-record-title{background:none;color:#000;border:0;text-align:left;cursor:pointer;font:inherit}.hb-back{min-height:44px;padding:8px 0;color:#000}.hb-next{width:100%;padding:14px;border:1px solid var(--hb-line);margin-top:16px;border-radius:6px}.hb-space-select{margin:12px 0;width:100%;max-width:280px}
-.hb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}.hb-stat{padding:13px 8px;border-right:1px solid var(--hb-line);display:flex;flex-direction:column;gap:5px}.hb-stat:last-child{border:0}.hb-stat strong{font:30px Georgia,serif;color:#000}.hb-stat span{font-size:12px;color:#000;overflow-wrap:anywhere}
-.hb-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}.hb-category{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:124px;padding:18px;text-align:left;background:#fffdf8;border:1px solid var(--hb-line);color:#000;border-radius:6px;cursor:pointer}.hb-category:hover,.hb-category:focus-visible{border-color:var(--hb-gold);box-shadow:0 2px 10px #705b3220}.hb-category-title{font:20px Georgia,serif}.hb-category-desc{font-size:13px;color:#000;line-height:1.4}.hb-count{font-size:12px;color:#000;margin-top:auto}
-.hb-actions{margin:18px 0}.hb-record-list{display:grid;gap:10px}.hb-group{margin:18px 0 2px;font:20px Georgia,serif;color:#000}.hb-record{position:relative;background:#fffdf8;border:1px solid var(--hb-line);padding:16px 44px 16px 15px;border-radius:6px}.hb-record-title{font:19px Georgia,serif;line-height:1.3;padding:0;min-height:32px;display:block;overflow-wrap:anywhere}.hb-detail{margin:6px 0;font-size:14px;overflow-wrap:anywhere;color:#000}.hb-state{display:inline-block;padding:4px 9px;font-size:11px;border:1px solid var(--hb-line);border-radius:4px;color:#000}.hb-record .quiet-edit{position:absolute;top:8px;right:8px}.hb-empty,.hb-status{color:inherit}.hb-reader-field p{margin:4px 0 12px;overflow-wrap:anywhere}.hb-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+.hb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}.hb-stat{padding:13px 8px;border-right:1px solid var(--hb-line);display:flex;flex-direction:column;gap:5px}.hb-stat:last-child{border:0}.hb-stat strong{font:30px var(--habitat-display);color:#000}.hb-stat span{font-size:12px;color:#000;overflow-wrap:anywhere}
+.hb-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}.hb-category{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:124px;padding:18px;text-align:left;background:#fffdf8;border:1px solid var(--hb-line);color:#000;border-radius:6px;cursor:pointer}.hb-category:hover,.hb-category:focus-visible{border-color:var(--hb-gold);box-shadow:0 2px 10px #705b3220}.hb-category-title{font:20px var(--habitat-display)}.hb-category-desc{font-size:13px;color:#000;line-height:1.4}.hb-count{font-size:12px;color:#000;margin-top:auto}
+.hb-actions{margin:18px 0}.hb-record-list{display:grid;gap:10px}.hb-group{margin:18px 0 2px;font:20px var(--habitat-display);color:#000}.hb-record{position:relative;background:#fffdf8;border:1px solid var(--hb-line);padding:16px 44px 16px 15px;border-radius:6px}.hb-record-title{font:19px var(--habitat-display);line-height:1.3;padding:0;min-height:32px;display:block;overflow-wrap:anywhere}.hb-detail{margin:6px 0;font-size:14px;overflow-wrap:anywhere;color:#000}.hb-state{display:inline-block;padding:4px 9px;font-size:11px;border:1px solid var(--hb-line);border-radius:4px;color:#000}.hb-record .quiet-edit{position:absolute;top:8px;right:8px}.hb-empty,.hb-status{color:inherit}.hb-reader-field p{margin:4px 0 12px;overflow-wrap:anywhere}.hb-notes{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:360px){.hb-stat strong{font-size:24px}.hb-stat span{font-size:11px}.hb-shell{padding:12px}}
 
 /* Body explorer: a single visual room, not nested cards. */
-#tab-residence-health-wellness .health-room-title{font:400 clamp(32px,6vw,54px)/1.1 Georgia,serif;color:#000;margin:16px 0 8px}
+#tab-residence-health-wellness .health-room-title{font:400 clamp(32px,6vw,54px)/1.1 var(--habitat-display);color:#000;margin:16px 0 8px}
 #tab-residence-health-wellness .hb-shell:has(.hb-anatomy){background:transparent;border:0;border-radius:0;padding:0;margin:12px 0 32px}
 #tab-residence-health-wellness .hb-shell:has(.hb-anatomy) .hb-mast{padding:0 0 8px;align-items:center;border:0}
 #tab-residence-health-wellness .hb-shell:has(.hb-anatomy) .hb-title{font-size:clamp(20px,3vw,27px);margin:4px 0}
@@ -21,12 +21,12 @@
 .hb-angle-tabs{gap:10px;border:0;padding:0}.hb-angle{font-size:13px}.hb-angle:disabled{opacity:.35;cursor:not-allowed}
 .hb-atlas{display:grid;grid-template-columns:minmax(100px, .62fr) minmax(200px,1.55fr) minmax(180px,.95fr);align-items:start;gap:clamp(12px,3vw,32px);padding-top:20px}
 .hb-atlas-nav{display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--line);padding-left:14px}
-.hb-atlas-nav-link{text-align:left;font:17px Georgia,serif}.hb-atlas-nav-link[aria-current]{font-weight:bold;border-bottom:1px solid var(--gold)}
+.hb-atlas-nav-link{text-align:left;font:17px var(--habitat-display)}.hb-atlas-nav-link[aria-current]{font-weight:bold;border-bottom:1px solid var(--gold)}
 .hb-atlas-visual{display:flex;flex-direction:column;align-items:center;min-width:0}.hb-atlas-figure{position:relative;aspect-ratio:1184/2096;width:min(100%,calc(62vh * .565));max-width:410px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,transparent 64%,#c1a05d35 64.5%,transparent 65%);min-height:120px}
 .hb-atlas-image{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.hb-atlas-image[hidden]{display:none}
 .hb-atlas-markers{position:absolute;inset:0;pointer-events:none}.hb-atlas-dot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border:2px solid #bd9b50;border-radius:50%;width:17px;height:17px;min-height:0;padding:0;background:#fff9dd;box-shadow:0 0 0 3px #e7bf6060,0 0 12px #d4a958;pointer-events:auto;cursor:pointer}
 .hb-atlas-dot:before{content:"";position:absolute;inset:-9px;border-radius:50%}.hb-atlas-dot[aria-pressed=true]{background:#b68425;box-shadow:0 0 0 4px #eac16a90,0 0 18px #d4a958}.hb-atlas-note{font-size:11px;text-align:center;min-height:18px}
-.hb-atlas-detail{border-top:1px solid var(--line);padding-top:18px;min-width:0}.hb-atlas-kicker{font:italic 14px Georgia,serif;color:#000}.hb-atlas-title{font:400 clamp(24px,4vw,34px)/1.2 Georgia,serif;margin:6px 0 18px;color:#000}
+.hb-atlas-detail{border-top:1px solid var(--line);padding-top:18px;min-width:0}.hb-atlas-kicker{font:italic 14px var(--habitat-display);color:#000}.hb-atlas-title{font:400 clamp(24px,4vw,34px)/1.2 var(--habitat-display);margin:6px 0 18px;color:#000}
 .hb-atlas-region-label{display:block;font-size:12px}.hb-atlas-region{display:block;width:100%;margin:5px 0 14px;background:#fffaf0;color:#000;border:1px solid var(--line);padding:10px;border-radius:4px}
 .hb-atlas-add{color:#000;background:none;border:1px solid var(--gold);font:inherit;padding:9px 12px;min-height:44px;cursor:pointer;border-radius:3px;width:100%;text-align:left}
 .hb-atlas-history{margin-top:20px;border-left:1px solid var(--line);padding-left:15px}.hb-atlas-empty{font-size:13px;line-height:1.5}.hb-atlas-event{position:relative;margin:0 0 18px}.hb-atlas-event:before{content:"";position:absolute;top:5px;left:-20px;width:8px;height:8px;background:#b9974f;border:1px solid #fff7de;border-radius:50%}.hb-atlas-event small{font-size:11px}
@@ -37,21 +37,21 @@
 #tab-residence-health-wellness .hb-mast{padding:0 0 6px;border:0}
 #tab-residence-health-wellness .hb-title{font-size:clamp(21px,3vw,30px);margin:4px 0 0}
 .hb-room-tabs{display:flex;gap:clamp(12px,3vw,30px);overflow-x:auto;align-items:stretch;border-bottom:1px solid #ccb78d;margin-bottom:14px;scrollbar-width:thin}
-.hb-room-tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:#000;font:500 14px Georgia,serif;min-height:44px;padding:10px 3px;cursor:pointer;white-space:nowrap}
+.hb-room-tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:#000;font:500 14px var(--habitat-display);min-height:44px;padding:10px 3px;cursor:pointer;white-space:nowrap}
 .hb-room-tab[aria-current=page]{border-bottom-color:#9a783c;font-weight:700}
 .hb-room-tab:focus-visible,.hb-index-entry:focus-visible,.hb-record-add:focus-visible{outline:2px solid #9a783c;outline-offset:2px}
 .hb-binder-index{display:grid;grid-template-columns:minmax(200px,.75fr) minmax(260px,1.3fr);gap:clamp(24px,5vw,70px);padding:20px 0;align-items:start}
-.hb-index-title{font:400 25px Georgia,serif;margin:0 0 14px;color:#000}
+.hb-index-title{font:400 25px var(--habitat-display);margin:0 0 14px;color:#000}
 .hb-binder-summary{border-top:1px solid #ccb78d;padding-top:16px}.hb-binder-summary .hb-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
 .hb-binder-summary .hb-next{display:flex;flex-direction:column;gap:6px;border:1px solid #c8ac72;background:#fffaf1;border-radius:0;padding:13px;line-height:1.35}
-.hb-binder-summary .hb-next small{font-size:11px;color:#000}.hb-binder-summary .hb-next strong{font:400 20px Georgia,serif}
+.hb-binder-summary .hb-next small{font-size:11px;color:#000}.hb-binder-summary .hb-next strong{font:400 20px var(--habitat-display)}
 .hb-index-entry{background:none;border:0;border-bottom:1px solid #d8c8aa;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 30px 16px;gap:9px;text-align:left;align-items:center;color:#000;padding:14px 2px;min-height:64px;cursor:pointer}
-.hb-index-copy{display:flex;flex-direction:column;gap:5px}.hb-index-copy strong{font:400 19px Georgia,serif}.hb-index-copy small{font-size:12px}.hb-index-count{text-align:right;font-size:13px}.hb-index-arrow{font-size:22px;text-align:right}
+.hb-index-copy{display:flex;flex-direction:column;gap:5px}.hb-index-copy strong{font:400 19px var(--habitat-display)}.hb-index-copy small{font-size:12px}.hb-index-count{text-align:right;font-size:13px}.hb-index-arrow{font-size:22px;text-align:right}
 .hb-record-add{background:#fcf6e9;border:1px solid #a98a4d;border-radius:2px;color:#000;min-height:44px;padding:8px 15px;font:inherit;cursor:pointer}
 .hb-record-list{gap:0;border-top:1px solid #ccb78d}.hb-record{border:0;border-bottom:1px solid #d8c8aa;background:transparent;border-radius:0;padding:12px 48px 12px 2px}
 .hb-record .quiet-edit{right:0;top:10px}.hb-record-title{font-size:18px}.hb-group{font-size:19px;margin:24px 0 7px;padding-bottom:6px;border-bottom:1px solid #a88a48;letter-spacing:.015em}
 .hb-state{border:0;border-left:2px solid #ad8b48;border-radius:0;padding:2px 7px;background:transparent}
-.hb-atlas-related{font:italic 15px Georgia,serif;color:#000;margin:18px 0 12px}
+.hb-atlas-related{font:italic 15px var(--habitat-display);color:#000;margin:18px 0 12px}
 .hb-atlas-dot:not([aria-pressed=true]):not(.has-observation){width:11px;height:11px;box-shadow:0 0 0 2px #e7bf6040,0 0 5px #d4a958}
 .hb-atlas-dot.has-observation{box-shadow:0 0 0 3px #e7bf6080,0 0 10px #d4a958}
 @media(max-width:720px){.hb-binder-index{grid-template-columns:1fr;gap:18px;padding:8px 0}.hb-binder-summary{padding-top:12px}.hb-room-tabs{gap:14px}.hb-room-tab{font-size:13px}.hb-atlas{padding-top:6px}.hb-layer-tabs{padding-bottom:4px}.hb-atlas-figure{width:min(100%,calc(56svh * .565));max-width:300px}}
@@ -63,7 +63,7 @@
 .hb-consult-link{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a58a53}
 .hb-consult-tools{border-bottom:1px solid var(--consult-rule);padding-bottom:4px}
 .hb-consult-head{padding:18px 0 16px;border-bottom:1px solid var(--consult-rule)}
-.hb-consult-title{font:400 clamp(23px,4.5vw,35px)/1.1 Georgia,serif;margin:0 0 10px;color:#000}
+.hb-consult-title{font:400 clamp(23px,4.5vw,35px)/1.1 var(--habitat-display);margin:0 0 10px;color:#000}
 .hb-consult-provider,.hb-consult-date{font-size:14px;line-height:1.4;margin:4px 0;color:#000}
 .hb-consult-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.65fr);gap:24px;align-items:start;padding:16px 0}
 .hb-consult-index{min-width:0;border:0;background:none;box-shadow:none;padding:0;margin:0}
@@ -72,7 +72,7 @@
 #formOverlay .hb-consult .hb-consult-topic{font-size:13px;border-bottom:1px solid #d9c9ac!important;padding:8px 4px!important;line-height:1.3;width:100%!important}
 #formOverlay .hb-consult .hb-consult-topic[aria-current=true]{font-weight:700;border-left:2px solid #a48646!important;padding-left:8px!important}
 .hb-consult-pane{min-width:0;display:flex;flex-direction:column;gap:10px}
-.hb-consult-topic-title{font:400 clamp(22px,4vw,30px)/1.2 Georgia,serif;color:#000;margin:8px 0 2px}
+.hb-consult-topic-title{font:400 clamp(22px,4vw,30px)/1.2 var(--habitat-display);color:#000;margin:8px 0 2px}
 .hb-consult-copy{font-size:15px;line-height:1.7;min-width:0}
 .hb-consult-copy p{white-space:pre-wrap;margin:0 0 12px;overflow-wrap:anywhere}
 .hb-consult-steps{border-top:1px solid var(--consult-rule);padding-top:4px;flex-wrap:nowrap}
@@ -82,7 +82,7 @@
 @media(max-width:719px){.hb-consult-layout{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 0}.hb-consult-index summary{border-bottom:1px solid var(--consult-rule)}.hb-consult-topic-list{border-top:0}.hb-consult-copy{font-size:15px;line-height:1.6}.hb-consult-head{padding:12px 0}.hb-consult-title{font-size:25px}.hb-consult-tools,.hb-consult-steps{gap:8px}}
 
 /* A quiet atlas: markers are explicitly revealed, never permanently painted over the figure. */
-.hb-region-toggle{appearance:none;border:0;border-bottom:1px solid #ad8b48;border-radius:0;background:none;box-shadow:none;color:#000;font:13px Georgia,serif;min-height:44px;padding:6px 12px;cursor:pointer}
+.hb-region-toggle{appearance:none;border:0;border-bottom:1px solid #ad8b48;border-radius:0;background:none;box-shadow:none;color:#000;font:13px var(--habitat-display);min-height:44px;padding:6px 12px;cursor:pointer}
 .hb-region-toggle[hidden]{display:none!important}.hb-figure-interactive{cursor:pointer}
 .hb-atlas-dot:focus-visible,.hb-region-toggle:focus-visible{outline:2px solid #805d22;outline-offset:3px}
 /* Care team: an interactive, data-backed progress map; directory beneath. */
@@ -90,28 +90,28 @@
 .hb-care-meter{display:flex;align-items:center;flex-direction:column;gap:8px;text-align:center;min-width:0}
 .hb-care-dial{width:min(100%,164px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#b09151 0 var(--completion),#e1d4ba var(--completion) 100%);padding:5px}
 .hb-care-dial-text{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:50%;background:#f5efe3;color:#000}
-.hb-care-dial-text strong{font:400 clamp(24px,5vw,36px) Georgia,serif}.hb-care-dial-text span,.hb-care-meter p{font-size:12px;margin:0}
+.hb-care-dial-text strong{font:400 clamp(24px,5vw,36px) var(--habitat-display)}.hb-care-dial-text span,.hb-care-meter p{font-size:12px;margin:0}
 .hb-care-divisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;min-width:0}
 .hb-care-division{display:flex;gap:8px;align-items:center;text-align:left;min-width:0;min-height:58px;background:none!important;border:0!important;border-bottom:1px solid #d8c8aa!important;border-radius:0!important;box-shadow:none!important;color:#000;padding:6px 2px;cursor:pointer}
 .hb-care-node{flex:0 0 10px;width:10px;height:10px;border-radius:50%;border:1px solid #ad8b48;background:#fff8e7}
 .hb-care-division[aria-pressed=true] .hb-care-node{background:#ad8b48;box-shadow:0 0 0 3px #c8a66445}
 .hb-care-division[aria-pressed=true] strong{font-weight:bold}
-.hb-care-division-copy{display:flex;flex-direction:column;gap:4px;min-width:0;color:#000}.hb-care-division-copy strong{font:400 15px/1.25 Georgia,serif;overflow-wrap:anywhere}.hb-care-division-copy small{font-size:11px}
+.hb-care-division-copy{display:flex;flex-direction:column;gap:4px;min-width:0;color:#000}.hb-care-division-copy strong{font:400 15px/1.25 var(--habitat-display);overflow-wrap:anywhere}.hb-care-division-copy small{font-size:11px}
 .hb-care-filter,.hb-visit-filter{display:flex;align-items:center;gap:16px;overflow:auto;scrollbar-width:thin;margin:4px 0 12px}
-.hb-care-filter-link{flex:none;color:#000;background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 1px;min-height:44px;white-space:nowrap;font:13px Georgia,serif;cursor:pointer}
+.hb-care-filter-link{flex:none;color:#000;background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 1px;min-height:44px;white-space:nowrap;font:13px var(--habitat-display);cursor:pointer}
 .hb-care-filter-link[aria-pressed=true]{border-bottom-color:#a48646!important;font-weight:700}
 .hb-care-division:focus-visible,.hb-care-filter-link:focus-visible{outline:2px solid #a48646;outline-offset:1px}
 /* Appointments as a calendar timeline, not a grid of cards. */
 .hb-record.hb-visit-row{display:grid;grid-template-columns:55px minmax(0,1fr);column-gap:13px;padding:13px 30px 13px 0}
 .hb-visit-row>*:not(.hb-visit-date):not(.quiet-edit){grid-column:2;min-width:0;justify-self:start}
 .hb-visit-row .hb-visit-date{grid-column:1;grid-row:1/span 8;align-self:start;border-right:1px solid #ccb78d;padding:3px 12px 9px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#000}
-.hb-visit-date span{font:13px Georgia,serif;text-transform:uppercase}.hb-visit-date strong{font:400 31px Georgia,serif}
+.hb-visit-date span{font:13px var(--habitat-display);text-transform:uppercase}.hb-visit-date strong{font:400 31px var(--habitat-display)}
 .hb-record.hb-visit-undated{grid-template-columns:1fr}.hb-visit-undated>*:not(.quiet-edit){grid-column:1!important}
 .hb-visit-reviewed{font-size:12px;border-left:2px solid #ad8b48;padding-left:6px;margin:4px 0}
 .hb-review-link{font-size:13px!important}
 .hb-visit-review{color:#000;min-width:0}
 .hb-visit-review .hb-review-criterion{border:0;border-bottom:1px solid #ccb78d;padding:12px 0;margin:0;min-width:0}
-.hb-review-criterion legend{padding-top:12px;color:#000;font:400 17px Georgia,serif}
+.hb-review-criterion legend{padding-top:12px;color:#000;font:400 17px var(--habitat-display)}
 .hb-review-options{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 #formOverlay .hb-review-options .hb-review-choice{display:inline-flex;align-items:center;gap:5px;min-height:40px;margin:0;font-size:13px}
 .hb-review-choice input{accent-color:#9d7b3d}
@@ -131,7 +131,7 @@
 .hb-binder-directory .hb-index-title{grid-column:1/-1;margin-bottom:2px}
 .hb-binder-directory .hb-index-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-height:72px;padding:8px 0;border-bottom:1px solid #d8c8aa}
 .hb-binder-directory .hb-index-copy{display:flex;flex-direction:column;gap:4px}
-.hb-index-symbol{font:22px Georgia,serif;color:#000;line-height:1}.hb-binder-directory .hb-index-copy strong{font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.hb-index-symbol{font:22px var(--habitat-display);color:#000;line-height:1}.hb-binder-directory .hb-index-copy strong{font-size:15px;line-height:1.15;overflow-wrap:anywhere}
 .hb-binder-directory .hb-index-count{font-size:11px;align-self:center;padding:0 2px}
 .hb-atlas-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 .hb-atlas-detail[hidden]{display:none!important}
@@ -164,11 +164,11 @@
 .hb-care-collection{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hb-visit-collection{grid-template-columns:1fr}
 .hb-focus-collection .hb-focus-card{background:#fffaf0;border:1px solid #cbb68d;border-radius:8px;padding:14px 32px 12px 13px;min-width:0}
-.hb-focus-card .hb-record-title{font:400 19px/1.2 Georgia,serif;overflow-wrap:anywhere}
+.hb-focus-card .hb-record-title{font:400 19px/1.2 var(--habitat-display);overflow-wrap:anywhere}
 .hb-focus-card .hb-detail{font-size:13px;line-height:1.4;margin:6px 0}
 .hb-focus-card .hb-state{margin-top:4px}
 .hb-focus-card .quiet-edit{right:5px;top:6px}
-.hb-focus-card .hb-role-mark{display:grid;place-items:center;float:left;width:28px;height:28px;border:1px solid #b59a62;border-radius:50%;font:17px Georgia,serif;margin:0 9px 4px 0;color:#000}
+.hb-focus-card .hb-role-mark{display:grid;place-items:center;float:left;width:28px;height:28px;border:1px solid #b59a62;border-radius:50%;font:17px var(--habitat-display);margin:0 9px 4px 0;color:#000}
 .hb-focus-card.hb-visit-row{padding:13px 32px 12px 12px}
 .hb-binder-directory{gap:8px}
 .hb-binder-directory .hb-index-entry{border:1px solid #d0bc94;border-radius:7px;background:#fffaf0;padding:8px 9px;min-height:75px}
@@ -186,10 +186,10 @@
 .hb-atlas-v2 .hb-atlas-zoom .hb-atlas-image{transform:translate(calc(50% - var(--focus-x)),calc(50% - var(--focus-y))) scale(2.45)}
 .hb-atlas-v2 .hb-atlas-nav{border:0;padding:0;gap:8px}
 .hb-atlas-v2 .hb-atlas-nav-link{display:flex;align-items:center;gap:7px;min-width:0;text-align:left;border-bottom:1px solid #d5c19b;padding:8px 2px}
-.hb-atlas-nav-symbol{font:24px Georgia,serif;color:#90713b}
+.hb-atlas-nav-symbol{font:24px var(--habitat-display);color:#90713b}
 .hb-atlas-v2 .hb-atlas-detail{border:1px solid #cbb68d;border-radius:9px;background:#fffaf0;padding:15px;min-width:0}
 .hb-atlas-v2 .hb-atlas-title{margin:4px 0 9px;font-size:clamp(24px,3vw,35px)}
-.hb-atlas-term{font:600 16px Georgia,serif;display:block}
+.hb-atlas-term{font:600 16px var(--habitat-display);display:block}
 .hb-atlas-explanation{font-size:14px;line-height:1.5;margin:7px 0 9px}
 .hb-atlas-source{font-size:11px;color:#000;text-decoration:underline;text-decoration-color:#ae8b48;text-underline-offset:3px}
 .hb-atlas-command{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0;flex-wrap:wrap}
@@ -303,7 +303,7 @@
 
 /* Organ study shares the same one-screen anatomy card. */
 .hb-atlas-v2 .hb-organ-pager{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:5px 0 0;border-top:1px solid #d6c29b}
-.hb-atlas-v2 .hb-organ-pager .hb-region-toggle{min-width:44px;min-height:44px;font:22px Georgia,serif;text-align:center;padding:4px;border-bottom:0}
+.hb-atlas-v2 .hb-organ-pager .hb-region-toggle{min-width:44px;min-height:44px;font:22px var(--habitat-display);text-align:center;padding:4px;border-bottom:0}
 .hb-atlas-v2 .hb-organ-pager small{font-size:11px;white-space:nowrap}
 .hb-atlas-v2 .hb-atlas-event small{display:block;line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:720px){
@@ -319,7 +319,7 @@
  position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;
  width:100%;min-height:44px;margin:0 0 10px;padding:8px 12px;
  border:1px solid #9a7738;border-radius:999px;background:#fff8e8;color:#2f2416;
- font:600 15px Georgia,serif;cursor:pointer;box-shadow:0 5px 14px rgba(63,44,18,.18)
+ font:600 15px var(--habitat-display);cursor:pointer;box-shadow:0 5px 14px rgba(63,44,18,.18)
 }
 .hb-atlas-v2 .hb-full-body-return:focus-visible{outline:3px solid #805d22;outline-offset:2px}
 .hb-atlas-v2 .hb-atlas-actions .hb-region-toggle{font-size:14px;padding-inline:10px}
