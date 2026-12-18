@@ -2856,9 +2856,96 @@ async function renderApothecary(root,uid,current){
  section.append(hbEl("h3","hb-title","The Apothecary"),hbEl("p","hint","Private cabinet · inventory, not a prescribed regimen"));
  var sp=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","health-wellness").maybeSingle();
  if(!current())return;if(sp.error||!sp.data){section.append(hbEl("p","hint","Health space unavailable."));return;}
- var space=sp.data.id, rr=await db.from("private_space_records").select("id,title,content").eq("space_id",space).eq("content->>category","Apothecary").order("title");
+ var space=sp.data.id, rr=await db.from("private_space_records").select("id,title,content,updated_at").eq("space_id",space).eq("content->>category","Apothecary").order("title");
  if(!current())return;if(rr.error){section.append(hbEl("p","hint","Cabinet could not load."));return;}
- function edit(record){var c=record?record.content:{},f=openForm(record?"Edit supplement":"Add supplement",'<label>Name<input name="title" required></label><label>Brand<input name="brand"></label><label>Category<input name="supplement_category"></label><label>Label dose<input name="label_dose"></label><label>Inventory status<input name="status"></label><label>Routine window (reference only)<input name="routine_window"></label><label>Purpose<textarea name="purpose"></textarea></label><label>Safety notes<textarea name="safety_notes"></textarea></label><label>Notes<textarea name="notes"></textarea></label><label>Product photo URL<input name="photo_url" type="url"></label><button class="btn" type="submit">Save</button>',true);
+ var kindLabels={front:"Front packaging",back:"Back packaging",facts:"Supplement Facts",other:"Other photograph"};
+ if(!window._apothecaryUrls)window._apothecaryUrls=new Map();
+ function photosOf(c){var list=Array.isArray(c&&c.photos)?c.photos:[];return list.filter(function(p){return p&&typeof p.path==="string"&&p.path&&p.path.indexOf("..")<0&&p.path.charAt(0)!=="/";}).map(function(p,i){return {id:p.id||p.path,path:p.path,kind:kindLabels[p.kind]?p.kind:"other",primary:!!p.primary,sort:Number.isFinite(Number(p.sort))?Number(p.sort):i,origin:p.origin||"upload"};}).sort(function(a,b){return a.sort-b.sort;});}
+ function legacyPhoto(c){var data=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test((c&&c.photo_data)||"")?c.photo_data:"";if(data)return data;return /^https:\/\//i.test((c&&c.photo_url)||"")?c.photo_url:"";}
+ function coverOf(c){var photos=photosOf(c);return photos.find(function(p){return p.primary;})||photos[0]||null;}
+ function privateUrl(path){if(!window._apothecaryUrls.has(path)){window._apothecaryUrls.set(path,db.storage.from("habitat-private").download(path).then(function(r){if(r.error||!r.data){window._apothecaryUrls.delete(path);return null;}var blob=r.data;if(!blob.type||blob.type==="application/octet-stream"){var ext=path.split(".").pop().toLowerCase();blob=new Blob([blob],{type:ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg"});}return URL.createObjectURL(blob);}).catch(function(){window._apothecaryUrls.delete(path);return null;}));}return window._apothecaryUrls.get(path);}
+ async function compress(file,kind){
+  try{
+   var bitmap=await createImageBitmap(file),max=kind==="facts"?2000:1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+   var canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
+   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",kind==="facts"?0.9:0.86);});
+   if(blob&&blob.size)return {blob:blob,ext:"jpg",type:"image/jpeg"};
+  }catch(_){}
+  var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  return {blob:file,ext:ext,type:file.type||"application/octet-stream"};
+ }
+ async function uploadPhoto(record,file,kind){
+  if(!file||!/^image\//.test(file.type||""))throw new Error("Choose an image file.");
+  if(file.size>20971520)throw new Error("Maximum photograph size is 20 MB.");
+  var prepared=await compress(file,kind),id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(16).slice(2));
+  var path=record.id+"/apothecary-"+id+"."+prepared.ext;
+  var up=await db.storage.from("habitat-private").upload(path,prepared.blob,{upsert:false,contentType:prepared.type});
+  if(up.error)throw up.error;
+  return {id:id,path:path,kind:kind,primary:false,sort:0,origin:"upload"};
+ }
+ async function saveContent(record,mutate){
+  var latest=await db.from("private_space_records").select("content,updated_at").eq("space_id",space).eq("id",record.id).single();
+  if(latest.error)throw latest.error;
+  var next=Object.assign({},latest.data.content||{},{category:"Apothecary"});mutate(next);
+  var saved=await db.from("private_space_records").update({content:next,updated_at:new Date().toISOString()}).eq("space_id",space).eq("id",record.id).eq("updated_at",latest.data.updated_at).select("id,content,updated_at").maybeSingle();
+  if(saved.error)throw saved.error;
+  if(!saved.data)throw new Error("This supplement changed elsewhere. Close and reopen its photographs.");
+  record.content=saved.data.content;record.updated_at=saved.data.updated_at;return record;
+ }
+ function normalizePhotos(photos){photos.forEach(function(p,i){p.sort=i;});if(photos.length&&!photos.some(function(p){return p.primary;}))photos[0].primary=true;var seen=false;photos.forEach(function(p){if(p.primary&&seen)p.primary=false;if(p.primary)seen=true;});return photos;}
+ async function savePhotos(record,photos){normalizePhotos(photos);return saveContent(record,function(next){next.photos=photos;next.photo_pending=photos.length||legacyPhoto(next)?false:true;});}
+ function manager(record){
+  var f=openForm(record.title+" photographs",'<div data-apoth-manager></div><p class="hint">Photographs stay in your private Habitat storage. Tap any photograph to enlarge it.</p><button class="btn ghost" type="button" data-close-form>Done</button>',true);
+  if(!f)return;
+  var host=f.querySelector("[data-apoth-manager]"),status=hbEl("p","hint","");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  function setStatus(text){status.textContent=text||"";}
+  async function act(label,work){setStatus(label);try{await work();setStatus("Saved.");draw();}catch(e){setStatus((e&&e.message)||"Photograph change could not be saved.");}}
+  function draw(){
+   host.replaceChildren();
+   if(/D3/i.test(record.title))host.append(hbEl("p","hint","Formulation check: the pictured sugar-free bottle and Supplement Facts containing added sugar may be different formulations. The 2,000 IU per two gummies on those facts is not treated as verified for the current bottle."));
+   var uploadBox=hbEl("div");uploadBox.style.cssText="border:1px solid #b49a63;border-radius:8px;padding:12px;margin:0 0 14px;background:#faf6ed";
+   var kind=hbEl("select");kind.setAttribute("aria-label","Photograph type");Object.keys(kindLabels).forEach(function(k){var o=hbEl("option",null,kindLabels[k]);o.value=k;kind.append(o);});
+   var picker=hbEl("input");picker.type="file";picker.accept="image/*";picker.multiple=true;picker.setAttribute("aria-label","Choose photographs from your photo library");
+   var upload=hbButton("Upload photographs",function(){
+    var files=Array.from(picker.files||[]);if(!files.length){setStatus("Choose one or more photographs first.");return;}
+    act("Uploading "+files.length+" photograph"+(files.length===1?"":"s")+"…",async function(){
+     var photos=photosOf(record.content),uploaded=[];
+     try{for(var i=0;i<files.length;i++){var p=await uploadPhoto(record,files[i],kind.value);p.sort=photos.length+uploaded.length;p.primary=!photos.length&&!uploaded.length;uploaded.push(p);}await savePhotos(record,photos.concat(uploaded));}
+     catch(e){if(uploaded.length)await db.storage.from("habitat-private").remove(uploaded.map(function(p){return p.path;}));throw e;}
+    });
+   },"btn");
+   uploadBox.append(hbEl("p","hint","Add from your iPhone photo library"),kind,picker,upload);host.append(uploadBox,status);
+   var photos=photosOf(record.content),legacy=legacyPhoto(record.content);
+   if(!photos.length&&!legacy)host.append(hbEl("p","hint","No photographs yet."));
+   if(legacy){
+    var legacyRow=hbEl("div");legacyRow.style.cssText="border-top:1px solid #b49a63;padding:12px 0";
+    var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=record.title+" existing photograph";legacyImg.style.cssText="width:100%;max-height:240px;object-fit:contain;background:#fff;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};
+    legacyRow.append(legacyImg,hbEl("p","hint",photos.length?"Existing photograph, preserved until you remove it.":"Existing cover photograph. Upload a replacement and make it the cover before removing this one."));
+    if(photos.length)legacyRow.append(hbButton("Remove existing photograph",function(){if(!window.confirm("Remove the existing photograph?"))return;act("Removing…",async function(){await saveContent(record,function(next){next.photo_data="";next.photo_url="";next.photo_pending=false;});});}));
+    host.append(legacyRow);
+   }
+   photos.forEach(function(photo,index){
+    var row=hbEl("div");row.style.cssText="border-top:1px solid #b49a63;padding:12px 0";
+    var img=hbEl("img");img.alt=record.title+" "+kindLabels[photo.kind];img.style.cssText="width:100%;max-height:280px;object-fit:contain;background:#fff;cursor:zoom-in";
+    privateUrl(photo.path).then(function(url){if(url){img.src=url;img.onclick=function(){viewPhoto(url);};}else img.alt="Photograph unavailable";});
+    var label=hbEl("p","hint",kindLabels[photo.kind]+(photo.primary?" · Cover":""));
+    var kindSelect=hbEl("select");kindSelect.setAttribute("aria-label","Photograph type");Object.keys(kindLabels).forEach(function(k){var o=hbEl("option",null,kindLabels[k]);o.value=k;o.selected=k===photo.kind;kindSelect.append(o);});
+    kindSelect.onchange=function(){act("Saving type…",async function(){var next=photosOf(record.content);next[index].kind=kindSelect.value;await savePhotos(record,next);});};
+    var controls=hbEl("div");controls.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px";
+    if(!photo.primary)controls.append(hbButton("Make cover",function(){act("Saving cover…",async function(){var next=photosOf(record.content);next.forEach(function(p){p.primary=false;});next[index].primary=true;await savePhotos(record,next);});}));
+    if(index>0)controls.append(hbButton("Earlier",function(){act("Reordering…",async function(){var next=photosOf(record.content),tmp=next[index-1];next[index-1]=next[index];next[index]=tmp;await savePhotos(record,next);});}));
+    if(index<photos.length-1)controls.append(hbButton("Later",function(){act("Reordering…",async function(){var next=photosOf(record.content),tmp=next[index+1];next[index+1]=next[index];next[index]=tmp;await savePhotos(record,next);});}));
+    var replaceLabel=hbEl("label",null,"Replace ");var replace=hbEl("input");replace.type="file";replace.accept="image/*";replace.setAttribute("aria-label","Replace photograph");
+    replace.onchange=function(){var file=replace.files&&replace.files[0];if(!file)return;act("Replacing…",async function(){var fresh=await uploadPhoto(record,file,photo.kind);var next=photosOf(record.content);fresh.primary=next[index].primary;fresh.sort=next[index].sort;var oldPath=next[index].path;next[index]=fresh;try{await savePhotos(record,next);}catch(e){await db.storage.from("habitat-private").remove([fresh.path]);throw e;}await db.storage.from("habitat-private").remove([oldPath]);window._apothecaryUrls.delete(oldPath);});};
+    replaceLabel.append(replace);controls.append(replaceLabel);
+    controls.append(hbButton("Remove",function(){if(!window.confirm("Remove this photograph?"))return;act("Removing…",async function(){var next=photosOf(record.content),removed=next.splice(index,1)[0];await savePhotos(record,next);await db.storage.from("habitat-private").remove([removed.path]);window._apothecaryUrls.delete(removed.path);});}));
+    row.append(img,label,kindSelect,controls);host.append(row);
+   });
+  }
+  draw();
+ }
+ function edit(record){var c=record?record.content:{},f=openForm(record?"Edit supplement":"Add supplement",'<label>Name<input name="title" required></label><label>Brand<input name="brand"></label><label>Category<input name="supplement_category"></label><label>Label dose<input name="label_dose"></label><label>Inventory status<input name="status"></label><label>Routine window (reference only)<input name="routine_window"></label><label>Purpose<textarea name="purpose"></textarea></label><label>Safety notes<textarea name="safety_notes"></textarea></label><label>Notes<textarea name="notes"></textarea></label><label>Product photo URL<input name="photo_url" type="url"></label><p class="hint">Use Photographs on the supplement card to upload front, back and Supplement Facts images from your photo library.</p><button class="btn" type="submit">Save</button>',true);
  if(!f||!f.elements)return;
  f.elements.title.value=record?record.title:"";["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){f.elements[k].value=c[k]||"";});
  f.onsubmit=async function(e){e.preventDefault();if(!current())return;var d=new FormData(f),next=Object.assign({},c,{category:"Apothecary"});["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){next[k]=String(d.get(k)||"");});var payload={title:String(d.get("title")),content:next};var w=record?await db.from("private_space_records").update(payload).eq("space_id",space).eq("id",record.id):await db.from("private_space_records").insert(Object.assign({space_id:space},payload));if(w.error){showError("Could not save supplement.");return;}if(current()){f._draftDirty=false;renderResidence();}};
@@ -2866,7 +2953,17 @@ async function renderApothecary(root,uid,current){
  section.append(hbButton("+ Add supplement",function(){edit(null);}));
  var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px";section.append(grid);
  var search=hbEl("input");search.type="search";search.placeholder="Find a supplement";search.setAttribute("aria-label","Find a supplement");section.insertBefore(search,grid);search.oninput=function(){Array.from(grid.children).forEach(function(card){card.hidden=!card.textContent.toLowerCase().includes(search.value.toLowerCase());});};
- (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","typecard"),b=hbEl("div","cb");var photo=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c.photo_data||"")?c.photo_data:c.photo_url;if(/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(photo||"")){var img=hbEl("img");img.src=photo;img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff";img.onerror=function(){img.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};card.append(img);}if(!photo)card.append(hbEl("p","hint","Photo pending"));b.append(hbEl("h3",null,r.title),hbEl("p","hint",[c.brand,c.status].filter(Boolean).join(" · ")),hbEl("p",null,c.label_dose||"Label dose not recorded"));var details=hbEl("details"),summary=hbEl("summary",null,"Details");details.append(summary);[c.supplement_category,c.purpose,c.safety_notes,c.notes].filter(Boolean).forEach(function(t){details.append(hbEl("p",null,t));});b.append(details,hbButton("Edit",function(){edit(r);}));card.append(b);grid.append(card);});
+ (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","typecard"),b=hbEl("div","cb");card.dataset.recordId=r.id;
+  var cover=coverOf(c),legacy=legacyPhoto(c),photos=photosOf(c);
+  if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";img.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;img.onclick=function(){viewPhoto(url);};}else if(current()){img.remove();card.prepend(hbEl("p","hint","Photo unavailable"));}});card.append(img);}
+  else if(legacy){var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};card.append(legacyImg);}
+  else card.append(hbEl("p","hint","Photo pending"));
+  b.append(hbEl("h3",null,r.title),hbEl("p","hint",[c.brand,c.status].filter(Boolean).join(" · ")),hbEl("p",null,c.label_dose||"Label dose not recorded"));
+  if(photos.length||legacy)b.append(hbEl("p","hint",(photos.length+(legacy?1:0))+" photograph"+(photos.length+(legacy?1:0)===1?"":"s")));
+  var details=hbEl("details"),summary=hbEl("summary",null,"Details");details.append(summary);[c.supplement_category,c.purpose,c.safety_notes,c.notes].filter(Boolean).forEach(function(t){details.append(hbEl("p",null,t));});
+  if(/D3/i.test(r.title))details.append(hbEl("p","hint","Formulation check: pictured sugar-free bottle and Supplement Facts with added sugar may differ; dosage not verified for the current bottle."));
+  var actions=hbEl("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px";actions.append(hbButton("Photographs",function(){manager(r);}),hbButton("Edit",function(){edit(r);}));
+  b.append(details,actions);card.append(b);grid.append(card);});
 }
 async function renderResidence(){
  if(activeTab()==="residence-health-wellness"&&typeof renderHealthBinder==="function")return renderHealthBinder();

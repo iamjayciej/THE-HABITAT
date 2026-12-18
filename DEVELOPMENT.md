@@ -395,3 +395,12 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Added owner-scoped supplement cabinet in Personal Care & Routines, backed by existing private health records. Inventory is not a prescribed regimen.
 - Commit `6309765c752b183d641fc550b04037002cee948d`: search, missing-photo fallback, private editor mode. JavaScript syntax checked.
 - Pending: authenticated browser testing, original image migration, clinical medication linkage. No personal records committed to GitHub.
+
+
+## 2026-12-18 — Apothecary permanent photograph management
+- Native per-supplement photograph management in the existing private health space: iPhone photo-library upload (multiple), front/back/Supplement Facts/other types, primary cover selection, tap-to-enlarge, replace, remove and reorder.
+- Photographs are compressed in-browser (Supplement Facts up to 2000px, other views up to 1600px) and stored as objects in the private `habitat-private` bucket under the supplement record ID; only path/type/cover/order metadata is saved on the existing record. No additional large base64 images are stored. Existing `photo_data`/`photo_url` images are preserved as the cover until a replacement is uploaded, and can then be removed from the manager.
+- Saves re-read the latest record and use `updated_at` optimistic concurrency. No schema, RLS, permission or inventory changes; all 18 existing records are preserved by this code change.
+- Black Girl Vitamins D3 formulation discrepancy is flagged in the card and photograph manager rather than treated as verified dosage.
+- Supplied source photographs from Zahra's conversation were not present in Wren's environment, so no personal photographs were imported or committed; the native uploader is the path for adding them. Manufacturer cover sourcing for still-missing exact formulations remains pending rather than guessed.
+- JavaScript syntax checked. Authenticated upload/persistence and iPhone rendering require Jaycie's signed-in device verification.
