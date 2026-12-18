@@ -2918,7 +2918,7 @@ async function renderVanity(root,uid,current){
  img.src=(window.matchMedia("(orientation:landscape) and (min-width:700px)").matches?window.VANITY_ROOM_LANDSCAPE:window.VANITY_ROOM_PORTRAIT)||"";
  img.alt="The Vanity: a first-person dressing suite with dressing table and oval mirror, bathing alcove, armoire, secretary desk and chaise.";
  scene.append(img);
- function fitVanity(){if(!section.isConnected||scene.hidden)return;var top=section.getBoundingClientRect().top;section.style.setProperty("--vanity-height",Math.max(240,window.innerHeight-Math.max(0,top))+"px");}
+ function fitVanity(){if(!section.isConnected||scene.hidden)return;var header=document.querySelector("#appView .toprow");var top=header?header.getBoundingClientRect().bottom:0;section.style.setProperty("--vanity-top",Math.max(0,top)+"px");section.style.setProperty("--vanity-height",Math.max(240,window.innerHeight-Math.max(0,top))+"px");}
  img.addEventListener("load",fitVanity);requestAnimationFrame(fitVanity);
  var vanityResize=new ResizeObserver(function(){if(!section.isConnected){vanityResize.disconnect();return;}fitVanity();});vanityResize.observe(document.documentElement);
 
@@ -3216,16 +3216,13 @@ async function renderResidence(){
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
  if(area[0]==="personal-routines"){
-  var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");roomNav.style.cssText="display:flex;gap:22px;justify-content:center;padding:8px 0 10px;position:static;background:none";
-  [["vanity","The Vanity"],["apothecary","The Apothecary"]].forEach(function(r){
-   var b=document.createElement("button");b.type="button";b.textContent=r[1];b.setAttribute("aria-pressed",personalRoom===r[0]?"true":"false");
-   b.style.cssText="background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid "+(personalRoom===r[0]?"#b9974f":"transparent")+"!important;color:#000;font:inherit;font-size:16px;padding:6px 2px;cursor:pointer;width:auto";
-   b.onclick=function(){if(personalRoom!==r[0]){personalRoom=r[0];renderResidence();}};
-   roomNav.append(b);
-  });
+  var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");
+  var switchRoom=document.createElement("button");switchRoom.type="button";switchRoom.className="personal-room-switch";switchRoom.textContent=personalRoom==="vanity"?"The Apothecary":"The Vanity";switchRoom.onclick=function(){personalRoom=personalRoom==="vanity"?"apothecary":"vanity";vanityArea=null;renderResidence();};roomNav.append(switchRoom);
   root.append(roomNav);
   if(personalRoom==="apothecary")await renderApothecary(root,uid,current);
   else await renderVanity(root,uid,current);
+  return;
+
  }
  if(!current())return;
  var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
