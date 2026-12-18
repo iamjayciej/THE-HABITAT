@@ -502,3 +502,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Global masthead refresh icon: reload current URL with fresh query parameter, preserve route hash and use existing editor exit protection when available. Does not clear login or private data. GitHub Pages deployment and installed iOS PWA behavior require live verification.
 
 - Refresh correction: explicit refresh URL now resumes saved workspace rather than treating cache-busting navigation as fresh entry. Snapshot current route, binder section and Vanity furnishing; preserve role checks. Nested drawer/filter state not yet persisted. Syntax checked; live verification pending.
+
+- Clinical presentation refinement: visible biomarker explorer, historical line charts for comparable measurements, single-result reference interval graphic when numeric bounds exist, flat diagnostic entries and lab folders without nested borders. No invented values or database changes. Syntax checked; live visual verification pending. Estate-wide design audit remains outstanding.
