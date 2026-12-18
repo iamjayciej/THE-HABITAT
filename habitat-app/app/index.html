@@ -208,6 +208,8 @@ html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,butt
 #residence-content-personal-routines .vanity-room:has(.vanity-scene:not([hidden])){position:fixed!important;top:var(--vanity-top,64px)!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:auto!important;margin:0!important;overflow:hidden!important}
 #residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,90dvh)*.666667))!important;max-width:none!important}
 @media(orientation:landscape) and (min-width:700px){#residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){width:max(100vw,calc(var(--vanity-height,90dvh)*1.5))!important}}
+#residence-content-personal-routines .vanity-room .vanity-scene:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;aspect-ratio:auto!important}
+#residence-content-personal-routines .vanity-room .vanity-scene img{width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important}
 </style>
 </head>
 <body>
