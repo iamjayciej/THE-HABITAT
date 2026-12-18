@@ -1,19 +1,14 @@
 .hc-room{padding:7px 0 20px;color:#000}.hc-monthnav,.hc-filters{display:flex;align-items:center;justify-content:space-between;gap:8px}.hc-room .hc-month{font:500 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:12px 0;color:#000}.hc-room button{background:transparent;border:1px solid #c4a46a;border-radius:6px;padding:7px 10px;color:#000;cursor:pointer}.hc-filters{margin:10px 0}.hc-filters button{flex:1}.hc-filters button[aria-pressed=true],.hc-grid button[aria-pressed=true]{background:#e7d4ab;border-color:#a7803e}.hc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;border-block:1px solid #c4a46a;padding:8px 0}.hc-weekday{text-align:center;font-size:12px;color:#000}.hc-grid .hc-day{position:relative;padding:2px;min-height:44px;border:0;border-radius:50%;font-size:15px}.hc-grid .hc-day.out{opacity:.55}.hc-grid .hc-day.has-events:after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);height:4px;width:4px;background:#986e23;border-radius:50%}.hc-agenda-title{font:600 24px Georgia,serif;margin:20px 0 6px}.hc-event{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #d2bd92;color:#000}.hc-time{min-width:75px;font-size:12px;padding-top:3px}.hc-event-meta{border-left:2px solid #a98a4c;padding-left:10px;min-width:0;overflow-wrap:anywhere}.hc-event[data-slot=personal] .hc-event-meta{border-color:#a88dad}.hc-event-meta strong,.hc-event-meta small{display:block}.hc-event-meta small,.hc-status,.hc-empty{font-size:12px;color:#000}.hc-connections{margin-top:18px;border-top:1px solid #c4a46a;padding:12px 0}.hc-connections summary{cursor:pointer;font-size:16px}.hc-account{padding:10px 0;border-bottom:1px solid #d2bd92}.hc-account h4,.hc-account p{margin:4px 0}.hc-account button{margin:5px 8px 0 0}.hc-choices label{display:flex;align-items:center;gap:8px;min-height:38px}.hc-production-heading{margin-top:12px;padding-top:10px;border-top:1px solid #c4a46a;font-weight:600}.hc-google-dot{display:block;width:5px;height:5px;border-radius:50%;background:#a6803d;margin:2px auto}.pulse-room .pulse-room-nav button{font-size:clamp(11px,2.8vw,14px)}
-/* Jaycie color law: ivory cream everywhere, no dark buttons/nav/pages, no pill buttons. */
-html,body,#appView,.tabpage,.overlay,.ovwrap,.habitat-world{background-color:#f7efdd!important}
-button,.btn,.tab,.linkbtn,.filters button,.markbtn,.flipbtn,.pill,.venue-chip,.ep-stat,.ep-beat,.credit-card>span,#departmentLocalLinks button,.fh-action,.fh-branch-add{background-color:#fffaf0!important;color:#000!important;border:1px solid #b9974f!important;border-radius:8px!important}
-button[aria-current="page"],button[aria-pressed="true"],.tab.active,.filters button.active,.map-pin.on,.map-cluster,.performance-map .map-cluster,#tab-partnerships .duebadge{background-color:#f3e5c8!important;color:#000!important;border:2px solid #a88a48!important;box-shadow:inset 0 0 0 2px #fffaf0!important}
-nav,header,.toprow,#departmentContext,#departmentMenu,.dept-context{background-color:#fbf3e2!important;color:#000!important}
-#workspaceNavigation.fountain-home,#pulseCompanion .pulse-creature-button,.fh-person-edit,.discography-play-mark,.visual-play,.pulse-count{border-radius:50%!important}
+/* Shared color and control contract lives in design-system.css. */
 
 /* Productions editorial makeover + nav/dropdown cleanup. */
 #tab-callsheets .card,#tab-callsheets .stat,#tab-callsheets .calwrap,#tab-callsheets .shoot-card{background:transparent!important;border:0!important;border-top:1px solid #d8c49a!important;border-radius:0!important;box-shadow:none!important}
-#tab-callsheets h2{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(34px,7vw,52px)!important}
+#tab-callsheets h2{font-family:var(--habitat-display)!important;font-size:clamp(34px,7vw,52px)!important}
 #departmentContext button,#departmentLocalLinks button{background:transparent!important;border:0!important;box-shadow:none!important}
 #departmentMenu{overflow-x:hidden!important}
 #departmentMenu *{max-width:100%!important;box-sizing:border-box!important}
 
-button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif!important}
+
 
 /* Cohesion round 2: kill surviving boxes. */
 #departmentContext,.dept-context,#departmentLocalLinks{background:transparent!important;border:0!important;box-shadow:none!important}
