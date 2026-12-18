@@ -280,7 +280,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
     if(user&&profile&&!el("appView").hidden){navStack.slice().reverse().forEach(function(id){navBack=true;closeOv(id);navBack=false;});}
     document.querySelectorAll(".tab[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     if(el("habitatBack"))el("habitatBack").hidden=t.getAttribute("data-tab")==="home";
-    ["home", "university", "explore", "care", "records", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["home", "university", "explore", "care", "records", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines", "residence-apothecary"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { var dest=t.getAttribute("data-tab"),same=location.hash==="#"+dest,replace=navBack||el("appView").hidden||same;var canBack=replace?(!el("appView").hidden&&!!(history.state&&history.state.habitatTabBack)):true;history[replace?"replaceState":"pushState"]({habitatTabBack:canBack}, "", "#" + dest); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(true); }
@@ -3192,6 +3192,11 @@ async function renderApothecary(root,uid,current){
   b.append(details,actions);detail.append(b);card.append(detail);grid.append(card);});
 }
 async function renderResidence(){
+ if(activeTab()==="residence-apothecary"){
+  var ar=el("residence-content-apothecary"),au=user&&user.id,ag=loadGeneration;if(!ar||!au)return;
+  ar.replaceChildren();var back=document.createElement("button");back.type="button";back.className="personal-residence-return";back.textContent="← The Residence";back.onclick=function(){el("tabbtn-residence").click();};ar.append(back);
+  return renderApothecary(ar,au,function(){return user&&user.id===au&&loadGeneration===ag&&activeTab()==="residence-apothecary";});
+ }
  if(activeTab()==="residence-health-wellness"&&typeof renderHealthBinder==="function")return renderHealthBinder();
  if(activeTab()==="residence-heirloom"){
   var heirloomRoot=el("residence-content-heirloom"),heirloomUid=user&&user.id,heirloomGeneration=loadGeneration;
@@ -3217,10 +3222,9 @@ async function renderResidence(){
  status.textContent="";
  if(area[0]==="personal-routines"){
   var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");
-  var switchRoom=document.createElement("button");switchRoom.type="button";switchRoom.className="personal-room-switch";switchRoom.textContent=personalRoom==="vanity"?"The Apothecary":"The Vanity";switchRoom.onclick=function(){personalRoom=personalRoom==="vanity"?"apothecary":"vanity";vanityArea=null;renderResidence();};var residenceReturn=document.createElement("button");residenceReturn.type="button";residenceReturn.className="personal-residence-return";residenceReturn.textContent="← The Residence";residenceReturn.onclick=function(){var target=document.querySelector('.tab[data-tab="residence"]');if(target)target.click();};roomNav.append(residenceReturn,switchRoom);
+  var residenceReturn=document.createElement("button");residenceReturn.type="button";residenceReturn.className="personal-residence-return";residenceReturn.textContent="← The Residence";residenceReturn.onclick=function(){var target=el("tabbtn-residence");if(target)target.click();};roomNav.append(residenceReturn);
   root.append(roomNav);
-  if(personalRoom==="apothecary")await renderApothecary(root,uid,current);
-  else await renderVanity(root,uid,current);
+  await renderVanity(root,uid,current);
   return;
 
  }
