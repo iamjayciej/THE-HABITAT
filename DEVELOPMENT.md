@@ -543,3 +543,5 @@ Shared runtime contract: `habitat-app/app/design-system.css` loaded after room s
 - Navigation guard correction: tab overlay cleanup preserves outer navBack flag, popstate cleanup uses explicit arguments, fallback parent return does not record a new forward journey, overlay opening snapshots prior page. Syntax passed. Duplicate closed-overlay history entries and nested browser traversal still require interaction testing and further work; no release certification.
 
 - Viewport regression correction: shared heading sizes now low-specificity defaults rather than important overrides, allowing room-specific sizing to win. Header flex children can shrink. No art, hotspot coordinates, or overflow clipping changed. Static CSS inspection only; actual viewport fit needs device verification.
+
+- Residence exit: masthead Back on Residence returns directly to Estate and clears the in-memory journey rather than revisiting a child room. Syntax checked; browser-native history and live interaction not verified.
