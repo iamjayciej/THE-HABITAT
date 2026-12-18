@@ -139,7 +139,7 @@
   border: 0;
   background: transparent;
   color: #4d4232;
-  font: 600 15px/1.1 "Cormorant Garamond", Georgia, serif;
+  font: 600 15px/1.1 var(--habitat-display);
   cursor: pointer;
 }
 
@@ -183,7 +183,7 @@
   border-radius: 999px;
   background: rgba(255,253,247,.72);
   color: #3d3325;
-  font: 600 15px/1 "Cormorant Garamond", Georgia, serif;
+  font: 600 15px/1 var(--habitat-display);
   cursor: pointer;
 }
 
@@ -226,7 +226,7 @@
   border-radius: 999px;
   background: rgba(255,253,247,.88);
   color: var(--fh-ink);
-  font: 19px "Cormorant Garamond", Georgia, serif;
+  font: 19px var(--habitat-display);
   text-align: center;
 }
 
