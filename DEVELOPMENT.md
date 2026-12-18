@@ -404,3 +404,7 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Black Girl Vitamins D3 formulation discrepancy is flagged in the card and photograph manager rather than treated as verified dosage.
 - Supplied source photographs from Zahra's conversation were not present in Wren's environment, so no personal photographs were imported or committed; the native uploader is the path for adding them. Manufacturer cover sourcing for still-missing exact formulations remains pending rather than guessed.
 - JavaScript syntax checked. Authenticated upload/persistence and iPhone rendering require Jaycie's signed-in device verification.
+
+## 2026-12-18 — Apothecary salon first architectural pass
+- Replaced inventory grid presentation with responsive ivory/brass cabinet compartments and warm shelf lighting using CSS. Existing photographs, private storage, search, editing and photograph controls retained; no inventory or permissions changed.
+- JavaScript syntax checked before commit. Authenticated device rendering pending; botanical ornament and room artwork remain future refinements.
