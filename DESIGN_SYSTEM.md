@@ -138,3 +138,6 @@ Acceptance: enter estate and intuitively know where she is, where she can go, wh
 
 ## Control law (JAYCIE, 2026-12-18)
 Text navigation is borderless and unboxed. Selected flat tabs may use one bottom indicator only. Outlined actions use one intentional perimeter, never an additional underline or internal decorative divider. Preserve keyboard focus, accessible hit targets, and existing medallions, artwork and companion controls. No stacked pills. Apply this rule to future rooms and controls.
+
+## Navigation hierarchy
+Show one immediate parent return at each depth. Named parent links supersede generic Back when both lead to the same destination. Nested room returns take precedence over department exits; Home and menu remain available. Preserve distinct overlay exits and draft protection. Empty-state messages belong only to genuinely empty collections, not populated rooms.
