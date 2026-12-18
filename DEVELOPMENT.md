@@ -423,3 +423,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Pulse unread badge anchored to character button at body height using proportional offsets, including compact room berth. Count logic unchanged. Signed-in visual verification pending.
 
 - Restored continuous cabinet layout after user reported regression from category grouping. Kept photo controls, simplified labels, empty-state fix and Pulse badge adjustment. No data changes. Device verification pending.
+
+- Fixed detached Pulse SVG caused by inline transform override, removed decorative cabinet perch circle and narrowed its room selector; restored flat Calendar agenda link against global button styling. Cabinet inventory and layout untouched. Device visual QA pending.
