@@ -178,3 +178,8 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 /* Keep the unread count beside Pulse's body, proportional to every berth size. */
 #pulseCompanion #pulseCreature{position:relative!important}
 #pulseCompanion #pulseCreature #pulseCount{position:absolute!important;top:48%!important;right:8%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;margin:0!important;z-index:3;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;font:600 10px/15px Jost,system-ui,sans-serif;pointer-events:none}
+
+/* Shared bottom control centerline: 64px Home, 76px Pulse. Preserve welcome flight. */
+:root{--habitat-dock-center:calc(max(18px,env(safe-area-inset-bottom,0px)) + 32px)}
+#workspaceNavigation.fountain-home{bottom:calc(var(--habitat-dock-center) - 32px)!important}
+#pulseCompanion:not(.pulse-welcome),#pulseCompanion[data-placement="workspace"]:not(.pulse-welcome){bottom:calc(var(--habitat-dock-center) - 38px)!important}
