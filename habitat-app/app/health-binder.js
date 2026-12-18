@@ -59,7 +59,7 @@ async function renderHealthBinder(){
  }
  function draw(){
   if(!current())return;root.replaceChildren();
-  var shell=hbEl("div","hb-shell");root.append(shell);
+  var shell=hbEl("div","hb-shell");root.append(shell);shell.dataset.habitatLocalBack="1";shell._habitatBack=function(){if(!current()||(!healthNav.section&&!(healthNav.trail||[]).length))return false;backHealth();return true;};
   var mast=hbEl("header","hb-mast"+(!healthNav.section||["Healthcare Team","Appointments"].includes(healthNav.section)?" hb-mast-primary":"")),intro=hbEl("div");intro.append(hbEl("span","hb-kicker",privacy),hbEl("h3","hb-title",healthNav.section||(healthNav.room==="binder"?"Health Binder":"Body Explorer")));
   mast.append(intro);
   var sections=hbEl("nav","hb-room-tabs");sections.setAttribute("aria-label","Health workspace");
