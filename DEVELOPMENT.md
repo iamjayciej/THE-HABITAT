@@ -500,3 +500,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Medical archive: explicit category filtering prevents Apothecary and unknown categories from falling into Medical History. Four independent clinical entrances, contextual search and biomarker trends, laboratory folders grouped by recorded date and available panel metadata. No database mutations. Syntax checked; authenticated visual verification pending.
 
 - Global masthead refresh icon: reload current URL with fresh query parameter, preserve route hash and use existing editor exit protection when available. Does not clear login or private data. GitHub Pages deployment and installed iOS PWA behavior require live verification.
+
+- Refresh correction: explicit refresh URL now resumes saved workspace rather than treating cache-busting navigation as fresh entry. Snapshot current route, binder section and Vanity furnishing; preserve role checks. Nested drawer/filter state not yet persisted. Syntax checked; live verification pending.
