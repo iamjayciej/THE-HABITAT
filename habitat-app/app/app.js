@@ -2851,6 +2851,22 @@ var residenceAreas=[
  ["personal-routines","Personal Care & Routines","Skincare · haircare · daily routines"]
 ];
 var residenceChoice={};
+async function renderApothecary(root,uid,current){
+ var section=document.createElement("section");section.className="hb-shell";root.append(section);
+ section.append(hbEl("h3","hb-title","The Apothecary"),hbEl("p","hint","Private cabinet · inventory, not a prescribed regimen"));
+ var sp=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","health-wellness").maybeSingle();
+ if(!current())return;if(sp.error||!sp.data){section.append(hbEl("p","hint","Health space unavailable."));return;}
+ var space=sp.data.id, rr=await db.from("private_space_records").select("id,title,content").eq("space_id",space).eq("content->>category","Apothecary").order("title");
+ if(!current())return;if(rr.error){section.append(hbEl("p","hint","Cabinet could not load."));return;}
+ function edit(record){var c=record?record.content:{},f=openForm(record?"Edit supplement":"Add supplement",'<label>Name<input name="title" required></label><label>Brand<input name="brand"></label><label>Category<input name="supplement_category"></label><label>Label dose<input name="label_dose"></label><label>Inventory status<input name="status"></label><label>Routine window (reference only)<input name="routine_window"></label><label>Purpose<textarea name="purpose"></textarea></label><label>Safety notes<textarea name="safety_notes"></textarea></label><label>Notes<textarea name="notes"></textarea></label><label>Product photo URL<input name="photo_url" type="url"></label><button class="btn" type="submit">Save</button>');
+ if(!f||!f.elements)return;
+ f.elements.title.value=record?record.title:"";["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){f.elements[k].value=c[k]||"";});
+ f.onsubmit=async function(e){e.preventDefault();if(!current())return;var d=new FormData(f),next=Object.assign({},c,{category:"Apothecary"});["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){next[k]=String(d.get(k)||"");});var payload={title:String(d.get("title")),content:next};var w=record?await db.from("private_space_records").update(payload).eq("space_id",space).eq("id",record.id):await db.from("private_space_records").insert(Object.assign({space_id:space},payload));if(w.error){showError("Could not save supplement.");return;}if(current())renderResidence();};
+ }
+ section.append(hbButton("+ Add supplement",function(){edit(null);}));
+ var grid=hbEl("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px";section.append(grid);
+ (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","typecard"),b=hbEl("div","cb");if(/^https:\/\//i.test(c.photo_url||"")){var img=hbEl("img");img.src=c.photo_url;img.alt=r.title;img.loading="lazy";img.referrerPolicy="no-referrer";img.style.cssText="width:100%;height:150px;object-fit:contain;background:#fff";card.append(img);}b.append(hbEl("h3",null,r.title),hbEl("p","hint",[c.brand,c.status].filter(Boolean).join(" · ")),hbEl("p",null,c.label_dose||"Label dose not recorded"));var details=hbEl("details"),summary=hbEl("summary",null,"Details");details.append(summary);[c.supplement_category,c.purpose,c.safety_notes,c.notes].filter(Boolean).forEach(function(t){details.append(hbEl("p",null,t));});b.append(details,hbButton("Edit",function(){edit(r);}));card.append(b);grid.append(card);});
+}
 async function renderResidence(){
  if(activeTab()==="residence-health-wellness"&&typeof renderHealthBinder==="function")return renderHealthBinder();
  if(activeTab()==="residence-heirloom"){
@@ -2875,6 +2891,8 @@ async function renderResidence(){
  if(!shared&&peer){var select=document.createElement("select");select.setAttribute("aria-label","Choose space");[["own","My space"],["peer","Shared with me"]].forEach(function(o){var option=document.createElement("option");option.value=o[0];option.textContent=o[1];select.append(option);});select.value=existing&&existing.owner_id!==uid?"peer":"own";select.onchange=function(){residenceChoice[tab]=select.value;renderResidence();};root.append(select);}
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
+ if(area[0]==="personal-routines")await renderApothecary(root,uid,current);
+ if(!current())return;
  var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
  var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add "+labels[area[0]];
  add.onclick=async function(){
