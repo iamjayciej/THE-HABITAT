@@ -2858,6 +2858,28 @@ async function renderApothecary(root,uid,current){
  if(!current())return;if(sp.error||!sp.data){section.append(hbEl("p","hint","Health space unavailable."));return;}
  var space=sp.data.id, rr=await db.from("private_space_records").select("id,title,content,updated_at").eq("space_id",space).eq("content->>category","Apothecary").order("title");
  if(!current())return;if(rr.error){section.append(hbEl("p","hint","Cabinet could not load."));return;}
+ // Display-only packshot treatment. Never modify original photographs or label facts.
+ function shelfPackshot(img){
+  img.addEventListener("load",function normalize(){
+   img.removeEventListener("load",normalize);
+   try{
+    var w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
+    var scale=Math.min(1,640/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));w=cv.width;h=cv.height;
+    var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);var frame=ctx.getImageData(0,0,w,h),d=frame.data,n=w*h;
+    var corners=[0,w-1,(h-1)*w,n-1].map(function(p){return [d[p*4],d[p*4+1],d[p*4+2]];});
+    var bg=[0,1,2].map(function(k){return corners.reduce(function(sum,c){return sum+c[k];},0)/4;});
+    if(Math.min.apply(null,bg)<175||Math.max.apply(null,bg)-Math.min.apply(null,bg)>35||corners.some(function(c){return c.some(function(v,k){return Math.abs(v-bg[k])>38;});}))return;
+    var seen=new Uint8Array(n),queue=new Int32Array(n),head=0,tail=0;
+    function visit(p){if(seen[p])return;seen[p]=1;var k=p*4;if(d[k+3]<10|| (Math.min(d[k],d[k+1],d[k+2])>165&&Math.max(d[k],d[k+1],d[k+2])-Math.min(d[k],d[k+1],d[k+2])<42&&Math.max(Math.abs(d[k]-bg[0]),Math.abs(d[k+1]-bg[1]),Math.abs(d[k+2]-bg[2]))<48)){queue[tail++]=p;}}
+    for(var x=0;x<w;x++){visit(x);visit((h-1)*w+x);}for(var y=0;y<h;y++){visit(y*w);visit(y*w+w-1);}
+    while(head<tail){var p=queue[head++],px=p%w;d[p*4+3]=0;if(px>0)visit(p-1);if(px<w-1)visit(p+1);if(p>=w)visit(p-w);if(p<n-w)visit(p+w);}
+    if(tail<n*.06||tail>n*.88)return;
+    var l=w,r=0,top=h,bottom=0;for(var p=0;p<n;p++){if(d[p*4+3]>100){var x=p%w,y=Math.floor(p/w);l=Math.min(l,x);r=Math.max(r,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}}
+    if(r-l<w*.12||bottom-top<h*.2)return;
+    ctx.putImageData(frame,0,0);var out=document.createElement("canvas");out.width=out.height=480;var oc=out.getContext("2d"),sw=r-l+1,sh=bottom-top+1,fit=Math.min(440/sw,440/sh);oc.drawImage(cv,l,top,sw,sh,(480-sw*fit)/2,460-sh*fit,sw*fit,sh*fit);img.src=out.toDataURL("image/png");
+   }catch(_){/* Cross-origin or unusual backgrounds: keep original. */}
+  },{once:true});
+ }
  var kindLabels={front:"Front packaging",back:"Back packaging",facts:"Supplement Facts",other:"Other photograph"};
  if(!window._apothecaryUrls)window._apothecaryUrls=new Map();
  function photosOf(c){var list=Array.isArray(c&&c.photos)?c.photos:[];return list.filter(function(p){return p&&typeof p.path==="string"&&p.path&&p.path.indexOf("..")<0&&p.path.charAt(0)!=="/";}).map(function(p,i){return {id:p.id||p.path,path:p.path,kind:kindLabels[p.kind]?p.kind:"other",primary:!!p.primary,sort:Number.isFinite(Number(p.sort))?Number(p.sort):i,origin:p.origin||"upload"};}).sort(function(a,b){return a.sort-b.sort;});}
@@ -2956,8 +2978,8 @@ async function renderApothecary(root,uid,current){
  var search=hbEl("input");search.type="search";search.placeholder="Find a supplement";search.setAttribute("aria-label","Find a supplement");section.insertBefore(search,grid);search.oninput=function(){Array.from(grid.children).forEach(function(card){card.hidden=!card.textContent.toLowerCase().includes(search.value.toLowerCase());});};
  (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","apothecary-compartment"),b=hbEl("div","cb");card.dataset.recordId=r.id;var display=hbEl("button","apothecary-display");display.type="button";display.setAttribute("aria-label","Open "+r.title);display.onclick=function(){if(!current())return;detail.open=!detail.open;display.setAttribute("aria-expanded",String(detail.open));};display.setAttribute("aria-expanded","false");card.append(display);
   var cover=coverOf(c),legacy=legacyPhoto(c),photos=photosOf(c);
-  if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";img.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;}else if(current()){img.remove();display.append(hbEl("span","apothecary-missing","Photograph unavailable"));}});display.append(img);}
-  else if(legacy){var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};display.append(legacyImg);}
+  if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";shelfPackshot(img);img.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;}else if(current()){img.remove();display.append(hbEl("span","apothecary-missing","Photograph unavailable"));}});display.append(img);}
+  else if(legacy){var legacyImg=hbEl("img");shelfPackshot(legacyImg);legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};display.append(legacyImg);}
   else display.append(hbEl("span","apothecary-missing","Photograph pending"));
   display.append(hbEl("span","apothecary-name",r.title));var detail=hbEl("details","apothecary-detail");detail.append(hbEl("summary",null,"Product information"));detail.ontoggle=function(){display.setAttribute("aria-expanded",String(detail.open));};b.append(hbEl("p","hint",[c.brand,c.status].filter(Boolean).join(" · ")),hbEl("p",null,c.label_dose||"Label dose not recorded"));
   if(photos.length||legacy)b.append(hbEl("p","hint",(photos.length+(legacy?1:0))+" photograph"+(photos.length+(legacy?1:0)===1?"":"s")));
