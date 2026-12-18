@@ -389,3 +389,9 @@ Zahra supplemental handoff reconciled. Pathways connective tissue, Pulse traveli
 
 ### 2026-12-18 — Health Binder Call Desk
 Added a reusable Call Desk category, editable phone, script, questions, notes, status and follow-up date, plus click-to-call in the reader. Uses existing private-space records and permissions; no schema changes. Personal call details stored only in the private database. JavaScript syntax checked; authenticated device rendering pending.
+
+
+## 2026-12-18 — Apothecary
+- Added owner-scoped supplement cabinet in Personal Care & Routines, backed by existing private health records. Inventory is not a prescribed regimen.
+- Commit `6309765c752b183d641fc550b04037002cee948d`: search, missing-photo fallback, private editor mode. JavaScript syntax checked.
+- Pending: authenticated browser testing, original image migration, clinical medication linkage. No personal records committed to GitHub.
