@@ -498,3 +498,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Dressing table first interaction batch: Skin opens three compartment controls, then filtered inventory object grid and individual record details/edit/delete. Existing private records reused; no new data or reminders. CSS drawer and generic bottle representations are provisional, not actual product photographs or illustrated drawer interiors. Syntax checked; live verification pending.
 
 - Medical archive: explicit category filtering prevents Apothecary and unknown categories from falling into Medical History. Four independent clinical entrances, contextual search and biomarker trends, laboratory folders grouped by recorded date and available panel metadata. No database mutations. Syntax checked; authenticated visual verification pending.
+
+- Global masthead refresh icon: reload current URL with fresh query parameter, preserve route hash and use existing editor exit protection when available. Does not clear login or private data. GitHub Pages deployment and installed iOS PWA behavior require live verification.
