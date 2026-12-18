@@ -421,3 +421,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - Cabinet finishing pass: grouped existing products into display-only purpose shelves, search hides empty shelf groups, removed repeated information labels and irrelevant empty personal-routine message, scoped compact Pulse berth. No inventory or regimen changes. JS syntax checked; signed-in visual QA pending.
 
 - Pulse unread badge anchored to character button at body height using proportional offsets, including compact room berth. Count logic unchanged. Signed-in visual verification pending.
+
+- Restored continuous cabinet layout after user reported regression from category grouping. Kept photo controls, simplified labels, empty-state fix and Pulse badge adjustment. No data changes. Device verification pending.
