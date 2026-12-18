@@ -2868,8 +2868,8 @@ function vEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=
 async function renderVanity(root,uid,current){
  if(!document.getElementById("vanity-style")){
   var st=document.createElement("style");st.id="vanity-style";st.textContent=
-  ".vanity-room{position:relative;width:min(100vw,calc((100svh - 168px)*1.5));margin:0 auto}"+
-  "@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 168px)*0.667))}}"+
+  ".vanity-room{position:relative;width:min(100vw,calc((100svh - 248px)*1.5));margin:0 auto}"+
+  "@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 248px)*0.667))}}"+
   ".vanity-scene{position:relative;overflow:hidden;background:#faf6ed;aspect-ratio:3/2}"+
   "@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}"+
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
@@ -2909,10 +2909,10 @@ async function renderVanity(root,uid,current){
   if(!current())return;if(!rr.error)records=rr.data||[];
  }
  var scene=vEl("div","vanity-scene");
- var pic=document.createElement("picture");
- var source=document.createElement("source");source.media="(orientation:landscape) and (min-width:700px)";source.srcset=window.VANITY_ROOM_LANDSCAPE||"";
- var img=document.createElement("img");img.src=window.VANITY_ROOM_PORTRAIT||"";img.alt="The Vanity: a first-person dressing suite with dressing table and oval mirror, bathing alcove, armoire, secretary desk and chaise.";
- pic.append(source,img);scene.append(pic);
+ var img=document.createElement("img");
+ img.src=(window.matchMedia("(orientation:landscape) and (min-width:700px)").matches?window.VANITY_ROOM_LANDSCAPE:window.VANITY_ROOM_PORTRAIT)||"";
+ img.alt="The Vanity: a first-person dressing suite with dressing table and oval mirror, bathing alcove, armoire, secretary desk and chaise.";
+ scene.append(img);
  var title=vEl("div","vanity-title");title.append(vEl("h3",null,"The Vanity"),vEl("p",null,"Private dressing suite"));scene.append(title);
  var detail=vEl("div","vanity-detail");detail.hidden=true;
  var nav=vEl("nav","vanity-nav");nav.setAttribute("aria-label","Vanity furnishings");
@@ -3207,7 +3207,7 @@ async function renderResidence(){
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
  if(area[0]==="personal-routines"){
-  var roomNav=document.createElement("nav");roomNav.className="vanity-nav";roomNav.setAttribute("aria-label","Personal care rooms");roomNav.style.cssText="display:flex;gap:22px;justify-content:center;padding:8px 0 10px;position:static;background:none";
+  var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");roomNav.style.cssText="display:flex;gap:22px;justify-content:center;padding:8px 0 10px;position:static;background:none";
   [["vanity","The Vanity"],["apothecary","The Apothecary"]].forEach(function(r){
    var b=document.createElement("button");b.type="button";b.textContent=r[1];b.setAttribute("aria-pressed",personalRoom===r[0]?"true":"false");
    b.style.cssText="background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid "+(personalRoom===r[0]?"#b9974f":"transparent")+"!important;color:#000;font:inherit;font-size:16px;padding:6px 2px;cursor:pointer;width:auto";
