@@ -476,3 +476,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Vanity vertical viewport correction (`8ea3669f074dfe15d0dd9e7a3652ef7a0f739d76`): extend portrait entrance below navigation using viewport-relative scene height and proportional image scaling; some edge cropping may occur. Live visual verification pending.
 
 - Global Pulse/Home alignment (`9aaa769bb2d594e8ab5ba12062372d4756140d49`): shared safe-area-aware vertical centerline, preserve character dimensions, badge and welcome flight; attention state remains docked. Cache version updated. Source verified; visual verification pending.
+
+- Pulse dismissal correction: pointer dismissal no longer forces focus onto creature; keyboard dismissal preserves focus. Suppress inactive arrival pseudo-elements; preserve welcome flight. Commits `270afaa9916f9544f1591833e0f3396cc3157d19`, `1c257d0b00cfa7d3822ab6f1cef2c67d19530e14`. Cache refreshed; visual confirmation pending. Personality direction remains approved, implementation pending.
