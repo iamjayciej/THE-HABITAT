@@ -215,6 +215,8 @@ html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,butt
 #residence-content-personal-routines .vanity-room:has(.vanity-scene:not([hidden])){top:max(var(--vanity-top,0px),calc(env(safe-area-inset-top,0px) + 64px))!important}
 #residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-room-nav{right:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 112px)!important;background:transparent!important;width:auto!important;max-width:calc(100vw - 24px)!important}
 #residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-room-switch{width:auto!important;min-width:0!important;white-space:nowrap!important;background:#fff8e8e8!important;padding:5px 9px!important;font-size:13px!important;border-radius:0!important}
+#residence-content-personal-routines .personal-residence-return{background:transparent!important;border:0!important;box-shadow:none!important;color:#000!important;width:auto!important;padding:6px 10px!important;font:italic 14px Georgia,serif!important}
+#residence-content-personal-routines:has(.vanity-scene:not([hidden])) .personal-residence-return{position:fixed!important;left:12px;top:calc(env(safe-area-inset-top,0px) + 76px);background:#fff8e8e8!important;border-radius:0!important;z-index:31}
 </style>
 </head>
 <body>
@@ -712,7 +714,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 <script src="music-covers.js?v=covers-2"></script>
 <script src="product-images.js?v=real-products-1"></script>
 <script src="vanity-room.js?v=vanity-1"></script>
-<script src="app.js?v=vanity-fullbleed-16"></script>
+<script src="app.js?v=vanity-return-17"></script>
 <script src="family-history.js?v=heirloom-edit-4"></script>
 <script src="residence-tall.js?v=tall-1"></script>
 <script src="world.js?v=living-climate-1"></script>
