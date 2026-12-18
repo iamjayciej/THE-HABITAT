@@ -3217,7 +3217,7 @@ async function renderResidence(){
  status.textContent="";
  if(area[0]==="personal-routines"){
   var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");
-  var switchRoom=document.createElement("button");switchRoom.type="button";switchRoom.className="personal-room-switch";switchRoom.textContent=personalRoom==="vanity"?"The Apothecary":"The Vanity";switchRoom.onclick=function(){personalRoom=personalRoom==="vanity"?"apothecary":"vanity";vanityArea=null;renderResidence();};roomNav.append(switchRoom);
+  var switchRoom=document.createElement("button");switchRoom.type="button";switchRoom.className="personal-room-switch";switchRoom.textContent=personalRoom==="vanity"?"The Apothecary":"The Vanity";switchRoom.onclick=function(){personalRoom=personalRoom==="vanity"?"apothecary":"vanity";vanityArea=null;renderResidence();};var residenceReturn=document.createElement("button");residenceReturn.type="button";residenceReturn.className="personal-residence-return";residenceReturn.textContent="← The Residence";residenceReturn.onclick=function(){var target=document.querySelector('.tab[data-tab="residence"]');if(target)target.click();};roomNav.append(residenceReturn,switchRoom);
   root.append(roomNav);
   if(personalRoom==="apothecary")await renderApothecary(root,uid,current);
   else await renderVanity(root,uid,current);
