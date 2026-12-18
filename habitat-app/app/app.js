@@ -1177,7 +1177,7 @@ function renderPartnerships() {
       card.onclick=function(){selectedPartnershipIndustry=cat;renderPartnerships();g.scrollIntoView({block:"start"});};g.appendChild(card);
     });if(!g.children.length)g.innerHTML='<p class="muted">No matching products.</p>';return;
   }
-  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.style.gridColumn="1 / -1";back.textContent="‹ All partnerships";back.onclick=function(){selectedPartnershipIndustry=null;renderPartnerships();};g.appendChild(back);
+  var back=document.createElement("button");back.type="button";back.className="backbtn habitat-local-return";back.style.gridColumn="1 / -1";back.textContent="‹ All partnerships";back.onclick=function(){selectedPartnershipIndustry=null;renderPartnerships();};g.appendChild(back);
   var heading=document.createElement("h3");heading.className="font-display";heading.style.gridColumn="1 / -1";heading.textContent=selectedPartnershipIndustry;g.appendChild(heading);
   var shown=0;
   filtered.filter(function(p){return industry(p)===selectedPartnershipIndustry;}).forEach(function(p){
@@ -1482,7 +1482,7 @@ function renderBrandBoard() {
     });
     box.appendChild(entrance);return;
   }
-  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.textContent="‹ Brand Board";back.onclick=function(){selectedBrandLane=null;renderBrandBoard();box.scrollIntoView({block:"start"});};box.appendChild(back);
+  var back=document.createElement("button");back.type="button";back.className="backbtn habitat-local-return";back.textContent="‹ Brand Board";back.onclick=function(){selectedBrandLane=null;renderBrandBoard();box.scrollIntoView({block:"start"});};box.appendChild(back);
   groups.filter(function(lane){return lane.k===selectedBrandLane;}).forEach(function (lane) {
     var list = brands.filter(function (b) { return inGroup(b,lane.k); })
       .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
@@ -1930,7 +1930,7 @@ function editDirectoryCover(cat,members,url){
 var resourceQuery="";
 function renderResources() {
   var box=el("resFilters");box.innerHTML="";
-  var back=document.createElement("button");back.type="button";back.className="btn ghost";back.textContent="‹ Directory";back.hidden=resFilter==="all"&&!resourceQuery;back.onclick=function(){resFilter="all";resourceQuery="";renderResources();};box.appendChild(back);
+  var back=document.createElement("button");back.type="button";back.className="backbtn habitat-local-return";back.textContent="‹ Directory";back.hidden=resFilter==="all"&&!resourceQuery;back.onclick=function(){resFilter="all";resourceQuery="";renderResources();};box.appendChild(back);
   var search=document.createElement("input");search.type="search";search.className="directory-search";search.placeholder="Search the directory";search.setAttribute("aria-label","Search resources");search.value=resourceQuery;box.appendChild(search);
   search.oninput=function(){resourceQuery=search.value;var pos=search.selectionStart;renderResources();var next=el("resFilters").querySelector("input");next.focus();try{next.setSelectionRange(pos,pos);}catch(_){}};
   el("resCounts").textContent=resources.length+" resources";
@@ -2477,7 +2477,7 @@ function renderCredentials() {
   el("credCounts").textContent = "";
   var selected = credentialPages.find(function(p){return p.person === selectedCredential;});
   if(selected){
-    var back=document.createElement("button"); back.className="btn ghost"; back.textContent="‹ Talent & Representation";
+    var back=document.createElement("button"); back.className="backbtn habitat-local-return"; back.textContent="‹ Talent & Representation";
     back.style.marginBottom="16px"; back.onclick=function(){selectedCredential=null;renderCredentials();box.scrollIntoView({block:"start"});};
     box.appendChild(back);
     var modes=document.createElement("div");modes.className="representation-nav";modes.style.cssText="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 16px;border-bottom:1px solid #75603e";box.appendChild(modes);
@@ -2815,7 +2815,7 @@ function renderDiscovery(){
  host.innerHTML='<h2 class="secttl font-display">Opportunity Desk</h2>';
  var filter=document.createElement("select");filter.setAttribute("aria-label","Filter application progress");filter.innerHTML='<option value="all">All application stages</option><option value="untracked">Not tracked</option>'+Object.keys(OPPORTUNITY_STATUS).map(function(k){return '<option value="'+k+'">'+OPPORTUNITY_STATUS[k]+'</option>';}).join("");filter.value=discoveryStatus;filter.onchange=function(){discoveryStatus=filter.value;renderDiscovery();};host.appendChild(filter);
  if(!discoveryCategory){var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);OPPORTUNITY_CATEGORIES.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="typecard";b.style.cssText="padding:24px 12px;text-align:center;background:#faf6ed;color:#000;border:1px solid #75603e";var count=c==="Casting"?castings.filter(function(x){return opportunityMatches(x.pipeline_status);}).length:discoveryItems.filter(function(x){return opportunityCategory(x)===c&&opportunityMatches(x.status);}).length;b.textContent=c+" · "+count;b.onclick=function(){discoveryCategory=c;renderDiscovery();};grid.appendChild(b);});return;}
- var back=document.createElement("button");back.className="btn ghost";back.textContent="‹ All opportunities";back.onclick=function(){discoveryCategory="";renderDiscovery();};host.appendChild(back);
+ var back=document.createElement("button");back.className="backbtn habitat-local-return";back.textContent="‹ All opportunities";back.onclick=function(){discoveryCategory="";renderDiscovery();};host.appendChild(back);
  if(discoveryCategory==="Casting"){renderCastingRoom();return;}
  var title=document.createElement("h3");title.className="font-display";title.textContent=discoveryCategory;host.appendChild(title);
  addAdminAction(host,"+ Add opportunity",function(){editDiscovery(null);});var grid=document.createElement("div");grid.className="grid2";host.appendChild(grid);
