@@ -2858,7 +2858,7 @@ var vanityArea=null;var personalRoom="vanity";
 var vanityAreas=[
  ["skin","Dressing table","Skin","Skin care, beauty rituals and the products on the table.",46,55,49,62],
  ["hair","Armoire","Hair","Hair care, styling tools and crown upkeep.",90,36,79,43],
- ["body","Bathing alcove","Body","Body care, bathing and grooming.",17,40,19,55],
+ ["body","Bathing alcove","Body","Body care, bathing and grooming.",17,40,17,60],
  ["secretary","Secretary desk","Maintenance & Treatments","Maintenance rhythms and professional treatments, kept like correspondence.",83,77,89,65],
  ["chaise","Chaise","Care Journal & Beauty Archive","Observations, styles, product experiences and treatment history.",15,72,16,79],
  ["tray","Silver tray","Daily Care Rituals","Today's prepared tray. Optional, capacity-aware, never an obligation.",41,51,57,55],
@@ -2874,7 +2874,7 @@ async function renderVanity(root,uid,current){
   "@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}"+
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
   ""+
-  "@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-dot{left:var(--lx);top:var(--ly)}}"+
+  "@media (orientation:landscape) and (min-width:700px){.vanity-room .vanity-dot{left:var(--lx)!important;top:var(--ly)!important}}"+
   ".vanity-title{position:absolute;left:14px;top:12px;background:rgba(250,246,237,.88);border:1px solid #b9974f;border-radius:8px;padding:8px 12px}"+
   ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
   ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
