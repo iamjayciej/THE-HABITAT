@@ -2868,8 +2868,10 @@ function vEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=
 async function renderVanity(root,uid,current){
  if(!document.getElementById("vanity-style")){
   var st=document.createElement("style");st.id="vanity-style";st.textContent=
-  ".vanity-room{position:relative;width:100vw;margin-left:calc(50% - 50vw)}"+
-  ".vanity-scene{position:relative;overflow:hidden;background:#faf6ed;height:calc(100svh - 168px);min-height:520px}"+
+  ".vanity-room{position:relative;width:min(100vw,calc((100svh - 168px)*1.5));margin:0 auto}"+
+  "@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 168px)*0.667))}}"+
+  ".vanity-scene{position:relative;overflow:hidden;background:#faf6ed;aspect-ratio:3/2}"+
+  "@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}"+
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
   ""+
   "@media (orientation:landscape) and (min-width:700px){.vanity-dot{left:var(--lx);top:var(--ly)}}"+
@@ -2881,10 +2883,10 @@ async function renderVanity(root,uid,current){
   ".vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}"+
   ".vanity-dot[aria-pressed='true']::after{background:rgba(234,184,93,.95);box-shadow:0 0 9px rgba(248,214,143,.8)}"+
   ""+
-  ".vanity-nav{position:absolute;left:0;right:0;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:8px 12px;background:rgba(250,246,237,.82);backdrop-filter:blur(6px)}"+
+  ".vanity-nav{position:absolute;left:0;right:0;bottom:76px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:8px 12px;background:rgba(250,246,237,.82);backdrop-filter:blur(6px)}"+
   ".vanity-room .vanity-nav button{background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid transparent;color:#000;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer}"+
   ".vanity-room .vanity-nav button[aria-pressed='true']{border-bottom:2px solid #b9974f!important}"+
-  ".vanity-detail{position:absolute;left:12px;right:12px;bottom:56px;z-index:6;max-width:980px;margin:0 auto;max-height:56%;overflow:auto;background:rgba(250,246,237,.97);border:1px solid #b9974f;border-radius:10px;padding:16px 18px;box-shadow:0 12px 34px rgba(24,19,9,.22)}"+
+  ".vanity-detail{position:absolute;left:12px;right:12px;bottom:124px;z-index:6;max-width:980px;margin:0 auto;max-height:56%;overflow:auto;background:rgba(250,246,237,.97);border:1px solid #b9974f;border-radius:10px;padding:16px 18px;box-shadow:0 12px 34px rgba(24,19,9,.22)}"+
   ".vanity-detail h4{font-family:Georgia,serif;font-size:24px;margin:0;color:#000}"+
   ".vanity-detail .hint{color:#000}"+
   ".vanity-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}"+
@@ -2894,7 +2896,7 @@ async function renderVanity(root,uid,current){
   ".vanity-card h5{margin:0 0 4px;font-family:Georgia,serif;font-size:18px;color:#000}"+
   ".vanity-card p{margin:3px 0;font-size:13px;color:#000;white-space:pre-wrap}"+
   ".vanity-card .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}"+
-  ".vanity-card .row button{background:none;border:0;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
+  ".vanity-room .vanity-card .row button{width:auto;background:none!important;border:0!important;box-shadow:none!important;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
   ".vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}";
   document.head.append(st);
  }
@@ -2952,7 +2954,7 @@ async function renderVanity(root,uid,current){
     if(c.brand)card.append(vEl("p",null,c.brand));
     if(c.kind)card.append(vEl("p",null,c.kind));
     if(c.status)card.append(vEl("p",null,"Status · "+c.status));
-    if(c.notes)card.append(vEl("p",null,c.notes));
+    if(c.notes)card.append(vEl("p",null,String(c.notes).replace(/[\[\]"]/g,"")));
     if(key==="tray"){
      var today=new Date().toLocaleDateString("en-CA");
      card.append(vEl("p",null,c.last_done===today?"Done today ✓":c.last_done?"Last done · "+c.last_done:"Not logged yet"));
@@ -3040,7 +3042,7 @@ async function renderVanity(root,uid,current){
   }catch(e){showError("That bundle could not be imported.");}
  };
  importLabel.append(importInput);importRow.append(importLabel);
- scene.append(nav,detail);section.append(scene,importRow);
+ importRow.style.cssText="position:absolute;top:12px;right:14px;z-index:5;background:rgba(250,246,237,.85);border-radius:8px;padding:2px 8px";scene.append(nav,detail,importRow);section.append(scene);
  if(vanityArea)openArea(vanityArea);
 }
 async function renderApothecary(root,uid,current){
@@ -3205,10 +3207,10 @@ async function renderResidence(){
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
  if(area[0]==="personal-routines"){
-  var roomNav=document.createElement("nav");roomNav.className="vanity-nav";roomNav.setAttribute("aria-label","Personal care rooms");
+  var roomNav=document.createElement("nav");roomNav.className="vanity-nav";roomNav.setAttribute("aria-label","Personal care rooms");roomNav.style.cssText="display:flex;gap:22px;justify-content:center;padding:8px 0 10px;position:static;background:none";
   [["vanity","The Vanity"],["apothecary","The Apothecary"]].forEach(function(r){
    var b=document.createElement("button");b.type="button";b.textContent=r[1];b.setAttribute("aria-pressed",personalRoom===r[0]?"true":"false");
-   b.style.cssText="background:none;border:0;border-bottom:2px solid "+(personalRoom===r[0]?"#b9974f":"transparent")+";color:#000;font:inherit;font-size:16px;padding:6px 2px;cursor:pointer";
+   b.style.cssText="background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid "+(personalRoom===r[0]?"#b9974f":"transparent")+"!important;color:#000;font:inherit;font-size:16px;padding:6px 2px;cursor:pointer;width:auto";
    b.onclick=function(){if(personalRoom!==r[0]){personalRoom=r[0];renderResidence();}};
    roomNav.append(b);
   });
