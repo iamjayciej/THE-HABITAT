@@ -2879,7 +2879,7 @@ async function renderVanity(root,uid,current){
   ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
   ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
   ".vanity-room .vanity-dot{position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;min-width:44px;padding:0;margin:-22px 0 0 -22px;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;border-radius:50%}"+
-  ".vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-4px 0 0 -4px;border-radius:50%;border:1px solid rgba(255,244,196,.85);background:rgba(234,184,93,.75);box-shadow:0 0 6px rgba(248,214,143,.55)}"+
+  ".vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:7px!important;height:7px!important;margin:-4px 0 0 -4px;border-radius:50%;border:1px solid rgba(255,244,196,.85);background:rgba(234,184,93,.75);box-shadow:0 0 6px rgba(248,214,143,.55)}"+
   ".vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}"+
   ".vanity-dot[aria-pressed='true']::after{background:rgba(234,184,93,.95);box-shadow:0 0 9px rgba(248,214,143,.8)}"+
   ""+
@@ -2896,6 +2896,9 @@ async function renderVanity(root,uid,current){
   ".vanity-card h5{margin:0 0 4px;font-family:Georgia,serif;font-size:18px;color:#000}"+
   ".vanity-card p{margin:3px 0;font-size:13px;color:#000;white-space:pre-wrap}"+
   ".vanity-card .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}"+
+  ".personal-room-nav button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;font-family:Georgia,serif;font-style:italic}"+
+  ".vanity-room .vanity-nav button{font-family:Georgia,serif;font-style:italic}"+
+  "@media (orientation:portrait){.vanity-room{width:100vw;margin-left:calc(50% - 50vw)}.vanity-scene{aspect-ratio:auto;height:calc(100svh - 238px);min-height:500px}.vanity-nav{bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 14px;background:linear-gradient(transparent,rgba(250,246,237,.88) 35%)}.vanity-nav button{white-space:nowrap;font-size:15px}.vanity-detail{bottom:54px;max-height:64%}}"+
   ".vanity-room .vanity-card .row button{width:auto;background:none!important;border:0!important;box-shadow:none!important;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
   ".vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}";
   document.head.append(st);
@@ -3042,7 +3045,7 @@ async function renderVanity(root,uid,current){
   }catch(e){showError("That bundle could not be imported.");}
  };
  importLabel.append(importInput);importRow.append(importLabel);
- importRow.style.cssText="position:absolute;top:12px;right:14px;z-index:5;background:rgba(250,246,237,.85);border-radius:8px;padding:2px 8px";scene.append(nav,detail,importRow);section.append(scene);
+ importRow.style.cssText="position:absolute;top:12px;right:14px;z-index:5;background:rgba(250,246,237,.85);border-radius:8px;padding:2px 8px";scene.append(nav,detail);section.append(scene);
  if(vanityArea)openArea(vanityArea);
 }
 async function renderApothecary(root,uid,current){
