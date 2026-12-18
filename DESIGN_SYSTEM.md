@@ -135,3 +135,6 @@ No dark backgrounds anywhere in THE HABITAT: no dark buttons, no dark navigation
 Locked/recovered: Pulse groundskeeper, five contextual modes (Groundskeeper, Personal Care, Nourishment, Residence, Creative Companion, Recovery; Concierge proposed), autonomy boundaries, golden pathways as connective tissue, Pulse intelligence traveling through it, rooms where life happens, real weather/time, Sims agency, privacy architecture, cohesive elevated scroll-less law.
 Proposed elaborations, not individually approved: animation vocabulary, sample dialogue, weather treatments, room anchors, sound, implementation phases A-E.
 Acceptance: enter estate and intuitively know where she is, where she can go, what she can do without managing interface. Pulse present not demanding. Weather authentic not distracting. Rooms distinct not disconnected.
+
+## Control law (JAYCIE, 2026-12-18)
+Text navigation is borderless and unboxed. Selected flat tabs may use one bottom indicator only. Outlined actions use one intentional perimeter, never an additional underline or internal decorative divider. Preserve keyboard focus, accessible hit targets, and existing medallions, artwork and companion controls. No stacked pills. Apply this rule to future rooms and controls.
