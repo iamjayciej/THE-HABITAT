@@ -2242,7 +2242,7 @@ function renderDossier() {
       if (d.book) html += '<p class="dossier-p"><b>Book:</b> ' + esc(d.book.title) + " &mdash; " + esc(d.book.subtitle) +
         (d.book.url ? ' <a href="' + esc(d.book.url) + '" target="_blank" rel="noopener">View on Amazon ↗</a>' : "") + "</p>";
     } else if (s.section_key === "watch") {
-      html += '<div class="visual-grid video-grid">' + (d.videos || []).map(function (v) {
+      html += '<div class="visual-grid video-grid" role="region" aria-label="Music video reel" tabindex="0">' + (d.videos || []).map(function (v) {
         var id = "";
         try { var u = new URL(v.url); id = u.hostname === "youtu.be" ? u.pathname.split("/")[1] : u.searchParams.get("v") || ""; } catch (e) {}
         var thumb = /^[A-Za-z0-9_-]{11}$/.test(id) ? '<img loading="lazy" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' : '<span class="visual-monogram">▶</span>';
@@ -2645,7 +2645,7 @@ function renderMusic() {
     }).join("") + '</div>' +
     (audience.instagram ? '<div class="aud-strip"><div><div class="aud-n">' + Number(audience.instagram).toLocaleString() + '</div><div class="aud-l">Instagram</div></div><div><div class="aud-n">' + Number(audience.tiktok || 0).toLocaleString() + '</div><div class="aud-l">TikTok</div></div><div><div class="aud-n">' + Number(audience.youtube || 0).toLocaleString() + '</div><div class="aud-l">YouTube</div></div></div><p class="muted">Audience counts as of ' + esc(audience.as_of || "the EPK build") + '.</p>' : '') +
     '</section>' +
-    '<section id="music-discography" class="music-section"><p class="ep-kicker">Releases</p><h3 class="music-h1">Discography</h3>' +
+    '<section id="music-discography" class="music-section"><h3 class="music-h1">Discography</h3>' +
     '<div class="visual-grid discography-grid">' + discography.map(function (t, i) {
       var art = covers[t[0]];
       var trackId = (t[3].match(/track\/([A-Za-z0-9]+)/) || [])[1] || "";
@@ -2654,7 +2654,7 @@ function renderMusic() {
         '<span class="visual-number">' + String(i + 1).padStart(2, "0") + '</span><span class="discography-play-mark">▶</span></span></button>' +
         '<a class="discography-title" href="' + esc(t[3]) + '" target="_blank" rel="noopener">' + esc(t[0]) + '</a><small>' + esc(t[1] + " · " + t[2]) + '</small></article>';
     }).join("") + '</div><div id="discographyPlayer" class="discography-player" hidden><p id="discographyNow"></p><div id="discographyEmbed"></div></div></section>' +
-    '<section id="music-videos" class="music-section"><p class="ep-kicker">Watch</p><h3 class="music-h1">Music Videos</h3>' +
+    '<section id="music-videos" class="music-section"><h3 class="music-h1">Music Videos</h3>' +
     '<div class="visual-grid video-grid">' + videos.map(function (v) {
       var id = "";
       try { var u = new URL(v[2]); id = u.hostname === "youtu.be" ? u.pathname.split("/")[1] : u.pathname.indexOf("/shorts/") === 0 ? u.pathname.split("/")[2] : u.searchParams.get("v") || ""; } catch (e) {}
