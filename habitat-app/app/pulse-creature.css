@@ -183,3 +183,6 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 :root{--habitat-dock-center:calc(max(18px,env(safe-area-inset-bottom,0px)) + 32px)}
 #workspaceNavigation.fountain-home{bottom:calc(var(--habitat-dock-center) - 32px)!important}
 #pulseCompanion:not(.pulse-welcome),#pulseCompanion[data-placement="workspace"]:not(.pulse-welcome){bottom:calc(var(--habitat-dock-center) - 38px)!important}
+
+/* No residual arrival halo on the return flight; keyboard focus remains accessible. */
+#pulseCompanion:not(.pulse-welcome):not(.pulse-attention):not(.pulse-success) #pulseCreature::before,#pulseCompanion:not(.pulse-welcome):not(.pulse-attention):not(.pulse-success) #pulseCreature::after{display:none!important;animation:none!important}
