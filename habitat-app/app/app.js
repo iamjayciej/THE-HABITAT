@@ -2851,6 +2851,178 @@ var residenceAreas=[
  ["personal-routines","Personal Care & Routines","Skincare · haircare · daily routines"]
 ];
 var residenceChoice={};
+/* The Vanity: first-person dressing suite. Records live in the owner-only
+   Personal Care & Routines private space, category "Vanity". No reminders
+   are activated here; historical Notion routines are reviewed first. */
+var vanityArea=null;
+var vanityAreas=[
+ ["skin","Dressing table","Skin","Skin care, beauty rituals and the products on the table.",46,55,49,62],
+ ["hair","Armoire","Hair","Hair care, styling tools and crown upkeep.",90,36,79,43],
+ ["body","Bathing alcove","Body","Body care, bathing and grooming.",17,40,19,55],
+ ["secretary","Secretary desk","Maintenance & Treatments","Maintenance rhythms and professional treatments, kept like correspondence.",83,77,89,65],
+ ["chaise","Chaise","Care Journal & Beauty Archive","Observations, styles, product experiences and treatment history.",15,72,16,79],
+ ["tray","Silver tray","Daily Care Rituals","Today's prepared tray. Optional, capacity-aware, never an obligation.",41,51,57,55],
+ ["mirror","Mirror","Personal Presentation","Getting-ready history and presentation notes.",45,39,60,37]
+];
+function vEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+async function renderVanity(root,uid,current){
+ if(!document.getElementById("vanity-style")){
+  var st=document.createElement("style");st.id="vanity-style";st.textContent=
+  ".vanity-room{position:relative;max-width:980px;margin:0 auto}"+
+  ".vanity-scene{position:relative;border-radius:10px;overflow:hidden;border:1px solid #b9974f;background:#faf6ed}"+
+  ".vanity-scene img{display:block;width:100%;height:min(72vh,760px);object-fit:cover}"+
+  "@media (orientation:portrait){.vanity-scene img{height:min(74vh,720px)}}"+
+  "@media (orientation:landscape) and (min-width:700px){.vanity-dot{left:var(--lx);top:var(--ly)}}"+
+  ".vanity-title{position:absolute;left:14px;top:12px;background:rgba(250,246,237,.88);border:1px solid #b9974f;border-radius:8px;padding:8px 12px}"+
+  ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
+  ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
+  ".vanity-dot{position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;margin:-22px 0 0 -22px;background:transparent;border:0;cursor:pointer;border-radius:50%}"+
+  ".vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#c9a44f 65%,#8a6d2f);box-shadow:0 0 10px 3px rgba(201,164,79,.75);border:1px solid #fff8e8}"+
+  ".vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}"+
+  ".vanity-dot[aria-pressed='true']::after{width:17px;height:17px;margin:-9px 0 0 -9px}"+
+  "@media (prefers-reduced-motion:no-preference){.vanity-dot::after{animation:vanityGlow 3.2s ease-in-out infinite}}"+
+  "@keyframes vanityGlow{0%,100%{box-shadow:0 0 7px 2px rgba(201,164,79,.55)}50%{box-shadow:0 0 13px 5px rgba(201,164,79,.85)}}"+
+  ".vanity-nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:10px 4px 2px}"+
+  ".vanity-nav button{background:none;border:0;border-bottom:2px solid transparent;color:#000;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer}"+
+  ".vanity-nav button[aria-pressed='true']{border-bottom-color:#b9974f}"+
+  ".vanity-detail{max-width:980px;margin:8px auto 0;border-top:1px solid #b9974f;padding:14px 4px 6px}"+
+  ".vanity-detail h4{font-family:Georgia,serif;font-size:24px;margin:0;color:#000}"+
+  ".vanity-detail .hint{color:#000}"+
+  ".vanity-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}"+
+  ".vanity-tools input[type=search]{flex:1;min-width:180px;background:#fffdf7;border:1px solid #b9974f;border-radius:8px;padding:9px 11px;color:#000;font:inherit}"+
+  ".vanity-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}"+
+  ".vanity-card{border-top:2px solid #b9974f;background:rgba(255,253,247,.65);border-radius:0 0 8px 8px;padding:12px}"+
+  ".vanity-card h5{margin:0 0 4px;font-family:Georgia,serif;font-size:18px;color:#000}"+
+  ".vanity-card p{margin:3px 0;font-size:13px;color:#000;white-space:pre-wrap}"+
+  ".vanity-card .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}"+
+  ".vanity-card .row button{background:none;border:0;color:#000;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}"+
+  ".vanity-add{background:#fffdf7;border:1px solid #b9974f;border-radius:8px;color:#000;font:inherit;padding:9px 14px;cursor:pointer}";
+  document.head.append(st);
+ }
+ var section=vEl("section","vanity-room");root.append(section);
+ var sp=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","personal-routines").maybeSingle();
+ if(!current())return;
+ var space=sp.data?sp.data.id:null,records=[];
+ if(space){
+  var rr=await db.from("private_space_records").select("id,title,content,updated_at").eq("space_id",space).eq("content->>category","Vanity").order("title");
+  if(!current())return;if(!rr.error)records=rr.data||[];
+ }
+ var scene=vEl("div","vanity-scene");
+ var pic=document.createElement("picture");
+ var source=document.createElement("source");source.media="(orientation:landscape) and (min-width:700px)";source.srcset=window.VANITY_ROOM_LANDSCAPE||"";
+ var img=document.createElement("img");img.src=window.VANITY_ROOM_PORTRAIT||"";img.alt="The Vanity: a first-person dressing suite with dressing table and oval mirror, bathing alcove, armoire, secretary desk and chaise.";
+ pic.append(source,img);scene.append(pic);
+ var title=vEl("div","vanity-title");title.append(vEl("h3",null,"The Vanity"),vEl("p",null,"Private dressing suite"));scene.append(title);
+ var detail=vEl("div","vanity-detail");detail.hidden=true;
+ var nav=vEl("nav","vanity-nav");nav.setAttribute("aria-label","Vanity furnishings");
+ function areaRecords(key){
+  if(key==="secretary")return records.filter(function(r){return ["maintenance","treatments"].includes((r.content||{}).vanity_area);});
+  if(key==="chaise")return records.filter(function(r){return ["journal","archive"].includes((r.content||{}).vanity_area);});
+  return records.filter(function(r){return (r.content||{}).vanity_area===key;});
+ }
+ function subAreas(key){
+  if(key==="secretary")return [["maintenance","Maintenance"],["treatments","Professional Treatments"]];
+  if(key==="chaise")return [["journal","Care Journal"],["archive","Beauty Archive"]];
+  return [[key,null]];
+ }
+ function openArea(key){
+  vanityArea=key;
+  section.querySelectorAll(".vanity-dot,.vanity-nav button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.area===key?"true":"false");});
+  var meta=vanityAreas.find(function(a){return a[0]===key;});
+  detail.replaceChildren();detail.hidden=false;
+  detail.append(vEl("h4",null,meta[2]),vEl("p","hint",meta[3]));
+  var tools=vEl("div","vanity-tools");
+  var search=document.createElement("input");search.type="search";search.placeholder="Search "+meta[2].toLowerCase();search.setAttribute("aria-label","Search "+meta[2]);
+  tools.append(search);
+  subAreas(key).forEach(function(sub){
+   var add=vEl("button","vanity-add","+ Add"+(sub[1]?" "+sub[1]:" entry"));add.type="button";
+   add.onclick=function(){editVanityRecord(sub[0],null);};tools.append(add);
+  });
+  detail.append(tools);
+  var list=vEl("div","vanity-list");detail.append(list);
+  function draw(){
+   list.replaceChildren();
+   var q=search.value.trim().toLowerCase();
+   var items=areaRecords(key).filter(function(r){return !q||(r.title+" "+JSON.stringify(r.content||{})).toLowerCase().includes(q);});
+   if(!items.length){list.append(vEl("p","hint",q?"Nothing matches that search yet.":"Nothing here yet. Add the first entry when you are ready."));return;}
+   items.forEach(function(r){
+    var c=r.content||{},card=vEl("article","vanity-card");
+    card.append(vEl("h5",null,r.title));
+    if(c.brand)card.append(vEl("p",null,c.brand));
+    if(c.kind)card.append(vEl("p",null,c.kind));
+    if(c.status)card.append(vEl("p",null,"Status · "+c.status));
+    if(c.notes)card.append(vEl("p",null,c.notes));
+    if(key==="tray"){
+     var today=new Date().toLocaleDateString("en-CA");
+     card.append(vEl("p",null,c.last_done===today?"Done today ✓":c.last_done?"Last done · "+c.last_done:"Not logged yet"));
+    }
+    var row=vEl("div","row");
+    if(key==="tray"){
+     var done=vEl("button",null,"Done today");done.type="button";
+     done.onclick=async function(){
+      var next=Object.assign({},c,{last_done:new Date().toLocaleDateString("en-CA")});
+      var w=await db.from("private_space_records").update({content:next,updated_at:new Date().toISOString()}).eq("space_id",space).eq("id",r.id);
+      if(!current())return;if(w.error){showError("Could not log that ritual.");return;}r.content=next;draw();
+     };row.append(done);
+    }
+    var edit=vEl("button",null,"Edit");edit.type="button";edit.onclick=function(){editVanityRecord(c.vanity_area||key,r);};
+    var del=vEl("button",null,"Delete");del.type="button";
+    del.onclick=async function(){
+     if(!window.confirm("Delete this Vanity entry?"))return;
+     var w=await db.from("private_space_records").delete().eq("space_id",space).eq("id",r.id);
+     if(!current())return;if(w.error){showError("Could not delete that entry.");return;}
+     records=records.filter(function(x){return x.id!==r.id;});draw();
+    };
+    row.append(edit,del);card.append(row);list.append(card);
+   });
+  }
+  search.oninput=draw;draw();
+  detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ async function ensureSpace(){
+  if(space)return space;
+  var write=await db.from("private_spaces").upsert({owner_id:uid,title:"Personal Care & Routines",residence_area:"personal-routines"},{onConflict:"owner_id,residence_area",ignoreDuplicates:true}).select("id").maybeSingle();
+  if(!write.error&&!write.data)write=await db.from("private_spaces").select("id").eq("owner_id",uid).eq("residence_area","personal-routines").single();
+  if(write.error||!write.data)return null;space=write.data.id;return space;
+ }
+ function editVanityRecord(areaKey,record){
+  var c=(record&&record.content)||{};
+  var f=openForm(record?"Edit Vanity entry":"Add Vanity entry",
+   '<label>Title<input name="title" required maxlength="200" autocomplete="off"></label>'+
+   '<label>Brand<input name="brand" maxlength="120" autocomplete="off"></label>'+
+   '<label>Kind<select name="kind"><option>Product</option><option>Routine</option><option>Treatment</option><option>Journal</option><option>Archive</option><option>Presentation</option></select></label>'+
+   '<label>Status<select name="status"><option></option><option>Current</option><option>Reserve</option><option>Paused</option><option>Finished</option></select></label>'+
+   '<label>Notes<textarea name="notes" rows="6" autocomplete="off"></textarea></label>'+
+   '<p class="hint">Private to you. No reminders are activated from The Vanity.</p>'+
+   '<button type="submit" class="btn">Save entry</button>',true);
+  if(record){f.elements.title.value=record.title||"";f.elements.brand.value=c.brand||"";f.elements.kind.value=c.kind||"Product";f.elements.status.value=c.status||"";f.elements.notes.value=c.notes||"";}
+  f._draftBaseline=formFingerprint(f);f._draftDirty=false;
+  f.onsubmit=async function(e){
+   e.preventDefault();if(!current())return;
+   var sid=await ensureSpace();if(!sid){showError("Could not open your private Vanity space.");return;}
+   var d=new FormData(f);
+   var next=Object.assign({},c,{category:"Vanity",vanity_area:areaKey,brand:String(d.get("brand")||""),kind:String(d.get("kind")||""),status:String(d.get("status")||""),notes:String(d.get("notes")||"")});
+   var payload={title:String(d.get("title")),content:next};
+   var w=record?await db.from("private_space_records").update(payload).eq("space_id",sid).eq("id",record.id).select("id,title,content,updated_at").single()
+               :await db.from("private_space_records").insert(Object.assign({space_id:sid},payload)).select("id,title,content,updated_at").single();
+   if(!current())return;if(w.error){showError("Could not save that Vanity entry.");return;}
+   if(record){var i=records.findIndex(function(x){return x.id===record.id;});if(i>=0)records[i]=w.data;}
+   else records.push(w.data);
+   records.sort(function(a,b){return a.title.localeCompare(b.title);});
+   f._draftDirty=false;closeOv("formOverlay");openArea(vanityArea||areaKey);
+  };
+ }
+ vanityAreas.forEach(function(a){
+  var dot=vEl("button","vanity-dot");dot.type="button";dot.dataset.area=a[0];
+  dot.style.setProperty("--x",a[4]+"%");dot.style.setProperty("--y",a[5]+"%");dot.style.setProperty("--lx",a[6]+"%");dot.style.setProperty("--ly",a[7]+"%");
+  dot.setAttribute("aria-label",a[1]+": "+a[2]);dot.setAttribute("aria-pressed","false");
+  dot.onclick=function(){openArea(a[0]);};scene.append(dot);
+  var link=vEl("button",null,a[2]);link.type="button";link.dataset.area=a[0];link.setAttribute("aria-pressed","false");
+  link.onclick=function(){openArea(a[0]);};nav.append(link);
+ });
+ section.append(scene,nav,detail);
+ if(vanityArea)openArea(vanityArea);
+}
 async function renderApothecary(root,uid,current){
  var section=document.createElement("section");section.className="hb-shell apothecary-salon";root.append(section);
  section.append(hbEl("h3","hb-title","The Apothecary"),hbEl("p","hint","Private cabinet · inventory, not a prescribed regimen"));
@@ -3012,7 +3184,7 @@ async function renderResidence(){
  if(!shared&&peer){var select=document.createElement("select");select.setAttribute("aria-label","Choose space");[["own","My space"],["peer","Shared with me"]].forEach(function(o){var option=document.createElement("option");option.value=o[0];option.textContent=o[1];select.append(option);});select.value=existing&&existing.owner_id!==uid?"peer":"own";select.onchange=function(){residenceChoice[tab]=select.value;renderResidence();};root.append(select);}
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
- if(area[0]==="personal-routines")await renderApothecary(root,uid,current);
+ if(area[0]==="personal-routines"){await renderVanity(root,uid,current);if(!current())return;await renderApothecary(root,uid,current);}
  if(!current())return;
  var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
  var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add "+labels[area[0]];
@@ -3034,7 +3206,7 @@ async function renderResidence(){
  if(!current())return;if(records.error){status.textContent="Could not load records.";return;}
  if(!records.data.length){if(area[0]!=="personal-routines")status.textContent="No entries yet.";return;}
  var grid=document.createElement("div");grid.style.cssText="display:grid;gap:12px;margin-top:16px";root.append(grid);
- records.data.forEach(function(record){var card=document.createElement("article");card.className="typecard";var b=document.createElement("div");b.className="cb";var h=document.createElement("h3");var titleButton=document.createElement("button");titleButton.type="button";titleButton.style.cssText="font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer";titleButton.textContent=record.title;h.append(titleButton);var category=document.createElement("p");category.textContent=(record.content&&record.content.category)||"";var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Record options");var edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Edit";edit.onclick=function(){m.open=false;if(current())editResidenceRecord(existing.id,record,uid,tab);};var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Delete";del.onclick=async function(){m.open=false;if(!current()||!window.confirm("Delete this record?"))return;var r=await db.from("private_space_records").delete().eq("id",record.id).eq("space_id",existing.id).select("id").single();if(!current())return;if(r.error){status.textContent="Could not delete record. Remove its attachments first, if any.";return;}renderResidence();};m.append(t,edit,del);titleButton.onclick=function(){if(current())readResidenceRecord(existing.id,record,uid,tab);};b.append(h);if(category.textContent)b.append(category);if(record.content&&record.content.reminder_date){var due=document.createElement("p");due.className="hint";due.textContent="Pulse reminder · "+record.content.reminder_date;b.append(due);}b.append(m);card.append(b);grid.append(card);});
+ records.data.filter(function(record){return !(area[0]==="personal-routines"&&(record.content||{}).category==="Vanity");}).forEach(function(record){var card=document.createElement("article");card.className="typecard";var b=document.createElement("div");b.className="cb";var h=document.createElement("h3");var titleButton=document.createElement("button");titleButton.type="button";titleButton.style.cssText="font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer";titleButton.textContent=record.title;h.append(titleButton);var category=document.createElement("p");category.textContent=(record.content&&record.content.category)||"";var m=document.createElement("details");m.className="quiet-edit";var t=document.createElement("summary");t.textContent="⋯";t.setAttribute("aria-label","Record options");var edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Edit";edit.onclick=function(){m.open=false;if(current())editResidenceRecord(existing.id,record,uid,tab);};var del=document.createElement("button");del.type="button";del.className="btn ghost";del.textContent="Delete";del.onclick=async function(){m.open=false;if(!current()||!window.confirm("Delete this record?"))return;var r=await db.from("private_space_records").delete().eq("id",record.id).eq("space_id",existing.id).select("id").single();if(!current())return;if(r.error){status.textContent="Could not delete record. Remove its attachments first, if any.";return;}renderResidence();};m.append(t,edit,del);titleButton.onclick=function(){if(current())readResidenceRecord(existing.id,record,uid,tab);};b.append(h);if(category.textContent)b.append(category);if(record.content&&record.content.reminder_date){var due=document.createElement("p");due.className="hint";due.textContent="Pulse reminder · "+record.content.reminder_date;b.append(due);}b.append(m);card.append(b);grid.append(card);});
 }
 function editResidenceRecord(space,record,uid,tab){
  if(!user||user.id!==uid||activeTab()!==tab)return;
