@@ -3020,7 +3020,26 @@ async function renderVanity(root,uid,current){
   var link=vEl("button",null,a[2]);link.type="button";link.dataset.area=a[0];link.setAttribute("aria-pressed","false");
   link.onclick=function(){openArea(a[0]);};nav.append(link);
  });
- section.append(scene,nav,detail);
+ var importRow=vEl("div","vanity-nav");
+ var importLabel=vEl("label",null,"Import Notion bundle");importLabel.style.cssText="font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px";
+ var importInput=document.createElement("input");importInput.type="file";importInput.accept="application/json";importInput.hidden=true;
+ importInput.onchange=async function(){
+  var file=importInput.files[0];if(!file)return;
+  try{
+   var items=JSON.parse(await file.text());if(!Array.isArray(items))throw new Error("bundle");
+   var sid=await ensureSpace();if(!sid)throw new Error("space");
+   var have=new Set(records.map(function(r){return ((r.content||{}).vanity_area||"")+"|"+r.title.toLowerCase();}));
+   var fresh=items.filter(function(i){return i&&i.title&&i.content&&!have.has((i.content.vanity_area||"")+"|"+String(i.title).toLowerCase());});
+   if(fresh.length){
+    var w=await db.from("private_space_records").insert(fresh.map(function(i){return {space_id:sid,title:String(i.title),content:Object.assign({category:"Vanity"},i.content)};})).select("id,title,content,updated_at");
+    if(w.error)throw w.error;records=records.concat(w.data||[]);
+   }
+   importLabel.textContent="Imported "+fresh.length+" entries";
+   if(vanityArea)openArea(vanityArea);
+  }catch(e){showError("That bundle could not be imported.");}
+ };
+ importLabel.append(importInput);importRow.append(importLabel);
+ section.append(scene,nav,detail,importRow);
  if(vanityArea)openArea(vanityArea);
 }
 async function renderApothecary(root,uid,current){
