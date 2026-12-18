@@ -486,3 +486,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Browser ivory parity: enforce only-light color scheme and explicit ivory header, menu, estate plaques and Pulse badge in final head style; refresh stylesheet URL. Browser screenshot verification pending; exact cause of prior browser-only dark palette unconfirmed.
 
 - Vanity full bleed: remove duplicate personal-care heading/context and stacked room tabs; use one sibling-room switch, stop generic record rendering after dedicated rooms, fix scene to viewport below actual global masthead. No records deleted. Source syntax checked; live layout pending. Sibling switch temporarily bottom right in Vanity.
+
+- Vanity framing correction: use full viewport image plane (object-fit:fill, same approach as Residence) instead of cover crop, retaining percentage hotspot alignment. Potential aspect-ratio distortion; live visual check pending.
