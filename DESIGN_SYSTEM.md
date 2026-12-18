@@ -141,3 +141,6 @@ Text navigation is borderless and unboxed. Selected flat tabs may use one bottom
 
 ## Navigation hierarchy
 Show one immediate parent return at each depth. Named parent links supersede generic Back when both lead to the same destination. Nested room returns take precedence over department exits; Home and menu remain available. Preserve distinct overlay exits and draft protection. Empty-state messages belong only to genuinely empty collections, not populated rooms.
+
+## Universal design consolidation — 2026-12-18
+Shared runtime contract: `habitat-app/app/design-system.css` loaded after room styles. Cormorant Garamond display, Jost body, black text, existing ivory palette, antique gold, shared type scale and spacing tokens. Use these variables in new components; room-specific CSS owns spatial composition only. Preserve art, access, routes and data. Navigation text controls use no perimeter; action controls use one perimeter. No nested administrative boxes. Before accepting new work, check portrait/landscape, headings, controls, overlays, focus and overflow. Initial foundation is implemented; legacy CSS migration and authenticated visual audit remain outstanding. No database changes.
