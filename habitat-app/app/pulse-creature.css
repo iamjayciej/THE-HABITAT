@@ -174,3 +174,7 @@ button{border-radius:8px!important}h1,h2,h3{font-family:"Cormorant Garamond",Geo
 .pulse-room .pulse-quarters-kicker{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px}
 .pulse-room .pulse-room-hero{border-bottom:1px solid #b9974f55;padding-bottom:12px!important}
 @media(max-width:360px){.pulse-room .pulse-quarters-berth{flex-basis:92px;height:96px}}
+
+/* Keep the unread count beside Pulse's body, proportional to every berth size. */
+#pulseCompanion #pulseCreature{position:relative!important}
+#pulseCompanion #pulseCreature #pulseCount{position:absolute!important;top:48%!important;right:8%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;margin:0!important;z-index:3;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;font:600 10px/15px Jost,system-ui,sans-serif;pointer-events:none}
