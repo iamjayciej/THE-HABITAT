@@ -415,3 +415,5 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 ## Apothecary transparent photographs, Dec 18, 2026
 
 - Photograph uploads now detect transparency and preserve it as PNG instead of flattening to JPEG; opaque photographs still compress to JPEG. Manager previews render on transparent backgrounds. Jaycie supplied 17 product photographs, cleaned to transparent cutouts, replacing the white-background versions in private storage. No clinical fields changed.
+
+- Packshot refinement: consistent bottom-aligned image area, removed rectangular photo shadows, conservative display-only edge-connected pale background removal and optical cropping for readable same-origin/private images. Original photos preserved; cross-origin or unsuitable images fall back unchanged. Syntax checked; actual product-by-product visual QA pending.
