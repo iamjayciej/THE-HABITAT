@@ -2878,11 +2878,10 @@ async function renderVanity(root,uid,current){
   ".vanity-title h3{margin:0;font-family:Georgia,serif;font-size:22px;color:#000}"+
   ".vanity-title p{margin:2px 0 0;font-size:12px;color:#000}"+
   ".vanity-room .vanity-dot{position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;min-width:44px;padding:0;margin:-22px 0 0 -22px;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;border-radius:50%}"+
-  ".vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#c9a44f 65%,#8a6d2f);box-shadow:0 0 10px 3px rgba(201,164,79,.75);border:1px solid #fff8e8}"+
+  ".vanity-dot::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-4px 0 0 -4px;border-radius:50%;border:1px solid rgba(255,244,196,.85);background:rgba(234,184,93,.75);box-shadow:0 0 6px rgba(248,214,143,.55)}"+
   ".vanity-dot:focus-visible{outline:2px solid #8a6d2f;outline-offset:2px}"+
-  ".vanity-dot[aria-pressed='true']::after{width:17px;height:17px;margin:-9px 0 0 -9px}"+
-  "@media (prefers-reduced-motion:no-preference){.vanity-dot::after{animation:vanityGlow 3.2s ease-in-out infinite}}"+
-  "@keyframes vanityGlow{0%,100%{box-shadow:0 0 7px 2px rgba(201,164,79,.55)}50%{box-shadow:0 0 13px 5px rgba(201,164,79,.85)}}"+
+  ".vanity-dot[aria-pressed='true']::after{background:rgba(234,184,93,.95);box-shadow:0 0 9px rgba(248,214,143,.8)}"+
+  ""+
   ".vanity-nav{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;padding:10px 4px 2px}"+
   ".vanity-room .vanity-nav button{background:none!important;border:0!important;box-shadow:none!important;border-bottom:2px solid transparent;color:#000;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer}"+
   ".vanity-room .vanity-nav button[aria-pressed='true']{border-bottom:2px solid #b9974f!important}"+
