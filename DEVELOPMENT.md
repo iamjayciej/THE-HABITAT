@@ -490,3 +490,5 @@ Commit `7366192d64e51be4d157ef3903b52367f0818ac3`: preserve existing artwork and
 - Vanity framing correction: use full viewport image plane (object-fit:fill, same approach as Residence) instead of cover crop, retaining percentage hotspot alignment. Potential aspect-ratio distortion; live visual check pending.
 
 - Vanity screenshot follow-up: protect masthead stacking and safe-area clearance; move compact Apothecary switch above Home dock. Full illustration retained. Live verification pending.
+
+- Restore named Residence return in personal care rooms using existing residence tab navigation; compact overlay on Vanity scene, no new header row. Syntax checked; live verification pending.
