@@ -2854,7 +2854,7 @@ var residenceChoice={};
 /* The Vanity: first-person dressing suite. Records live in the owner-only
    Personal Care & Routines private space, category "Vanity". No reminders
    are activated here; historical Notion routines are reviewed first. */
-var vanityArea=null;
+var vanityArea=null;var personalRoom="vanity";
 var vanityAreas=[
  ["skin","Dressing table","Skin","Skin care, beauty rituals and the products on the table.",46,55,49,62],
  ["hair","Armoire","Hair","Hair care, styling tools and crown upkeep.",90,36,79,43],
@@ -3203,7 +3203,18 @@ async function renderResidence(){
  if(!shared&&peer){var select=document.createElement("select");select.setAttribute("aria-label","Choose space");[["own","My space"],["peer","Shared with me"]].forEach(function(o){var option=document.createElement("option");option.value=o[0];option.textContent=o[1];select.append(option);});select.value=existing&&existing.owner_id!==uid?"peer":"own";select.onchange=function(){residenceChoice[tab]=select.value;renderResidence();};root.append(select);}
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
- if(area[0]==="personal-routines"){await renderVanity(root,uid,current);if(!current())return;await renderApothecary(root,uid,current);}
+ if(area[0]==="personal-routines"){
+  var roomNav=document.createElement("nav");roomNav.className="vanity-nav";roomNav.setAttribute("aria-label","Personal care rooms");
+  [["vanity","The Vanity"],["apothecary","The Apothecary"]].forEach(function(r){
+   var b=document.createElement("button");b.type="button";b.textContent=r[1];b.setAttribute("aria-pressed",personalRoom===r[0]?"true":"false");
+   b.style.cssText="background:none;border:0;border-bottom:2px solid "+(personalRoom===r[0]?"#b9974f":"transparent")+";color:#000;font:inherit;font-size:16px;padding:6px 2px;cursor:pointer";
+   b.onclick=function(){if(personalRoom!==r[0]){personalRoom=r[0];renderResidence();}};
+   roomNav.append(b);
+  });
+  root.append(roomNav);
+  if(personalRoom==="apothecary")await renderApothecary(root,uid,current);
+  else await renderVanity(root,uid,current);
+ }
  if(!current())return;
  var labels={"health-wellness":"record","heirloom":"family entry","bayou-blend":"recipe","home-management":"item","personal-routines":"entry"};
  var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+ Add "+labels[area[0]];
@@ -3219,7 +3230,7 @@ async function renderResidence(){
  if(write.error||!write.data){status.textContent="Could not start this entry. Please try again.";return;}
  existing=write.data;residenceChoice[tab]="own";editResidenceRecord(existing.id,null,uid,tab);
  };
- root.append(add);
+ if(area[0]!=="personal-routines")root.append(add);
  if(!existing){if(area[0]!=="personal-routines")status.textContent="No entries yet.";return;}
  var records=await db.from("private_space_records").select("id,title,content").eq("space_id",existing.id).order("created_at",{ascending:false});
  if(!current())return;if(records.error){status.textContent="Could not load records.";return;}
