@@ -2868,8 +2868,8 @@ function vEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=
 async function renderVanity(root,uid,current){
  if(!document.getElementById("vanity-style")){
   var st=document.createElement("style");st.id="vanity-style";st.textContent=
-  ".vanity-room{position:relative;width:min(100vw,calc((100svh - 248px)*1.5));margin:0 auto}"+
-  "@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 248px)*0.667))}}"+
+  ".vanity-room{position:relative;width:min(100vw,calc((100svh - 330px)*1.5));margin:0 auto}"+
+  "@media (orientation:portrait){.vanity-room{width:min(100vw,calc((100svh - 330px)*0.667))}}"+
   ".vanity-scene{position:relative;overflow:hidden;background:#faf6ed;aspect-ratio:3/2}"+
   "@media (orientation:portrait){.vanity-scene{aspect-ratio:2/3}}"+
   ".vanity-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}"+
@@ -3023,7 +3023,7 @@ async function renderVanity(root,uid,current){
   var link=vEl("button",null,a[2]);link.type="button";link.dataset.area=a[0];link.setAttribute("aria-pressed","false");
   link.onclick=function(){openArea(a[0]);};nav.append(link);
  });
- var importRow=vEl("div","vanity-nav");
+ var importRow=vEl("div","");
  var importLabel=vEl("label",null,"Import Notion bundle");importLabel.style.cssText="font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px";
  var importInput=document.createElement("input");importInput.type="file";importInput.accept="application/json";importInput.hidden=true;
  importInput.onchange=async function(){
