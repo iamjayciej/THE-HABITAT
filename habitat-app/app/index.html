@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="only light" />
 <link rel="icon" href="habitat-icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest?v=ivory-2" />
 <meta name="theme-color" content="#f6efe3" />
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=no-white-box-1" />
+<link rel="stylesheet" href="style.css?v=ivory-browser-3" />
 <link rel="stylesheet" href="health-binder.css?v=referral-desk-1" />
 <link rel="stylesheet" href="world.css?v=living-climate-1" />
   <link rel="stylesheet" href="pulse-creature.css?v=clean-return-8" />
@@ -191,7 +191,14 @@ html body :is(#appView,.overlay,.pulse-bubble) :is(button.backbtn,button.linkbtn
 #appView:has(#tab-credentials:not([hidden]) .habitat-local-return:not([hidden]))>#habitatBack{display:none!important}
 html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,button.hb-full-body-return,button.habitat-local-return,button.hb-consult-link,button.fh-small-action){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;min-height:44px}
 html body :is(#appView,.overlay) :is(button.ju-return,button.hb-room-return,button.hb-full-body-return,button.habitat-local-return,button.hb-consult-link,button.fh-small-action):focus-visible{outline:2px solid #976e2e!important;outline-offset:2px}
-</style></head>
+</style><style id="ivory-browser-contract">
+:root,html,body{color-scheme:only light!important;background-color:#f6efe3!important;color:#000!important}
+#appView .toprow{background:#f6efe3!important;color:#000!important}
+#appView #departmentToggle{background:#fffaf0!important;color:#000!important;border-color:#b9974f!important}
+#tab-home .world-map .world-hotspot .world-label{background:#fff8e8!important;color:#000!important;border-color:#b9974f!important}
+#pulseCompanion .pulse-count{background:#fffaf0!important;color:#000!important;border-color:#b9974f!important}
+</style>
+</head>
 <body>
 
 <!-- ============ LOGIN VIEW ============ -->
