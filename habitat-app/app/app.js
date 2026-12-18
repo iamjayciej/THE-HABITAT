@@ -2868,9 +2868,10 @@ async function renderApothecary(root,uid,current){
   try{
    var bitmap=await createImageBitmap(file),max=kind==="facts"?2000:1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
    var canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-   canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
-   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",kind==="facts"?0.9:0.86);});
-   if(blob&&blob.size)return {blob:blob,ext:"jpg",type:"image/jpeg"};
+   var ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
+   var hasAlpha=false;try{var px=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(var i=3;i<px.length;i+=16){if(px[i]<250){hasAlpha=true;break;}}}catch(_){}
+   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,hasAlpha?"image/png":"image/jpeg",kind==="facts"?0.9:0.86);});
+   if(blob&&blob.size)return {blob:blob,ext:hasAlpha?"png":"jpg",type:hasAlpha?"image/png":"image/jpeg"};
   }catch(_){}
   var ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
   return {blob:file,ext:ext,type:file.type||"application/octet-stream"};
@@ -2920,14 +2921,14 @@ async function renderApothecary(root,uid,current){
    if(!photos.length&&!legacy)host.append(hbEl("p","hint","No photographs yet."));
    if(legacy){
     var legacyRow=hbEl("div");legacyRow.style.cssText="border-top:1px solid #b49a63;padding:12px 0";
-    var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=record.title+" existing photograph";legacyImg.style.cssText="width:100%;max-height:240px;object-fit:contain;background:#fff;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};
+    var legacyImg=hbEl("img");legacyImg.src=legacy;legacyImg.alt=record.title+" existing photograph";legacyImg.style.cssText="width:100%;max-height:240px;object-fit:contain;background:transparent;cursor:zoom-in";legacyImg.onclick=function(){viewPhoto(legacy);};
     legacyRow.append(legacyImg,hbEl("p","hint",photos.length?"Existing photograph, preserved until you remove it.":"Existing cover photograph. Upload a replacement and make it the cover before removing this one."));
     if(photos.length)legacyRow.append(hbButton("Remove existing photograph",function(){if(!window.confirm("Remove the existing photograph?"))return;act("Removing…",async function(){await saveContent(record,function(next){next.photo_data="";next.photo_url="";next.photo_pending=false;});});}));
     host.append(legacyRow);
    }
    photos.forEach(function(photo,index){
     var row=hbEl("div");row.style.cssText="border-top:1px solid #b49a63;padding:12px 0";
-    var img=hbEl("img");img.alt=record.title+" "+kindLabels[photo.kind];img.style.cssText="width:100%;max-height:280px;object-fit:contain;background:#fff;cursor:zoom-in";
+    var img=hbEl("img");img.alt=record.title+" "+kindLabels[photo.kind];img.style.cssText="width:100%;max-height:280px;object-fit:contain;background:transparent;cursor:zoom-in";
     privateUrl(photo.path).then(function(url){if(url){img.src=url;img.onclick=function(){viewPhoto(url);};}else img.alt="Photograph unavailable";});
     var label=hbEl("p","hint",kindLabels[photo.kind]+(photo.primary?" · Cover":""));
     var kindSelect=hbEl("select");kindSelect.setAttribute("aria-label","Photograph type");Object.keys(kindLabels).forEach(function(k){var o=hbEl("option",null,kindLabels[k]);o.value=k;o.selected=k===photo.kind;kindSelect.append(o);});

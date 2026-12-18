@@ -410,3 +410,8 @@ Added a reusable Call Desk category, editable phone, script, questions, notes, s
 - JavaScript syntax checked before commit. Authenticated device rendering pending; botanical ornament and room artwork remain future refinements.
 
 - Salon second pass: continuous shelf runs, compact product displays with expandable information and existing photo manager, marble-inspired ledger counter. CSS only architectural materials; no generated art. Syntax checked; signed-in visual verification pending.
+
+
+## Apothecary transparent photographs, Dec 18, 2026
+
+- Photograph uploads now detect transparency and preserve it as PNG instead of flattening to JPEG; opaque photographs still compress to JPEG. Manager previews render on transparent backgrounds. Jaycie supplied 17 product photographs, cleaned to transparent cutouts, replacing the white-background versions in private storage. No clinical fields changed.
