@@ -169,6 +169,14 @@ button:disabled,input:disabled,select:disabled,textarea:disabled,option:disabled
 #pulseCompanion #pulseCreature .pulse-bug{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important}
 #pulseCompanion:not(.pulse-attention):not(.pulse-welcome):not(.pulse-success) #pulseCreature:before,#pulseCompanion:not(.pulse-attention):not(.pulse-welcome):not(.pulse-success) #pulseCreature:after{display:none!important}
 .pulse-room .pulse-agenda-head button.pulse-text-action{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0!important;min-height:44px;white-space:nowrap;text-decoration:none!important;font-size:13px!important;line-height:1.3!important}
+
+/* Habitat control law: text links OR outlined actions, never both. */
+html body :is(#appView,.overlay,.pulse-bubble) :is(button.backbtn,button.linkbtn,button.pulse-text-action,button.ju-charter-link,#departmentLocalLinks button,.ju-explorer-links button,.sanctuary-directory button,.pulse-room-nav button,.filters button,button.pill:not(.static)){
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;min-height:44px;
+}
+html body :is(#appView,.overlay,.pulse-bubble) :is(.pulse-room-nav button[aria-pressed="true"],.filters button.on,.filters button.active,button.pill.on,#departmentLocalLinks button[aria-current="page"]){border:0!important;border-bottom:2px solid #a88a48!important;border-radius:0!important;font-weight:700!important;box-shadow:none!important}
+html body :is(#appView,.overlay,.pulse-bubble) :is(button.btn,button:not([class])):not(.backbtn):not(.linkbtn):not(.pulse-text-action):not([data-fw-tab]):not(#departmentLocalLinks button):not(.filters button){text-decoration:none!important}
+html body :is(#appView,.overlay,.pulse-bubble) :is(button.backbtn,button.linkbtn,button.pulse-text-action,button.ju-charter-link,#departmentLocalLinks button,.ju-explorer-links button,.sanctuary-directory button,.pulse-room-nav button,.filters button):focus-visible{outline:2px solid #976e2e!important;outline-offset:2px}
 </style></head>
 <body>
 
