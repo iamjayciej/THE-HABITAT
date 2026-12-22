@@ -415,3 +415,5 @@ body[data-estate-weather="rain"] #tab-home .world-art,body[data-estate-weather="
 
 /* Seamless masthead; suppress inaccurate foliage distortion until isolated artwork is available. */
 #appView .toprow .estate-climate-hud{border:0!important;background:transparent!important;padding:5px 18px 12px;gap:12px}#appView .toprow .estate-climate-hud strong{font-size:19px}#appView .toprow .estate-climate-hud small{font-size:11px}#tab-home .estate-foliage{display:none!important}
+
+#tab-home .estate-plant-motion{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}#tab-home .estate-plant-motion[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){#tab-home .estate-plant-motion{display:none!important}}
