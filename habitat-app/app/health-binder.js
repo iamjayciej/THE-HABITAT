@@ -381,7 +381,7 @@ function editHealthRecord(space,record,uid,category,region,structure){
 }
 
 function hbBriefTopics(notes){
- var known=["Priority concerns","Cardiovascular & respiratory","Musculoskeletal","Hormonal & reproductive","Nutrition & metabolism","Dermatology & allergies","Sleep & recovery","Preventive medicine","Care coordination","Administrative","Sources"],groups=[],current=null;
+ var known=["Goals","Priority concerns","Cardiovascular & respiratory","Musculoskeletal","Hormonal & reproductive","Nutrition & metabolism","Dermatology & allergies","Sleep & recovery","Preventive medicine","Care coordination","Administrative","Sources"],groups=[],current=null;
  String(notes||"").split(/\r?\n/).forEach(function(line){
   var t=line.trim(),m=/^([^:]{1,45}):\s*(.*)$/.exec(t),label=m&&known.find(function(k){return k.toLowerCase()===m[1].trim().toLowerCase();});
   if(!current&&!groups.length&&/^CONSULTATION BRIEF/i.test(t))return;
@@ -396,7 +396,7 @@ function hbAppointmentIdentity(record,c){
  var initials=String(c.provider||record.title).trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
  portrait.append(hbEl("span",null,initials));portrait.setAttribute("aria-label","No provider portrait saved");
  if(c.photo_url&&/^https:\/\//i.test(c.photo_url)){var photo=hbEl("img");photo.alt=c.provider||record.title;photo.referrerPolicy="no-referrer";photo.onload=function(){portrait.replaceChildren(photo);portrait.removeAttribute("aria-label");};photo.src=c.photo_url;}
- copy.append(hbEl("small",null,record.title),hbEl("h3",null,c.provider||"Provider not selected"));if(c.date)copy.append(hbEl("p",null,hbDate(c.date)));if(c.status)copy.append(hbEl("small","hb-provider-status",c.status));if(c.address)copy.append(hbEl("p",null,c.address));
+ copy.append(hbEl("small",null,record.title),hbEl("h3",null,c.provider||"Provider not selected"));if(c.provider_specialty)copy.append(hbEl("p","hb-provider-specialty",c.provider_specialty));if(c.date)copy.append(hbEl("p",null,hbDate(c.date)));if(c.status)copy.append(hbEl("small","hb-provider-status",c.status));if(c.address)copy.append(hbEl("p",null,c.address));
  if(c.website&&/^https:\/\//i.test(c.website)){var link=hbEl("a","hb-consult-link","Provider profile ↗");link.href=c.website;link.target="_blank";link.rel="noopener noreferrer";copy.append(link);}
  identity.append(portrait,copy);return identity;
 }
@@ -424,7 +424,7 @@ function hbConsultation(space,record,uid,readonly){
  function plainObject(value){return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}
  function groupLines(title){
   var group=groups.find(function(g){return g.title===title;});
-  return group?group.text.split(/\n/).filter(Boolean).map(function(t){return t.replace(/^\s*•\s*/,"");}):[];
+  return group?group.text.split(/\n/).filter(Boolean).map(function(t){return t.replace(/^\s*(?:•|[-*])\s*/,"").trim();}):[];
  }
  var beforeFields=[
   ["transportation","Transportation"],
@@ -469,7 +469,7 @@ function hbConsultation(space,record,uid,readonly){
   before_visit:canonical(plainObject(c.before_visit)),
   after_visit:canonical(plainObject(c.after_visit))
  };
- var phase="During",layer="Concerns",done=Object.assign({},plainObject(c.discussion_progress)),phaseNav=hbEl("nav","hb-care-filter"),panel=hbEl("section"),icons=["♡","♧","◐","✳","◎","☾","◇","✚"],clinical=groups.filter(function(g){return !["Administrative","Sources","Priority concerns","Visit notes"].includes(g.title);});
+ var phase="During",layer="Concerns",done=Object.assign({},plainObject(c.discussion_progress)),phaseNav=hbEl("nav","hb-care-filter"),panel=hbEl("section"),icons=["♡","♧","◐","✳","◎","☾","◇","✚"],clinical=groups.filter(function(g){return !["Administrative","Sources","Priority concerns","Visit notes","Goals"].includes(g.title);});
  root.append(phaseNav,panel);
  async function saveStructured(kind,fields,status,button){
   if(!current()||readonly||button.disabled)return;
@@ -510,6 +510,25 @@ function hbConsultation(space,record,uid,readonly){
    panel.append(save,status);
   }
  }
+ function snapshot(){
+  var data=plainObject(c.priority_snapshot),section=hbEl("section","hb-snapshot");
+  section.append(hbEl("h4","hb-snapshot-title","Priority clinical snapshot"));
+  var metrics=Array.isArray(data.metrics)?data.metrics:[],groups=Array.isArray(data.sections)?data.sections:[];
+  if(metrics.length){
+   var band=hbEl("div","hb-snapshot-metrics");
+   metrics.forEach(function(m){if(!m||!m.label||!m.value)return;var cell=hbEl("div","hb-snapshot-metric");cell.append(hbEl("small",null,m.label),hbEl("strong",null,m.value));if(m.detail)cell.append(hbEl("span",null,m.detail));band.append(cell);});
+   section.append(band);
+  }
+  if(groups.length){
+   var grid=hbEl("div","hb-snapshot-groups");
+   groups.forEach(function(g){if(!g||!Array.isArray(g.items)||!g.items.length)return;var col=hbEl("section","hb-snapshot-group"),list=hbEl("ul","hb-clinical-bullets");col.append(hbEl("h5",null,g.label));g.items.forEach(function(t){list.append(hbEl("li",null,t));});col.append(list);grid.append(col);});
+   section.append(grid);
+  }else{
+   var list=hbEl("ul","hb-clinical-bullets");groupLines("Priority concerns").forEach(function(t){list.append(hbEl("li",null,t.replace(/^Ask:\s*/,"")));});section.append(list);
+  }
+  if(data.as_of)section.append(hbEl("small","hb-snapshot-date",data.as_of));
+  return section;
+ }
  function draw(){
   if(!current())return;
   panel.replaceChildren();phaseNav.replaceChildren();
@@ -518,11 +537,10 @@ function hbConsultation(space,record,uid,readonly){
    b.setAttribute("aria-pressed",String(phase===p));phaseNav.append(b);
   });
   function entries(items){
-   items.forEach(function(t){
-    var p=hbEl("p",null,t);
-    p.style.cssText="margin:0;padding:10px 0;border-bottom:1px solid rgba(160,140,100,.2)";
-    panel.append(p);
-   });
+   var list=hbEl("ul","hb-clinical-bullets hb-discussion-bullets");
+   items.filter(Boolean).forEach(function(t){list.append(hbEl("li",null,t));});
+   if(list.childElementCount)panel.append(list);
+   else panel.append(hbEl("p","hb-empty","No notes in this section yet."));
   }
   if(phase==="Before"){
    drawStructured("before_visit",beforeFields,"Before the visit");
@@ -543,12 +561,7 @@ function hbConsultation(space,record,uid,readonly){
    return;
   }
   var priority=groups.find(function(g){return g.title==="Priority concerns";});
-  if(priority){
-   var details=hbEl("details");
-   details.append(hbEl("summary",null,"Priority clinical snapshot"));
-   groupLines("Priority concerns").forEach(function(line){details.append(hbEl("p",null,line));});
-   panel.append(details);
-  }
+  if(priority||c.priority_snapshot)panel.append(snapshot());
   panel.append(hbEl("h4",null,"Clinical discussion · "+Object.keys(done).filter(function(k){return done[k];}).length+"/"+clinical.length));
   if(!clinical.length){
    panel.append(hbEl("p","hb-empty",groups.length?"No clinical discussion categories yet.":"No consultation notes yet."));
@@ -572,7 +585,9 @@ function hbConsultation(space,record,uid,readonly){
   });
   panel.append(tabs);
   var ls=groupLines(g.title);
-  entries(layer==="Questions"?ls.filter(function(t){return /^Ask:/.test(t);}).map(function(t){return t.replace(/^Ask:\s*/,"");}):layer==="Goals"?[({"Cardiovascular & respiratory":"Safe endurance and breath control","Musculoskeletal":"Resilient athletic movement","Hormonal & reproductive":"Understand cycle patterns and preserve emotional range","Nutrition & metabolism":"Adequate nutrition and healthy weight","Dermatology & allergies":"Identify and manage recurring skin concerns","Sleep & recovery":"Restorative sleep and recovery","Preventive medicine":"Longitudinal health baseline","Care coordination":"Connected healthcare team"})[g.title]||"Agree on next steps"]:ls.filter(function(t){return !/^Ask:/.test(t);}));
+  var goals=ls.filter(function(t){return /^Goal:/i.test(t);}).map(function(t){return t.replace(/^Goal:\s*/i,"");});
+  entries(layer==="Questions"?ls.filter(function(t){return /^Ask:/i.test(t);}).map(function(t){return t.replace(/^Ask:\s*/i,"");}):layer==="Goals"?(goals.length?goals:groupLines("Goals")):ls.filter(function(t){return !/^(Ask|Goal):/i.test(t);}));
+
   var label=hbEl("label"),check=hbEl("input");
   check.type="checkbox";check.checked=!!done[clinical[selected].title];check.disabled=!!readonly;
   check.onchange=async function(){
