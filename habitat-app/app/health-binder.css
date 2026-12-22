@@ -355,3 +355,23 @@
 #tab-residence-health-wellness .hb-room-return{display:block;padding:4px 0;text-align:left;text-decoration:underline;text-decoration-color:#b9974f;text-underline-offset:4px}
 
 .hb-referral-desk{margin:12px 0;border-block:1px solid #b9974f66;padding:12px 0}.hb-referral-desk>summary{cursor:pointer;font-family:var(--habitat-display);font-size:18px}.hb-referral-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid #b9974f33}.hb-referral-line .hb-detail{grid-column:1}.hb-referral-line .hb-consult-link{grid-column:2;grid-row:1 / span 2;align-self:center}
+
+/* Consultation snapshot — editorial data, not stacked cards. */
+.hb-snapshot{margin:14px 0 20px;padding:12px 0 14px;border-block:1px solid #d9cbb2}
+.hb-consult .hb-snapshot-title{margin:0 0 12px;font-size:16px;letter-spacing:.02em}
+.hb-snapshot-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;padding:0 0 12px;border-bottom:1px solid rgba(163,139,94,.24);margin-bottom:12px}
+.hb-snapshot-metric{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hb-snapshot-metric small{font-size:10px;letter-spacing:.065em;text-transform:uppercase;color:#78674f}
+.hb-snapshot-metric strong{font-family:Georgia,serif;font-size:clamp(20px,3.3vw,30px);font-weight:400;line-height:1.1;color:inherit;font-variant-numeric:tabular-nums}
+.hb-snapshot-metric span,.hb-snapshot-date{font-size:11px;line-height:1.35;color:#78674f}
+.hb-snapshot-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.hb-snapshot-group h5{margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#78674f}
+.hb-clinical-bullets{margin:0;padding:0 0 0 15px;list-style:disc;font-size:13px;line-height:1.45}
+.hb-clinical-bullets li{margin:0 0 5px;padding:0 0 0 2px;overflow-wrap:anywhere}
+.hb-clinical-bullets li::marker{color:#a58b54}
+.hb-discussion-bullets{margin:12px 0 16px;line-height:1.55}
+.hb-discussion-bullets li{margin-bottom:7px}
+.hb-snapshot-date{display:block;margin-top:9px}
+.hb-provider-specialty{font-size:12px;color:#78674f}
+@media(max-width:480px){.hb-snapshot-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.hb-snapshot-groups{gap:10px 14px}.hb-clinical-bullets{font-size:12px}.hb-snapshot-metric strong{font-size:23px}}
+@media(max-width:340px){.hb-snapshot-groups{grid-template-columns:1fr}}
