@@ -408,3 +408,5 @@ body[data-estate-weather="rain"] .world-map:after,body[data-estate-weather="stor
 .estate-rain-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .estate-climate-hud{font:500 11px/1.3 Jost,sans-serif;color:#766849;max-width:100px;text-align:right;white-space:normal;margin-inline:8px;letter-spacing:.01em}
 body[data-estate-weather="rain"] #tab-home .world-art,body[data-estate-weather="storm"] #tab-home .world-art{filter:brightness(.94) saturate(.88)}
+
+.estate-climate-hud{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;max-width:none;width:100%;box-sizing:border-box;margin:0;padding:8px 16px;background:#f5efe3;border-block:1px solid #d9cbb0;text-align:left;color:#302b22;white-space:normal;flex-shrink:0}.estate-climate-hud strong,.estate-climate-hud small{display:block}.estate-climate-hud strong{font:500 17px/1.15 "Cormorant Garamond",Georgia,serif}.estate-climate-hud small{font:400 10px/1.4 Jost,sans-serif;color:#796e5d}.estate-climate-hud>span:last-child{text-align:right}.estate-climate-hud .estate-climate-icon{font-size:25px;color:#797b75;text-align:center}
