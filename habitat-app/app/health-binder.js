@@ -570,6 +570,32 @@ function hbConsultation(space,record,uid,readonly){
   }
   if(phase==="After"){
    drawStructured("after_visit",afterFields,"After the visit");
+   var resources=Array.isArray(c.after_visit_resources)?c.after_visit_resources:[];
+   var resourceSection=hbEl("section","hb-visit-resources");
+   resources.forEach(function(resource){
+    if(!resource||resource.kind!=="youtube"||!(/^[A-Za-z0-9_-]{11}$/).test(resource.video_id||""))return;
+    var link=hbEl("a","hb-visit-media");
+    link.href="https://www.youtube.com/watch?v="+resource.video_id;
+    link.target="_blank";link.rel="noopener noreferrer";
+    link.setAttribute("aria-label","Play "+(resource.title||"recommended video")+" on YouTube (opens new tab)");
+    var thumb=hbEl("span","hb-visit-thumb"),img=hbEl("img");
+    img.src="https://i.ytimg.com/vi/"+resource.video_id+"/hqdefault.jpg";
+    img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+    img.onerror=function(){img.remove();};
+    var play=hbEl("span","hb-visit-play","▶");play.setAttribute("aria-hidden","true");
+    thumb.append(img,play);
+    var details=hbEl("span","hb-visit-media-details");
+    details.append(hbEl("strong",null,resource.title||"Recommended video"));
+    if(resource.creator)details.append(hbEl("span","hb-visit-media-creator",resource.creator));
+    if(resource.subtitle)details.append(hbEl("span","hb-visit-media-subtitle",resource.subtitle));
+    details.append(hbEl("span","hb-visit-media-action","Play on YouTube ↗"));
+    link.append(thumb,details);resourceSection.append(link);
+   });
+   if(resourceSection.childElementCount){
+    resourceSection.prepend(hbEl("h5",null,"Recommended listening"));
+    resourceSection.append(hbEl("p","hb-visit-media-note","Selected from your provider’s recommended creator."));
+    panel.insertBefore(resourceSection,panel.children[1]||null);
+   }
    var coordination=groupLines("Care coordination");
    if(coordination.length){panel.append(hbEl("h4",null,"Care coordination"));entries(coordination);}
    panel.append(hbButton("Private physician evaluation",function(){if(current()&&confirmLeave())hbVisitReview(space,record,uid,readonly);},"hb-record-add"));
