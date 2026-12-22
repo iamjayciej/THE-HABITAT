@@ -353,8 +353,8 @@ function editHealthRecord(space,record,uid,category,region,structure){
  }
  var fields='<label>Title<input name="title" maxlength="200" required autocomplete="off"></label>';
  if(team)fields+='<label>Care division<select name="group">'+hbOptions(healthGroups.concat(["Other"]))+'</select></label>';
- if(team||visit)fields+='<label>Provider / practice<input name="provider" maxlength="200" autocomplete="off"></label><label>Status<select name="status">'+hbOptions(team?Array.from(new Set(["Not selected","Researching","In-network verified","Confirmed provider","Inactive","Referral issued","Authorization pending","Scheduling pending","Discussed","Scheduled","Completed",c.status].filter(Boolean))):["To schedule","Scheduled","Confirmed","Completed","Cancelled"])+'</select></label><label>Phone<input name="phone" type="tel" maxlength="80" autocomplete="off"></label><label>Address<input name="address" maxlength="300" autocomplete="off"></label>'+(team?'<label>Website<input name="website" type="url" maxlength="500" autocomplete="off"></label>':'')+'<label>Insurance verification / source<input name="insurance" maxlength="400" autocomplete="off"></label>';
- if(team)fields+='<label>Provider portrait URL (optional, HTTPS)<input name="photo_url" type="url" maxlength="1000"></label>';
+ if(team||visit)fields+='<label>Provider / practice<input name="provider" maxlength="200" autocomplete="off"></label><label>Status<select name="status">'+hbOptions(team?Array.from(new Set(["Not selected","Researching","In-network verified","Confirmed provider","Inactive","Referral issued","Authorization pending","Scheduling pending","Discussed","Scheduled","Completed",c.status].filter(Boolean))):["To schedule","Scheduled","Confirmed","Completed","Cancelled"])+'</select></label><label>Phone<input name="phone" type="tel" maxlength="80" autocomplete="off"></label><label>Address<input name="address" maxlength="300" autocomplete="off"></label>'+((team||visit)?'<label>Website<input name="website" type="url" maxlength="500" autocomplete="off"></label>':'')+'<label>Insurance verification / source<input name="insurance" maxlength="400" autocomplete="off"></label>';
+ if(team||visit)fields+='<label>Provider portrait URL (optional, HTTPS)<input name="photo_url" type="url" maxlength="1000"></label>';
  if(team)fields+='<fieldset><legend>Referral coordination</legend><label>My scheduling order (not medical urgency)<input name="referral_order" type="number" min="1" max="999" step="1"></label><label>Clinician-confirmed urgency<input name="referral_urgency" maxlength="200"></label><label>Dependencies / prerequisites<textarea name="referral_dependencies" rows="3"></textarea></label><label>Authorization / readiness<input name="referral_readiness" maxlength="300"></label></fieldset>';
  if(visit)fields+='<label>Appointment date &amp; time<input name="date" type="datetime-local"></label>';
  if(cat==="Call Desk")fields+='<label>Phone<input name="phone" type="tel"></label><label>Status<select name="status">'+hbOptions(["To call","Awaiting reply","Follow-up needed","Completed"])+'</select></label><label>What to say<textarea name="call_script" rows="6"></textarea></label><label>Questions to ask<textarea name="call_questions" rows="5"></textarea></label><label>Follow-up date<input name="call_followup" type="date"></label>';
@@ -391,6 +391,15 @@ function hbBriefTopics(notes){
  });
  return groups.map(function(g){return {title:g.title,text:g.lines.join("\n").trim()};});
 }
+function hbAppointmentIdentity(record,c){
+ var identity=hbEl("section","hb-provider-id"),portrait=hbEl("div","hb-provider-portrait"),copy=hbEl("div","hb-provider-identity");
+ var initials=String(c.provider||record.title).trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
+ portrait.append(hbEl("span",null,initials));portrait.setAttribute("aria-label","No provider portrait saved");
+ if(c.photo_url&&/^https:\/\//i.test(c.photo_url)){var photo=hbEl("img");photo.alt=c.provider||record.title;photo.referrerPolicy="no-referrer";photo.onload=function(){portrait.replaceChildren(photo);portrait.removeAttribute("aria-label");};photo.src=c.photo_url;}
+ copy.append(hbEl("small",null,record.title),hbEl("h3",null,c.provider||"Provider not selected"));if(c.date)copy.append(hbEl("p",null,hbDate(c.date)));if(c.status)copy.append(hbEl("small","hb-provider-status",c.status));if(c.address)copy.append(hbEl("p",null,c.address));
+ if(c.website&&/^https:\/\//i.test(c.website)){var link=hbEl("a","hb-consult-link","Provider profile ↗");link.href=c.website;link.target="_blank";link.rel="noopener noreferrer";copy.append(link);}
+ identity.append(portrait,copy);return identity;
+}
 function hbConsultation(space,record,uid,readonly){
  var tab="residence-health-wellness";if(!user||user.id!==uid||activeTab()!==tab)return;
  var c=hbContent(record),f=openForm("Consultation brief",'<section class="hb-consult" data-consult-room></section>',true),root=f.querySelector("[data-consult-room]"),groups=hbBriefTopics(c.notes),selected=0;
@@ -411,10 +420,7 @@ function hbConsultation(space,record,uid,readonly){
  },"hb-consult-link"));
  if(!readonly)tools.append(hbButton("Edit notes",function(){if(current()&&confirmLeave())editHealthRecord(space,record,uid,"Appointments");},"hb-consult-link"));
  root.append(tools);
- var head=hbEl("header","hb-consult-head");head.append(hbEl("h3","hb-consult-title",record.title));
- if(c.provider)head.append(hbEl("p","hb-consult-provider",c.provider));
- if(c.date)head.append(hbEl("p","hb-consult-date",hbDate(c.date)));
- root.append(head);
+ var head=hbEl("header","hb-consult-head");head.append(hbAppointmentIdentity(record,c));root.append(head);
  function plainObject(value){return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}
  function groupLines(title){
   var group=groups.find(function(g){return g.title===title;});
@@ -641,8 +647,8 @@ function readHealthRecord(space,record,uid,readonly){
   if(readonly)f.querySelector("[data-hb-edit]").remove();else f.querySelector("[data-hb-edit]").onclick=function(){if(user&&user.id===uid&&activeTab()===tab)editHealthRecord(space,record,uid,cat);};
   mountResidenceAttachments(f,record.id,uid,tab,true);f._draftBaseline=formFingerprint(f);f._draftDirty=false;return;
  }
- a.append(hbEl("p",null,hbCategory(record)));
- [["What to say","call_script"],["Questions to ask","call_questions"],["Follow-up date","call_followup"],["Body region","body_region"],["Anatomical structure","anatomy_structure"],["Provider","provider"],["Division","group"],["Status","status"],["Appointment","date"],["Phone","phone"],["Address","address"],["Website","website"],["Insurance","insurance"],["Record type","record_kind"],["Source","clinical_source"],["Biomarker","biomarker"],["Result","result_value"],["Unit","result_unit"],["Reference interval","reference_interval"]].forEach(function(x){if(!c[x[1]]||(x[1]==="website"&&hbCategory(record)==="Appointments"))return;var row=hbEl("div","hb-reader-field");row.append(hbEl("strong",null,x[0]),hbEl("p",null,x[1]==="date"?hbDate(c.date):c[x[1]]));a.append(row);});
+ if(cat==="Appointments"){a.classList.add("hb-provider-profile");a.append(hbAppointmentIdentity(record,c));}else a.append(hbEl("p",null,hbCategory(record)));
+ [["What to say","call_script"],["Questions to ask","call_questions"],["Follow-up date","call_followup"],["Body region","body_region"],["Anatomical structure","anatomy_structure"],["Provider","provider"],["Division","group"],["Status","status"],["Appointment","date"],["Phone","phone"],["Address","address"],["Website","website"],["Insurance","insurance"],["Record type","record_kind"],["Source","clinical_source"],["Biomarker","biomarker"],["Result","result_value"],["Unit","result_unit"],["Reference interval","reference_interval"]].forEach(function(x){if(!c[x[1]]||(cat==="Appointments"&&["provider","status","date","address","website"].includes(x[1])))return;var row=hbEl("div","hb-reader-field");row.append(hbEl("strong",null,x[0]),hbEl("p",null,x[1]==="date"?hbDate(c.date):c[x[1]]));a.append(row);});
  if(cat==="Call Desk"&&c.phone){var phone=String(c.phone).match(/^[+\d().\s-]+/);if(phone){var link=hbEl("a","hb-consult-link","Call "+phone[0].trim());link.href="tel:"+phone[0].replace(/[^+\d]/g,"");a.append(link);}}
  if(hbCategory(record)==="Appointments"){var briefing=hbButton("View briefing ›",function(){hbConsultation(space,record,uid,readonly);},"hb-consult-link");a.append(briefing);if(c.visit_review||(!readonly&&c.status!=="Cancelled"))a.append(hbButton(c.visit_review?"View / edit review":"Review visit",function(){hbVisitReview(space,record,uid,readonly);},"hb-consult-link hb-review-link"));}else if(c.notes)a.append(hbEl("p","hb-notes",c.notes));
  if(readonly)f.querySelector("[data-hb-edit]").remove();else f.querySelector("[data-hb-edit]").onclick=function(){if(user&&user.id===uid&&activeTab()===tab)editHealthRecord(space,record,uid,hbCategory(record));};
