@@ -477,3 +477,28 @@
 #tab-residence-health-wellness .hb-micro-result,#tab-residence-health-wellness .hb-micro-more{background:transparent!important;border:0!important;border-bottom:1px solid #ded3be!important;border-radius:0!important;box-shadow:none!important}
 #tab-residence-health-wellness .hb-micro-result:hover{background:#e9decd55!important}
 #tab-residence-health-wellness .hb-micro-more{grid-column:1/-1;text-align:left;color:#8a6e3c!important;padding:12px 0;font-size:12px;cursor:pointer}
+
+/* Biomarker learning folio: explanatory text, actual result, related measures. */
+.hb-lab-study{padding:16px 0 4px;min-width:0}
+.hb-lab-study-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(16px,4vw,38px);align-items:start;border-block:1px solid #d8cbb3;padding:18px 0 20px}
+.hb-lab-intro{min-width:0}.hb-lab-subtitle,.hb-lab-study-result>small,.hb-lab-question small{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:#977a52!important}
+.hb-lab-intro h4{font:400 clamp(27px,4.3vw,40px)/1.06 Georgia,serif;margin:8px 0 10px;overflow-wrap:anywhere}.hb-lab-intro p{margin:0;line-height:1.55;font-size:15px}
+.hb-lab-study-cell{float:right;width:clamp(64px,15vw,118px);height:clamp(64px,15vw,118px);margin:0 0 8px 8px;display:grid;place-items:center;background:radial-gradient(ellipse,#efe0d0,#f8f4eb 72%)}
+.hb-lab-study-cell .hb-micro-cell{width:90%;height:90%}.hb-lab-study-cell .hb-cell-platelet{width:55%;height:55%}
+.hb-lab-study-result{border-left:1px solid #d8cbb3;padding:0 0 0 clamp(12px,3vw,25px);display:flex;flex-direction:column;gap:7px;min-width:0}
+.hb-lab-numeric{font:400 clamp(29px,5vw,47px)/1.08 Georgia,serif;letter-spacing:-.035em;color:#492d2b!important;overflow-wrap:anywhere}
+.hb-lab-date,.hb-lab-ref-summary{font-size:12px;color:#73634f!important}
+.hb-lab-compare{font-size:13px;line-height:1.4;font-weight:500;color:#71513b!important}
+.hb-lab-study-track{height:8px;border-radius:5px;position:relative;background:#e0d2c4;margin:12px 2px 8px}.hb-lab-study-band{position:absolute;top:0;height:100%;background:#a7a48c;border-radius:5px}
+.hb-lab-study-dot{position:absolute;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);background:#7c3d35;border:2px solid #fcf7ed;border-radius:50%;box-shadow:0 0 0 1px #7c3d35}
+.hb-lab-original-range summary{color:#8d7858!important;font-size:11px;cursor:pointer}.hb-lab-original-range p{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.hb-lab-study h5{font:400 21px Georgia,serif;margin:18px 0 7px}
+.hb-lab-biology-explanation>p{font-size:14px;line-height:1.6;margin:0 0 13px}
+.hb-lab-study-path{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;margin:15px 0 5px;padding:14px 0;border-block:1px solid #d8cbb3;min-width:0}
+.hb-lab-study-step{text-align:center;font:400 clamp(13px,2.4vw,17px)/1.2 Georgia,serif;overflow-wrap:anywhere}.hb-lab-study-arrow{color:#9e8250!important}
+.hb-lab-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px 15px}
+#tab-residence-health-wellness .hb-lab-related-link{background:transparent!important;border:0!important;border-bottom:1px solid #d8cbb3!important;border-radius:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;padding:9px 0!important;white-space:normal;min-width:0}
+.hb-lab-related-link span{font-size:12px;overflow-wrap:anywhere}.hb-lab-related-link strong{font:400 19px Georgia,serif;overflow-wrap:anywhere}.hb-lab-related-link small{font-size:10px;color:#88775c!important}
+.hb-lab-question{margin:18px 0 10px;padding:12px 14px;border-left:2px solid #b39a6d;background:#eae1d15c}.hb-lab-question p{font-size:13px;line-height:1.4;margin:5px 0 0}
+.hb-lab-history{margin:14px 0;border-top:1px solid #d8cbb3;border-bottom:1px solid #d8cbb3;padding:11px 0}.hb-lab-history summary{cursor:pointer;font:400 17px Georgia,serif}.hb-lab-history .hb-referral-line{margin:8px 0}
+@media(max-width:520px){.hb-lab-study-hero{grid-template-columns:1fr;gap:15px}.hb-lab-study-result{border-left:0;border-top:1px solid #d8cbb3;padding:14px 0 0}.hb-lab-intro p,.hb-lab-biology-explanation>p{font-size:13px}.hb-lab-related{grid-template-columns:repeat(2,minmax(0,1fr))}.hb-lab-study-path{gap:3px}.hb-lab-study-step{font-size:12px}}
