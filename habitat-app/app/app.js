@@ -2937,6 +2937,7 @@ async function renderVanity(root,uid,current){
    var add=vEl("button","vanity-add","+ Add"+(sub[1]?" "+sub[1]:" entry"));add.type="button";
    add.onclick=function(){editVanityRecord(sub[0],null);};tools.append(add);
   });
+  if(key==="secretary"){var botanicalLink=vEl("button","vanity-return","Botanical Hair Lab · Apothecary");botanicalLink.type="button";botanicalLink.onclick=function(){if(!current())return;var tab=document.querySelector('.tab[data-tab="residence-apothecary"]');if(tab)tab.click();else showError("Open the Apothecary from Residence.");};tools.append(botanicalLink);}
   detail.append(tools);
   var list=vEl("div","vanity-list");detail.append(list);
   function draw(){
@@ -3188,6 +3189,8 @@ async function renderApothecary(root,uid,current){
  botanicalShelf.append(shelfTitle,hbEl("p","hint","Materia medica · select a plant to explore its profile"));
  var botanicalGrid=hbEl("div","apothecary-cabinet");botanicalShelf.append(botanicalGrid);
  var botanicalRecords=(rr.data||[]).filter(function(r){return r.content&&r.content.botanical_key;});
+ var register=hbButton("Register collection",function(){var f=openForm("Register botanical inventory",'<div data-register-botanicals></div><button class="btn" type="submit">Save selected jars</button>',true);if(!f)return;var host=f.querySelector("[data-register-botanicals]");var pending=botanicalCatalog.filter(function(p){return !p[7]&&!botanicalRecords.some(function(r){return r.content.botanical_key===p[0];});});if(!pending.length){host.append(hbEl("p","hint","All reference botanicals are already registered."));return;}pending.forEach(function(p){var row=hbEl("div"),check=hbEl("input"),label=hbEl("label",null,p[0]),purpose=hbEl("input");check.type="checkbox";check.setAttribute("aria-label","Register "+p[0]);purpose.placeholder="Reason for purchase (optional)";purpose.setAttribute("aria-label",p[0]+" purchase intention");row.append(check,label,purpose);host.append(row);p._registerControls=[check,purpose];});f.onsubmit=async function(e){e.preventDefault();if(!current()||f._saving)return;var chosen=pending.filter(function(p){return p._registerControls[0].checked;});if(!chosen.length)return;f._saving=true;var payload=chosen.map(function(p){return {space_id:space,title:p[0],content:{category:"Apothecary",botanical_key:p[0],supplement_category:"Botanical",status:"In collection",purpose:p._registerControls[1].value,safety_notes:p[6]}};});var w=await db.from("private_space_records").insert(payload);f._saving=false;if(w.error){showError("Could not register selected jars.");return;}if(current()){f._draftDirty=false;renderResidence();}};});botanicalShelf.insertBefore(register,botanicalGrid);
+
  function botanicalProfile(plant){
   var existing=botanicalRecords.find(function(r){return r.content.botanical_key===plant[0];});
   var f=openForm(plant[0],'<div data-botanical-profile></div><button class="btn ghost" type="button" data-close-form>Done</button>',true);if(!f)return;
