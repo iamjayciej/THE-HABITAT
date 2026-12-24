@@ -3165,10 +3165,51 @@ async function renderApothecary(root,uid,current){
  f.elements.title.value=record?record.title:"";["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){f.elements[k].value=c[k]||"";});
  f.onsubmit=async function(e){e.preventDefault();if(!current())return;var d=new FormData(f),next=Object.assign({},c,{category:"Apothecary"});["brand","supplement_category","label_dose","status","routine_window","purpose","safety_notes","notes","photo_url"].forEach(function(k){next[k]=String(d.get(k)||"");});var payload={title:String(d.get("title")),content:next};var w=record?await db.from("private_space_records").update(payload).eq("space_id",space).eq("id",record.id):await db.from("private_space_records").insert(Object.assign({space_id:space},payload));if(w.error){showError("Could not save supplement.");return;}if(current()){f._draftDirty=false;renderResidence();}};
  }
+
+ // Botanical reference shelf: generic catalog only; ownership and notes remain private.
+ var botanicalCatalog=[
+ ["Amla","Phyllanthus emblica","Fruit","#8b8c51","Traditional conditioning and scalp preparations.","Powder mask or oil infusion; hair growth evidence limited.","Patch test; avoid eyes."],
+ ["Methi","Trigonella foenum-graecum","Seed","#b79b55","Traditional slip and conditioning.","Freshly prepared seed gel or mask.","Avoid with legume allergy; discard wet mixtures promptly."],
+ ["Hibiscus","Hibiscus rosa-sinensis","Flower / leaf","#a94d60","Traditional conditioning and softness.","Fresh rinse or mask; verify species on label.","May irritate or stain; patch test."],
+ ["Rosemary","Salvia rosmarinus","Leaf","#687d57","Scalp care; limited hair growth research.","Leaf infusion or carrier-oil infusion; not undiluted essential oil.","Avoid irritated skin and eyes."],
+ ["Neem","Azadirachta indica","Leaf","#75814b","Traditional scalp cleansing.","Short-contact topical mask.","Do not ingest neem oil; topical irritation possible."],
+ ["Tulsi","Ocimum tenuiflorum","Leaf","#73834e","Traditional scalp preparations.","Fresh leaf rinse.","Patch test; oral interactions require review."],
+ ["Moringa","Moringa oleifera","Leaf","#71804a","Traditional conditioning.","Powder mask or seed oil, depending on product.","Verify plant part; patch test."],
+ ["Triphala","Three-fruit blend","Fruit blend","#93724b","Traditional hair and scalp preparations.","Fresh powder mask; oral use requires separate review.","May cause digestive effects; check ingredients."],
+ ["Shatavari","Asparagus racemosus","Root","#c2a77e","Hair-specific evidence is limited.","No established hair preparation.","Review oral use and allergy risks with clinician."],
+ ["Cloves","Syzygium aromaticum","Flower bud","#79503b","Traditional aromatic scalp preparations.","Avoid concentrated clove oil; no established hair dose.","Eugenol can irritate or sensitize skin."],
+ ["Star Anise","Illicium verum","Fruit","#926647","Aromatic use; limited hair evidence.","No established hair preparation.","Verify food-grade Chinese star anise; toxic lookalikes exist."],
+ ["Vanilla","Vanilla planifolia","Fruit pod","#684a38","Fragrance; no established hair growth benefit.","Fragrance in suitable formulation.","Patch test; avoid irritating extracts."],
+ ["Psyllium Husk","Plantago ovata","Seed husk","#c5b38e","Digestive soluble fiber; no established hair benefit.","Oral use according to product label with adequate water.","Never swallow dry; medication spacing and swallowing risks require review."]
+ ];
+ var botanicalShelf=hbEl("section","botanical-shelf");
+ botanicalShelf.style.cssText="margin:20px 0 28px";
+ var shelfTitle=hbEl("h3","hb-title","The Botanical Cabinet");
+ botanicalShelf.append(shelfTitle,hbEl("p","hint","Materia medica · select a plant to explore its profile"));
+ var botanicalGrid=hbEl("div","apothecary-cabinet");botanicalShelf.append(botanicalGrid);
+ var botanicalRecords=(rr.data||[]).filter(function(r){return r.content&&r.content.botanical_key;});
+ function botanicalProfile(plant){
+  var existing=botanicalRecords.find(function(r){return r.content.botanical_key===plant[0];});
+  var f=openForm(plant[0],'<div data-botanical-profile></div><button class="btn ghost" type="button" data-close-form>Done</button>',true);if(!f)return;
+  var host=f.querySelector("[data-botanical-profile]");host.append(hbEl("p","hint",plant[1]+" · "+plant[2]));
+  var photoLink=hbEl("a",null,"View botanical photographs");photoLink.href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search="+encodeURIComponent(plant[1]);photoLink.target="_blank";photoLink.rel="noopener noreferrer";host.append(photoLink);
+  [["Hair & scalp / other uses",plant[4]],["Preparation",plant[5]],["Safety",plant[6]],["Inventory",existing?"In private collection":"Not yet recorded"]].forEach(function(pair){host.append(hbEl("h4",null,pair[0]),hbEl("p",null,pair[1]));});
+  host.append(hbEl("p","hint","Traditional uses are not proven treatments. Fresh water-based mixtures can spoil."));
+  if(existing){host.append(hbButton("Edit private inventory",function(){edit(existing);}));return;}
+  var add=hbButton("Add to my cabinet",async function(){if(!current())return;add.disabled=true;var w=await db.from("private_space_records").insert({space_id:space,title:plant[0],content:{category:"Apothecary",botanical_key:plant[0],supplement_category:"Botanical",status:"In collection",purpose:"",notes:"",safety_notes:plant[6]}});if(w.error){add.disabled=false;showError("Could not save botanical.");return;}if(current()){f._draftDirty=false;renderResidence();}});host.append(add);
+ }
+ botanicalCatalog.forEach(function(plant){
+  var card=hbEl("article","apothecary-compartment"),button=hbEl("button","apothecary-display");button.type="button";button.setAttribute("aria-label","Open botanical profile: "+plant[0]);button.onclick=function(){if(current())botanicalProfile(plant);};
+  var jar=hbEl("span");jar.style.cssText="display:block;position:relative;width:76px;height:104px;margin:18px auto 8px;border:1px solid #b4a68d;border-radius:10px;background:linear-gradient(90deg,#ffffff66,transparent 25%,#ffffff33 85%),linear-gradient(transparent 20%,"+plant[3]+" 21%);box-shadow:inset 3px 0 5px #fff8,0 4px 8px #42321a22";
+  var lid=hbEl("span");lid.style.cssText="position:absolute;top:-12px;left:4px;right:4px;height:17px;border-radius:3px;background:repeating-linear-gradient(90deg,#a78a50 0 3px,#c4aa70 3px 5px);border:1px solid #8d7446";
+  var label=hbEl("span",null,plant[0]);label.style.cssText="position:absolute;top:40px;left:4px;right:4px;padding:8px 2px;background:#f7efdd;color:#443a2a;border:1px solid #b29a66;font:11px Georgia,serif;text-align:center";jar.append(lid,label);button.append(jar,hbEl("span","apothecary-name",plant[0]));card.append(button);botanicalGrid.append(card);
+ });
+ section.append(botanicalShelf);
+
  section.append(hbButton("+ Add supplement",function(){edit(null);}));
  var grid=hbEl("div","apothecary-cabinet");section.append(grid);var counter=hbEl("div","apothecary-counter");counter.append(hbEl("span",null,"The Cabinet Ledger"),hbEl("small",null,(rr.data||[]).length+" preparations"));section.append(counter);
  var search=hbEl("input");search.type="search";search.placeholder="Find a supplement";search.setAttribute("aria-label","Find a supplement");section.insertBefore(search,grid);search.oninput=function(){grid.querySelectorAll(".apothecary-compartment").forEach(function(card){card.hidden=!card.textContent.toLowerCase().includes(search.value.toLowerCase());});};
- (rr.data||[]).forEach(function(r){var c=r.content||{},card=hbEl("article","apothecary-compartment"),b=hbEl("div","cb");card.dataset.recordId=r.id;var display=hbEl("button","apothecary-display");display.type="button";display.setAttribute("aria-label","Open "+r.title);display.onclick=function(){if(!current())return;detail.open=!detail.open;display.setAttribute("aria-expanded",String(detail.open));};display.setAttribute("aria-expanded","false");card.append(display);
+ (rr.data||[]).filter(function(r){return !(r.content&&r.content.botanical_key);}).forEach(function(r){var c=r.content||{},card=hbEl("article","apothecary-compartment"),b=hbEl("div","cb");card.dataset.recordId=r.id;var display=hbEl("button","apothecary-display");display.type="button";display.setAttribute("aria-label","Open "+r.title);display.onclick=function(){if(!current())return;detail.open=!detail.open;display.setAttribute("aria-expanded",String(detail.open));};display.setAttribute("aria-expanded","false");card.append(display);
   var cover=coverOf(c),legacy=legacyPhoto(c),photos=photosOf(c);
   if(cover){var img=hbEl("img");img.alt=r.title;img.loading="lazy";shelfPackshot(img);img.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";privateUrl(cover.path).then(function(url){if(url&&current()){img.src=url;}else if(current()){img.remove();display.append(hbEl("span","apothecary-missing","Photograph unavailable"));}});display.append(img);}
   else if(legacy){var legacyImg=hbEl("img");shelfPackshot(legacyImg);legacyImg.src=legacy;legacyImg.alt=r.title;legacyImg.loading="lazy";legacyImg.referrerPolicy="no-referrer";legacyImg.style.cssText="width:100%;height:150px;object-fit:contain;background:transparent;cursor:zoom-in";legacyImg.onerror=function(){legacyImg.remove();card.prepend(hbEl("p","hint","Photo unavailable"));};display.append(legacyImg);}
