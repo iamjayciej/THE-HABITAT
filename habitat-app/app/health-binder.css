@@ -412,3 +412,6 @@
 .hb-visit-media:focus-visible{outline:2px solid #9c793c;outline-offset:4px}
 .hb-visit-media:hover .hb-visit-play{background:#b52b30}
 @media(max-width:480px){.hb-visit-media{grid-template-columns:112px minmax(0,1fr);gap:10px}}
+
+/* Five anatomy layers; preserve the existing mobile atlas layout. */
+@media(max-width:720px){.hb-atlas-v2 .hb-layer-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.hb-atlas-v2 .hb-layer{font-size:12px}}
