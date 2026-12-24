@@ -3217,7 +3217,11 @@ async function renderApothecary(root,uid,current){
   if(/^blob:/.test(texture||"")){var tex=hbEl("img","botanical-jar-texture");tex.src=texture;tex.alt="";tex.onerror=function(){tex.remove();};wrap.append(tex);}
   if(/^#[0-9a-f]{6}$/i.test(color||"")&&meta.tint){var tint=hbEl("span","botanical-jar-tint");tint.style.background=color;wrap.append(tint);}
   var label=hbEl("span","botanical-jar-label");
-  label.append(hbEl("strong",null,String(name||"Your Herb").toUpperCase()));
+  var displayName=String(name||"Your Herb").toUpperCase();
+  var longestWord=Math.max.apply(null,displayName.split(/\s+/).map(function(w){return w.length;}));
+  label.style.setProperty("--jar-name-size",Math.max(5.2,Math.min(11,58/longestWord))+"cqw");
+  if(meta.scientific)label.style.setProperty("--jar-sci-size",Math.max(4.1,Math.min(6.4,86/String(meta.scientific).length))+"cqw");
+  label.append(hbEl("strong",null,displayName));
   if(meta.scientific)label.append(hbEl("em",null,meta.scientific));
   if(meta.part||meta.form)label.append(hbEl("small",null,meta.part||meta.form));
   wrap.append(label);return wrap;
@@ -3233,7 +3237,7 @@ async function renderApothecary(root,uid,current){
  botanicalShelf.insertBefore(hbButton("+ Create a Jar",function(){customJar(null);}),botanicalGrid);
  botanicalCatalog.forEach(function(plant){
   var card=hbEl("article","apothecary-compartment"),button=hbEl("button","apothecary-display");button.type="button";button.setAttribute("aria-label","Open botanical profile: "+plant[0]);button.onclick=function(){if(current()){if(plant[7])customProfile(plant[7]);else botanicalProfile(plant);}};
-  var jarView=makeBotanicalJar(plant[0],plant[3],null,{scientific:plant[1],part:plant[2],form:plant[7]&&plant[7].content.form,tint:!!plant[7]});button.append(jarView,hbEl("span","apothecary-name",plant[0]));var owned=plant[7]||botanicalRecords.find(function(r){return r.content.botanical_key===plant[0];});if(owned&&owned.content.texture_path)privateUrl(owned.content.texture_path).then(function(url){if(url&&current()&&jarView.isConnected)jarView.replaceWith(makeBotanicalJar(plant[0],plant[3],url,{scientific:plant[1],part:plant[2],form:plant[7]&&plant[7].content.form,tint:!!plant[7]}));});card.append(button);botanicalGrid.append(card);
+  var jarView=makeBotanicalJar(plant[0],plant[3],null,{scientific:plant[1],part:plant[2],form:plant[7]&&plant[7].content.form,tint:!!plant[7]});button.append(jarView);var owned=plant[7]||botanicalRecords.find(function(r){return r.content.botanical_key===plant[0];});if(owned&&owned.content.texture_path)privateUrl(owned.content.texture_path).then(function(url){if(url&&current()&&jarView.isConnected)jarView.replaceWith(makeBotanicalJar(plant[0],plant[3],url,{scientific:plant[1],part:plant[2],form:plant[7]&&plant[7].content.form,tint:!!plant[7]}));});card.append(button);botanicalGrid.append(card);
  });
  var lab=hbEl("section","botanical-lab");lab.append(hbEl("h3","hb-title","Formulation Notebook"),hbEl("p","hint","Record experimental hair preparations, not prescribed treatments."));
  var formulas=(rr.data||[]).filter(function(r){return r.content&&r.content.botanical_formula;});

@@ -47,14 +47,21 @@ body:has(#tab-residence-personal-routines.active) #pulseCompanion:not(.pulse-wel
 body:has(#tab-residence-personal-routines.active) #pulseCompanion:not(.pulse-welcome):not(.pulse-attention) #pulseCreature{width:48px!important;height:48px!important}
 body:has(#tab-residence-personal-routines.active) #pulseCompanion:not(.pulse-welcome):not(.pulse-attention) .pulse-bug{width:44px!important;height:40px!important}
 
-/* Realistic botanical jars: generated individual assets, dynamic labels */
-.botanical-jar-real{position:relative;display:block;width:min(150px,100%);aspect-ratio:360/630;margin:4px auto;overflow:hidden}
+/* Realistic botanical jars: generated individual assets, dynamic labels.
+   Assets are normalized to identical jar geometry (lid top, bottom, center),
+   so one label text zone fits every jar. Text sizes use container units
+   and per-name auto-fit variables set in makeBotanicalJar. */
+.botanical-jar-real{position:relative;display:block;width:min(150px,100%);aspect-ratio:360/630;margin:4px auto;overflow:hidden;container-type:inline-size}
 .botanical-jar-real>img:first-child{width:100%!important;height:100%!important;object-fit:cover;object-position:center;display:block;mix-blend-mode:multiply}
 .botanical-jar-texture{position:absolute;inset:24% 9% 5%;width:82%!important;height:71%!important;object-fit:cover;opacity:.92;border-radius:12px}
 .botanical-jar-tint{position:absolute;inset:24% 9% 5%;opacity:.16;mix-blend-mode:multiply;pointer-events:none;border-radius:12px}
-.botanical-jar-label{position:absolute;left:17%;right:17%;top:56%;transform:translateY(-50%);text-align:center;color:#000;font-family:var(--habitat-display,Georgia,serif);pointer-events:none}
-.botanical-jar-label strong{display:block;font-size:clamp(11px,1.35vw,17px);letter-spacing:.06em;line-height:1.05;font-weight:600}
-.botanical-jar-label em{display:block;font-size:clamp(7px,.8vw,10px);line-height:1.15;margin-top:3px}
-.botanical-jar-label small{display:block;font-size:clamp(8px,.9vw,11px);font-style:italic;margin-top:4px}
-.apothecary-display .botanical-jar-real{width:min(132px,100%)}
+.botanical-jar-label{position:absolute;left:27%;right:27%;top:49.5%;height:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7cqw;text-align:center;color:#000;font-family:var(--habitat-display,Georgia,serif);pointer-events:none;overflow:hidden}
+.botanical-jar-label strong{display:block;max-width:100%;font-size:var(--jar-name-size,10cqw);letter-spacing:.04em;line-height:1.08;font-weight:600;overflow-wrap:break-word}
+.botanical-jar-label em{display:block;max-width:100%;font-size:var(--jar-sci-size,6cqw);line-height:1.15;overflow-wrap:anywhere}
+.botanical-jar-label small{display:block;max-width:100%;font-size:6.2cqw;font-style:italic;line-height:1.1;overflow-wrap:break-word}
+.apothecary-display .botanical-jar-real{width:min(132px,94%)}
 [data-botanical-profile] .botanical-jar-real,[data-custom-profile] .botanical-jar-real{width:min(190px,70vw)}
+/* Botanical cabinet: uniform cells, full-width shelves, graceful final row */
+.botanical-shelf .apothecary-cabinet{width:100%;align-items:stretch;background:linear-gradient(180deg,#f7ecd4,#e9d8b8)}
+.botanical-shelf .apothecary-compartment{display:flex;align-items:stretch}
+.botanical-shelf .apothecary-display{flex:1;min-height:0;justify-content:flex-end}
