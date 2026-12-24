@@ -3217,6 +3217,12 @@ async function renderApothecary(root,uid,current){
   if(/^blob:/.test(texture||"")){var tex=hbEl("img","botanical-jar-texture");tex.src=texture;tex.alt="";tex.onerror=function(){tex.remove();};wrap.append(tex);}
   if(/^#[0-9a-f]{6}$/i.test(color||"")&&meta.tint){var tint=hbEl("span","botanical-jar-tint");tint.style.background=color;wrap.append(tint);}
   var label=hbEl("span","botanical-jar-label");
+  // Optical label centers estimated from the original cabinet screenshots.
+  var labelCenters={"amla":[47,59],"methi":[48,59],"hibiscus":[59,54],"rosemary":[53,59],"neem":[49,59],"tulsi":[59,59],"moringa":[50,59],"triphala":[48,59],"shatavari":[61,59],"cloves":[45,60],"star-anise":[50,58],"vanilla":[55,58],"msm":[58,60],"psyllium-husk":[59,58]};
+  var center=labelCenters[key]||[50,59.5];
+  label.style.setProperty("--jar-label-left",(center[0]-23)+"%");
+  label.style.setProperty("--jar-label-right",(77-center[0])+"%");
+  label.style.setProperty("--jar-label-top",(center[1]-10)+"%");
   var displayName=String(name||"Your Herb").toUpperCase();
   var longestWord=Math.max.apply(null,displayName.split(/\s+/).map(function(w){return w.length;}));
   label.style.setProperty("--jar-name-size",Math.max(5.2,Math.min(11,58/longestWord))+"cqw");
