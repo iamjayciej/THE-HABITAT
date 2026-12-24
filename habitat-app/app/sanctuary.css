@@ -65,3 +65,18 @@ body:has(#tab-residence-personal-routines.active) #pulseCompanion:not(.pulse-wel
 .botanical-shelf .apothecary-cabinet{width:100%;align-items:stretch;background:linear-gradient(180deg,#f7ecd4,#e9d8b8)}
 .botanical-shelf .apothecary-compartment{display:flex;align-items:stretch}
 .botanical-shelf .apothecary-display{flex:1;min-height:0;justify-content:flex-end}
+
+/* Botanical cabinet alignment: scoped to the new illustrated collection. */
+.botanical-shelf .apothecary-cabinet{--botanical-columns:3;grid-template-columns:repeat(var(--botanical-columns),minmax(0,1fr));box-sizing:border-box;align-items:stretch}
+.botanical-shelf .apothecary-compartment{min-width:0;padding:4px 5px 7px;display:flex;align-items:stretch}
+.botanical-shelf .apothecary-display{width:100%;min-width:0;justify-content:flex-end;gap:0;padding:3px 0!important}
+.botanical-shelf .apothecary-display .botanical-jar-real{width:min(150px,100%);flex:none;margin:0 auto;aspect-ratio:360/630}
+.botanical-jar-real>img:first-child{object-fit:contain!important;object-position:center bottom!important;mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent)}
+.botanical-jar-label{left:var(--jar-label-left,25%);right:var(--jar-label-right,25%);top:var(--jar-label-top,49.5%);height:20%;gap:.45cqw}
+.botanical-jar-label strong{font-size:var(--jar-name-size,8cqw);letter-spacing:.015em;line-height:1.05}
+.botanical-jar-label em{font-size:var(--jar-sci-size,5cqw);line-height:1.1}
+.botanical-jar-label small{font-size:5.5cqw}
+.botanical-shelf .apothecary-cabinet::after{content:"";display:none;min-width:0;background:linear-gradient(180deg,#bfa47a33,#fff9eb 18%,#f3e6ce 82%,#d9c19b);border-bottom:9px ridge #c5a574}
+@media(min-width:341px) and (max-width:799px){.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(3n+1))::after{display:block;grid-column:span 2}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(3n+2))::after{display:block;grid-column:span 1}}
+@media(max-width:340px){.botanical-shelf .apothecary-cabinet{--botanical-columns:2}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(2n+1))::after{display:block}}
+@media(min-width:800px){.botanical-shelf .apothecary-cabinet{--botanical-columns:6}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(6n+1))::after{display:block;grid-column:span 5}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(6n+2))::after{display:block;grid-column:span 4}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(6n+3))::after{display:block;grid-column:span 3}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(6n+4))::after{display:block;grid-column:span 2}.botanical-shelf .apothecary-cabinet:has(>.apothecary-compartment:last-child:nth-child(6n+5))::after{display:block}}
