@@ -3229,10 +3229,7 @@ async function renderApothecary(root,uid,current){
   var art=(window.BOTANICAL_JARS||{})[key]||(window.BOTANICAL_JARS||{})[formKey];
   var wrap=hbEl("span","botanical-jar-real");wrap.setAttribute("aria-hidden","true");
   if(art){var img=hbEl("img");img.src=art;img.alt="";img.loading="lazy";wrap.append(img);
-   // Remove only pale background pixels connected to the outside of the artwork.
-   img.addEventListener("load",function cutout(){img.removeEventListener("load",cutout);try{var canvas=document.createElement("canvas"),w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;canvas.width=w;canvas.height=h;var ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);var frame=ctx.getImageData(0,0,w,h),d=frame.data,seen=new Uint8Array(w*h),q=new Int32Array(w*h),head=0,tail=0;
-   function visit(i){if(seen[i])return;seen[i]=1;var k=i*4,r=d[k],g=d[k+1],b=d[k+2];if(d[k+3]<20||(r>205&&g>190&&b>165&&Math.max(r,g,b)-Math.min(r,g,b)<65)){q[tail++]=i;d[k+3]=0;}}
-   for(var x=0;x<w;x++){visit(x);visit((h-1)*w+x);}for(var y=0;y<h;y++){visit(y*w);visit(y*w+w-1);}while(head<tail){var i=q[head++],x=i%w;if(x>0)visit(i-1);if(x<w-1)visit(i+1);if(i>=w)visit(i-w);if(i<(h-1)*w)visit(i+w);}ctx.putImageData(frame,0,0);img.src=canvas.toDataURL("image/png");}catch(e){/* Keep original artwork if canvas access is unavailable. */}});}
+}
   if(/^blob:/.test(texture||"")){var tex=hbEl("img","botanical-jar-texture");tex.src=texture;tex.alt="";tex.onerror=function(){tex.remove();};wrap.append(tex);}
   if(/^#[0-9a-f]{6}$/i.test(color||"")&&meta.tint){var tint=hbEl("span","botanical-jar-tint");tint.style.background=color;wrap.append(tint);}
   var label=hbEl("span","botanical-jar-label");
