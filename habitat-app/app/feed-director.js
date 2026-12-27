@@ -14,11 +14,11 @@
   const findIdea=i=>ideaList().find(x=>x.id===i.idea_id);
   function caption(i){const a=findIdea(i);if(i.caption!=null)return i.caption;if(!a)return "";const s=String(a.body||"");const m=s.match(/(?:^|\n)CAPTION\s*\n+([\s\S]*)/i);return m?m[1].trim():s;}
   function reset(){serial++;owner=null;plans=[];current=null;selected=null;loaded=false;busy=false;urls.clear();message="";error=false;const r=root();if(r)r.replaceChildren();}
-  function note(msg,err=false){message=msg;error=err;const n=root()?.querySelector(".fd-status");if(n){n.textContent=msg;n.classList.toggle("fd-error",err);}}
+  function note(msg,err=false){message=msg;error=err;const nodes=root()?.querySelectorAll(".fd-status,.fd-upload-status")||[];nodes.forEach(n=>{n.textContent=msg;n.classList.toggle("fd-error",err);});}
   function assert(r){if(r.error)throw r.error;return r.data;}
   const visible=items=>items.filter(x=>!x.hidden).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
   function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,idea_id:null,caption:null};}
-  async function run(fn){if(busy||!active())return;const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{await fn(token);ok=true;if(token===serial)note("Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
+  async function run(fn){if(busy||!active())return;const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input[type=file]")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{await fn(token);ok=true;if(token===serial)note("Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
   async function load(){if(!authorized())return reset();if(owner!==user.id){reset();owner=user.id;}if(busy)return;const token=serial;busy=true;draw();try{
     const rows=assert(await db.from("feed_plans").select("*").order("created_at"));if(token!==serial)return;plans=rows||[];current=plans.some(p=>p.id===current)?current:(plans[0]?.id||null);loaded=true;message="";error=false;
   }catch(e){if(token===serial){note("Could not load Feed Director: "+e.message,true);}}finally{if(token===serial){busy=false;draw();}}}
@@ -30,18 +30,46 @@
   function step(item,dir){const a=visible(plan().items).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
   async function urlFor(path){const saved=urls.get(path);if(saved&&saved.expires>Date.now())return saved.url;const token=serial;const d=assert(await db.storage.from(bucket).createSignedUrl(path,900));if(token!==serial)return "";urls.set(path,{url:d.signedUrl,expires:Date.now()+840000});return d.signedUrl;}
   function cover(tile,item){if(!item.cover){tile.append(el("span","fd-placeholder",item.title||"Cover pending"));return;}
-    const im=el("img");im.alt=item.title||"Feed cover";im.style.objectPosition=(Number(item.x??50))+"% "+(Number(item.y??50))+"%";im.loading="lazy";tile.append(im);
+    const im=el("img");im.alt=item.title||"Feed cover";im.style.objectPosition=(Number(item.x??50))+"% "+(Number(item.y??50))+"%";im.loading="lazy";im.onerror=()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable — tap to replace"));}};tile.append(im);
     urlFor(item.cover).then(u=>{if(u&&im.isConnected)im.src=u;}).catch(()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable"));}});
   }
-  function inputFiles(multiple,fn){const input=el("input");input.type="file";input.accept="image/jpeg,image/png,image/webp,image/gif";input.multiple=multiple;input.onchange=()=>{if(input.files.length)fn(Array.from(input.files));};input.click();}
-  async function upload(file,token){if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>8388608)throw Error("Choose JPEG, PNG, WebP or GIF images up to 8 MB.");if(token!==serial)throw Error("Session changed.");const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[file.type];const path=owner+"/"+id()+"."+ext;assert(await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false}));return path;}
+  function inputFiles(multiple,fn){const input=el("input");input.type="file";input.accept="image/*";input.multiple=multiple;input.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.append(input);input.onchange=()=>{const files=Array.from(input.files||[]);input.remove();if(files.length)fn(files);};input.oncancel=()=>input.remove();input.click();}
+  // Preserve ordinary pictures; convert only if the phone supplies an unsupported or oversized image.
+  async function compatibleImage(file){
+    const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+    if(allowed.includes(file.type)&&file.size<=8388608)return file;
+    const url=URL.createObjectURL(file);try{
+      const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error("This photo format could not be read. Choose a JPEG/PNG or a screenshot of the image."));img.src=url;});
+      const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));if(!blob||blob.size>8388608)throw Error("This cover is too large. Try a smaller image or screenshot.");return blob;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function upload(file,token){if(token!==serial)throw Error("Session changed.");note("Preparing "+(file.name||"cover")+"…");const data=await compatibleImage(file);if(token!==serial)throw Error("Session changed.");const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[data.type];const path=owner+"/"+id()+"."+ext;note("Uploading cover…");assert(await db.storage.from(bucket).upload(path,data,{contentType:data.type,upsert:false}));return path;}
+  async function replaceCover(file,item,token){
+    const planId=plan().id,targetId=item.id,path=await upload(file,token);
+    if(token!==serial||!active())throw Error("Session changed. Please retry.");
+    // Patch only the selected tile, keeping the latest captions, arrangement, and other covers intact.
+    for(let attempt=0;attempt<3;attempt++){
+      const latest=assert(await db.from("feed_plans").select("*").eq("id",planId).single());
+      if(token!==serial||!active())throw Error("Session changed. Please retry.");
+      const a=structuredClone(latest.items),target=a.find(x=>x.id===targetId);
+      if(!target)throw Error("That post is no longer in this direction.");
+      if((target.cover||null)!==(item.cover||null))throw Error("This reel's cover changed elsewhere. Refresh Feed Director and retry.");
+      target.cover=path;note("Saving cover for "+target.title+"…");
+      const row=assert(await db.from("feed_plans").update({items:a,updated_at:new Date().toISOString()}).eq("id",planId).eq("updated_at",latest.updated_at).select().maybeSingle());
+      if(row){if(token===serial){plans=plans.map(x=>x.id===row.id?row:x);selected=targetId;}return;}
+    }
+    throw Error("The feed was updated elsewhere while saving. Refresh and try again.");
+  }
   function addFiles(status){inputFiles(true,files=>run(async t=>{const p=plan();if(p.items.length+files.length>max)throw Error("A plan can hold up to 250 covers.");const a=[];for(const f of files){const item=blank(f.name.replace(/\.[^.]+$/,""),status);item.kind="photo";item.cover=await upload(f,t);a.push(item);}await save(status==="published"?p.items.concat(a):a.concat(p.items),null,t);if(t===serial)selected=a[0]?.id;}));}
   function ideaImport(idea){if(!idea)return;const item=blank(idea.title);item.idea_id=idea.id;selected=item.id;mutate(a=>a.unshift(item));}
   function toggle(item,key){mutate(a=>{const i=a.find(x=>x.id===item.id);if(key==="pinned"&&!i.pinned&&a.filter(x=>x.pinned).length>=3)throw Error("Unpin another cover first (maximum three pins).");i[key]=!i[key];});}
   function field(parent,label,node){const l=el("label","fd-field");l.append(el("span",null,label),node);parent.append(l);return node;}
   function selectOptions(values,value){const s=el("select");for(const [v,label] of values){const o=el("option",null,label);o.value=v;s.append(o);}s.value=value;s.disabled=busy;return s;}
   function editor(parent,item){
-    parent.append(el("h3","fd-heading","Post direction"));
+    parent.append(el("h3","fd-heading","Post direction"),el("p","fd-cover-title",item.title||"Untitled"));
+    const picker=el("input","fd-cover-picker");picker.type="file";picker.accept="image/*";picker.disabled=busy;picker.setAttribute("aria-label",item.cover?"Replace reel cover":"Add reel cover");picker.onchange=()=>{const file=picker.files?.[0];picker.value="";if(file)run(t=>replaceCover(file,item,t));};
+    const coverField=field(parent,item.cover?"Replace cover":"Add cover",picker);const uploadStatus=el("p","fd-upload-status"+(error?" fd-error":""),busy?"Working…":message);uploadStatus.setAttribute("aria-live","polite");parent.append(uploadStatus);
     const title=el("input");title.value=item.title||"";title.maxLength=150;field(parent,"Working title",title);
     const status=field(parent,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
     const kind=field(parent,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
@@ -51,7 +79,7 @@
     const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}parent.append(fit);
     const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(parent,"Creative notes / Ren handoff",noteText);
     const controls=el("div","fd-controls");
-    controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}),btn("Change cover",()=>inputFiles(false,fs=>run(async t=>{const path=await upload(fs[0],t);if(t!==serial)return;const a=structuredClone(plan().items);a.find(x=>x.id===item.id).cover=path;await save(a,null,t);}))));
+    controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
     parent.append(controls);
     const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")),btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));parent.append(arrangement);
     parent.append(el("p","fd-muted","Only Save direction changes text and framing. Pin, hide and reorder affect this preview only."));
