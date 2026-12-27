@@ -108,6 +108,7 @@ function applyRole() {
   el("rolePill").textContent = isAdmin ? "Admin" : "Team";
   el("rolePill").classList.toggle("team", !isAdmin);
   el("tabbtn-music").hidden = !isAdmin;
+  if(el("tabbtn-feeddirector"))el("tabbtn-feeddirector").hidden=!isAdmin;
   if(el("homeMusicLink"))el("homeMusicLink").hidden=!isAdmin;
   if (!isAdmin) { musicItems = []; el("musicItems").replaceChildren(); if (!el("tab-music").hidden) el("tabbtn-storyboard").click(); }
 }
@@ -119,6 +120,7 @@ async function loadProfile() {
   else profile = { role: "team", display_name: user.email }; /* no profile row yet: read-only */
 }
 async function setSession(session, freshLogin) {
+  if(window.HabitatFeedDirector)window.HabitatFeedDirector.reset();
   loadedTabs = {}; datasetTimes={}; shootProductCatalog=[];creativeProjects=[];projectReferences=[];projectSessions=[];projectVersions=[];projectPosts=[];shootGear=[];projectSources=[];sections=[];cards=[];shoots=[];frames=[];equipment=[];covers={};products=[];ideas=[];brands=[];castings=[];castingProfiles=[];castingCreds=[];resources=[];pressItems=[];dossierSections=[];dossierVenues=[];credentialPages=[];musicItems=[];discoveryItems=[];pressArtwork={};directoryCovers={};selectedBrandLane=null;selectedPartnershipIndustry=null;prodFilter="all";selectedCredential=null;discoveryCategory="";discoveryStatus="all";curSection=null;curCard=null;curShoot=null;curProduct=null;curBrand=null;curShow=null;curCred=null;curResource=null;curPress=null;isAdmin=false; loadGeneration++;
   if(el("privateSpacesList")){el("privateSpacesList").replaceChildren();var pf=el("privateSpaceForm");pf.reset();delete pf.dataset.spaceId;pf.querySelector("[type=submit]").textContent="Create private space";el("privateSpaceStatus").textContent="";}
   document.querySelectorAll("[data-residence-content]").forEach(function(n){n.replaceChildren();}); if(el("residenceAreas")){el("residenceAreas").replaceChildren();el("residenceStatus").textContent="";}
@@ -159,7 +161,7 @@ el("loginForm").addEventListener("submit", async function (e) {
 el("signOutBtn").addEventListener("click", async function () { if(editorHasChanges()){requestEditorExit(function(){el("signOutBtn").click();});return;} await disconnectFreeWillOnSignOut(); await db.auth.signOut(); await setSession(null); });
 
 /* ---------- data ---------- */
-var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],brands:[6,7,8,19,25],casting:[9,10,11,18,19],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
+var tabDatasets = {storyboard:[0,1,2,3,19,20],callsheets:[2,3,4,10,18,19,20,21,22,23,24,25],equipment:[4,5],partnerships:[6,7,8,19,25],ideabank:[6,7,8,19,25],feeddirector:[7],brands:[6,7,8,19,25],casting:[9,10,11,18,19],resources:[12],press:[13],dossier:[8,13,14,15,16],credentials:[8,13,14,15,16],music:[17,19,25]};
 var loadedTabs = {}, loadGeneration = 0, shootProductCatalog=[],datasetTimes={},dataFreshMs=90000;
 var creativeProjects=[],projectReferences=[],projectSessions=[],projectVersions=[],projectPosts=[],shootGear=[],projectSources=[];
 function activeTab(){var t=document.querySelector(".tab[data-tab][aria-selected=true]");return t?t.getAttribute("data-tab"):"storyboard";}
@@ -181,7 +183,7 @@ async function loadAll(reuse) {
   var key=activeTab(), generation=++loadGeneration, uid=user.id;
   var legacy=!["explore","care","records"].includes(key)&&key!=="home"&&key!=="settings"&&key!=="residence"&&!key.startsWith("residence-");
   showWorkspaceLoading(key,legacy&&!loadedTabs[key]?"loading":null);
-  if(key==="music"&&!isAdmin)return;
+  if((key==="music"||key==="feeddirector")&&!isAdmin){showWorkspaceLoading(key,null);return;}
   if(key==="care"||key==="records"){if(typeof renderSanctuary==="function")await renderSanctuary(key,generation,uid);return;}
   if(["home","explore"].includes(key)){return;}
   if(key==="settings"){await renderPrivateSettings();return;}
@@ -282,7 +284,7 @@ function renderAll() {
   el("statReady").textContent = ready;
   el("statShot").textContent = shot;
   el("statPosted").textContent = posted;
-  var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic,settings:renderPrivateSettings,residence:renderResidence}; if(activeTab().startsWith("residence-"))jobs[activeTab()]=renderResidence;
+  var jobs = {storyboard:renderSections,callsheets:function(){renderCreativeProjects();renderCal();renderTray();},equipment:renderEquipment,partnerships:renderPartnerships,ideabank:renderIdeaBank,feeddirector:function(){if(window.HabitatFeedDirector)window.HabitatFeedDirector.render();},brands:renderBrandBoard,casting:renderDiscovery,resources:renderResources,press:renderPress,dossier:renderDossier,credentials:renderCredentials,music:renderMusic,settings:renderPrivateSettings,residence:renderResidence}; if(activeTab().startsWith("residence-"))jobs[activeTab()]=renderResidence;
   var active = document.querySelector(".tab[data-tab][aria-selected=true]");
   var key = active ? active.getAttribute("data-tab") : "storyboard";
   if (jobs[key]) jobs[key]();
@@ -296,7 +298,7 @@ document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
     if(user&&profile&&!el("appView").hidden){var priorNavBack=navBack;navBack=true;try{navStack.slice().reverse().forEach(function(id){closeOv(id);});}finally{navBack=priorNavBack;}}
     document.querySelectorAll(".tab[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
     if(el("habitatBack"))el("habitatBack").hidden=t.getAttribute("data-tab")==="home";
-    ["home", "university", "explore", "care", "records", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines", "residence-apothecary"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
+    ["home", "university", "explore", "care", "records", "storyboard", "callsheets", "equipment", "partnerships", "ideabank", "feeddirector", "brands", "casting", "resources", "press", "dossier", "credentials", "music", "settings", "residence", "residence-health-wellness", "residence-heirloom", "residence-bayou-blend", "residence-home-management", "residence-personal-routines", "residence-apothecary"].forEach(function (k) { if(el("tab-" + k))el("tab-" + k).hidden = k !== t.getAttribute("data-tab"); });
     try { if (user) { var dest=t.getAttribute("data-tab"),same=location.hash==="#"+dest,replace=navBack||el("appView").hidden||same;var canBack=replace?(!el("appView").hidden&&!!(history.state&&history.state.habitatTabBack)):true;if(!navBack)history[replace?"replaceState":"pushState"]({habitatTabBack:canBack,habitatJourneyOwner:user.id,habitatJourney:habitatJourney.snapshot(user.id),habitatWorkspace:dest}, "", "#" + dest); localStorage.setItem("habitat-tab:" + user.id, t.getAttribute("data-tab")); } } catch (_) {}
     window.scrollTo(0, 0);
     if (user && profile && !el("appView").hidden) { if (loadedTabs[activeTab()]) renderAll(); loadAll(true); }

@@ -4,7 +4,7 @@
 const app=document.getElementById("appView"),menu=document.getElementById("departmentMenu"),context=document.getElementById("departmentContext"),title=document.getElementById("departmentContextTitle"),overview=document.getElementById("departmentOverviewLink"),links=document.getElementById("departmentLocalLinks"),footer=document.getElementById("workspaceNavigation");
 if(!app||!menu||!context||!title||!overview||!links||!footer)return;
 const groups=[
- {name:"Creative Studio",entry:"storyboard",keys:["storyboard","ideabank","music","callsheets","equipment"],local:true},
+ {name:"Creative Studio",entry:"storyboard",keys:["storyboard","ideabank","feeddirector","music","callsheets","equipment"],local:true},
  {name:"Talent & Representation",entry:"credentials",keys:["credentials","press","brands","partnerships","casting"],local:true},
  {name:"JAYCIE UNIVERSITY™",entry:"university",keys:["university"],local:false},
  {name:"The Residence",entry:"residence",keys:["residence","residence-health-wellness","residence-heirloom","residence-bayou-blend","residence-home-management","residence-personal-routines","residence-apothecary"],local:false}
