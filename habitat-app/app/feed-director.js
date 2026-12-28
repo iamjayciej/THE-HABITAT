@@ -22,11 +22,16 @@
   const visible=items=>items.filter(x=>!x.hidden).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
   // Instagram profile shape: main grid vs Reels tab. The API does not say
   // whether a reel also sits on the main grid, so placement is hers to set
-  // on the edit card (on_grid). Defaults: drafts and photos/carousels plan
-  // on the main grid; published reels wait in the Reels tab until she
-  // places them on the grid. Pinned always shows on the main grid, as on IG.
+  // on the edit card (on_grid) and governs main-grid presence only.
+  // Like Instagram, the Reels tab shows EVERY reel, including reels also
+  // on the main grid (Jaycie, 2026-12-28). Defaults: drafts and
+  // photos/carousels plan on the main grid; published reels wait off-grid
+  // until she places them. Pinned always shows on the main grid, as on IG.
   const onGrid=i=>!!i.pinned||i.on_grid===true||(i.on_grid==null&&(i.status==="draft"||i.kind!=="reel"));
-  const inTab=(items,t)=>visible(items).filter(i=>t==="reels"?!onGrid(i):onGrid(i));
+  const inTab=(items,t)=>visible(items).filter(i=>t==="reels"?i.kind==="reel":onGrid(i));
+  // One sequence both tabs and the edit sheet agree on: pinned published,
+  // then drafts, then remaining published in stored order.
+  const ordered=(items,t)=>{const rank=i=>i.pinned&&i.status!=="draft"?0:i.status==="draft"?1:2;return [...inTab(items,t)].sort((a,b)=>rank(a)-rank(b));};
   function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,zoom:100,idea_id:null,caption:null,on_grid:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
   async function run(fn){if(busy){note("Still working on the last step. Give it a moment, then try again.",false,true);return;}if(!active()){note("You are not signed in as the owner, so nothing was changed. Sign in and try again.",true,true);return;}const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input,textarea")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{const result=await fn(token);ok=true;if(token===serial)note(typeof result==="string"&&result?result:"Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
   async function load(){if(!authorized())return reset();if(owner!==user.id){reset();owner=user.id;}if(busy)return;const token=serial;busy=true;draw();try{
@@ -37,7 +42,7 @@
   function newPlan(duplicate){const p=plan();const name=prompt(duplicate?"Name the copy":"Name this plan",duplicate?p.name+" — copy":"My feed plan");if(!name?.trim())return;run(t=>create(name,duplicate?p.items:[],t));}
   function mutate(fn){run(t=>{const copy=structuredClone(plan().items);fn(copy);if(copy.length>max)throw Error("A plan can hold up to 250 covers.");return save(copy,null,t);});}
   function move(from,to){if(from===to)return;mutate(a=>{const f=a.findIndex(i=>i.id===from),s=a.findIndex(i=>i.id===to);if(f<0||s<0||a[f].pinned!==a[s].pinned)return;const [v]=a.splice(f,1);a.splice(s,0,v);});}
-  function step(item,dir){const a=inTab(plan().items,tab).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
+  function step(item,dir){const a=ordered(plan().items,tab).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
   async function urlFor(path){const saved=urls.get(path);if(saved&&saved.expires>Date.now())return saved.url;const token=serial;const d=assert(await db.storage.from(bucket).createSignedUrl(path,900));if(token!==serial)return "";urls.set(path,{url:d.signedUrl,expires:Date.now()+840000});return d.signedUrl;}
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
   // Shoot Book framing: object-position + scale from the same point, so
@@ -407,7 +412,7 @@
     const more=el("details","fd-fold");more.append(el("summary",null,"More details"));
     const status=field(more,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
     const kind=field(more,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
-    const placement=field(parent,"Placement",selectOptions([["grid","Show on main grid"],["reels","Reels tab only"]],onGrid(item)?"grid":"reels"));
+    const placement=field(parent,"Placement",selectOptions([["grid","Main grid + Reels tab"],["reels","Reels tab only"]],onGrid(item)?"grid":"reels"));
     const syncPlacement=()=>{placement.disabled=busy||kind.value!=="reel";if(kind.value!=="reel")placement.value="grid";};
     kind.onchange=syncPlacement;syncPlacement();
     const linked=field(more,"Idea Bank",selectOptions([["","No linked idea"],...ideaList().map(x=>[x.id,x.title])],item.idea_id||""));
@@ -424,7 +429,7 @@
     const arrangeRow=el("div","fd-controls");arrangeRow.append(btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove this cover",()=>{if(confirm("Remove this cover from Feed Director only? Your Instagram post is not touched.")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));
     arrangeFold.append(arrangeRow);parent.append(arrangeFold);
   }
-  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:onGrid(i)?"main grid":"reels tab",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-plan.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Plan exported. Cover files are not included.");}
+  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:i.kind==="reel"?(onGrid(i)?"main grid + reels tab":"reels tab only"):"main grid",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-plan.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Plan exported. Cover files are not included.");}
   function modeToggle(){
     const wrap=el("div","fd-mode");wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Feed Director mode");
     for(const [value,label] of [["edit","Edit"],["preview","Feed preview"]]){
@@ -439,8 +444,7 @@
     // One feed, like she plans it: pinned published first, then drafts
     // underneath the pins, then the rest of the published grid in exact
     // Instagram order. Stable sort keeps stored order inside each group.
-    const rank=i=>i.pinned&&i.status!=="draft"?0:i.status==="draft"?1:2;
-    const vis=tab==="grid"?[...all].sort((a,b)=>rank(a)-rank(b)):all;
+    const vis=ordered(p.items,tab);
     const wrap=el("div","fd-grid-wrap");
     const build=(items,cls)=>{
     const grid=el("div","fd-grid"+(preview?" fd-grid-preview":"")+(cls?" "+cls:""));
@@ -473,7 +477,7 @@
     return grid;
     };
     wrap.append(build(vis));
-    if(!all.length)wrap.append(el("p","fd-empty",tab==="reels"?"No reels waiting here. Published reels land in this tab until you place them on the main grid.":"Build the visual sequence with your real covers."));
+    if(!all.length)wrap.append(el("p","fd-empty",tab==="reels"?"No reels yet. Every reel shows here, including reels also on the main grid.":"Build the visual sequence with your real covers."));
     return wrap;
   }
   // Profile tabs, like Instagram: main grid first, Reels beside it.
@@ -531,13 +535,13 @@
     return box;
   }
   function renderSheet(p,item){
-    const list=inTab(p.items,tab),idx=list.findIndex(x=>x.id===item.id);
+    const list=ordered(p.items,tab),idx=list.findIndex(x=>x.id===item.id);
     const overlay=el("div","fd-sheet");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title||"Direct this post");
     const wrap=el("div","fd-sheet-wrap");
     const back=btn("← Back to "+(tab==="reels"?"Reels":"grid"),closeSheet,"fd-back");
     wrap.append(back);
     wrap.append(el("h2","fd-sheet-title",item.title||"Untitled"));
-    const meta=[item.pinned?"Pinned":null,item.status==="published"?"Live":"Draft",item.kind==="reel"?"Reel":item.kind==="carousel"?"Carousel":"Photo",onGrid(item)?"Main grid":"Reels tab",idx>=0?(idx+1)+" of "+list.length:null].filter(Boolean).join(" · ");
+    const meta=[item.pinned?"Pinned":null,item.status==="published"?"Live":"Draft",item.kind==="reel"?"Reel":item.kind==="carousel"?"Carousel":"Photo",item.kind==="reel"?(onGrid(item)?"Main grid + Reels":"Reels only"):"Main grid",idx>=0?(idx+1)+" of "+list.length:null].filter(Boolean).join(" · ");
     wrap.append(el("p","fd-sheet-meta",meta));
     const frame=el("div","fd-sheet-frame");cover(frame,item);wrap.append(frame);
     wrap.append(framingControls(frame,item));
