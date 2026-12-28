@@ -87,13 +87,38 @@ window.renderHomeManagement=async function(root,space,uid,current){
   };title.oninput=function(){title.setCustomValidity("");};return f;
  }
  function showLaundry(){
-  var r=rows.find(isLaundry),s=dom("section","hm-laundry"),title=dom("h3","","Laundry cycle");
-  s.append(title);if(!r){s.append(dom("span","","Laundry tracker unavailable."));return s;}
-  var c=content(r),step=Number(c.step);if(!Number.isInteger(step)||step< -1||step>4)step=-1;
-  s.append(dom("span","hm-load","Load "+(c.load_number||1)));
-  var lane=dom("div","hm-cycle");CYCLES.forEach(function(name,i){var node=dom("span","hm-cycle-node"+(i===step?" active":"")+(i<step?" complete":""));node.append(dom("i","hm-cycle-dot"),dom("span","",name));lane.append(node);});s.append(lane);
-  var action=step===-1?"Start wash":step===3?"Finish load":step===4?"Start next load":"Move to "+CYCLES[step+1];
-  var b=btn("hm-text-action",action,function(){save(r,step===4?{step:0,load_number:(c.load_number||1)+1,started_at:new Date().toISOString()}:{step:step+1,started_at:step===-1?new Date().toISOString():c.started_at,finished_at:step===3?new Date().toISOString():null});});b.disabled=busy;s.append(b);return s;
+  var r=rows.find(isLaundry),s=dom("section","hm-laundry hm-laundry-queue"),header=dom("div","hm-laundry-header"),title=dom("h3","","Laundry cycle");
+  header.append(title);s.append(header);if(!r){s.append(dom("span","","Laundry tracker unavailable."));return s;}
+  var c=content(r),legacy=Number(c.step),legacyNumber=Math.max(1,Number(c.load_number)||1);
+  if(!Number.isInteger(legacy)||legacy< -1||legacy>4)legacy=-1;
+  // Preserve any running or finished legacy load, but don't count the old empty placeholder as a real load.
+  var loads=Array.isArray(c.hm_loads)?c.hm_loads.slice():legacy>=0?[{id:"legacy-"+legacyNumber,owner:"Existing",number:legacyNumber,step:legacy,started_at:c.started_at||null,finished_at:c.finished_at||null}]:[];
+  var prior=Array.isArray(c.hm_loads)?Math.max(0,Number(c.hm_prior_completed)||0):Math.max(0,legacyNumber-1);
+  var finished=prior+loads.filter(function(l){return l.step===4;}).length,total=prior+loads.length;
+  header.append(dom("span","hm-load",finished+" / "+total+" loads complete"));
+  function storeLoads(next){save(r,{hm_loads:next,hm_prior_completed:prior});}
+  var add=dom("form","hm-add-load"),who=dom("select"),qty=dom("input");who.name="laundryOwner";who.setAttribute("aria-label","Whose laundry");qty.type="number";qty.name="laundryQuantity";qty.min="1";qty.max="12";qty.step="1";qty.value=String(state.laundryQty||1);qty.setAttribute("aria-label","Number of loads");qty.required=true;
+  ["Jaycie","Jacob","Shared"].forEach(function(name){var o=dom("option","",name);o.value=name;who.append(o);});who.value=state.laundryOwner||"Jaycie";
+  who.onchange=function(){state.laundryOwner=who.value;};qty.onchange=function(){state.laundryQty=Number(qty.value)||1;};
+  var whoLabel=dom("label","hm-laundry-field");whoLabel.append(dom("span","","Whose"),who);var qtyLabel=dom("label","hm-laundry-field");qtyLabel.append(dom("span","","Loads"),qty);
+  var addBtn=dom("button","hm-add-load-button","+ Add loads");addBtn.type="submit";who.disabled=qty.disabled=addBtn.disabled=busy;add.append(whoLabel,qtyLabel,addBtn);s.append(add);
+  add.onsubmit=function(e){e.preventDefault();if(busy||!current()||!add.reportValidity())return;var n=Number(qty.value);if(!Number.isInteger(n)||n<1||n>12||!["Jaycie","Jacob","Shared"].includes(who.value))return;
+   var owner=who.value,next=loads.slice(),last=next.reduce(function(max,l){return l.owner===owner?Math.max(max,Number(l.number)||0):max;},0);
+   for(var i=0;i<n;i++){var id=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+i;next.push({id:id,owner:owner,number:last+i+1,step:-1});if(i===0)state.laundrySelected=id;}
+   state.laundryOwner=owner;state.laundryQty=n;storeLoads(next);
+  };
+  if(!loads.length){s.append(dom("p","hm-laundry-empty","No loads queued. Add a load to begin."));return s;}
+  var selected=loads.find(function(l){return l.id===state.laundrySelected;})||loads.find(function(l){return l.step>=0&&l.step<4;})||loads.find(function(l){return l.step<4;})||loads[loads.length-1];
+  var queue=dom("div","hm-load-list");queue.setAttribute("aria-label","Laundry loads");
+  loads.forEach(function(l){var status=l.step===4?"Complete":l.step===-1?"Queued":CYCLES[l.step]||"Queued",name=l.owner==="Existing"?"Load "+l.number:l.owner+" · Load "+l.number;
+   var row=btn("hm-load-select","",function(){state.laundrySelected=l.id;render();});row.setAttribute("aria-pressed",String(l.id===selected.id));row.append(dom("span","hm-load-name",name),dom("span","hm-load-status",status));queue.append(row);
+  });s.append(queue);
+  var detail=dom("div","hm-load-detail"),name=selected.owner==="Existing"?"Load "+selected.number:selected.owner+" · Load "+selected.number;detail.append(dom("strong","hm-load-name",name));
+  var step=selected.step,lane=dom("div","hm-cycle");CYCLES.forEach(function(name,i){var node=dom("span","hm-cycle-node"+(i===step?" active":"")+(i<step?" complete":""));node.append(dom("i","hm-cycle-dot"),dom("span","",name));lane.append(node);});detail.append(lane);
+  var controls=dom("div","hm-load-controls"),action=step===-1?"Start wash":step===3?"Finish load":step===4?null:"Move to "+CYCLES[step+1];
+  if(action){var advance=btn("hm-text-action",action,function(){var stamp=new Date().toISOString(),next=loads.map(function(l){return l.id===selected.id?Object.assign({},l,{step:step+1,started_at:step===-1?stamp:l.started_at,finished_at:step===3?stamp:null}):l;});state.laundrySelected=selected.id;storeLoads(next);});advance.disabled=busy;controls.append(advance);}
+  if(step===-1){var remove=btn("hm-text-action","Remove queued load",function(){if(!confirm("Remove this unstarted load from the queue?"))return;state.laundrySelected=null;storeLoads(loads.filter(function(l){return l.id!==selected.id;}));});remove.disabled=busy;controls.append(remove);}
+  if(step===4)controls.append(dom("span","hm-load-status","Finished"));detail.append(controls);s.append(detail);return s;
  }
  function render(){
   if(!current())return;
