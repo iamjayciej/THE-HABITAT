@@ -334,7 +334,7 @@
     if(counts.linked)parts.push("Linked "+counts.linked+" existing cover"+(counts.linked===1?"":"s")+" to its source post.");
     if(pins.changed)parts.push("Updated "+pins.changed+" pin"+(pins.changed===1?"":"s")+" to match the manifest.");
     if(pins.capped)parts.push(pins.capped+" manifest pin"+(pins.capped===1?" was":"s were")+" left unpinned (maximum three pins).");
-    if(posts&&(refreshOrder||exactGrid))parts.push(orderRefreshed?"Published order refreshed to the exact Instagram grid order; drafts stayed separate above it.":"Published order already matched the exact Instagram grid.");
+    if(posts&&(refreshOrder||exactGrid))parts.push(orderRefreshed?"Published order refreshed to the exact Instagram grid order; drafts sit under the pins.":"Published order already matched the exact Instagram grid.");
     if(backfill.count)parts.push("Stored content hashes for "+backfill.count+" existing cover"+(backfill.count===1?"":"s")+" so future imports can recognise them.");
     if(backfill.tooMany)parts.push("Existing covers without stored hashes were not checked this time (too many to fetch).");
     return parts.join(" ");
@@ -421,8 +421,11 @@
   }
   function renderGrid(p,preview){
     const all=inTab(p.items,tab);
-    const drafts=tab==="grid"?all.filter(i=>i.status==="draft"):[];
-    const vis=tab==="grid"?all.filter(i=>i.status!=="draft"):all;
+    // One feed, like she plans it: pinned published first, then drafts
+    // underneath the pins, then the rest of the published grid in exact
+    // Instagram order. Stable sort keeps stored order inside each group.
+    const rank=i=>i.pinned&&i.status!=="draft"?0:i.status==="draft"?1:2;
+    const vis=tab==="grid"?[...all].sort((a,b)=>rank(a)-rank(b)):all;
     const wrap=el("div","fd-grid-wrap");
     const build=(items,cls)=>{
     const grid=el("div","fd-grid"+(preview?" fd-grid-preview":"")+(cls?" "+cls:""));
@@ -454,11 +457,6 @@
     });
     return grid;
     };
-    if(drafts.length){
-      wrap.append(el("p","fd-upcoming-label","Upcoming drafts — not on Instagram yet"));
-      wrap.append(build(drafts,"fd-grid-upcoming"));
-      wrap.append(el("p","fd-upcoming-label fd-published-label","Live on Instagram, in grid order"));
-    }
     wrap.append(build(vis));
     if(!all.length)wrap.append(el("p","fd-empty",tab==="reels"?"No reels waiting here. Published reels land in this tab until you place them on the main grid.":"Build the visual sequence with your real covers."));
     return wrap;
@@ -571,7 +569,7 @@
     const checkLabel=el("label","fd-check");
     const check=el("input");check.type="checkbox";check.checked=refreshOrder;check.disabled=busy;
     check.onchange=()=>{refreshOrder=check.checked;};
-    checkLabel.append(check,el("span",null,"Refresh published order to bundle order (a corrected exact-grid bundle does this automatically; drafts stay separate above the published grid)"));
+    checkLabel.append(check,el("span",null,"Refresh published order to bundle order (a corrected exact-grid bundle does this automatically; drafts sit under the pins)"));
     section.append(checkLabel);
     const controls=el("div","fd-controls");
     controls.append(

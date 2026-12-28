@@ -126,4 +126,3 @@
 #feedDirector .fd-frame-reset{border:0;border-bottom:1px solid var(--fd-gold);background:transparent;color:#78653e;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 2px;cursor:pointer}
 @media(max-width:680px){.fd-frame-controls{max-width:46vh}.fd-frame-row>span{flex-basis:64px}}
 
-.fd-upcoming-label{margin:2px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#78653e}.fd-published-label{margin-top:14px}.fd-grid-upcoming{margin-bottom:2px}
