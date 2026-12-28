@@ -379,25 +379,32 @@
   }
   function editor(parent,item){
     parent.append(el("h3","fd-heading","Post direction"));
-    sourceInfo(parent,item);
+    // Essentials first; everything else tucks into "More direction" so the
+    // card never opens as a wall of fields (Jaycie, 2026-12-28).
     const picker=el("input","fd-cover-picker");picker.type="file";picker.accept="image/*";picker.disabled=busy;picker.setAttribute("aria-label",item.cover?"Replace reel cover":"Add reel cover");picker.onchange=()=>{const file=picker.files?.[0];picker.value="";if(file)run(t=>replaceCover(file,item,t));};
     const coverField=field(parent,item.cover?"Replace cover":"Add cover",picker);const uploadStatus=el("p","fd-upload-status"+(error?" fd-error":""),busy?"Working…":message);uploadStatus.setAttribute("aria-live","polite");parent.append(uploadStatus);
     const title=el("input");title.value=item.title||"";title.maxLength=150;field(parent,"Working title",title);
-    const status=field(parent,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
-    const kind=field(parent,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
+    const more=el("details","fd-fold");more.append(el("summary",null,"More direction"));
+    const status=field(more,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
+    const kind=field(more,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
     const placement=field(parent,"Placement",selectOptions([["grid","Show on main grid"],["reels","Reels tab only"]],onGrid(item)?"grid":"reels"));
     const syncPlacement=()=>{placement.disabled=busy||kind.value!=="reel";if(kind.value!=="reel")placement.value="grid";};
     kind.onchange=syncPlacement;syncPlacement();
-    const linked=field(parent,"Idea Bank",selectOptions([["","No linked idea"],...ideaList().map(x=>[x.id,x.title])],item.idea_id||""));
-    const cap=el("textarea");cap.rows=8;cap.value=caption(item);field(parent,"Caption (editable override)",cap);
+    const linked=field(more,"Idea Bank",selectOptions([["","No linked idea"],...ideaList().map(x=>[x.id,x.title])],item.idea_id||""));
+    const cap=el("textarea");cap.rows=5;cap.value=caption(item);field(parent,"Caption",cap);
     linked.onchange=()=>{const a=ideaList().find(x=>x.id===linked.value);cap.value=a?caption({idea_id:a.id,caption:null}):"";};
-    const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}parent.append(fit);
-    const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(parent,"Creative notes / Ren handoff",noteText);
+    const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}more.append(fit);
+    const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(more,"Creative notes / Ren handoff",noteText);
+    sourceInfo(more,item);
+    more.append(el("p","fd-muted","Save direction applies text, framing and placement. Pin, hide and reorder affect this preview only."));
+    parent.append(more);
     const controls=el("div","fd-controls");
     controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
     parent.append(controls);
-    const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")),btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));parent.append(arrangement);
-    parent.append(el("p","fd-muted","Only Save direction changes text, framing and placement. Pin, hide and reorder affect this preview only. Published reels sit in the Reels tab until placed on the main grid; pinned always shows on the grid."));
+    const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")));parent.append(arrangement);
+    const arrangeFold=el("details","fd-fold");arrangeFold.append(el("summary",null,"Arrange or remove"));
+    const arrangeRow=el("div","fd-controls");arrangeRow.append(btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));
+    arrangeFold.append(arrangeRow);parent.append(arrangeFold);
   }
   function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:onGrid(i)?"main grid":"reels tab",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-direction.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Direction exported. Cover files are not included.");}
   function modeToggle(){
@@ -488,6 +495,7 @@
     input.onchange=()=>{
       const files=Array.from(input.files||[]);input.value="";
       if(!files.length){note("No files came through from the picker, so nothing was imported. Tap “Import the .zip bundle” and choose the .zip file in Files.",true,true);return;}
+      wrap.closest?.("details")?.setAttribute("open","");
       note("Got "+files.map(f=>f.name).join(", ")+". Starting import…",false,true);
       run(t=>importFiles(files,t));
     };
@@ -496,9 +504,9 @@
     return wrap;
   }
   function importSection(){
-    const section=el("section","fd-import");
-    section.append(el("h3","fd-import-label","Import your Instagram grid"));
-    section.append(el("p","fd-import-help","Tap “Import the .zip bundle” and choose the bundle .zip file itself from Files or Downloads. Do not unzip it first; it opens here. Your drafts stay untouched and anything already in this plan is skipped, never duplicated."));
+    const section=el("details","fd-import fd-fold");
+    section.append(el("summary","fd-import-label","Import your Instagram grid"));
+    section.append(el("p","fd-import-help","Choose the bundle .zip itself; it opens here, no unzipping. Drafts stay untouched, duplicates are skipped."));
     const status=el("p","fd-import-status"+(error?" fd-error":""),busy?"Working…":(message||"Nothing imported yet this session."));
     status.setAttribute("aria-live","polite");
     section.append(status);
@@ -513,7 +521,7 @@
       fileButton("Or select manifest + covers / screenshots",".json,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,application/json,image/jpeg,image/png,image/webp,image/gif",true)
     );
     section.append(controls);
-    section.append(el("p","fd-import-help","Each screenshot selected on its own becomes one published reference tile and is not sliced."));
+    section.append(el("p","fd-import-help","A screenshot on its own becomes one reference tile, never sliced."));
     const details=el("details","fd-manifest");
     details.append(el("summary",null,"Manifest format"));
     details.append(el("pre",null,JSON.stringify({source:"instagram",username:"yourhandle",exported_at:"2026-12-28T00:00:00Z",posts:[{source_id:"post-id",url:"https://www.instagram.com/p/example/",created_at:"2026-12-01T00:00:00Z",kind:"reel",caption:"Caption text",title:"Working title",pinned:false,file:"covers/example.jpg"}]},null,2)));
@@ -528,22 +536,27 @@
       r.append(bar,profileTabs(p),renderGrid(p,true));
       return;
     }
-    const hdr=el("header","fd-header");const h=el("div");h.append(el("p","fd-kicker","CREATIVE STUDIO / JAYCIE J"),el("h2","fd-title","Feed Director"));hdr.append(h,el("p","fd-muted","Private preview · nothing is published"));r.append(hdr);
+    const hdr=el("header","fd-header");hdr.append(el("h2","fd-title","Feed Director"),el("p","fd-muted","Private preview"));r.append(hdr);
     if(p)r.append(modeToggle());
     const tools=el("div","fd-controls fd-planbar");
-    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Feed direction");s.onchange=()=>{current=s.value;selected=null;sheet=false;draw();};tools.append(s);}
-    tools.append(btn("+ New direction",()=>newPlan(false)),btn("Refresh",load));if(p)tools.append(btn("Duplicate direction",()=>newPlan(true)),btn("Export for Ren",exportPlan));r.append(tools);
+    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Saved direction");s.onchange=()=>{current=s.value;selected=null;sheet=false;draw();};tools.append(s);}
+    tools.append(btn("Refresh",load));
+    const planFold=el("details","fd-fold fd-fold-inline");planFold.append(el("summary",null,"Direction options"));
+    const planRow=el("div","fd-controls");planRow.append(btn("+ New direction",()=>newPlan(false)));if(p)planRow.append(btn("Duplicate direction",()=>newPlan(true)),btn("Export for Ren",exportPlan));
+    planFold.append(planRow);tools.append(planFold);r.append(tools);
     const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");r.append(status);
     if(!loaded){if(!busy)r.append(btn("Retry",load));return;}
     if(!p){r.append(el("p","fd-empty","Create a private feed direction to begin arranging your covers."));return;}
+    const addFold=el("details","fd-fold");addFold.append(el("summary",null,"Add covers or an idea"));
     const add=el("div","fd-controls fd-add");
     add.append(btn("Add published covers",()=>addFiles("published")),btn("Add draft covers",()=>addFiles("draft")));
-    const used=new Set(p.items.map(x=>x.idea_id));const choice=selectOptions([["","Choose an Idea Bank entry…"],...ideaList().filter(i=>!used.has(i.id)).map(i=>[i.id,i.title])],"");choice.setAttribute("aria-label","Choose Idea Bank entry");add.append(choice,btn("Add idea",()=>ideaImport(ideaList().find(i=>i.id===choice.value))));r.append(add);
+    const used=new Set(p.items.map(x=>x.idea_id));const choice=selectOptions([["","Choose an Idea Bank entry…"],...ideaList().filter(i=>!used.has(i.id)).map(i=>[i.id,i.title])],"");choice.setAttribute("aria-label","Choose Idea Bank entry");add.append(choice,btn("Add idea",()=>ideaImport(ideaList().find(i=>i.id===choice.value))));
+    addFold.append(add);r.append(addFold);
     r.append(importSection());
     const stage=el("div","fd-stage");r.append(stage);
-    const counts=el("div","fd-counts");counts.append(el("strong",null,p.name),el("span",null,inTab(p.items,"grid").length+" on grid · "+inTab(p.items,"reels").length+" reels · "+p.items.filter(i=>i.status==="draft"&&!i.hidden).length+" drafts"));stage.append(counts);
+    const counts=el("div","fd-counts");counts.append(el("strong",null,p.name),el("span",null,inTab(p.items,"grid").length+" grid · "+inTab(p.items,"reels").length+" reels"));stage.append(counts);
     stage.append(profileTabs(p));
-    stage.append(el("p","fd-muted","Tap a cover to open its card and direct it there. Drag within a pin group to reorder."));
+    stage.append(el("p","fd-muted","Tap a cover to direct it."));
     stage.append(renderGrid(p,false));
     const hidden=p.items.filter(i=>i.hidden);if(hidden.length){const rail=el("div","fd-hidden");rail.append(el("h3","fd-heading","Hidden from preview"));hidden.forEach(i=>rail.append(btn(i.title+" · restore",()=>toggle(i,"hidden"))));stage.append(rail);}
     const item=sheet?p.items.find(x=>x.id===selected):null;
