@@ -355,17 +355,16 @@
       tile.setAttribute("aria-label",item.title+(item.pinned?", pinned":"")+", "+item.status);
       tile.draggable=!busy;
       cover(tile,item);
-      const marks=el("span","fd-marks");
-      if(item.pinned)marks.append(el("span",null,"PIN"));
-      marks.append(el("span",null,item.status==="published"?"LIVE":"DRAFT"));
-      if(item.kind==="reel")marks.append(el("span",null,"REEL"));
-      tile.append(marks);
       tile.onclick=()=>{selected=item.id;draw();};
       tile.ondragstart=e=>{dragId=item.id;e.dataTransfer.setData("text/plain",item.id);e.dataTransfer.effectAllowed="move";};
       tile.ondragover=e=>{if(dragId){e.preventDefault();e.dataTransfer.dropEffect="move";}};
       tile.ondrop=e=>{e.preventDefault();if(dragId)move(dragId,item.id);dragId=null;};
       tile.ondragend=()=>{dragId=null;};
-      grid.append(tile);
+      // Status lives below the picture, never over it (Jaycie, 2026-12-28).
+      const cell=el("div","fd-cell");
+      const label=[item.pinned?"Pinned":null,item.status==="published"?"Live":"Draft",item.kind==="reel"?"Reel":item.kind==="carousel"?"Carousel":null].filter(Boolean).join(" · ");
+      cell.append(tile,el("span","fd-cell-label",label));
+      grid.append(cell);
     });
     if(!vis.length)grid.append(el("p","fd-empty","Build the visual sequence with your real covers."));
     return grid;
