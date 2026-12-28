@@ -227,8 +227,8 @@
     const backfill=await backfillHashes(work,entries,token);
     if(token!==serial)throw Error("Session changed.");
     const existingHashes=new Set(work.map(i=>i.source_hash).filter(Boolean));
-    const counts={skippedDuplicate:0,missing:0,ambiguous:0,linked:0,metadata:0};
-    const newBundle=[],newShots=[],manifestOrder=[],pinRequests=[];
+    const counts={skippedDuplicate:0,missing:0,ambiguous:0,linked:0,metadata:0,updated:0};
+    const newBundle=[],newShots=[],manifestOrder=[],pinRequests=[],coverUpdates=[];
     const seenSource=new Set(),seenHash=new Set();
     if(posts){
       const byBase=new Map();
@@ -254,16 +254,30 @@
           // Drafts are never touched by a published-grid import.
           if(existing.status!=="published")continue;
           manifestOrder.push(existing.id);
-          // Pin and source metadata only: caption, cover, title, framing,
-          // hidden state and notes stay exactly as directed. A hash match
-          // with a different source_id is left alone apart from ordering.
+          // A hash match with a different source_id is left alone apart
+          // from ordering. For a source match, an exact-grid bundle is
+          // authoritative for the published post itself: title, caption,
+          // kind, placement and cover update to the manifest (this is how
+          // a corrected bundle repairs a misidentified tile), while
+          // framing, hidden state, notes and Idea Bank links stay hers.
           if(existingBySource||!existing.source_id){
             pinRequests.push({item:existing,pinned:!!post.pinned});
             if(!existing.source_id&&sourceId){existing.source_id=sourceId;counts.linked++;}
             counts.metadata+=setIfMissing(existing,"source_url",url);
             counts.metadata+=setIfMissing(existing,"source_created_at",created);
-            counts.metadata+=setIfMissing(existing,"source_hash",hash);
             if(typeof post.on_grid==="boolean"&&existing.on_grid!==post.on_grid){existing.on_grid=post.on_grid;counts.metadata++;}
+            if(exactGrid&&existingBySource){
+              let touched=false;
+              const title=postTitle(post,entry);
+              if(title&&existing.title!==title){existing.title=title;touched=true;}
+              if(typeof post.caption==="string"&&existing.caption!==post.caption.slice(0,10000)){existing.caption=post.caption.slice(0,10000);touched=true;}
+              const kind=kindOf(post.kind);
+              if(kind&&existing.kind!==kind){existing.kind=kind;touched=true;}
+              if(entry&&hash&&existing.source_hash!==hash){coverUpdates.push({item:existing,entry});existing.source_hash=hash;touched=true;}
+              if(touched)counts.updated++;
+            }else{
+              counts.metadata+=setIfMissing(existing,"source_hash",hash);
+            }
           }
           continue;
         }
@@ -293,8 +307,8 @@
       newShots.push({item,entry});
       if(entry.hash)seenHash.add(entry.hash);
     }
-    const newOnes=[...newBundle,...newShots];
-    if(work.length+newOnes.length>max)throw Error("Import would exceed 250 covers ("+work.length+" in this plan + "+newOnes.length+" new). Nothing was imported.");
+    const newOnes=[...newBundle,...newShots,...coverUpdates];
+    if(work.length+newBundle.length+newShots.length>max)throw Error("Import would exceed 250 covers ("+work.length+" in this plan + "+(newBundle.length+newShots.length)+" new). Nothing was imported.");
     let uploaded=0;
     try{
       for(const {item,entry} of newOnes){item.cover=await upload(entry.file,token,"Uploading cover "+(uploaded+1)+" of "+newOnes.length+" to your private storage…");uploaded++;}
@@ -321,7 +335,7 @@
       // Append after everything already directed; existing order untouched.
       finalItems=[...work,...newOnes.map(x=>x.item)];
     }
-    const changed=newOnes.length>0||backfill.count>0||counts.linked>0||counts.metadata>0||pins.changed>0||orderRefreshed;
+    const changed=newOnes.length>0||backfill.count>0||counts.linked>0||counts.metadata>0||counts.updated>0||pins.changed>0||orderRefreshed;
     if(changed)await save(finalItems,null,token);
     if(token===serial&&newOnes.length)selected=newOnes[0].item.id;
     const parts=[];
@@ -331,6 +345,7 @@
     if(counts.missing)parts.push("Skipped "+counts.missing+" post"+(counts.missing===1?"":"s")+" with no matching cover file selected.");
     if(counts.ambiguous)parts.push("Skipped "+counts.ambiguous+" post"+(counts.ambiguous===1?"":"s")+" whose cover filename matched more than one selected file.");
     if(unsupported)parts.push("Ignored "+unsupported+" unsupported file"+(unsupported===1?"":"s")+".");
+    if(counts.updated)parts.push("Updated "+counts.updated+" existing post"+(counts.updated===1?"":"s")+" to match the corrected grid (cover, title, caption, placement).");
     if(counts.linked)parts.push("Linked "+counts.linked+" existing cover"+(counts.linked===1?"":"s")+" to its source post.");
     if(pins.changed)parts.push("Updated "+pins.changed+" pin"+(pins.changed===1?"":"s")+" to match the manifest.");
     if(pins.capped)parts.push(pins.capped+" manifest pin"+(pins.capped===1?" was":"s were")+" left unpinned (maximum three pins).");
