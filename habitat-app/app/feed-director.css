@@ -114,3 +114,14 @@
 #feedDirector .fd-tab{min-height:0;padding:6px 2px 7px}
 .fd-status{margin:2px 0 6px;min-height:0}
 .fd-grid{gap:2px}
+
+/* Framing by the picture (Jaycie, 2026-12-28): sleek rows under the
+   cover, live repaint, nothing over the artwork. */
+.fd-frame-controls{max-width:52vh;margin:8px auto 2px;border-top:1px solid #d6cbb8;border-bottom:1px solid #d6cbb8;padding:6px 2px}
+.fd-frame-row{display:flex;align-items:center;gap:10px;margin:2px 0;min-height:36px}
+.fd-frame-row>span{flex:0 0 72px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#78653e}
+.fd-frame-row input[type=range]{flex:1;min-width:0;accent-color:#9b8249;height:36px;margin:0}
+#feedDirector .fd-zoom-btn{flex:none;width:38px;height:38px;border:1px solid var(--fd-gold);background:var(--fd-paper);color:var(--fd-ink);border-radius:0;font-size:18px;line-height:1;cursor:pointer;padding:0}
+#feedDirector .fd-zoom-btn:disabled{opacity:.45;cursor:wait}
+#feedDirector .fd-frame-reset{border:0;border-bottom:1px solid var(--fd-gold);background:transparent;color:#78653e;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 2px;cursor:pointer}
+@media(max-width:680px){.fd-frame-controls{max-width:46vh}.fd-frame-row>span{flex-basis:64px}}

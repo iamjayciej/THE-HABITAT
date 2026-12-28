@@ -3,7 +3,7 @@
   "use strict";
   const bucket="feed-director-covers", max=250, maxPins=3;
   let owner=null, plans=[], current=null, selected=null, busy=false, loaded=false, message="", error=false, urls=new Map(), serial=0, dragId=null;
-  let mode="edit", refreshOrder=false, tab="grid", sheet=false, sheetScroll=0;
+  let mode="edit", refreshOrder=false, tab="grid", sheet=false, sheetScroll=0, framing=null;
   const root=()=>document.getElementById("feedDirector");
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
   const btn=(label,fn,cls="fd-action")=>{const b=el("button",cls,label);b.type="button";b.disabled=busy;b.onclick=fn;return b;};
@@ -27,7 +27,7 @@
   // places them on the grid. Pinned always shows on the main grid, as on IG.
   const onGrid=i=>!!i.pinned||i.on_grid===true||(i.on_grid==null&&(i.status==="draft"||i.kind!=="reel"));
   const inTab=(items,t)=>visible(items).filter(i=>t==="reels"?!onGrid(i):onGrid(i));
-  function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,idea_id:null,caption:null,on_grid:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
+  function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,zoom:100,idea_id:null,caption:null,on_grid:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
   async function run(fn){if(busy){note("Still working on the last step. Give it a moment, then try again.",false,true);return;}if(!active()){note("You are not signed in as the owner, so nothing was changed. Sign in and try again.",true,true);return;}const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input,textarea")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{const result=await fn(token);ok=true;if(token===serial)note(typeof result==="string"&&result?result:"Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
   async function load(){if(!authorized())return reset();if(owner!==user.id){reset();owner=user.id;}if(busy)return;const token=serial;busy=true;draw();try{
     const rows=assert(await db.from("feed_plans").select("*").order("created_at"));if(token!==serial)return;plans=rows||[];current=plans.some(p=>p.id===current)?current:(plans[0]?.id||null);loaded=true;message="";error=false;
@@ -39,8 +39,12 @@
   function move(from,to){if(from===to)return;mutate(a=>{const f=a.findIndex(i=>i.id===from),s=a.findIndex(i=>i.id===to);if(f<0||s<0||a[f].pinned!==a[s].pinned)return;const [v]=a.splice(f,1);a.splice(s,0,v);});}
   function step(item,dir){const a=inTab(plan().items,tab).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
   async function urlFor(path){const saved=urls.get(path);if(saved&&saved.expires>Date.now())return saved.url;const token=serial;const d=assert(await db.storage.from(bucket).createSignedUrl(path,900));if(token!==serial)return "";urls.set(path,{url:d.signedUrl,expires:Date.now()+840000});return d.signedUrl;}
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,Number(v)||lo));
+  // Shoot Book framing: object-position + scale from the same point, so
+  // horizontal/vertical/zoom move the crop exactly as previewed.
+  function paintCover(im,f){const x=clamp(f.x??50,0,100),y=clamp(f.y??50,0,100),z=clamp(f.zoom??100,100,250);im.style.objectPosition=x+"% "+y+"%";im.style.transformOrigin=x+"% "+y+"%";im.style.transform="scale("+(z/100)+")";}
   function cover(tile,item){if(!item.cover){tile.append(el("span","fd-placeholder",item.title||"Cover pending"));return;}
-    const im=el("img");im.alt=item.title||"Feed cover";im.style.objectPosition=(Number(item.x??50))+"% "+(Number(item.y??50))+"%";im.loading="lazy";im.onerror=()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable — tap to replace"));}};tile.append(im);
+    const im=el("img");im.alt=item.title||"Feed cover";paintCover(im,item);im.loading="lazy";im.onerror=()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable — tap to replace"));}};tile.append(im);
     urlFor(item.cover).then(u=>{if(u&&im.isConnected)im.src=u;}).catch(()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable"));}});
   }
   function inputFiles(multiple,fn,accept="image/*"){const input=el("input");input.type="file";input.accept=accept;input.multiple=multiple;input.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.append(input);input.onchange=()=>{const files=Array.from(input.files||[]);input.remove();if(files.length){note("Got "+files.length+" file"+(files.length===1?"":"s")+". Starting…",false,true);fn(files);}else note("No files came through from the picker, so nothing was imported. Tap the button and choose the .zip bundle itself.",true,true);};input.oncancel=()=>{input.remove();note("File picker closed with nothing selected. Nothing was imported.",false,true);};input.click();}
@@ -393,13 +397,12 @@
     const linked=field(more,"Idea Bank",selectOptions([["","No linked idea"],...ideaList().map(x=>[x.id,x.title])],item.idea_id||""));
     const cap=el("textarea");cap.rows=5;cap.value=caption(item);field(parent,"Caption",cap);
     linked.onchange=()=>{const a=ideaList().find(x=>x.id===linked.value);cap.value=a?caption({idea_id:a.id,caption:null}):"";};
-    const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}more.append(fit);
     const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(more,"Creative notes / Ren handoff",noteText);
     sourceInfo(more,item);
     more.append(el("p","fd-muted","Save applies text, framing and placement. Pin, hide and reorder affect this preview only, never your Instagram."));
     parent.append(more);
     const controls=el("div","fd-controls");
-    controls.append(btn("Save",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
+    controls.append(btn("Save",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:framing?framing.x:Number(i.x??50),y:framing?framing.y:Number(i.y??50),zoom:framing?framing.zoom:Number(i.zoom??100),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
     parent.append(controls);
     const arrangeFold=el("details","fd-fold");arrangeFold.append(el("summary",null,"Arrange or remove"));
     const arrangeRow=el("div","fd-controls");arrangeRow.append(btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove this cover",()=>{if(confirm("Remove this cover from Feed Director only? Your Instagram post is not touched.")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));
@@ -463,6 +466,44 @@
   // close returns to the exact grid position. No scrolling to an editor.
   function openSheet(itemId){selected=itemId;sheet=true;sheetScroll=window.scrollY;draw();}
   function closeSheet(){sheet=false;draw();window.scrollTo(0,sheetScroll);}
+
+  // Framing controls sit by the picture, Shoot Book style: horizontal,
+  // vertical and zoom repaint the cover live (sheet + grid tile behind),
+  // drag on the picture pans, Save persists. Nothing over the artwork.
+  function framingControls(frame,item){
+    framing={x:clamp(item.x??50,0,100),y:clamp(item.y??50,0,100),zoom:clamp(item.zoom??100,100,250)};
+    const box=el("div","fd-frame-controls");
+    const sliders={};
+    function paint(){
+      const im=frame.querySelector("img");if(im)paintCover(im,framing);
+      const tile=root()?.querySelector(".fd-tile.fd-selected img");if(tile)paintCover(tile,framing);
+      for(const k of ["x","y","zoom"])if(sliders[k])sliders[k].value=framing[k];
+    }
+    for(const [key,label,min,max] of [["x","Horizontal",0,100],["y","Vertical",0,100],["zoom","Zoom",100,250]]){
+      const row=el("label","fd-frame-row");
+      const slider=el("input");slider.type="range";slider.min=min;slider.max=max;slider.value=framing[key];slider.disabled=busy;
+      slider.setAttribute("aria-label",label+" framing");
+      slider.oninput=()=>{framing[key]=Number(slider.value);paint();};
+      sliders[key]=slider;
+      row.append(el("span",null,label),slider);
+      if(key==="zoom"){
+        const out=btn("−",()=>{framing.zoom=clamp(framing.zoom-10,100,250);paint();},"fd-zoom-btn");out.setAttribute("aria-label","Zoom out");
+        const inn=btn("+",()=>{framing.zoom=clamp(framing.zoom+10,100,250);paint();},"fd-zoom-btn");inn.setAttribute("aria-label","Zoom in");
+        row.append(out,inn);
+      }
+      box.append(row);
+    }
+    const reset=btn("Reset framing",()=>{framing={x:50,y:50,zoom:100};paint();},"fd-frame-reset");
+    box.append(reset);
+    // Drag on the picture to pan, like Shoot Book adjustImageFit.
+    let start=null;
+    frame.style.touchAction="none";frame.style.cursor="grab";
+    frame.onpointerdown=e=>{start=[e.clientX,e.clientY,framing.x,framing.y];frame.setPointerCapture?.(e.pointerId);};
+    frame.onpointermove=e=>{if(!start)return;framing.x=clamp(Math.round(start[2]-(e.clientX-start[0])/2),0,100);framing.y=clamp(Math.round(start[3]-(e.clientY-start[1])/2),0,100);paint();};
+    frame.onpointerup=frame.onpointercancel=()=>{start=null;};
+    paint();
+    return box;
+  }
   function renderSheet(p,item){
     const list=inTab(p.items,tab),idx=list.findIndex(x=>x.id===item.id);
     const overlay=el("div","fd-sheet");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title||"Direct this post");
@@ -473,6 +514,7 @@
     const meta=[item.pinned?"Pinned":null,item.status==="published"?"Live":"Draft",item.kind==="reel"?"Reel":item.kind==="carousel"?"Carousel":"Photo",onGrid(item)?"Main grid":"Reels tab",idx>=0?(idx+1)+" of "+list.length:null].filter(Boolean).join(" · ");
     wrap.append(el("p","fd-sheet-meta",meta));
     const frame=el("div","fd-sheet-frame");cover(frame,item);wrap.append(frame);
+    wrap.append(framingControls(frame,item));
     const flip=el("div","fd-flip");
     const prev=btn("‹ Prev",()=>{if(list[idx-1])openSheet(list[idx-1].id);},"fd-flip-btn");prev.disabled=busy||idx<=0;
     const next=btn("Next ›",()=>{if(list[idx+1])openSheet(list[idx+1].id);},"fd-flip-btn");next.disabled=busy||idx<0||idx>=list.length-1;
