@@ -77,3 +77,37 @@
 @media(max-width:800px){.hm-shell{display:flex;flex-direction:column;padding:5px 4px 24px;gap:0}.hm-shell>.hm-nav,.hm-shell>.hm-heading,.hm-shell .hm-days,.hm-shell .hm-instruments,.hm-shell .hm-laundry,.hm-shell .hm-household{width:100%}.hm-shell .hm-nav{justify-content:flex-start;gap:18px;margin-bottom:10px}.hm-shell .hm-tab{font-size:17px}.hm-shell .hm-heading{padding:0 0 12px}.hm-shell .hm-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 0 12px}.hm-shell .hm-day{min-height:61px}.hm-shell .hm-day strong{font-size:23px}.hm-shell .hm-day span{font-size:13px}.hm-shell .hm-instruments{grid-template-columns:minmax(0,1fr);gap:18px}.hm-shell .hm-orbit{max-width:620px}.hm-shell .hm-panel{border-left:0;border-top:1px solid var(--hm-rule);padding:15px 0 0}.hm-shell .hm-panel .hm-room-title{font-size:50px!important}.hm-shell .hm-stage{grid-template-columns:minmax(103px,1fr) minmax(55px,1.4fr) max-content;font-size:20px}.hm-shell .hm-task{grid-template-columns:minmax(0,1fr) max-content;min-height:56px}.hm-shell .hm-task .hm-date{grid-column:1/-1;justify-self:end}.hm-shell .hm-cycle{min-width:0;gap:8px;flex:1 1 100%}.hm-shell .hm-cycle-node{font-size:14px;white-space:normal}.hm-shell .hm-cycle-node:not(:last-child):after{min-width:3px}}
 @media(max-width:400px){.hm-shell .hm-nav{gap:12px}.hm-shell .hm-tab{font-size:16px}.hm-shell .hm-orbit .hm-room .hm-number{font-size:clamp(16px,5.3cqw,23px)}.hm-shell .hm-orbit .hm-dial-label{font-size:clamp(10px,2.65cqw,12px);line-height:1.08}.hm-shell .hm-orbit .hm-dial-face{inset:8%;gap:2px}.hm-shell .hm-task-label{font-size:15px}.hm-shell .hm-stage{gap:8px}.hm-shell .hm-count{font-size:16px}.hm-shell .hm-cycle-node{font-size:13px}}
 @media(max-width:800px){.hm-shell .hm-nav,.hm-shell .hm-heading{width:100%}}
+
+/* Home Management owns its controls, not the application-wide boxed button skin. */
+#appView #residence-content-home-management .hm-shell :is(.hm-tab,.hm-refresh,.hm-text-action,.hm-record,.hm-stage,.hm-day:not([aria-current=date])){
+ background:transparent!important;color:var(--hm-ink)!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;outline:0!important;
+}
+#appView #residence-content-home-management .hm-shell .hm-nav{justify-content:space-between;gap:clamp(12px,2.5vw,30px);padding:0 0 6px}
+#appView #residence-content-home-management .hm-shell .hm-nav :is(.hm-tab,.hm-refresh){padding:8px 0 10px!important;min-height:44px;line-height:1.35;font-size:clamp(16px,2vw,20px)!important;font-family:var(--habitat-display,Georgia,serif)!important;white-space:nowrap;letter-spacing:normal;border-bottom:2px solid transparent!important}
+#appView #residence-content-home-management .hm-shell .hm-nav .hm-tab[aria-pressed=true]{border-bottom-color:var(--hm-dark-gold)!important;font-style:italic;font-weight:600}
+#appView #residence-content-home-management .hm-shell .hm-nav .hm-refresh{font-size:clamp(14px,1.75vw,17px)!important;opacity:.82}
+#appView #residence-content-home-management .hm-shell :is(.hm-tab,.hm-refresh,.hm-text-action,.hm-record,.hm-stage,.hm-day):focus-visible{outline:2px solid var(--hm-dark-gold)!important;outline-offset:3px!important}
+#appView #residence-content-home-management .hm-shell .hm-stage{border-bottom:1px solid var(--hm-rule)!important}
+#appView #residence-content-home-management .hm-shell .hm-stage[aria-pressed=true]{box-shadow:inset 2px 0 var(--hm-gold)!important}
+#appView #residence-content-home-management .hm-shell .hm-day:not([aria-current=date]){border-bottom:1px solid var(--hm-rule)!important}
+#appView #residence-content-home-management .hm-shell .hm-day[aria-current=date]{background:#6c742f!important;border:3px double #c29b4d!important;color:#fff8e8!important;border-radius:12px 12px 8px 8px!important}
+#appView #residence-content-home-management .hm-shell .hm-orbit .hm-dial{border-radius:50%!important;outline:0!important}
+#appView #residence-content-home-management .hm-shell .hm-orbit .hm-room.hm-selected{outline:2px solid #777d32!important;outline-offset:2px!important}
+#appView #residence-content-home-management .hm-shell .hm-orbit .hm-room:focus-visible{outline:2px solid #a47833!important;outline-offset:4px!important}
+#appView #residence-content-home-management .hm-task{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 0;min-width:0}
+#appView #residence-content-home-management .hm-task-label{flex:1 1 180px;font-size:16px;line-height:1.45}
+#appView #residence-content-home-management .hm-task-actions{display:flex;flex:0 1 auto;align-items:center;gap:14px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+#appView #residence-content-home-management .hm-task-actions .hm-text-action{min-width:44px;min-height:38px;padding:8px 3px!important;font-size:15px!important;white-space:normal;text-align:center;color:#805019!important}
+#appView #residence-content-home-management .hm-due-label{font-size:12px;line-height:1.4;white-space:nowrap;opacity:.75}
+#appView #residence-content-home-management .hm-editor{flex:1 1 100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;border-top:1px solid var(--hm-rule);padding:16px 0 6px}
+#appView #residence-content-home-management .hm-editor-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;line-height:1.4}
+#appView #residence-content-home-management .hm-editor-field:first-child,#appView #residence-content-home-management .hm-editor-field:has(textarea),#appView #residence-content-home-management .hm-editor-actions{grid-column:1/-1}
+#appView #residence-content-home-management .hm-editor :is(input,select,textarea){width:100%;min-width:0;max-width:100%;font-size:16px!important;padding:10px!important;min-height:44px;border-radius:2px!important;background:transparent!important;border:1px solid var(--hm-rule)!important}
+#appView #residence-content-home-management .hm-editor-actions{display:flex;justify-content:flex-end;gap:20px;align-items:center}
+#appView #residence-content-home-management .hm-save-task{min-height:44px;padding:10px 20px!important;border:3px double #c79e58!important;border-radius:3px!important;background:#671a24!important;color:#fff6e6!important;font:italic 21px/1.2 var(--habitat-display,Georgia,serif)!important}
+@media(max-width:800px){
+#appView #residence-content-home-management .hm-task-label{flex-basis:100%}
+#appView #residence-content-home-management .hm-task-actions{margin-left:30px;justify-content:flex-start;gap:14px}
+#appView #residence-content-home-management .hm-shell .hm-nav{justify-content:flex-start;gap:clamp(10px,3.1vw,23px);flex-wrap:wrap}
+}
+@media(max-width:360px){#appView #residence-content-home-management .hm-editor{grid-template-columns:minmax(0,1fr)}}
