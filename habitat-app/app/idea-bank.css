@@ -1,0 +1,43 @@
+/* Idea Bank — pictures first, one quiet rail, tap opens the card. */
+#tab-ideabank{--ib-paper:#fbf8f1;--ib-ink:#201c19;--ib-gold:#a88f57;color:var(--ib-ink)}
+.ib-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ib-gold);padding:2px 0 8px;margin-bottom:8px}
+.ib-head h2{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0}
+.ib-head .ib-count{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#78653e}
+.ib-head .ib-spacer{flex:1}
+.ib-add{border:1px solid var(--ib-gold);background:var(--ib-paper);color:var(--ib-ink);border-radius:0;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer;min-height:38px}
+.ib-add:active{background:#f6efe3}
+.ib-rail{display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.ib-rail::-webkit-scrollbar{display:none}
+.ib-tab{border:0;background:transparent;color:#78653e;font:inherit;font-size:12.5px;padding:6px 1px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.ib-tab.ib-on{color:var(--ib-ink);border-bottom-color:var(--ib-gold)}
+.ib-search{margin-left:auto;border:0;border-bottom:1px solid #c9b896;background:transparent;font:inherit;font-size:13px;padding:6px 2px;min-width:110px;max-width:160px;color:var(--ib-ink);border-radius:0}
+.ib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+@media(min-width:760px){.ib-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ib-tile{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:transparent;cursor:pointer;text-align:center;font:inherit;color:inherit}
+.ib-ph{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#f4eee3;box-shadow:inset 0 0 0 1px #d6cbb8}
+.ib-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ib-plate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;font-family:Georgia,serif;font-size:clamp(12px,3.4vw,17px);line-height:1.3;color:#514435;overflow-wrap:anywhere}
+.ib-plate::after{content:"";position:absolute;inset:7px;border:1px solid #c9b896;pointer-events:none}
+.ib-label{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#78653e;padding:4px 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-empty{font-family:Georgia,serif;color:#665849;padding:22px 4px;margin:0}
+.ib-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid #e2d8c8;background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.ib-row-t{font-size:14.5px;font-weight:600;line-height:1.3}
+.ib-row .ib-label{padding:0;flex:none;max-width:45%}
+.ib-sheet{position:fixed;inset:0;z-index:120;background:rgba(251,248,241,.97);overflow-y:auto}
+.ib-sheet-in{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+.ib-back{border:0;background:transparent;font:inherit;font-size:13px;color:#78653e;padding:8px 0;cursor:pointer}
+.ib-hero{aspect-ratio:3/4;max-height:52vh;margin:6px auto 14px;overflow:hidden;background:#f4eee3;box-shadow:inset 0 0 0 1px #d6cbb8}
+.ib-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.ib-kicker{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#78653e;margin:0 0 4px}
+.ib-title{font-family:Georgia,serif;font-weight:400;font-size:clamp(24px,6vw,34px);line-height:1.15;margin:0 0 10px}
+.ib-body{font-size:15px;line-height:1.6;white-space:pre-wrap;margin:0 0 12px}
+.ib-link{color:var(--ib-ink);text-decoration:underline;text-decoration-color:var(--ib-gold);text-underline-offset:3px}
+.ib-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ib-act{border:1px solid var(--ib-gold);background:var(--ib-paper);color:var(--ib-ink);border-radius:0;padding:10px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:42px}
+.ib-act:active{background:#f6efe3}
+.ib-act:disabled{opacity:.45}
+.ib-note{font-size:12.5px;color:#78653e;min-height:18px;margin:10px 0 0}
+.ib-more{margin-top:18px;font-size:12.5px;color:#78653e}
+.ib-more summary{cursor:pointer;padding:6px 0}
+.ib-danger{border-color:#c9a39a;color:#942c22;margin-top:8px}
+#tab-ideabank button:focus-visible,#tab-ideabank input:focus-visible,.ib-sheet button:focus-visible,.ib-sheet summary:focus-visible{outline:2px solid var(--ib-gold);outline-offset:2px}

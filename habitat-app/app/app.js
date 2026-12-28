@@ -1265,86 +1265,131 @@ el("prodDeleteBtn").addEventListener("click", async function () {
 el("prodAddIdeaBtn").addEventListener("click", function () { if (curProduct) openIdeaForm(null, curProduct); });
 
 /* ---------- ideas ---------- */
-function ideaRowHtml(idea) {
-  var st = idea.status || "idea";
-  var admin = '<span class="mini">' +
-    '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
-    '<button type="button" class="btn small danger" data-del-idea="' + idea.id + '">Delete</button></span>';
-  return '<div class="idearow"><div class="t">' + esc(idea.title) + "</div>" +
-    (idea.body ? '<div class="b">' + esc(idea.body) + "</div>" : "") +
-    (idea.voice_note_url ? '<div class="b"><a href="' + esc(idea.voice_note_url) + '" target="_blank" rel="noopener">Voice note</a></div>' : "") +
-    '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
-    (isAdmin ? admin : "") + "</div></div>";
+var ideaFilter="all", ideaSearch="";
+/* Feed Director covers, keyed by idea_id, so a planned idea wears the same
+   cover here as in the feed. Signed URLs, owner session only. */
+var ideaFeedCovers={}, ideaFeedCoversAt=0, ideaFeedCoversBusy=false;
+async function loadIdeaFeedCovers(){
+  if(!isAdmin||ideaFeedCoversBusy||Date.now()-ideaFeedCoversAt<600000)return;
+  ideaFeedCoversBusy=true;
+  try{
+    var res=await db.from("feed_plans").select("items").order("created_at");
+    if(res.error)throw res.error;
+    var map={};
+    (res.data||[]).forEach(function(plan){(plan.items||[]).forEach(function(it){
+      if(it.idea_id&&it.cover&&!map[it.idea_id])map[it.idea_id]={path:it.cover,x:it.x,y:it.y,zoom:it.zoom};
+    });});
+    await Promise.all(Object.keys(map).map(async function(k){
+      var signed=await db.storage.from("feed-director-covers").createSignedUrl(map[k].path,900);
+      if(signed.data)map[k].url=signed.data.signedUrl;
+    }));
+    ideaFeedCovers=map;ideaFeedCoversAt=Date.now();
+    if(activeTab()==="ideabank")renderIdeaBank();
+  }catch(e){/* placeholder plates stay; never block the bank */}
+  ideaFeedCoversBusy=false;
 }
-function ideaCardHtml(idea, p) {
-  var st = idea.status || "idea";
-  var thumb = p && p.image_data_uri
-    ? '<img src="' + esc(productImage(p)) + '" alt="">'
-    : '<span class="nophoto">No photo yet</span>';
-  var admin = '<span class="mini">' +
-    '<button type="button" class="btn small ghost" data-edit-idea="' + idea.id + '">Edit</button>' +
-    '<button type="button" class="btn small danger" data-del-idea="' + idea.id + '">Delete</button></span>';
-  return '<div class="vcard"><span class="ph">' + thumb + "</span>" +
-    '<span class="cb"><div class="t">' + esc(idea.title) + "</div>" +
-    (idea.body ? '<div class="b">' + esc(idea.body) + "</div>" : "") +
-    (idea.voice_note_url ? '<div class="b"><a href="' + esc(idea.voice_note_url) + '" target="_blank" rel="noopener">Voice note</a></div>' : "") +
-    '<div class="row"><button type="button" class="ideastat ' + esc(st) + '" data-cycle-idea="' + idea.id + '"' + (isAdmin ? "" : " disabled") + ">" + esc(st) + "</button>" +
-    (isAdmin ? admin : "") + "</div></span></div>";
+function ideaCover(idea){
+  var fd=ideaFeedCovers[idea.id];
+  if(fd&&fd.url)return{src:fd.url,x:fd.x,y:fd.y,zoom:fd.zoom};
+  var p=ideaProduct(idea),img=p&&productImage(p);
+  return img?{src:img}:null;
 }
-function bindIdeaRows(root) {
-  root.querySelectorAll("[data-edit-idea]").forEach(function(btn){var idea=ideas.find(function(x){return x.id===btn.dataset.editIdea;});var card=btn.closest(".idearow,.vcard");if(card&&idea){card.dataset.projectSourceId=idea.id;attachProjectSource(card,"idea_id",idea,function(){if(curProduct&&!el("productOverlay").hidden)openProductDetail(curProduct.id);});}});
-  root.querySelectorAll("[data-cycle-idea]").forEach(function (b) {
-    b.addEventListener("click", async function () {
-      if (!isAdmin) return;
-      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-cycle-idea"); });
-      if (!idea) return;
-      var next = idea.status === "idea" ? "planned" : idea.status === "planned" ? "filmed" : "idea";
-      var res = await db.from("ideas").update({ status: next }).eq("id", idea.id);
-      if (res.error) { showError("Could not update idea: " + res.error.message); return; }
-      await loadAll();
-      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
-    });
-  });
-  root.querySelectorAll("[data-edit-idea]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var idea = ideas.find(function (x) { return x.id === b.getAttribute("data-edit-idea"); });
-      if (idea) openIdeaForm(idea, null);
-    });
-  });
-  root.querySelectorAll("[data-del-idea]").forEach(function (b) {
-    b.addEventListener("click", async function () {
-      if (!confirm("Delete this idea?")) return;
-      var res = await db.from("ideas").delete().eq("id", b.getAttribute("data-del-idea"));
-      if (res.error) { showError("Could not delete idea: " + res.error.message); return; }
-      await loadAll();
-      if (curProduct && !el("productOverlay").hidden) openProductDetail(curProduct.id);
-    });
+function ideaImgHtml(cover){
+  var style="";
+  if(cover.x!=null||cover.zoom!=null){
+    var x=Math.max(0,Math.min(100,Number(cover.x==null?50:cover.x))),y=Math.max(0,Math.min(100,Number(cover.y==null?50:cover.y))),z=Math.max(100,Math.min(250,Number(cover.zoom||100)));
+    style=' style="object-position:'+x+'% '+y+'%;transform-origin:'+x+'% '+y+'%;transform:scale('+(z/100)+')"';
+  }
+  return '<img src="'+esc(cover.src)+'" alt="" loading="lazy"'+style+'>';
+}
+function ideaProduct(idea){return products.find(function(p){return p.id===idea.product_id;})||null;}
+function ideaMeta(idea){var p=ideaProduct(idea);return [idea.status||"idea",p?p.name:(idea.category||"Other")].join(" · ");}
+function ideaTileHtml(idea){
+  var cover=ideaCover(idea);
+  return '<button type="button" class="ib-tile" data-open-idea="'+idea.id+'" aria-label="'+esc(idea.title)+'">'+
+    '<span class="ib-ph">'+(cover?ideaImgHtml(cover):'<span class="ib-plate">'+esc(idea.title)+'</span>')+'</span>'+
+    '<span class="ib-label">'+esc(ideaMeta(idea))+'</span></button>';
+}
+function ideaRowHtml(idea){
+  return '<button type="button" class="ib-row" data-open-idea="'+idea.id+'"><span class="ib-row-t">'+esc(idea.title)+'</span><span class="ib-label">'+esc(ideaMeta(idea))+'</span></button>';
+}
+function ideaCardHtml(idea,p){return ideaTileHtml(idea);}
+function bindIdeaRows(root){
+  root.querySelectorAll("[data-open-idea]").forEach(function(tile){
+    var idea=ideas.find(function(x){return x.id===tile.dataset.openIdea;});
+    if(idea)attachProjectSource(tile,"idea_id",idea,function(){if(curProduct&&!el("productOverlay").hidden)openProductDetail(curProduct.id);});
+    tile.addEventListener("click",function(){if(idea)openIdeaSheet(idea);});
   });
 }
-function renderIdeaBank() {
-  var groups = products.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
-    .map(function (p) { return { product: p, list: productIdeas(p.id) }; })
-    .filter(function (g) { return g.list.length > 0; });
-  var total = ideas.length;
-  el("ideaCounts").textContent = total + " idea" + (total === 1 ? "" : "s") + " across " + groups.length + " product" + (groups.length === 1 ? "" : "s");
-  var box = el("ideaGroups"); box.innerHTML = "";
-  if (!total) { box.innerHTML = '<p class="muted">No ideas yet. Add an idea to begin.</p>'; return; }
-  var independent=ideas.filter(function(i){return !i.product_id;});
-  Array.from(new Set(independent.map(function(i){return i.category||"Other";}))).forEach(function(c){var d=document.createElement("div");d.className="ideagroup";var h=document.createElement("h3");h.textContent=c;d.appendChild(h);var g=document.createElement("div");g.className="grid2";g.innerHTML=independent.filter(function(i){return (i.category||"Other")===c;}).map(function(i){return ideaRowHtml(i);}).join("");d.appendChild(g);box.appendChild(d);bindIdeaRows(d);});
-  groups.forEach(function (g) {
-    var p = g.product;
-    var div = document.createElement("div");
-    div.className = "ideagroup";
-    var grid = document.createElement("div");
-    grid.className = "grid2";
-    grid.innerHTML = g.list.map(function (idea) { return ideaCardHtml(idea, p); }).join("");
-    div.innerHTML = '<div class="ghead"><div class="nm">' + esc(p.name) + '</div><div class="ct">' + g.list.length + " idea" + (g.list.length === 1 ? "" : "s") + "</div></div>";
-    div.appendChild(grid);
-    var head = div.querySelector(".ghead");
-    head.addEventListener("click", function (e) { if (e.target.closest("[data-cycle-idea],[data-edit-idea],[data-del-idea]")) return; openProductDetail(p.id); });
-    box.appendChild(div);
-    bindIdeaRows(div);
+function closeIdeaSheet(){var o=el("ideaSheet");if(o)o.remove();document.body.style.overflow="";}
+function openIdeaSheet(idea){
+  closeIdeaSheet();
+  var p=ideaProduct(idea),cover=ideaCover(idea),st=idea.status||"idea";
+  var o=document.createElement("div");o.id="ideaSheet";o.className="ib-sheet";
+  o.innerHTML='<div class="ib-sheet-in"><button type="button" class="ib-back">← Back to ideas</button>'+
+    (cover?'<div class="ib-hero">'+ideaImgHtml(cover)+'</div>':'')+
+    '<p class="ib-kicker">'+esc(ideaMeta(idea))+'</p><h3 class="ib-title">'+esc(idea.title)+'</h3>'+
+    (idea.body?'<p class="ib-body">'+esc(idea.body)+'</p>':'')+
+    (idea.voice_note_url?'<p><a class="ib-link" href="'+esc(idea.voice_note_url)+'" target="_blank" rel="noopener">Voice note</a></p>':'')+
+    '<div class="ib-actions">'+
+    (isAdmin?'<button type="button" class="ib-act" data-ib-cycle>Mark '+(st==="idea"?"planned":st==="planned"?"filmed":"idea")+'</button>':'')+
+    (isAdmin?'<button type="button" class="ib-act" data-ib-edit>Edit idea</button>':'')+
+    (isAdmin?'<button type="button" class="ib-act" data-ib-feed>Plan in Feed Director</button>':'')+
+    (p?'<button type="button" class="ib-act" data-ib-product>Open product</button>':'')+
+    '</div><p class="ib-note" aria-live="polite"></p>'+
+    (isAdmin?'<details class="ib-more"><summary>More</summary><button type="button" class="ib-act ib-danger" data-ib-delete>Delete idea</button></details>':'')+
+    '</div>';
+  document.body.appendChild(o);document.body.style.overflow="hidden";
+  o.querySelector(".ib-back").addEventListener("click",closeIdeaSheet);
+  o.addEventListener("click",function(e){if(e.target===o)closeIdeaSheet();});
+  var note=o.querySelector(".ib-note");
+  var cyc=o.querySelector("[data-ib-cycle]");if(cyc)cyc.addEventListener("click",async function(){
+    var next=st==="idea"?"planned":st==="planned"?"filmed":"idea";
+    var res=await db.from("ideas").update({status:next}).eq("id",idea.id);
+    if(res.error){note.textContent="Could not update: "+res.error.message;return;}
+    await loadAll();var fresh=ideas.find(function(x){return x.id===idea.id;});if(fresh)openIdeaSheet(fresh);
   });
+  var ed=o.querySelector("[data-ib-edit]");if(ed)ed.addEventListener("click",function(){closeIdeaSheet();openIdeaForm(idea,null);});
+  var fd=o.querySelector("[data-ib-feed]");if(fd)fd.addEventListener("click",async function(){
+    fd.disabled=true;note.textContent="Adding to Feed Director…";
+    try{
+      if(window.HabitatFeedDirector&&window.HabitatFeedDirector.addIdea)await window.HabitatFeedDirector.addIdea(idea);
+      closeIdeaSheet();el("tabbtn-feeddirector").click();
+    }catch(e){fd.disabled=false;note.textContent=e.message||"Could not add it. Try again.";}
+  });
+  var pr=o.querySelector("[data-ib-product]");if(pr)pr.addEventListener("click",function(){closeIdeaSheet();openProductDetail(p.id);});
+  var del=o.querySelector("[data-ib-delete]");if(del)del.addEventListener("click",async function(){
+    if(!confirm("Delete this idea?"))return;
+    var res=await db.from("ideas").delete().eq("id",idea.id);
+    if(res.error){note.textContent="Could not delete: "+res.error.message;return;}
+    closeIdeaSheet();await loadAll();
+    if(curProduct&&!el("productOverlay").hidden)openProductDetail(curProduct.id);
+  });
+}
+function renderIdeaBank(){
+  loadIdeaFeedCovers();
+  var total=ideas.length;
+  el("ideaCounts").textContent=total+" idea"+(total===1?"":"s");
+  var box=el("ideaGroups");box.innerHTML="";
+  var rail=document.createElement("div");rail.className="ib-rail";
+  [["all","All"],["idea","Ideas"],["planned","Planned"],["filmed","Filmed"]].forEach(function(f){
+    var n=f[0]==="all"?total:ideas.filter(function(i){return (i.status||"idea")===f[0];}).length;
+    var b=document.createElement("button");b.type="button";b.className="ib-tab"+(ideaFilter===f[0]?" ib-on":"");
+    b.textContent=f[1]+" "+n;b.addEventListener("click",function(){ideaFilter=f[0];renderIdeaBank();});rail.appendChild(b);
+  });
+  var search=document.createElement("input");search.className="ib-search";search.type="search";search.placeholder="Search ideas";search.value=ideaSearch;
+  search.setAttribute("aria-label","Search ideas");
+  search.addEventListener("input",function(){ideaSearch=search.value;var pos=search.selectionStart;renderIdeaBank();var s2=box.querySelector(".ib-search");if(s2){s2.focus();s2.setSelectionRange(pos,pos);}});
+  rail.appendChild(search);box.appendChild(rail);
+  var q=ideaSearch.trim().toLowerCase();
+  var list=ideas.filter(function(i){
+    if(ideaFilter!=="all"&&(i.status||"idea")!==ideaFilter)return false;
+    if(!q)return true;var p=ideaProduct(i);
+    return [i.title,i.body,i.category,p&&p.name].join(" ").toLowerCase().indexOf(q)>-1;
+  });
+  if(!list.length){var e=document.createElement("p");e.className="ib-empty";e.textContent=total?"Nothing matches. Clear the search or pick another tab.":"No ideas yet. Add an idea to begin.";box.appendChild(e);return;}
+  var grid=document.createElement("div");grid.className="ib-grid";
+  grid.innerHTML=list.map(ideaTileHtml).join("");box.appendChild(grid);bindIdeaRows(grid);
 }
 
 /* ---------- product form ---------- */

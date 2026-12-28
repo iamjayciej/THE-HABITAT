@@ -622,5 +622,5 @@
     document.body.style.overflow=item?"hidden":"";
     if(item){const overlay=renderSheet(p,item);r.append(overlay);overlay.querySelector(".fd-back")?.focus({preventScroll:true});}
   }
-  window.HabitatFeedDirector={reset,render:function(){if(!authorized()){reset();return;}if(owner!==user.id||!loaded){if(!busy)load();return;}if(!root().children.length)draw();}};
+  window.HabitatFeedDirector={reset,addIdea:async idea=>{if(!authorized())throw Error("Sign in as the owner first.");if(owner!==user.id||!loaded)await load();const p=plan();if(!p)throw Error("Start a plan in Feed Director first, then add this idea.");if(p.items.some(i=>i.idea_id===idea.id)){selected=p.items.find(i=>i.idea_id===idea.id).id;sheet=true;return;}ideaImport(idea);},render:function(){if(!authorized()){reset();return;}if(owner!==user.id||!loaded){if(!busy)load();return;}if(!root().children.length)draw();}};
 })();
