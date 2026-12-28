@@ -112,17 +112,26 @@ window.renderHomeManagement=async function(root,space,uid,current){
    for(var i=0;i<n;i++){var id=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+i;next.push({id:id,owner:owner,number:last+i+1,step:-1});if(i===0)state.laundrySelected=id;}
    state.laundryOwner=owner;state.laundryQty=n;storeLoads(next);
   };
-  if(!loads.length){s.append(dom("p","hm-laundry-empty","No loads queued. Add a load to begin."));return s;}
-  var selected=loads.find(function(l){return l.id===state.laundrySelected;})||loads.find(function(l){return l.step>=0&&l.step<4;})||loads.find(function(l){return l.step<4;})||loads[loads.length-1];
+  var active=loads.filter(function(l){return l.step!==4;}),completed=loads.filter(function(l){return l.step===4;});
+  function history(){
+   if(!completed.length)return;
+   var area=dom("div","hm-laundry-history"),toggle=btn("hm-text-action hm-history-toggle",state.showLaundryCompleted?"Hide completed loads":"View completed loads ("+completed.length+")",function(){state.showLaundryCompleted=!state.showLaundryCompleted;render();});toggle.setAttribute("aria-expanded",String(!!state.showLaundryCompleted));area.append(toggle);
+   if(state.showLaundryCompleted)completed.forEach(function(l){var name=l.owner==="Existing"?"Load "+l.number:l.owner+" · Load "+l.number,line=dom("div","hm-load-history-row");line.append(dom("span","hm-load-name",name));
+    var restore=btn("hm-text-action","Reopen",function(){if(busy||!current())return;state.laundrySelected=l.id;state.showLaundryCompleted=false;storeLoads(loads.map(function(x){return x.id===l.id?Object.assign({},x,{step:3,finished_at:null}):x;}));});restore.disabled=busy;restore.setAttribute("aria-label","Reopen "+name);line.append(restore);
+    var remove=btn("hm-text-action hm-load-remove","Remove",function(){removeLoad(l,name);});remove.disabled=busy;remove.setAttribute("aria-label","Remove "+name);line.append(remove);area.append(line);
+   });s.append(area);
+  }
+  if(!active.length){s.append(dom("p","hm-laundry-empty",finished?"All loads complete.":"No loads queued. Add a load to begin."));history();return s;}
+  var selected=active.find(function(l){return l.id===state.laundrySelected;})||active.find(function(l){return l.step>=0&&l.step<4;})||active[0];
   var queue=dom("div","hm-load-list");queue.setAttribute("aria-label","Laundry loads");
-  loads.forEach(function(l){var status=l.step===4?"Complete":l.step===-1?"Queued":CYCLES[l.step]||"Queued",name=l.owner==="Existing"?"Load "+l.number:l.owner+" · Load "+l.number;
+  active.forEach(function(l){var status=l.step===-1?"Queued":CYCLES[l.step]||"Queued",name=l.owner==="Existing"?"Load "+l.number:l.owner+" · Load "+l.number;
    var line=dom("div","hm-load-row"),row=btn("hm-load-select","",function(){state.laundrySelected=l.id;render();});row.setAttribute("aria-pressed",String(l.id===selected.id));row.append(dom("span","hm-load-name",name),dom("span","hm-load-status",status));var remove=btn("hm-text-action hm-load-remove","Remove",function(){removeLoad(l,name);});remove.setAttribute("aria-label","Remove "+name);remove.disabled=busy;line.append(row,remove);queue.append(line);
   });s.append(queue);
   var detail=dom("div","hm-load-detail"),name=selected.owner==="Existing"?"Load "+selected.number:selected.owner+" · Load "+selected.number;detail.append(dom("strong","hm-load-name",name));
   var step=selected.step,lane=dom("div","hm-cycle");CYCLES.forEach(function(name,i){var node=dom("span","hm-cycle-node"+(i===step?" active":"")+(i<step?" complete":""));node.append(dom("i","hm-cycle-dot"),dom("span","",name));lane.append(node);});detail.append(lane);
   var controls=dom("div","hm-load-controls"),action=step===-1?"Start wash":step===3?"Finish load":step===4?null:"Move to "+CYCLES[step+1];
-  if(action){var advance=btn("hm-text-action",action,function(){var stamp=new Date().toISOString(),next=loads.map(function(l){return l.id===selected.id?Object.assign({},l,{step:step+1,started_at:step===-1?stamp:l.started_at,finished_at:step===3?stamp:null}):l;});state.laundrySelected=selected.id;storeLoads(next);});advance.disabled=busy;controls.append(advance);}
-  if(step===4)controls.append(dom("span","hm-load-status","Finished"));detail.append(controls);s.append(detail);return s;
+  if(action){var advance=btn("hm-text-action",action,function(){var stamp=new Date().toISOString(),next=loads.map(function(l){return l.id===selected.id?Object.assign({},l,{step:step+1,started_at:step===-1?stamp:l.started_at,finished_at:step===3?stamp:null}):l;});state.laundrySelected=step===3?null:selected.id;if(step===3)state.showLaundryCompleted=false;storeLoads(next);});advance.disabled=busy;controls.append(advance);}
+  detail.append(controls);s.append(detail);history();return s;
  }
  function render(){
   if(!current())return;
