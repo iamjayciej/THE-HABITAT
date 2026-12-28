@@ -103,3 +103,14 @@
 .fd-menu-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#78653e}
 .fd-quick{margin:10px 0 2px}
 .fd-tabs{margin-top:2px}
+
+/* Optimization pass (Jaycie, 2026-12-28): every pixel earns its place.
+   First screen is pictures, fast: slim header, slim tabs, no dead space. */
+#feedDirector{padding-top:2px}
+.fd-header{align-items:center;padding-bottom:0;margin-bottom:0}
+.fd-title{font-size:20px;line-height:1.15}
+.fd-menu>summary{min-height:0;padding:6px 2px}
+.fd-tabs{gap:22px;margin:2px 0 6px}
+#feedDirector .fd-tab{min-height:0;padding:6px 2px 7px}
+.fd-status{margin:2px 0 6px;min-height:0}
+.fd-grid{gap:2px}

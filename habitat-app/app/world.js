@@ -31,6 +31,7 @@ function sync(){
  if(links.dataset.signature!==signature||links.childElementCount!==visible.length){
    links.replaceChildren();links.dataset.signature=signature;
    visible.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t.dataset.tab==="callsheets"?"Productions":t.textContent.trim();b.dataset.homeTarget=t.dataset.tab;if(t.dataset.tab===key)b.setAttribute("aria-current","page");links.appendChild(b);});
+   const active=links.querySelector('[aria-current="page"]');if(active)requestAnimationFrame(()=>{links.scrollLeft=Math.max(0,active.offsetLeft-(links.clientWidth-active.offsetWidth)/2);});
  }
 }
 new MutationObserver(sync).observe(menu,{subtree:true,attributes:true,attributeFilter:["aria-selected","hidden","style"]});

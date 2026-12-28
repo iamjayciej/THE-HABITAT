@@ -93,3 +93,20 @@ button,.btn,.linkbtn{color:var(--habitat-ink);font-family:var(--habitat-body)}
 #appView{min-width:0}
 #appView>.toprow{min-width:0}
 #appView>.toprow>*{min-width:0}
+
+/* Sleek department nav (Jaycie, 2026-12-28: "It's not sleek" + optimization
+   and execution). One tight line: department back-link, then room links in a
+   single horizontal scroll rail. No wrapping into two rows, no dead space
+   underneath, small elegant type, gold underline on the active room only.
+   Content starts immediately below. Applies to every department with local
+   links (Creative Studio, Talent & Representation). */
+#appView{padding-top:10px}
+#appView>.toprow{margin-bottom:4px!important}
+#appView #departmentContext:not([hidden]){display:flex!important;align-items:center;gap:16px;margin:0 0 8px!important;padding:0 0 6px!important;border-bottom:1px solid var(--habitat-rule)!important;min-width:0}
+#appView .department-context-heading{flex:0 0 auto;display:flex;align-items:center;min-width:0}
+#appView #departmentOverviewLink{padding:4px 0!important;min-height:0!important;font-size:12.5px!important;font-weight:600!important;letter-spacing:.02em;white-space:nowrap;line-height:1.2}
+#appView #departmentContextTitle{margin:0!important;font-size:15px!important;white-space:nowrap;line-height:1.2}
+#appView #departmentLocalLinks:not([hidden]){display:flex!important;flex:1 1 auto;flex-wrap:nowrap!important;gap:18px;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;padding:0!important;margin:0!important}
+#appView #departmentLocalLinks::-webkit-scrollbar{display:none}
+#appView #departmentLocalLinks button{flex:0 0 auto;white-space:nowrap!important;overflow-wrap:normal!important;min-height:0!important;padding:5px 1px 6px!important;font-size:13px!important;line-height:1.2;opacity:.55;border-bottom:2px solid transparent!important}
+#appView #departmentLocalLinks button[aria-current="page"]{opacity:1;font-weight:700!important;border-bottom:2px solid var(--habitat-gold)!important;text-decoration:none!important}
