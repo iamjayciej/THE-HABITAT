@@ -135,8 +135,9 @@
     let slots=Math.max(0,maxPins-allItems.filter(i=>i.pinned&&!requested.has(i.id)).length);
     let capped=0;
     for(const r of requests){
+      if(r.item.pinned)continue; // her pins are never removed by an import
       if(r.pinned&&slots>0){r.item.pinned=true;slots--;}
-      else{if(r.pinned)capped++;r.item.pinned=false;}
+      else if(r.pinned)capped++;
     }
     let changed=0;
     for(const item of allItems)if(beforePinned.has(item.id)&&beforePinned.get(item.id)!==!!item.pinned)changed++;
@@ -207,14 +208,14 @@
     const imageFiles=files.filter(f=>!isJsonFile(f)&&isImageFile(f));
     const unsupported=files.length-jsonFiles.length-imageFiles.length;
     if(jsonFiles.length>1)throw Error("Select only one manifest .json file, together with its cover images.");
-    let posts=null;
+    let posts=null, exactGrid=false;
     if(jsonFiles.length){
       let manifest;
       try{manifest=JSON.parse(await jsonFiles[0].text());}
       catch{throw Error("That manifest .json could not be read. Check the file and select it again with its cover images.");}
       if(!manifest||typeof manifest!=="object"||!Array.isArray(manifest.posts))throw Error("That manifest has no posts list. Expected {source, username, exported_at, posts:[…]}.");
       if(!manifest.posts.length)throw Error("That manifest has no posts to import.");
-      posts=manifest.posts;
+      posts=manifest.posts; exactGrid=manifest.exact_grid===true||posts.some(x=>x&&Number.isFinite(x.grid_order)); if(exactGrid)posts=[...posts].sort((a,b)=>(Number.isFinite(a?.grid_order)?a.grid_order:1e9)-(Number.isFinite(b?.grid_order)?b.grid_order:1e9));
     }
     if(posts&&!imageFiles.length)throw Error("That is only the manifest, with no cover images, so nothing was imported. Tap “Import the .zip bundle” and choose the whole .zip file instead. You do not need to unzip it.");
     if(!posts&&!imageFiles.length)throw Error("No cover images, manifest or .zip bundle were in that selection, so nothing was imported. Tap “Import the .zip bundle” and choose the .zip file.");
@@ -262,7 +263,7 @@
             counts.metadata+=setIfMissing(existing,"source_url",url);
             counts.metadata+=setIfMissing(existing,"source_created_at",created);
             counts.metadata+=setIfMissing(existing,"source_hash",hash);
-            if(existing.on_grid==null&&typeof post.on_grid==="boolean"){existing.on_grid=post.on_grid;counts.metadata++;}
+            if(typeof post.on_grid==="boolean"&&existing.on_grid!==post.on_grid){existing.on_grid=post.on_grid;counts.metadata++;}
           }
           continue;
         }
@@ -302,7 +303,7 @@
     if(token!==serial)throw Error("Session changed.");
     const pins=applyPins([...work,...newOnes.map(x=>x.item)],pinRequests,beforePinned);
     let finalItems,orderRefreshed=false;
-    if(posts&&refreshOrder){
+    if(posts&&(refreshOrder||exactGrid)){
       // Drafts keep their relative order at the front; published tiles named
       // by the manifest follow manifest order; other published tiles keep
       // their relative order after them; new reference tiles go last.
@@ -333,7 +334,7 @@
     if(counts.linked)parts.push("Linked "+counts.linked+" existing cover"+(counts.linked===1?"":"s")+" to its source post.");
     if(pins.changed)parts.push("Updated "+pins.changed+" pin"+(pins.changed===1?"":"s")+" to match the manifest.");
     if(pins.capped)parts.push(pins.capped+" manifest pin"+(pins.capped===1?" was":"s were")+" left unpinned (maximum three pins).");
-    if(posts&&refreshOrder)parts.push(orderRefreshed?"Published order refreshed to manifest order; drafts stayed at the front.":"Published order already matched the manifest.");
+    if(posts&&(refreshOrder||exactGrid))parts.push(orderRefreshed?"Published order refreshed to the exact Instagram grid order; drafts stayed separate above it.":"Published order already matched the exact Instagram grid.");
     if(backfill.count)parts.push("Stored content hashes for "+backfill.count+" existing cover"+(backfill.count===1?"":"s")+" so future imports can recognise them.");
     if(backfill.tooMany)parts.push("Existing covers without stored hashes were not checked this time (too many to fetch).");
     return parts.join(" ");
@@ -419,9 +420,13 @@
     return wrap;
   }
   function renderGrid(p,preview){
-    const grid=el("div","fd-grid"+(preview?" fd-grid-preview":""));
-    const vis=inTab(p.items,tab);
-    vis.forEach(item=>{
+    const all=inTab(p.items,tab);
+    const drafts=tab==="grid"?all.filter(i=>i.status==="draft"):[];
+    const vis=tab==="grid"?all.filter(i=>i.status!=="draft"):all;
+    const wrap=el("div","fd-grid-wrap");
+    const build=(items,cls)=>{
+    const grid=el("div","fd-grid"+(preview?" fd-grid-preview":"")+(cls?" "+cls:""));
+    items.forEach(item=>{
       if(preview){
         // Clean feed only: no marks, no selection, nothing draggable.
         const tile=el("div","fd-tile fd-tile-preview");
@@ -447,14 +452,22 @@
       cell.append(tile,el("span","fd-cell-label",label));
       grid.append(cell);
     });
-    if(!vis.length)grid.append(el("p","fd-empty",tab==="reels"?"No reels waiting here. Published reels land in this tab until you place them on the main grid.":"Build the visual sequence with your real covers."));
     return grid;
+    };
+    if(drafts.length){
+      wrap.append(el("p","fd-upcoming-label","Upcoming drafts — not on Instagram yet"));
+      wrap.append(build(drafts,"fd-grid-upcoming"));
+      wrap.append(el("p","fd-upcoming-label fd-published-label","Live on Instagram, in grid order"));
+    }
+    wrap.append(build(vis));
+    if(!all.length)wrap.append(el("p","fd-empty",tab==="reels"?"No reels waiting here. Published reels land in this tab until you place them on the main grid.":"Build the visual sequence with your real covers."));
+    return wrap;
   }
   // Profile tabs, like Instagram: main grid first, Reels beside it.
   function profileTabs(p){
     const wrap=el("div","fd-tabs");wrap.setAttribute("role","tablist");wrap.setAttribute("aria-label","Feed sections");
     for(const [value,label] of [["grid","Grid"],["reels","Reels"]]){
-      const n=inTab(p.items,value).length;
+      const n=value==="grid"?inTab(p.items,value).filter(i=>i.status!=="draft").length:inTab(p.items,value).length;
       const b=btn(label+" · "+n,()=>{tab=value;draw();},"fd-tab"+(tab===value?" fd-tab-active":""));
       b.setAttribute("role","tab");b.setAttribute("aria-selected",String(tab===value));
       wrap.append(b);
@@ -558,7 +571,7 @@
     const checkLabel=el("label","fd-check");
     const check=el("input");check.type="checkbox";check.checked=refreshOrder;check.disabled=busy;
     check.onchange=()=>{refreshOrder=check.checked;};
-    checkLabel.append(check,el("span",null,"Refresh published order (bundle imports only: drafts stay at the front in their order, published tiles follow bundle order)"));
+    checkLabel.append(check,el("span",null,"Refresh published order to bundle order (a corrected exact-grid bundle does this automatically; drafts stay separate above the published grid)"));
     section.append(checkLabel);
     const controls=el("div","fd-controls");
     controls.append(
