@@ -15,8 +15,8 @@ function isReset(r){return content(r).hm_kind==="reset-task";}
 function isRhythm(r){return content(r).hm_kind==="rhythm-task";}
 function isLaundry(r){return content(r).hm_kind==="laundry";}
 function percentage(n,d){return d?Math.round(n/d*100):0;}
-function count(rows,mode){return rows.filter(function(r){return mode==="rhythm"?content(r).due_date>dateNow():!!content(r).done;}).length;}
-function isDone(r,mode){return mode==="rhythm"?content(r).due_date>dateNow():!!content(r).done;}
+function count(rows,mode){return rows.filter(function(r){return isDone(r,mode);}).length;}
+function isDone(r,mode){var c=content(r);return mode==="rhythm"?!!c.last_completed_at&&c.due_date>dateNow():!!c.done;}
 function displayDate(d){if(!d)return "";return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});}
 function ring(n,d,name,kind,fn){var p=percentage(n,d),outer=fn?btn("hm-dial hm-"+kind,"",fn):dom("div","hm-dial hm-"+kind);
  outer.style.setProperty("--hm-percent",p+"%");outer.classList.toggle("hm-complete",d>0&&n===d);
@@ -25,7 +25,7 @@ function ring(n,d,name,kind,fn){var p=percentage(n,d),outer=fn?btn("hm-dial hm-"
  face.append(val,dom("span","hm-dial-label",name));outer.append(face);return outer;}
 function meter(done,total){var b=dom("span","hm-meter");b.setAttribute("role","progressbar");b.setAttribute("aria-valuemin","0");b.setAttribute("aria-valuemax",String(total||1));b.setAttribute("aria-valuenow",String(done));var f=dom("span","hm-meter-fill");f.style.width=percentage(done,total)+"%";b.append(f);return b;}
 window.renderHomeManagement=async function(root,space,uid,current){
- var state=memory[uid]||(memory[uid]={mode:"reset",room:"bedroom",stage:0,all:false});var rows=[],busy=false,error="",notice="",host=dom("div","hm-shell");
+ var state=memory[uid]||(memory[uid]={mode:"reset",room:"bedroom",stage:0,all:false});var rows=[],busy=false,error="",notice="",editing=null,host=dom("div","hm-shell");
  root.replaceChildren(host);host.append(dom("p","hm-notice","Loading your household…"));
  async function load(){
   var q=await db.from("private_space_records").select("id,title,content,updated_at").eq("space_id",space).order("created_at");
@@ -33,14 +33,15 @@ window.renderHomeManagement=async function(root,space,uid,current){
   if(q.error){error="Could not load the household. Please refresh.";return false;} rows=q.data||[];return true;
  }
  async function refresh(){if(busy)return;busy=true;error="";try{await load();}catch(e){error="Could not refresh the household.";}finally{busy=false;if(current())render();}}
- async function save(r,patch){
+ async function save(r,patch,taskTitle){
   if(busy||!current())return;busy=true;error="";notice="";render();
   try{
    var cc=Object.assign({},content(r),patch),stamp=new Date().toISOString();
-   var q=await db.from("private_space_records").update({content:cc,updated_at:stamp}).eq("space_id",space).eq("id",r.id).eq("updated_at",r.updated_at).select("id,title,content,updated_at").maybeSingle();
+   var payload={content:cc,updated_at:stamp};if(typeof taskTitle==="string")payload.title=taskTitle;
+   var q=await db.from("private_space_records").update(payload).eq("space_id",space).eq("id",r.id).eq("updated_at",r.updated_at).select("id,title,content,updated_at").maybeSingle();
    if(!current())return;
    if(q.error||!q.data){error="This item changed or could not be saved. Latest household data loaded; try again.";await load();return;}
-   rows=rows.map(function(x){return x.id===r.id?q.data:x;});notice="Saved";
+   rows=rows.map(function(x){return x.id===r.id?q.data:x;});if(typeof taskTitle==="string"){editing=null;if(patch.room)state.room=patch.room;if(state.mode==="reset"&&Number.isInteger(patch.stage))state.stage=patch.stage;}notice="Saved";
   }catch(e){error="Could not save this change. Please try again.";}finally{busy=false;if(current())render();}
  }
  function roomRows(id){return rows.filter(function(r){return (state.mode==="rhythm"?isRhythm(r):isReset(r))&&content(r).room===id;}).sort(function(a,b){return (content(a).stage||0)-(content(b).stage||0)||(content(a).position||0)-(content(b).position||0);});}
@@ -56,7 +57,34 @@ window.renderHomeManagement=async function(root,space,uid,current){
   label.append(check,dom("span",done?"hm-done":"",r.title));line.append(label);
   var own=c.assignee_id===uid;
   var claim=btn("hm-text-action",c.assignee_id?(c.assignee_name||"Claimed"):"Claim",function(){if(!c.assignee_id)save(r,{assignee_id:uid,assignee_name:personName()});else if(own)save(r,{assignee_id:null,assignee_name:null});});claim.disabled=busy||!!c.assignee_id&&!own;claim.title=own?"Release your claim":c.assignee_id?"Claimed by a household member":"Claim this task";line.append(claim);
-  var due=dom("input","hm-date");due.type="date";due.value=c.due_date||"";due.disabled=busy;due.setAttribute("aria-label","Reschedule "+r.title);due.title="Reschedule";due.onchange=function(){if(due.value)save(r,{due_date:due.value});};line.append(due);return line;
+  var actions=dom("div","hm-task-actions");actions.append(claim);
+  var edit=btn("hm-text-action hm-edit",editing&&editing.id===r.id?"Close":"Edit",function(){
+   editing=editing&&editing.id===r.id?null:{id:r.id,title:r.title,room:c.room,stage:Number(c.stage)||0,due:c.due_date||"",cadence:Number(c.cadence_days)||7,notes:c.notes||""};render();
+   if(editing){var field=host.querySelector(".hm-editor input[name=taskTitle]");if(field)field.focus();}
+  });edit.disabled=busy;edit.setAttribute("aria-label","Edit "+r.title);actions.append(edit);
+  if(c.due_date)actions.append(dom("span","hm-due-label","Due "+displayDate(c.due_date)));line.append(actions);
+  if(editing&&editing.id===r.id)line.append(taskEditor(r));return line;
+ }
+ function taskEditor(r){
+  var d=editing,f=dom("form","hm-editor");
+  f.setAttribute("aria-label","Edit task");
+  function field(label,control){var l=dom("label","hm-editor-field");l.append(dom("span","",label),control);f.append(l);return control;}
+  function input(name,type,value){var a=dom("input");a.name=name;a.type=type;a.value=value;a.disabled=busy;return a;}
+  function select(name,options,value){var a=dom("select");a.name=name;a.disabled=busy;options.forEach(function(pair){var opt=dom("option","",pair[1]);opt.value=String(pair[0]);a.append(opt);});a.value=String(value);return a;}
+  var title=field("Task",input("taskTitle","text",d.title));title.required=true;title.maxLength=200;
+  var room=field("Room",select("taskRoom",ROOMS.map(function(v){return [v[0],v[1]];}),d.room));
+  var due=field("Due date",input("taskDue","date",d.due));due.required=true;
+  var phase,cadence;if(state.mode==="reset"){phase=field("Phase",select("taskPhase",STAGES.map(function(v,i){return [i,v];}),d.stage));}
+  else{cadence=field("Repeat every (days)",input("taskCadence","number",d.cadence));cadence.min="1";cadence.max="365";cadence.step="1";cadence.required=true;}
+  var notes=dom("textarea");notes.name="taskNotes";notes.rows=3;notes.value=d.notes;notes.disabled=busy;notes.maxLength=2000;field("Notes",notes);
+  var controls=dom("div","hm-editor-actions"),cancel=btn("hm-text-action","Cancel",function(){editing=null;render();});cancel.disabled=busy;
+  var submit=dom("button","hm-save-task","Save task");submit.type="submit";submit.disabled=busy;controls.append(cancel,submit);f.append(controls);
+  f.onsubmit=function(e){e.preventDefault();if(busy||!current()||!f.reportValidity())return;
+   var name=title.value.trim();if(!name){title.setCustomValidity("Enter a task name.");title.reportValidity();return;}
+   var patch={room:room.value,due_date:due.value,notes:notes.value.trim()};if(phase)patch.stage=Number(phase.value);if(cadence)patch.cadence_days=Number(cadence.value);
+   editing={id:r.id,title:name,room:patch.room,due:patch.due_date,notes:patch.notes,stage:phase?patch.stage:d.stage,cadence:cadence?patch.cadence_days:d.cadence};
+   save(r,patch,name);
+  };title.oninput=function(){title.setCustomValidity("");};return f;
  }
  function showLaundry(){
   var r=rows.find(isLaundry),s=dom("section","hm-laundry"),title=dom("h3","","Laundry cycle");
@@ -90,12 +118,12 @@ window.renderHomeManagement=async function(root,space,uid,current){
   }
   var main=dom("div","hm-instruments"),cluster=dom("section","hm-orbit"),doneRooms=ROOMS.filter(function(r){var a=roomRows(r[0]);return a.length&&count(a,state.mode)===a.length;}).length;
   cluster.setAttribute("aria-label","Room progression");
-  cluster.append(ring(doneRooms,ROOMS.length,state.mode==="rhythm"?"Areas current":"Areas reset","central"));
+  cluster.append(ring(doneRooms,ROOMS.length,state.mode==="rhythm"?"Areas tended":"Areas reset","central"));
   ROOMS.forEach(function(r,i){var a=roomRows(r[0]),d=ring(count(a,state.mode),a.length,r[1],"room",function(){state.room=r[0];state.stage=0;state.all=false;render();});d.style.setProperty("--hm-angle",String(-90+i*360/7)+"deg");d.classList.toggle("hm-selected",state.room===r[0]);d.setAttribute("aria-pressed",String(state.room===r[0]));cluster.append(d);});
   var panel=dom("section","hm-panel"),room=ROOMS.find(function(r){return r[0]===state.room;})||ROOMS[0],selected=roomRows(room[0]);panel.append(dom("h3","hm-room-title",room[1]));
   if(!selected.length)panel.append(dom("p","","No tasks scheduled for this room."));
   else if(state.mode==="rhythm"){
-   panel.append(dom("p","hm-subtitle","Due tasks regenerate after completion on their saved cadence."));
+   panel.append(dom("p","hm-subtitle","Upcoming tasks are unchecked until completed. Each completed task resets on its next due date."));
    selected.forEach(function(r){panel.append(taskRow(r),dom("p","hm-cadence","Every "+(content(r).cadence_days||7)+" day(s) · due "+displayDate(content(r).due_date)));});
   }else{
    var next=selected.find(function(r){return !content(r).done;}),stages=dom("div","hm-stages");
