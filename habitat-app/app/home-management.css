@@ -111,3 +111,24 @@
 #appView #residence-content-home-management .hm-shell .hm-nav{justify-content:flex-start;gap:clamp(10px,3.1vw,23px);flex-wrap:wrap}
 }
 @media(max-width:360px){#appView #residence-content-home-management .hm-editor{grid-template-columns:minmax(0,1fr)}}
+
+/* Individual laundry loads — flat shared queue, with a live cycle for each selected load. */
+#appView #residence-content-home-management .hm-laundry-queue{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:12px 26px;min-width:0}
+#appView #residence-content-home-management .hm-laundry-header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+#appView #residence-content-home-management .hm-add-load{grid-column:1/-1;display:grid;grid-template-columns:minmax(105px,170px) minmax(70px,90px) max-content;gap:12px;align-items:end;min-width:0;padding:0 0 10px;border-bottom:1px solid var(--hm-rule)}
+#appView #residence-content-home-management .hm-laundry-field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px}
+#appView #residence-content-home-management .hm-laundry-field :is(input,select){width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px!important;padding:8px!important;border-radius:2px!important;background:transparent!important;border:1px solid var(--hm-rule)!important}
+#appView #residence-content-home-management .hm-add-load-button{min-height:44px;white-space:nowrap;padding:8px 3px!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--hm-dark-gold)!important;border-radius:0!important;box-shadow:none!important;font:italic 19px/1.3 var(--habitat-display,Georgia,serif)!important;color:#805019!important}
+#appView #residence-content-home-management .hm-load-list{display:grid;gap:0;min-width:0}
+#appView #residence-content-home-management .hm-load-select{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;text-align:left;width:100%;padding:9px 4px!important;border:0!important;border-bottom:1px solid var(--hm-rule)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--hm-ink)!important;outline:0!important}
+#appView #residence-content-home-management .hm-load-select[aria-pressed=true]{border-bottom:2px solid var(--hm-dark-gold)!important;font-weight:600}
+#appView #residence-content-home-management :is(.hm-load-select,.hm-add-load-button):focus-visible{outline:2px solid var(--hm-dark-gold)!important;outline-offset:3px!important}
+#appView #residence-content-home-management .hm-load-name{font-family:var(--habitat-display,Georgia,serif);font-size:19px;line-height:1.3;white-space:normal}
+#appView #residence-content-home-management .hm-load-status{font-size:13px;line-height:1.3;color:#6f602e;white-space:nowrap}
+#appView #residence-content-home-management .hm-load-detail{display:flex;flex-direction:column;gap:12px;min-width:0;padding:10px 0 0}
+#appView #residence-content-home-management .hm-load-detail .hm-cycle{flex:0 1 auto;min-width:0;width:100%;gap:8px}
+#appView #residence-content-home-management .hm-load-controls{display:flex;justify-content:flex-start;gap:18px;align-items:center;flex-wrap:wrap}
+#appView #residence-content-home-management .hm-load-controls .hm-text-action{font-size:15px!important;color:#805019!important;padding:9px 0!important;min-height:44px}
+#appView #residence-content-home-management .hm-laundry-empty{grid-column:1/-1;margin:0;font-size:14px}
+@media(max-width:800px){#appView #residence-content-home-management .hm-laundry-queue{grid-template-columns:minmax(0,1fr);gap:10px}#appView #residence-content-home-management .hm-add-load{grid-template-columns:minmax(95px,1fr) minmax(60px,80px) max-content;gap:10px}#appView #residence-content-home-management .hm-load-detail{padding:8px 0 0}#appView #residence-content-home-management .hm-load-detail .hm-cycle-node{white-space:normal;min-width:0;font-size:14px}}
+@media(max-width:350px){#appView #residence-content-home-management .hm-add-load{grid-template-columns:minmax(0,1fr) 75px}#appView #residence-content-home-management .hm-add-load-button{grid-column:1/-1;justify-self:start}}
