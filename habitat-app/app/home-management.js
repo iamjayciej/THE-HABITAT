@@ -1,0 +1,114 @@
+/* Home Management — shared household records, no local persistence or permission changes. */
+(function(){
+"use strict";
+var ROOMS=[["bedroom","Bedroom",0],["content","Content room",0],["bathroom","Bathroom",1],["pantry","Pantry",1],["kitchen","Kitchen",1],["living","Living room",2],["car","Car",2]];
+var STAGES=["Laundry","Declutter","Move & dust","Deep clean","Restore"];
+var DAYS=["2026-12-28","2026-12-29","2026-12-30","2026-12-31"];
+var CYCLES=["Wash","Dry","Fold","Put away"];
+var memory={};
+function dateNow(){var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());var m={};p.forEach(function(x){m[x.type]=x.value;});return m.year+"-"+m.month+"-"+m.day;}
+function addDays(d,n){var x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+function dom(tag,cls,str){var x=document.createElement(tag);if(cls)x.className=cls;if(str!=null)x.textContent=str;return x;}
+function btn(cls,str,fn){var x=dom("button",cls,str);x.type="button";x.onclick=fn;return x;}
+function content(r){return r.content||{};}
+function isReset(r){return content(r).hm_kind==="reset-task";}
+function isRhythm(r){return content(r).hm_kind==="rhythm-task";}
+function isLaundry(r){return content(r).hm_kind==="laundry";}
+function percentage(n,d){return d?Math.round(n/d*100):0;}
+function count(rows,mode){return rows.filter(function(r){return mode==="rhythm"?content(r).due_date>dateNow():!!content(r).done;}).length;}
+function isDone(r,mode){return mode==="rhythm"?content(r).due_date>dateNow():!!content(r).done;}
+function displayDate(d){if(!d)return "";return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});}
+function ring(n,d,name,kind,fn){var p=percentage(n,d),outer=fn?btn("hm-dial hm-"+kind,"",fn):dom("div","hm-dial hm-"+kind);
+ outer.style.setProperty("--hm-percent",p+"%");outer.classList.toggle("hm-complete",d>0&&n===d);
+ if(fn)outer.setAttribute("aria-label",name+", "+p+" percent");
+ var face=dom("span","hm-dial-face"),val=dom("strong","hm-number",kind==="central"?n+" / "+d:p+"%");
+ face.append(val,dom("span","hm-dial-label",name));outer.append(face);return outer;}
+function meter(done,total){var b=dom("span","hm-meter");b.setAttribute("role","progressbar");b.setAttribute("aria-valuemin","0");b.setAttribute("aria-valuemax",String(total||1));b.setAttribute("aria-valuenow",String(done));var f=dom("span","hm-meter-fill");f.style.width=percentage(done,total)+"%";b.append(f);return b;}
+window.renderHomeManagement=async function(root,space,uid,current){
+ var state=memory[uid]||(memory[uid]={mode:"reset",room:"bedroom",stage:0,all:false});var rows=[],busy=false,error="",notice="",host=dom("div","hm-shell");
+ root.replaceChildren(host);host.append(dom("p","hm-notice","Loading your household…"));
+ async function load(){
+  var q=await db.from("private_space_records").select("id,title,content,updated_at").eq("space_id",space).order("created_at");
+  if(!current())return false;
+  if(q.error){error="Could not load the household. Please refresh.";return false;} rows=q.data||[];return true;
+ }
+ async function refresh(){if(busy)return;busy=true;error="";try{await load();}catch(e){error="Could not refresh the household.";}finally{busy=false;if(current())render();}}
+ async function save(r,patch){
+  if(busy||!current())return;busy=true;error="";notice="";render();
+  try{
+   var cc=Object.assign({},content(r),patch),stamp=new Date().toISOString();
+   var q=await db.from("private_space_records").update({content:cc,updated_at:stamp}).eq("space_id",space).eq("id",r.id).eq("updated_at",r.updated_at).select("id,title,content,updated_at").maybeSingle();
+   if(!current())return;
+   if(q.error||!q.data){error="This item changed or could not be saved. Latest household data loaded; try again.";await load();return;}
+   rows=rows.map(function(x){return x.id===r.id?q.data:x;});notice="Saved";
+  }catch(e){error="Could not save this change. Please try again.";}finally{busy=false;if(current())render();}
+ }
+ function roomRows(id){return rows.filter(function(r){return (state.mode==="rhythm"?isRhythm(r):isReset(r))&&content(r).room===id;}).sort(function(a,b){return (content(a).stage||0)-(content(b).stage||0)||(content(a).position||0)-(content(b).position||0);});}
+ function personName(){return (typeof profile!=="undefined"&&profile&&profile.display_name)||"Household member";}
+ function taskRow(r){
+  var c=content(r),done=isDone(r,state.mode),line=dom("div","hm-task"),label=dom("label","hm-task-label"),check=dom("input");check.type="checkbox";check.checked=done;check.disabled=busy;check.setAttribute("aria-label",r.title);
+  check.onchange=function(){
+   if(state.mode==="rhythm"){
+    if(done){save(r,{due_date:c.previous_due||dateNow(),last_completed_at:null});}
+    else{save(r,{previous_due:c.due_date||dateNow(),due_date:addDays(dateNow(),Number(c.cadence_days)||7),last_completed_at:new Date().toISOString(),completed_by:uid});}
+   }else{save(r,{done:check.checked,completed_at:check.checked?new Date().toISOString():null,completed_by:check.checked?uid:null});}
+  };
+  label.append(check,dom("span",done?"hm-done":"",r.title));line.append(label);
+  var own=c.assignee_id===uid;
+  var claim=btn("hm-text-action",c.assignee_id?(c.assignee_name||"Claimed"):"Claim",function(){if(!c.assignee_id)save(r,{assignee_id:uid,assignee_name:personName()});else if(own)save(r,{assignee_id:null,assignee_name:null});});claim.disabled=busy||!!c.assignee_id&&!own;claim.title=own?"Release your claim":c.assignee_id?"Claimed by a household member":"Claim this task";line.append(claim);
+  var due=dom("input","hm-date");due.type="date";due.value=c.due_date||"";due.disabled=busy;due.setAttribute("aria-label","Reschedule "+r.title);due.title="Reschedule";due.onchange=function(){if(due.value)save(r,{due_date:due.value});};line.append(due);return line;
+ }
+ function showLaundry(){
+  var r=rows.find(isLaundry),s=dom("section","hm-laundry"),title=dom("h3","","Laundry cycle");
+  s.append(title);if(!r){s.append(dom("span","","Laundry tracker unavailable."));return s;}
+  var c=content(r),step=Number(c.step);if(!Number.isInteger(step)||step< -1||step>4)step=-1;
+  s.append(dom("span","hm-load","Load "+(c.load_number||1)));
+  var lane=dom("div","hm-cycle");CYCLES.forEach(function(name,i){var node=dom("span","hm-cycle-node"+(i===step?" active":"")+(i<step?" complete":""));node.append(dom("i","hm-cycle-dot"),dom("span","",name));lane.append(node);});s.append(lane);
+  var action=step===-1?"Start wash":step===3?"Finish load":step===4?"Start next load":"Move to "+CYCLES[step+1];
+  var b=btn("hm-text-action",action,function(){save(r,step===4?{step:0,load_number:(c.load_number||1)+1,started_at:new Date().toISOString()}:{step:step+1,started_at:step===-1?new Date().toISOString():c.started_at,finished_at:step===3?new Date().toISOString():null});});b.disabled=busy;s.append(b);return s;
+ }
+ function render(){
+  if(!current())return;
+  host.replaceChildren();host.setAttribute("aria-busy",String(busy));var header=dom("header","hm-header"),left=dom("div","hm-heading");
+  left.append(dom("h2","","Home Management"),dom("p","hm-subtitle",state.mode==="reset"?"Year-end reset · Dec 28–31":state.mode==="rhythm"?"Recurring room rhythm":"Shared household"));
+  var nav=dom("nav","hm-nav");[["reset","Today"],["rhythm","Room Rhythm"],["household","Household"]].forEach(function(x){var b=btn("hm-tab",x[1],function(){state.mode=x[0];state.stage=0;state.all=false;render();});b.setAttribute("aria-pressed",String(state.mode===x[0]));nav.append(b);});
+  nav.append(btn("hm-refresh","Refresh",refresh));header.append(left,nav);host.append(header);
+  if(error||notice){var msg=dom("p",error?"hm-error":"hm-notice",error||notice);msg.setAttribute("role",error?"alert":"status");host.append(msg);}
+  if(state.mode==="reset"){
+   var days=dom("nav","hm-days");var labels=["Bedroom · Content","Bathroom · Pantry · Kitchen","Living room · Car","Final inspection"];
+   DAYS.forEach(function(d,i){var b=btn("hm-day","",function(){var target=ROOMS.find(function(r){return r[2]===i;});if(target){state.room=target[0];state.stage=0;state.all=false;render();}else{state.mode="household";render();}});b.append(dom("strong","",["Mon 28","Tue 29","Wed 30","Thu 31"][i]),dom("span","",labels[i]));b.setAttribute("aria-current",d===dateNow()?"date":"false");days.append(b);});host.append(days);
+  }
+  if(state.mode==="household"){
+   var hh=dom("section","hm-household"),reset=rows.filter(isReset);hh.append(dom("h3","","Final inspection"));
+   ROOMS.forEach(function(room){var rr=reset.filter(function(r){return content(r).room===room[0];});var l=dom("div","hm-household-line");l.append(dom("span","",room[1]),meter(count(rr,"reset"),rr.length),dom("span","",count(rr,"reset")+" / "+rr.length));hh.append(l);});
+   hh.append(dom("h3","","Shared assignments"));
+   var owned=rows.filter(function(r){return (isReset(r)||isRhythm(r))&&content(r).assignee_id&&!isDone(r,isRhythm(r)?"rhythm":"reset");});
+   if(!owned.length)hh.append(dom("p","","No outstanding claimed tasks."));
+   owned.forEach(function(r){var l=dom("div","hm-household-line");l.append(dom("span","",r.title),dom("span","",content(r).assignee_name||"Claimed"));hh.append(l);});
+   hh.append(dom("h3","","Other household records"),btn("hm-text-action","+ Add record",function(){editResidenceRecord(space,null,uid,"residence-home-management");}));
+   rows.filter(function(r){return !content(r).hm_kind;}).forEach(function(r){hh.append(btn("hm-record",r.title,function(){readResidenceRecord(space,r,uid,"residence-home-management");}),btn("hm-text-action","Edit",function(){editResidenceRecord(space,r,uid,"residence-home-management");}));});host.append(hh,showLaundry());return;
+  }
+  var main=dom("div","hm-instruments"),cluster=dom("section","hm-orbit"),doneRooms=ROOMS.filter(function(r){var a=roomRows(r[0]);return a.length&&count(a,state.mode)===a.length;}).length;
+  cluster.setAttribute("aria-label","Room progression");
+  cluster.append(ring(doneRooms,ROOMS.length,state.mode==="rhythm"?"Areas current":"Areas reset","central"));
+  ROOMS.forEach(function(r,i){var a=roomRows(r[0]),d=ring(count(a,state.mode),a.length,r[1],"room",function(){state.room=r[0];state.stage=0;state.all=false;render();});d.style.setProperty("--hm-angle",String(-90+i*360/7)+"deg");d.classList.toggle("hm-selected",state.room===r[0]);d.setAttribute("aria-pressed",String(state.room===r[0]));cluster.append(d);});
+  var panel=dom("section","hm-panel"),room=ROOMS.find(function(r){return r[0]===state.room;})||ROOMS[0],selected=roomRows(room[0]);panel.append(dom("h3","hm-room-title",room[1]));
+  if(!selected.length)panel.append(dom("p","","No tasks scheduled for this room."));
+  else if(state.mode==="rhythm"){
+   panel.append(dom("p","hm-subtitle","Due tasks regenerate after completion on their saved cadence."));
+   selected.forEach(function(r){panel.append(taskRow(r),dom("p","hm-cadence","Every "+(content(r).cadence_days||7)+" day(s) · due "+displayDate(content(r).due_date)));});
+  }else{
+   var next=selected.find(function(r){return !content(r).done;}),stages=dom("div","hm-stages");
+   STAGES.forEach(function(name,i){var a=selected.filter(function(r){return Number(content(r).stage)===i;});if(!a.length)return;var b=btn("hm-stage","",function(){state.stage=i;state.all=false;render();});b.append(dom("span","",name),meter(count(a,"reset"),a.length),dom("span","hm-count",count(a,"reset")+" / "+a.length));b.setAttribute("aria-pressed",String(state.stage===i&&!state.all));stages.append(b);});panel.append(stages);
+   var list=dom("div","hm-task-list");var visible=state.all?selected:selected.filter(function(r){return Number(content(r).stage)===state.stage;});
+   if(!visible.length&&next){state.stage=Number(content(next).stage);visible=selected.filter(function(r){return Number(content(r).stage)===state.stage;});}
+   list.append(dom("h4","",state.all?"Full sequence":STAGES[state.stage]));
+   visible.forEach(function(r){list.append(taskRow(r));});panel.append(list);
+   var links=dom("div","hm-actions");links.append(btn("hm-text-action",state.all?"Show current phase":"View full sequence",function(){state.all=!state.all;render();}));
+   if(next){var go=btn("hm-primary","Go to next task",function(){state.stage=Number(content(next).stage);state.all=false;render();var first=host.querySelector(".hm-task input[type=checkbox]:not(:checked)");if(first)first.focus();});links.append(go);}else{links.append(dom("strong","hm-restored","Room restored"));}panel.append(links);
+  }
+  main.append(cluster,panel);host.append(main,showLaundry());
+ }
+ await load();if(current())render();
+};
+})();
