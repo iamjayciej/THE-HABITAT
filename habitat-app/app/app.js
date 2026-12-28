@@ -3358,6 +3358,7 @@ async function renderResidence(){
  if(!shared&&peer){var select=document.createElement("select");select.setAttribute("aria-label","Choose space");[["own","My space"],["peer","Shared with me"]].forEach(function(o){var option=document.createElement("option");option.value=o[0];option.textContent=o[1];select.append(option);});select.value=existing&&existing.owner_id!==uid?"peer":"own";select.onchange=function(){residenceChoice[tab]=select.value;renderResidence();};root.append(select);}
  if(shared&&!existing){status.textContent="This shared area is unavailable. Please check Settings.";return;}
  status.textContent="";
+ if(area[0]==="home-management"&&existing&&typeof renderHomeManagement==="function"){return renderHomeManagement(root,existing.id,uid,current);}
  if(area[0]==="personal-routines"){
   var roomNav=document.createElement("nav");roomNav.className="personal-room-nav";roomNav.setAttribute("aria-label","Personal care rooms");
   var residenceReturn=document.createElement("button");residenceReturn.type="button";residenceReturn.className="personal-residence-return";residenceReturn.textContent="← The Residence";residenceReturn.onclick=function(){var target=el("tabbtn-residence");if(target)target.click();};roomNav.append(residenceReturn);
