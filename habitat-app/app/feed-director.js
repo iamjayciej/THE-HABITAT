@@ -3,7 +3,7 @@
   "use strict";
   const bucket="feed-director-covers", max=250, maxPins=3;
   let owner=null, plans=[], current=null, selected=null, busy=false, loaded=false, message="", error=false, urls=new Map(), serial=0, dragId=null;
-  let mode="edit", refreshOrder=false;
+  let mode="edit", refreshOrder=false, tab="grid", sheet=false, sheetScroll=0;
   const root=()=>document.getElementById("feedDirector");
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
   const btn=(label,fn,cls="fd-action")=>{const b=el("button",cls,label);b.type="button";b.disabled=busy;b.onclick=fn;return b;};
@@ -14,23 +14,30 @@
   const ideaList=()=>typeof ideas!=="undefined"?ideas:[];
   const findIdea=i=>ideaList().find(x=>x.id===i.idea_id);
   function caption(i){const a=findIdea(i);if(i.caption!=null)return i.caption;if(!a)return "";const s=String(a.body||"");const m=s.match(/(?:^|\n)CAPTION\s*\n+([\s\S]*)/i);return m?m[1].trim():s;}
-  function reset(){serial++;owner=null;plans=[];current=null;selected=null;loaded=false;busy=false;dragId=null;mode="edit";refreshOrder=false;urls.clear();message="";error=false;const r=root();if(r)r.replaceChildren();}
+  function reset(){serial++;owner=null;plans=[];current=null;selected=null;loaded=false;busy=false;dragId=null;mode="edit";refreshOrder=false;tab="grid";sheet=false;document.body.style.overflow="";urls.clear();message="";error=false;const r=root();if(r)r.replaceChildren();}
   function note(msg,err=false,scroll=false){message=msg;error=err;const nodes=root()?.querySelectorAll(".fd-status,.fd-upload-status,.fd-import-status")||[];nodes.forEach(n=>{n.textContent=msg;n.classList.toggle("fd-error",err);});if(scroll)root()?.querySelector(".fd-import-status")?.scrollIntoView({behavior:"smooth",block:"center"});}
   function assert(r){if(r.error)throw r.error;return r.data;}
   // Pinned first (stable), hidden excluded. Drafts normally sit before published
   // in the stored order; a pinned tile jumps ahead, as on the live grid.
   const visible=items=>items.filter(x=>!x.hidden).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
-  function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,idea_id:null,caption:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
+  // Instagram profile shape: main grid vs Reels tab. The API does not say
+  // whether a reel also sits on the main grid, so placement is hers to set
+  // on the edit card (on_grid). Defaults: drafts and photos/carousels plan
+  // on the main grid; published reels wait in the Reels tab until she
+  // places them on the grid. Pinned always shows on the main grid, as on IG.
+  const onGrid=i=>!!i.pinned||i.on_grid===true||(i.on_grid==null&&(i.status==="draft"||i.kind!=="reel"));
+  const inTab=(items,t)=>visible(items).filter(i=>t==="reels"?!onGrid(i):onGrid(i));
+  function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,idea_id:null,caption:null,on_grid:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
   async function run(fn){if(busy){note("Still working on the last step. Give it a moment, then try again.",false,true);return;}if(!active()){note("You are not signed in as the owner, so nothing was changed. Sign in and try again.",true,true);return;}const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input,textarea")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{const result=await fn(token);ok=true;if(token===serial)note(typeof result==="string"&&result?result:"Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
   async function load(){if(!authorized())return reset();if(owner!==user.id){reset();owner=user.id;}if(busy)return;const token=serial;busy=true;draw();try{
     const rows=assert(await db.from("feed_plans").select("*").order("created_at"));if(token!==serial)return;plans=rows||[];current=plans.some(p=>p.id===current)?current:(plans[0]?.id||null);loaded=true;message="";error=false;
   }catch(e){if(token===serial){note("Could not load Feed Director: "+e.message,true);}}finally{if(token===serial){busy=false;draw();}}}
   async function save(items,name,token){const p=plan();if(!p||token!==serial)return;const row=assert(await db.from("feed_plans").update({items,name:name||p.name,updated_at:new Date().toISOString()}).eq("id",p.id).eq("updated_at",p.updated_at).select().maybeSingle());if(!row)throw Error("This plan changed on another device. Refresh plans before editing again.");if(token===serial){plans=plans.map(x=>x.id===p.id?row:x);}}
-  async function create(name,items,token){const row=assert(await db.from("feed_plans").insert({owner_id:owner,name:name.trim().slice(0,100),items}).select().single());if(token===serial){plans.push(row);current=row.id;selected=null;}}
+  async function create(name,items,token){const row=assert(await db.from("feed_plans").insert({owner_id:owner,name:name.trim().slice(0,100),items}).select().single());if(token===serial){plans.push(row);current=row.id;selected=null;sheet=false;}}
   function newPlan(duplicate){const p=plan();const name=prompt(duplicate?"Name this alternate direction":"Name your feed plan",duplicate?p.name+" — alternate":"My feed direction");if(!name?.trim())return;run(t=>create(name,duplicate?p.items:[],t));}
   function mutate(fn){run(t=>{const copy=structuredClone(plan().items);fn(copy);if(copy.length>max)throw Error("A plan can hold up to 250 covers.");return save(copy,null,t);});}
   function move(from,to){if(from===to)return;mutate(a=>{const f=a.findIndex(i=>i.id===from),s=a.findIndex(i=>i.id===to);if(f<0||s<0||a[f].pinned!==a[s].pinned)return;const [v]=a.splice(f,1);a.splice(s,0,v);});}
-  function step(item,dir){const a=visible(plan().items).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
+  function step(item,dir){const a=inTab(plan().items,tab).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
   async function urlFor(path){const saved=urls.get(path);if(saved&&saved.expires>Date.now())return saved.url;const token=serial;const d=assert(await db.storage.from(bucket).createSignedUrl(path,900));if(token!==serial)return "";urls.set(path,{url:d.signedUrl,expires:Date.now()+840000});return d.signedUrl;}
   function cover(tile,item){if(!item.cover){tile.append(el("span","fd-placeholder",item.title||"Cover pending"));return;}
     const im=el("img");im.alt=item.title||"Feed cover";im.style.objectPosition=(Number(item.x??50))+"% "+(Number(item.y??50))+"%";im.loading="lazy";im.onerror=()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable — tap to replace"));}};tile.append(im);
@@ -251,6 +258,7 @@
             counts.metadata+=setIfMissing(existing,"source_url",url);
             counts.metadata+=setIfMissing(existing,"source_created_at",created);
             counts.metadata+=setIfMissing(existing,"source_hash",hash);
+            if(existing.on_grid==null&&typeof post.on_grid==="boolean"){existing.on_grid=post.on_grid;counts.metadata++;}
           }
           continue;
         }
@@ -260,6 +268,7 @@
         item.kind=kindOf(post.kind);
         item.caption=typeof post.caption==="string"?post.caption.slice(0,10000):null;
         item.source_id=sourceId;item.source_url=url;item.source_created_at=created;
+        if(typeof post.on_grid==="boolean")item.on_grid=post.on_grid;
         item.source_hash=hash;item.imported_at=new Date().toISOString();
         newBundle.push({item,entry});
         manifestOrder.push(item.id);
@@ -369,29 +378,32 @@
     parent.append(box);
   }
   function editor(parent,item){
-    parent.append(el("h3","fd-heading","Post direction"),el("p","fd-cover-title",item.title||"Untitled"));
+    parent.append(el("h3","fd-heading","Post direction"));
     sourceInfo(parent,item);
     const picker=el("input","fd-cover-picker");picker.type="file";picker.accept="image/*";picker.disabled=busy;picker.setAttribute("aria-label",item.cover?"Replace reel cover":"Add reel cover");picker.onchange=()=>{const file=picker.files?.[0];picker.value="";if(file)run(t=>replaceCover(file,item,t));};
     const coverField=field(parent,item.cover?"Replace cover":"Add cover",picker);const uploadStatus=el("p","fd-upload-status"+(error?" fd-error":""),busy?"Working…":message);uploadStatus.setAttribute("aria-live","polite");parent.append(uploadStatus);
     const title=el("input");title.value=item.title||"";title.maxLength=150;field(parent,"Working title",title);
     const status=field(parent,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
     const kind=field(parent,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
+    const placement=field(parent,"Placement",selectOptions([["grid","Show on main grid"],["reels","Reels tab only"]],onGrid(item)?"grid":"reels"));
+    const syncPlacement=()=>{placement.disabled=busy||kind.value!=="reel";if(kind.value!=="reel")placement.value="grid";};
+    kind.onchange=syncPlacement;syncPlacement();
     const linked=field(parent,"Idea Bank",selectOptions([["","No linked idea"],...ideaList().map(x=>[x.id,x.title])],item.idea_id||""));
     const cap=el("textarea");cap.rows=8;cap.value=caption(item);field(parent,"Caption (editable override)",cap);
     linked.onchange=()=>{const a=ideaList().find(x=>x.id===linked.value);cap.value=a?caption({idea_id:a.id,caption:null}):"";};
     const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}parent.append(fit);
     const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(parent,"Creative notes / Ren handoff",noteText);
     const controls=el("div","fd-controls");
-    controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
+    controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
     parent.append(controls);
-    const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")),btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));parent.append(arrangement);
-    parent.append(el("p","fd-muted","Only Save direction changes text and framing. Pin, hide and reorder affect this preview only."));
+    const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")),btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));parent.append(arrangement);
+    parent.append(el("p","fd-muted","Only Save direction changes text, framing and placement. Pin, hide and reorder affect this preview only. Published reels sit in the Reels tab until placed on the main grid; pinned always shows on the grid."));
   }
-  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-direction.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Direction exported. Cover files are not included.");}
+  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:onGrid(i)?"main grid":"reels tab",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-direction.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Direction exported. Cover files are not included.");}
   function modeToggle(){
     const wrap=el("div","fd-mode");wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Feed Director mode");
     for(const [value,label] of [["edit","Edit"],["preview","Feed preview"]]){
-      const b=btn(label,()=>{mode=value;draw();},"fd-mode-btn"+(mode===value?" fd-mode-active":""));
+      const b=btn(label,()=>{mode=value;sheet=false;draw();},"fd-mode-btn"+(mode===value?" fd-mode-active":""));
       b.setAttribute("aria-pressed",String(mode===value));
       wrap.append(b);
     }
@@ -399,7 +411,7 @@
   }
   function renderGrid(p,preview){
     const grid=el("div","fd-grid"+(preview?" fd-grid-preview":""));
-    const vis=visible(p.items);
+    const vis=inTab(p.items,tab);
     vis.forEach(item=>{
       if(preview){
         // Clean feed only: no marks, no selection, nothing draggable.
@@ -415,7 +427,7 @@
       tile.setAttribute("aria-label",item.title+(item.pinned?", pinned":"")+", "+item.status);
       tile.draggable=!busy;
       cover(tile,item);
-      tile.onclick=()=>{selected=item.id;draw();};
+      tile.onclick=()=>openSheet(item.id);
       tile.ondragstart=e=>{dragId=item.id;e.dataTransfer.setData("text/plain",item.id);e.dataTransfer.effectAllowed="move";};
       tile.ondragover=e=>{if(dragId){e.preventDefault();e.dataTransfer.dropEffect="move";}};
       tile.ondrop=e=>{e.preventDefault();if(dragId)move(dragId,item.id);dragId=null;};
@@ -426,8 +438,45 @@
       cell.append(tile,el("span","fd-cell-label",label));
       grid.append(cell);
     });
-    if(!vis.length)grid.append(el("p","fd-empty","Build the visual sequence with your real covers."));
+    if(!vis.length)grid.append(el("p","fd-empty",tab==="reels"?"No reels waiting here. Published reels land in this tab until you place them on the main grid.":"Build the visual sequence with your real covers."));
     return grid;
+  }
+  // Profile tabs, like Instagram: main grid first, Reels beside it.
+  function profileTabs(p){
+    const wrap=el("div","fd-tabs");wrap.setAttribute("role","tablist");wrap.setAttribute("aria-label","Feed sections");
+    for(const [value,label] of [["grid","Grid"],["reels","Reels"]]){
+      const n=inTab(p.items,value).length;
+      const b=btn(label+" · "+n,()=>{tab=value;draw();},"fd-tab"+(tab===value?" fd-tab-active":""));
+      b.setAttribute("role","tab");b.setAttribute("aria-selected",String(tab===value));
+      wrap.append(b);
+    }
+    return wrap;
+  }
+  // Shoot Book pattern: tap a card, its own focused sheet opens over the
+  // grid (back button, title, meta, cover, prev/next, fields), edit there,
+  // close returns to the exact grid position. No scrolling to an editor.
+  function openSheet(itemId){selected=itemId;sheet=true;sheetScroll=window.scrollY;draw();}
+  function closeSheet(){sheet=false;draw();window.scrollTo(0,sheetScroll);}
+  function renderSheet(p,item){
+    const list=inTab(p.items,tab),idx=list.findIndex(x=>x.id===item.id);
+    const overlay=el("div","fd-sheet");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title||"Post direction");
+    const wrap=el("div","fd-sheet-wrap");
+    const back=btn("← Back to "+(tab==="reels"?"Reels":"grid"),closeSheet,"fd-back");
+    wrap.append(back);
+    wrap.append(el("h2","fd-sheet-title",item.title||"Untitled"));
+    const meta=[item.pinned?"Pinned":null,item.status==="published"?"Live":"Draft",item.kind==="reel"?"Reel":item.kind==="carousel"?"Carousel":"Photo",onGrid(item)?"Main grid":"Reels tab",idx>=0?(idx+1)+" of "+list.length:null].filter(Boolean).join(" · ");
+    wrap.append(el("p","fd-sheet-meta",meta));
+    const frame=el("div","fd-sheet-frame");cover(frame,item);wrap.append(frame);
+    const flip=el("div","fd-flip");
+    const prev=btn("‹ Prev",()=>{if(list[idx-1])openSheet(list[idx-1].id);},"fd-flip-btn");prev.disabled=busy||idx<=0;
+    const next=btn("Next ›",()=>{if(list[idx+1])openSheet(list[idx+1].id);},"fd-flip-btn");next.disabled=busy||idx<0||idx>=list.length-1;
+    flip.append(prev,el("span","fd-flip-count",idx>=0?(idx+1)+" of "+list.length:""),next);
+    wrap.append(flip);
+    const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");wrap.append(status);
+    editor(wrap,item);
+    overlay.append(wrap);
+    overlay.onkeydown=e=>{if(e.key==="Escape"&&!busy)closeSheet();};
+    return overlay;
   }
   // A real, visible file input the finger lands on directly. Dynamically
   // created off-screen inputs and mixed image/* + .json accept lists are
@@ -476,13 +525,13 @@
     if(mode==="preview"&&loaded&&p){
       const bar=el("div","fd-preview-bar");
       bar.append(el("strong","fd-preview-name",p.name),modeToggle());
-      r.append(bar,renderGrid(p,true));
+      r.append(bar,profileTabs(p),renderGrid(p,true));
       return;
     }
     const hdr=el("header","fd-header");const h=el("div");h.append(el("p","fd-kicker","CREATIVE STUDIO / JAYCIE J"),el("h2","fd-title","Feed Director"));hdr.append(h,el("p","fd-muted","Private preview · nothing is published"));r.append(hdr);
     if(p)r.append(modeToggle());
     const tools=el("div","fd-controls fd-planbar");
-    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Feed direction");s.onchange=()=>{current=s.value;selected=null;draw();};tools.append(s);}
+    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Feed direction");s.onchange=()=>{current=s.value;selected=null;sheet=false;draw();};tools.append(s);}
     tools.append(btn("+ New direction",()=>newPlan(false)),btn("Refresh",load));if(p)tools.append(btn("Duplicate direction",()=>newPlan(true)),btn("Export for Ren",exportPlan));r.append(tools);
     const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");r.append(status);
     if(!loaded){if(!busy)r.append(btn("Retry",load));return;}
@@ -491,11 +540,15 @@
     add.append(btn("Add published covers",()=>addFiles("published")),btn("Add draft covers",()=>addFiles("draft")));
     const used=new Set(p.items.map(x=>x.idea_id));const choice=selectOptions([["","Choose an Idea Bank entry…"],...ideaList().filter(i=>!used.has(i.id)).map(i=>[i.id,i.title])],"");choice.setAttribute("aria-label","Choose Idea Bank entry");add.append(choice,btn("Add idea",()=>ideaImport(ideaList().find(i=>i.id===choice.value))));r.append(add);
     r.append(importSection());
-    const split=el("div","fd-layout"),stage=el("div","fd-stage"),sidebar=el("aside","fd-sidebar");split.append(stage,sidebar);r.append(split);
-    const vis=visible(p.items);const counts=el("div","fd-counts");counts.append(el("strong",null,p.name),el("span",null,vis.length+" visible · "+p.items.filter(i=>i.status==="draft"&&!i.hidden).length+" drafts"));stage.append(counts);
+    const stage=el("div","fd-stage");r.append(stage);
+    const counts=el("div","fd-counts");counts.append(el("strong",null,p.name),el("span",null,inTab(p.items,"grid").length+" on grid · "+inTab(p.items,"reels").length+" reels · "+p.items.filter(i=>i.status==="draft"&&!i.hidden).length+" drafts"));stage.append(counts);
+    stage.append(profileTabs(p));
+    stage.append(el("p","fd-muted","Tap a cover to open its card and direct it there. Drag within a pin group to reorder."));
     stage.append(renderGrid(p,false));
     const hidden=p.items.filter(i=>i.hidden);if(hidden.length){const rail=el("div","fd-hidden");rail.append(el("h3","fd-heading","Hidden from preview"));hidden.forEach(i=>rail.append(btn(i.title+" · restore",()=>toggle(i,"hidden"))));stage.append(rail);}
-    const item=p.items.find(x=>x.id===selected);if(item)editor(sidebar,item);else {sidebar.append(el("h3","fd-heading","Direct the sequence"),el("p","fd-muted","Select a cover to adjust its caption, framing, pin or visibility. Drag within a pin group or use the movement controls."),el("p","fd-muted","Import a grid bundle, published covers or screenshots above; duplicates already in this direction are skipped. Alternate directions remain independent."));}
+    const item=sheet?p.items.find(x=>x.id===selected):null;
+    document.body.style.overflow=item?"hidden":"";
+    if(item){const overlay=renderSheet(p,item);r.append(overlay);overlay.querySelector(".fd-back")?.focus({preventScroll:true});}
   }
   window.HabitatFeedDirector={reset,render:function(){if(!authorized()){reset();return;}if(owner!==user.id||!loaded){if(!busy)load();return;}if(!root().children.length)draw();}};
 })();

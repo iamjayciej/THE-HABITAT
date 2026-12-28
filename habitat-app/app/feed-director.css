@@ -60,3 +60,22 @@
 .fd-file-btn:has(.fd-file-input:disabled){opacity:.45;cursor:wait}
 .fd-file-btn:has(.fd-file-input:focus-visible){outline:2px solid var(--fd-gold);outline-offset:2px}
 @media(max-width:680px){.fd-file-btn{flex:1 1 100%;justify-content:center;text-align:center}}
+
+/* Profile tabs (Grid / Reels) + Shoot Book-style edit sheet */
+.fd-tabs{display:flex;gap:26px;align-items:center;border-bottom:1px solid #d6cbb8;margin:6px 0 10px}
+#feedDirector .fd-tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 2px;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#726a5f;min-height:44px}
+#feedDirector .fd-tab-active{color:var(--fd-ink);border-bottom-color:var(--fd-gold)}
+#feedDirector .fd-tab:disabled{opacity:.45;cursor:wait}
+.fd-sheet{position:fixed;inset:0;z-index:80;background:#f6efe3;color:var(--fd-ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fd-sheet-wrap{max-width:640px;margin:0 auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#feedDirector .fd-back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--fd-gold);background:var(--fd-paper);color:var(--fd-ink);border-radius:0;padding:10px 16px;font-size:13px;cursor:pointer;min-height:44px}
+.fd-sheet-title{font-family:Georgia,serif;font-weight:400;font-size:clamp(24px,6vw,34px);line-height:1.15;margin:16px 0 4px;overflow-wrap:anywhere}
+.fd-sheet-meta{color:#726a5f;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 14px}
+.fd-sheet-frame{position:relative;aspect-ratio:3/4;max-height:52vh;margin:0 auto;background:#eae2d4;border:1px solid var(--fd-gold);display:grid;place-items:center;overflow:hidden}
+.fd-sheet-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fd-flip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px}
+#feedDirector .fd-flip-btn{border:1px solid #cfc1ab;background:var(--fd-paper);color:var(--fd-ink);border-radius:0;padding:10px 18px;font-size:13px;cursor:pointer;min-height:44px}
+#feedDirector .fd-flip-btn:disabled{opacity:.4;cursor:default}
+.fd-flip-count{font-size:12px;color:#726a5f}
+.fd-sheet .fd-heading{margin-top:18px}
+@media(max-width:680px){.fd-sheet-wrap{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}.fd-sheet-frame{max-height:46vh}}
