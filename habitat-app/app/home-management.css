@@ -143,3 +143,9 @@
 #appView #residence-content-home-management .hm-shell .hm-load-undo{font-size:14px!important;padding:7px 0!important;white-space:normal;min-height:44px}
 #appView #residence-content-home-management .hm-shell button.hm-primary,#appView #residence-content-home-management .hm-shell button.hm-save-task{color:#fff6e6!important;-webkit-text-fill-color:#fff6e6!important}
 @media(max-width:400px){#appView #residence-content-home-management .hm-load-row{gap:8px}#appView #residence-content-home-management .hm-load-row .hm-load-select{gap:8px}#appView #residence-content-home-management .hm-load-row .hm-load-name{font-size:17px}#appView #residence-content-home-management .hm-load-row .hm-load-status{font-size:12px}}
+
+#appView #residence-content-home-management .hm-laundry-history{grid-column:1/-1;border-top:1px solid var(--hm-rule);padding-top:4px;min-width:0}
+#appView #residence-content-home-management .hm-shell .hm-history-toggle{font-size:14px!important;min-height:44px;padding:7px 0!important;white-space:normal}
+#appView #residence-content-home-management .hm-load-history-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--hm-rule);padding:2px 0}
+#appView #residence-content-home-management .hm-load-history-row .hm-load-name{flex:1 1 120px}
+#appView #residence-content-home-management .hm-load-history-row .hm-text-action{font-size:13px!important;min-height:44px;padding:7px 0!important}
