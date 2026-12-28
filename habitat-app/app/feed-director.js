@@ -15,13 +15,13 @@
   const findIdea=i=>ideaList().find(x=>x.id===i.idea_id);
   function caption(i){const a=findIdea(i);if(i.caption!=null)return i.caption;if(!a)return "";const s=String(a.body||"");const m=s.match(/(?:^|\n)CAPTION\s*\n+([\s\S]*)/i);return m?m[1].trim():s;}
   function reset(){serial++;owner=null;plans=[];current=null;selected=null;loaded=false;busy=false;dragId=null;mode="edit";refreshOrder=false;urls.clear();message="";error=false;const r=root();if(r)r.replaceChildren();}
-  function note(msg,err=false){message=msg;error=err;const nodes=root()?.querySelectorAll(".fd-status,.fd-upload-status")||[];nodes.forEach(n=>{n.textContent=msg;n.classList.toggle("fd-error",err);});}
+  function note(msg,err=false,scroll=false){message=msg;error=err;const nodes=root()?.querySelectorAll(".fd-status,.fd-upload-status,.fd-import-status")||[];nodes.forEach(n=>{n.textContent=msg;n.classList.toggle("fd-error",err);});if(scroll)root()?.querySelector(".fd-import-status")?.scrollIntoView({behavior:"smooth",block:"center"});}
   function assert(r){if(r.error)throw r.error;return r.data;}
   // Pinned first (stable), hidden excluded. Drafts normally sit before published
   // in the stored order; a pinned tile jumps ahead, as on the live grid.
   const visible=items=>items.filter(x=>!x.hidden).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
   function blank(title,status="draft"){return {id:id(),title,status,kind:"reel",pinned:false,hidden:false,cover:null,x:50,y:50,idea_id:null,caption:null,source_id:null,source_url:null,source_created_at:null,source_hash:null,imported_at:null};}
-  async function run(fn){if(busy||!active())return;const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input,textarea")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{const result=await fn(token);ok=true;if(token===serial)note(typeof result==="string"&&result?result:"Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
+  async function run(fn){if(busy){note("Still working on the last step. Give it a moment, then try again.",false,true);return;}if(!active()){note("You are not signed in as the owner, so nothing was changed. Sign in and try again.",true,true);return;}const token=serial;busy=true;const controls=Array.from(root().querySelectorAll("button,select,input,textarea")).filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);note("Working…");let ok=false;try{const result=await fn(token);ok=true;if(token===serial)note(typeof result==="string"&&result?result:"Saved privately.");}catch(e){if(token===serial)note(e.message||String(e),true);}finally{if(token===serial){busy=false;if(ok)draw();else controls.forEach(x=>x.disabled=false);}}}
   async function load(){if(!authorized())return reset();if(owner!==user.id){reset();owner=user.id;}if(busy)return;const token=serial;busy=true;draw();try{
     const rows=assert(await db.from("feed_plans").select("*").order("created_at"));if(token!==serial)return;plans=rows||[];current=plans.some(p=>p.id===current)?current:(plans[0]?.id||null);loaded=true;message="";error=false;
   }catch(e){if(token===serial){note("Could not load Feed Director: "+e.message,true);}}finally{if(token===serial){busy=false;draw();}}}
@@ -36,7 +36,7 @@
     const im=el("img");im.alt=item.title||"Feed cover";im.style.objectPosition=(Number(item.x??50))+"% "+(Number(item.y??50))+"%";im.loading="lazy";im.onerror=()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable — tap to replace"));}};tile.append(im);
     urlFor(item.cover).then(u=>{if(u&&im.isConnected)im.src=u;}).catch(()=>{if(im.isConnected){im.remove();tile.append(el("span","fd-placeholder","Cover unavailable"));}});
   }
-  function inputFiles(multiple,fn,accept="image/*"){const input=el("input");input.type="file";input.accept=accept;input.multiple=multiple;input.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.append(input);input.onchange=()=>{const files=Array.from(input.files||[]);input.remove();if(files.length)fn(files);};input.oncancel=()=>input.remove();input.click();}
+  function inputFiles(multiple,fn,accept="image/*"){const input=el("input");input.type="file";input.accept=accept;input.multiple=multiple;input.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.append(input);input.onchange=()=>{const files=Array.from(input.files||[]);input.remove();if(files.length){note("Got "+files.length+" file"+(files.length===1?"":"s")+". Starting…",false,true);fn(files);}else note("No files came through from the picker, so nothing was imported. Tap the button and choose the .zip bundle itself.",true,true);};input.oncancel=()=>{input.remove();note("File picker closed with nothing selected. Nothing was imported.",false,true);};input.click();}
   // Preserve ordinary pictures; convert only if the phone supplies an unsupported or oversized image.
   async function compatibleImage(file){
     const allowed=["image/jpeg","image/png","image/webp","image/gif"];
@@ -47,7 +47,7 @@
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));if(!blob||blob.size>8388608)throw Error("This cover is too large. Try a smaller image or screenshot.");return blob;
     }finally{URL.revokeObjectURL(url);}
   }
-  async function upload(file,token){if(token!==serial)throw Error("Session changed.");note("Preparing "+(file.name||"cover")+"…");const data=await compatibleImage(file);if(token!==serial)throw Error("Session changed.");const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[data.type];const path=owner+"/"+id()+"."+ext;note("Uploading cover…");assert(await db.storage.from(bucket).upload(path,data,{contentType:data.type,upsert:false}));return path;}
+  async function upload(file,token,progress){if(token!==serial)throw Error("Session changed.");note(progress||("Preparing "+(file.name||"cover")+"…"));const data=await compatibleImage(file);if(token!==serial)throw Error("Session changed.");const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[data.type];const path=owner+"/"+id()+"."+ext;note(progress||"Uploading cover…");assert(await db.storage.from(bucket).upload(path,data,{contentType:data.type,upsert:false}));return path;}
   async function replaceCover(file,item,token){
     const planId=plan().id,targetId=item.id,hash=await sha256Hex(file),path=await upload(file,token);
     if(token!==serial||!active())throw Error("Session changed. Please retry.");
@@ -137,8 +137,61 @@
     if(typeof post.caption==="string"){const line=post.caption.split(/\n/).map(s=>s.trim()).find(Boolean);if(line)return line.slice(0,150);}
     return entry?titleFromName(entry.file.name):"Instagram post";
   }
-  async function importFiles(files,token){
+  /* ---------- .zip bundle reading (no library, works in iOS Safari) ----------
+     iOS Files cannot multi-select a manifest .json together with 142 cover
+     images in any practical way, and mixing image/* with .json in accept
+     makes the picker hide or drop files silently. So the bundle .zip is
+     opened right here: central directory, stored or deflated entries. */
+  const isZipFile=f=>/\.zip$/i.test(f.name||"")||["application/zip","application/x-zip-compressed","application/x-zip"].includes(f.type);
+  const mimeForName=name=>({jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif",avif:"image/avif",json:"application/json"})[(name.split(".").pop()||"").toLowerCase()]||"application/octet-stream";
+  async function unzipBundle(file){
+    const buf=await file.arrayBuffer(),view=new DataView(buf),bytes=new Uint8Array(buf);
+    let eocd=-1;
+    for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+    if(eocd<0)throw Error("That .zip could not be opened. Choose the original bundle .zip file, not a folder.");
+    const count=view.getUint16(eocd+10,true);let offset=view.getUint32(eocd+16,true);
+    if(count>400)throw Error("That .zip holds too many files to import here ("+count+").");
+    const decoder=new TextDecoder(),out=[];let total=0;
+    for(let n=0;n<count;n++){
+      if(view.getUint32(offset,true)!==0x02014b50)throw Error("That .zip looks damaged. Download the bundle again and retry.");
+      const method=view.getUint16(offset+10,true),compSize=view.getUint32(offset+20,true),size=view.getUint32(offset+24,true);
+      const nameLen=view.getUint16(offset+28,true),extraLen=view.getUint16(offset+30,true),commentLen=view.getUint16(offset+32,true);
+      const local=view.getUint32(offset+42,true);
+      const name=decoder.decode(bytes.subarray(offset+46,offset+46+nameLen));
+      offset+=46+nameLen+extraLen+commentLen;
+      if(name.endsWith("/")||name.includes("__MACOSX")||basename(name).startsWith("."))continue;
+      if(!isJsonFile({name,type:""})&&!isImageFile({name,type:""}))continue;
+      total+=size;if(total>67108864)throw Error("That bundle is too large to open on this device. Nothing was imported.");
+      if(view.getUint32(local,true)!==0x04034b50)throw Error("That .zip looks damaged. Download the bundle again and retry.");
+      const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true);
+      const packed=bytes.subarray(start,start+compSize);let data;
+      if(method===0)data=packed.slice();
+      else if(method===8){
+        if(typeof DecompressionStream==="undefined")throw Error("This browser cannot open .zip bundles. Update iOS, or select the manifest and covers instead.");
+        const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        data=new Uint8Array(await new Response(stream).arrayBuffer());
+      }else throw Error("That .zip uses a compression this browser cannot open. Re-zip it with standard compression and retry.");
+      out.push(new File([data],basename(name),{type:mimeForName(name)}));
+    }
+    if(!out.length)throw Error("No manifest or cover images were found inside that .zip. Nothing was imported.");
+    return out;
+  }
+  async function expandZips(files,token){
+    const zips=files.filter(isZipFile);if(!zips.length)return files;
+    const rest=files.filter(f=>!isZipFile(f)),expanded=[];
+    for(const zip of zips){
+      note("Opening "+(zip.name||"bundle")+"…",false,true);
+      const inner=await unzipBundle(zip);
+      if(token!==serial)throw Error("Session changed.");
+      const covers=inner.filter(isImageFile).length,manifests=inner.filter(isJsonFile).length;
+      note("Bundle opened: "+covers+" cover"+(covers===1?"":"s")+(manifests?" and the manifest":"")+". Checking for duplicates…",false,true);
+      expanded.push(...inner);
+    }
+    return [...expanded,...rest];
+  }
+  async function importFiles(selected,token){
     const p=plan();if(!p)throw Error("Create a feed direction first.");
+    const files=await expandZips(selected,token);
     const jsonFiles=files.filter(isJsonFile);
     const imageFiles=files.filter(f=>!isJsonFile(f)&&isImageFile(f));
     const unsupported=files.length-jsonFiles.length-imageFiles.length;
@@ -152,7 +205,8 @@
       if(!manifest.posts.length)throw Error("That manifest has no posts to import.");
       posts=manifest.posts;
     }
-    if(!posts&&!imageFiles.length)throw Error("Select cover or screenshot images, or one manifest .json with its cover images.");
+    if(posts&&!imageFiles.length)throw Error("That is only the manifest, with no cover images, so nothing was imported. Tap “Import the .zip bundle” and choose the whole .zip file instead. You do not need to unzip it.");
+    if(!posts&&!imageFiles.length)throw Error("No cover images, manifest or .zip bundle were in that selection, so nothing was imported. Tap “Import the .zip bundle” and choose the .zip file.");
     const entries=await prepareEntries(imageFiles);
     if(token!==serial)throw Error("Session changed.");
     const work=structuredClone(p.items);
@@ -227,7 +281,11 @@
     }
     const newOnes=[...newBundle,...newShots];
     if(work.length+newOnes.length>max)throw Error("Import would exceed 250 covers ("+work.length+" in this plan + "+newOnes.length+" new). Nothing was imported.");
-    for(const {item,entry} of newOnes)item.cover=await upload(entry.file,token);
+    let uploaded=0;
+    try{
+      for(const {item,entry} of newOnes){item.cover=await upload(entry.file,token,"Uploading cover "+(uploaded+1)+" of "+newOnes.length+" to your private storage…");uploaded++;}
+    }catch(e){throw Error("Import stopped while uploading cover "+(uploaded+1)+" of "+newOnes.length+" ("+(e.message||e)+"). Nothing was added to this plan. Check your connection and import the same .zip again; duplicates are skipped.");}
+    if(newOnes.length)note("All "+newOnes.length+" covers uploaded. Saving the plan…",false,true);
     if(token!==serial)throw Error("Session changed.");
     const pins=applyPins([...work,...newOnes.map(x=>x.item)],pinRequests,beforePinned);
     let finalItems,orderRefreshed=false;
@@ -284,7 +342,9 @@
       if(entry.hash)seen.add(entry.hash);
     }
     if(work.length+newOnes.length>max)throw Error("A plan can hold up to 250 covers. Nothing was imported.");
-    for(const {item,entry} of newOnes)item.cover=await upload(entry.file,t);
+    let uploaded=0;
+    try{for(const {item,entry} of newOnes){item.cover=await upload(entry.file,t,"Uploading cover "+(uploaded+1)+" of "+newOnes.length+"…");uploaded++;}}
+    catch(e){throw Error("Upload stopped at cover "+(uploaded+1)+" of "+newOnes.length+" ("+(e.message||e)+"). Nothing was added. Try again; duplicates are skipped.");}
     if(t!==serial)throw Error("Session changed.");
     // Selection order is preserved: drafts go before the existing sequence,
     // published covers after it, exactly as before.
@@ -369,18 +429,42 @@
     if(!vis.length)grid.append(el("p","fd-empty","Build the visual sequence with your real covers."));
     return grid;
   }
+  // A real, visible file input the finger lands on directly. Dynamically
+  // created off-screen inputs and mixed image/* + .json accept lists are
+  // unreliable in iOS Safari/PWA and failed silently; never again.
+  function fileButton(label,accept,multiple,cls){
+    const wrap=el("label","fd-file-btn "+(cls||""));
+    const input=el("input","fd-file-input");input.type="file";input.accept=accept;input.multiple=multiple;input.disabled=busy;
+    input.setAttribute("aria-label",label);
+    input.onchange=()=>{
+      const files=Array.from(input.files||[]);input.value="";
+      if(!files.length){note("No files came through from the picker, so nothing was imported. Tap “Import the .zip bundle” and choose the .zip file in Files.",true,true);return;}
+      note("Got "+files.map(f=>f.name).join(", ")+". Starting import…",false,true);
+      run(t=>importFiles(files,t));
+    };
+    input.oncancel=()=>note("File picker closed with nothing selected. Nothing was imported.",false,true);
+    wrap.append(el("span",null,label),input);
+    return wrap;
+  }
   function importSection(){
     const section=el("section","fd-import");
-    section.append(el("h3","fd-import-label","Import grid bundle / covers / screenshots"));
-    section.append(el("p","fd-import-help","Select one manifest .json together with its cover images (matched by file name), or select cover and screenshot images on their own. Each screenshot becomes one published reference tile and is not sliced. Anything already in this plan is skipped, never duplicated."));
+    section.append(el("h3","fd-import-label","Import your Instagram grid"));
+    section.append(el("p","fd-import-help","Tap “Import the .zip bundle” and choose the bundle .zip file itself from Files or Downloads. Do not unzip it first; it opens here. Your drafts stay untouched and anything already in this plan is skipped, never duplicated."));
+    const status=el("p","fd-import-status"+(error?" fd-error":""),busy?"Working…":(message||"Nothing imported yet this session."));
+    status.setAttribute("aria-live","polite");
+    section.append(status);
     const checkLabel=el("label","fd-check");
     const check=el("input");check.type="checkbox";check.checked=refreshOrder;check.disabled=busy;
     check.onchange=()=>{refreshOrder=check.checked;};
-    checkLabel.append(check,el("span",null,"Refresh published order (manifest imports only: drafts stay at the front in their order, published tiles follow manifest order)"));
+    checkLabel.append(check,el("span",null,"Refresh published order (bundle imports only: drafts stay at the front in their order, published tiles follow bundle order)"));
     section.append(checkLabel);
     const controls=el("div","fd-controls");
-    controls.append(btn("Select files to import",()=>inputFiles(true,files=>run(t=>importFiles(files,t)),"image/*,.json,application/json"),"fd-primary"));
+    controls.append(
+      fileButton("Import the .zip bundle",".zip,application/zip,application/x-zip-compressed",false,"fd-primary"),
+      fileButton("Or select manifest + covers / screenshots",".json,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,application/json,image/jpeg,image/png,image/webp,image/gif",true)
+    );
     section.append(controls);
+    section.append(el("p","fd-import-help","Each screenshot selected on its own becomes one published reference tile and is not sliced."));
     const details=el("details","fd-manifest");
     details.append(el("summary",null,"Manifest format"));
     details.append(el("pre",null,JSON.stringify({source:"instagram",username:"yourhandle",exported_at:"2026-12-28T00:00:00Z",posts:[{source_id:"post-id",url:"https://www.instagram.com/p/example/",created_at:"2026-12-01T00:00:00Z",kind:"reel",caption:"Caption text",title:"Working title",pinned:false,file:"covers/example.jpg"}]},null,2)));

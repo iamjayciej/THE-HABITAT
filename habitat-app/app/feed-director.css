@@ -50,3 +50,13 @@
 @media(max-width:680px){.fd-preview-name{font-size:17px}#feedDirector .fd-mode-btn{padding:8px 11px}}
 
 .fd-grid:not(.fd-grid-preview){background:transparent;gap:3px 3px}.fd-tile-live{box-shadow:inset 0 0 0 1px var(--fd-gold)}.fd-tile-draft{box-shadow:inset 0 0 0 1px #c9b896}
+
+/* Visible import picker + status (iOS-safe, never silent) */
+.fd-import-status{min-height:20px;font-size:13px;line-height:1.55;color:var(--fd-ink);background:#f6efe3;border:1px solid var(--fd-gold);border-radius:0;padding:10px 12px;margin:0 0 10px;overflow-wrap:anywhere}
+.fd-import-status.fd-error{color:#942c22;border-color:#942c22}
+.fd-file-btn{position:relative;display:inline-flex;align-items:center;min-height:46px;padding:10px 16px;border:1px solid var(--fd-gold);border-radius:0;background:var(--fd-paper);color:var(--fd-ink);font-size:13px;line-height:1.25;cursor:pointer;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fd-file-btn:active{background:#f6efe3}
+#feedDirector .fd-file-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.fd-file-btn:has(.fd-file-input:disabled){opacity:.45;cursor:wait}
+.fd-file-btn:has(.fd-file-input:focus-visible){outline:2px solid var(--fd-gold);outline-offset:2px}
+@media(max-width:680px){.fd-file-btn{flex:1 1 100%;justify-content:center;text-align:center}}
