@@ -93,3 +93,13 @@
 .fd-add{border:0;padding:2px 0}
 .fd-sheet .fd-heading{font-size:18px;margin:14px 0 4px}
 .fd-counts strong{font-size:16px}
+
+/* Pictures first: one quiet menu, minimal chrome (Jaycie, 2026-12-28) */
+.fd-header{border-bottom:0;padding-bottom:2px;margin-bottom:2px;align-items:flex-start}
+.fd-title{font-size:clamp(22px,3.4vw,30px)}
+.fd-menu{margin:0;text-align:right}
+.fd-menu>summary{padding:8px 2px;min-height:44px}
+.fd-menu-body{text-align:left;border-top:1px solid #d6cbb8;border-bottom:1px solid #d6cbb8;padding:6px 0 10px;margin-top:4px}
+.fd-menu-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#78653e}
+.fd-quick{margin:10px 0 2px}
+.fd-tabs{margin-top:2px}

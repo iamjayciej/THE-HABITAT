@@ -34,7 +34,7 @@
   }catch(e){if(token===serial){note("Could not load Feed Director: "+e.message,true);}}finally{if(token===serial){busy=false;draw();}}}
   async function save(items,name,token){const p=plan();if(!p||token!==serial)return;const row=assert(await db.from("feed_plans").update({items,name:name||p.name,updated_at:new Date().toISOString()}).eq("id",p.id).eq("updated_at",p.updated_at).select().maybeSingle());if(!row)throw Error("This plan changed on another device. Refresh plans before editing again.");if(token===serial){plans=plans.map(x=>x.id===p.id?row:x);}}
   async function create(name,items,token){const row=assert(await db.from("feed_plans").insert({owner_id:owner,name:name.trim().slice(0,100),items}).select().single());if(token===serial){plans.push(row);current=row.id;selected=null;sheet=false;}}
-  function newPlan(duplicate){const p=plan();const name=prompt(duplicate?"Name this alternate direction":"Name your feed plan",duplicate?p.name+" — alternate":"My feed direction");if(!name?.trim())return;run(t=>create(name,duplicate?p.items:[],t));}
+  function newPlan(duplicate){const p=plan();const name=prompt(duplicate?"Name the copy":"Name this plan",duplicate?p.name+" — copy":"My feed plan");if(!name?.trim())return;run(t=>create(name,duplicate?p.items:[],t));}
   function mutate(fn){run(t=>{const copy=structuredClone(plan().items);fn(copy);if(copy.length>max)throw Error("A plan can hold up to 250 covers.");return save(copy,null,t);});}
   function move(from,to){if(from===to)return;mutate(a=>{const f=a.findIndex(i=>i.id===from),s=a.findIndex(i=>i.id===to);if(f<0||s<0||a[f].pinned!==a[s].pinned)return;const [v]=a.splice(f,1);a.splice(s,0,v);});}
   function step(item,dir){const a=inTab(plan().items,tab).filter(x=>!!x.pinned===!!item.pinned),i=a.findIndex(x=>x.id===item.id);if(a[i+dir])move(item.id,a[i+dir].id);}
@@ -63,7 +63,7 @@
       const latest=assert(await db.from("feed_plans").select("*").eq("id",planId).single());
       if(token!==serial||!active())throw Error("Session changed. Please retry.");
       const a=structuredClone(latest.items),target=a.find(x=>x.id===targetId);
-      if(!target)throw Error("That post is no longer in this direction.");
+      if(!target)throw Error("That post is no longer in this plan.");
       if((target.cover||null)!==(item.cover||null))throw Error("This reel's cover changed elsewhere. Refresh Feed Director and retry.");
       target.cover=path;if(hash)target.source_hash=hash;note("Saving cover for "+target.title+"…");
       const row=assert(await db.from("feed_plans").update({items:a,updated_at:new Date().toISOString()}).eq("id",planId).eq("updated_at",latest.updated_at).select().maybeSingle());
@@ -197,7 +197,7 @@
     return [...expanded,...rest];
   }
   async function importFiles(selected,token){
-    const p=plan();if(!p)throw Error("Create a feed direction first.");
+    const p=plan();if(!p)throw Error("Start a plan first, from the menu.");
     const files=await expandZips(selected,token);
     const jsonFiles=files.filter(isJsonFile);
     const imageFiles=files.filter(f=>!isJsonFile(f)&&isImageFile(f));
@@ -335,7 +335,7 @@
     return parts.join(" ");
   }
   function addFiles(status){inputFiles(true,files=>run(async t=>{
-    const p=plan();if(!p)throw Error("Create a feed direction first.");
+    const p=plan();if(!p)throw Error("Start a plan first, from the menu.");
     const entries=await prepareEntries(files.filter(isImageFile));
     if(t!==serial)throw Error("Session changed.");
     const work=structuredClone(p.items);
@@ -378,13 +378,13 @@
     parent.append(box);
   }
   function editor(parent,item){
-    parent.append(el("h3","fd-heading","Post direction"));
-    // Essentials first; everything else tucks into "More direction" so the
+    parent.append(el("h3","fd-heading","Direct this post"));
+    // Essentials first; everything else tucks into "More details" so the
     // card never opens as a wall of fields (Jaycie, 2026-12-28).
     const picker=el("input","fd-cover-picker");picker.type="file";picker.accept="image/*";picker.disabled=busy;picker.setAttribute("aria-label",item.cover?"Replace reel cover":"Add reel cover");picker.onchange=()=>{const file=picker.files?.[0];picker.value="";if(file)run(t=>replaceCover(file,item,t));};
     const coverField=field(parent,item.cover?"Replace cover":"Add cover",picker);const uploadStatus=el("p","fd-upload-status"+(error?" fd-error":""),busy?"Working…":message);uploadStatus.setAttribute("aria-live","polite");parent.append(uploadStatus);
     const title=el("input");title.value=item.title||"";title.maxLength=150;field(parent,"Working title",title);
-    const more=el("details","fd-fold");more.append(el("summary",null,"More direction"));
+    const more=el("details","fd-fold");more.append(el("summary",null,"More details"));
     const status=field(more,"Stage",selectOptions([["draft","Draft"],["published","Published (reference)"]],item.status));
     const kind=field(more,"Format",selectOptions([["reel","Reel"],["photo","Photo"],["carousel","Carousel"]],item.kind));
     const placement=field(parent,"Placement",selectOptions([["grid","Show on main grid"],["reels","Reels tab only"]],onGrid(item)?"grid":"reels"));
@@ -396,17 +396,16 @@
     const fit=el("div","fd-fit");for(const [key,label] of [["x","Horizontal framing"],["y","Vertical framing"]]){const slider=el("input");slider.type="range";slider.min=0;slider.max=100;slider.value=item[key]??50;slider.dataset.position=key;field(fit,label,slider);}more.append(fit);
     const noteText=el("textarea");noteText.rows=2;noteText.value=item.notes||"";field(more,"Creative notes / Ren handoff",noteText);
     sourceInfo(more,item);
-    more.append(el("p","fd-muted","Save direction applies text, framing and placement. Pin, hide and reorder affect this preview only."));
+    more.append(el("p","fd-muted","Save applies text, framing and placement. Pin, hide and reorder affect this preview only, never your Instagram."));
     parent.append(more);
     const controls=el("div","fd-controls");
-    controls.append(btn("Save direction",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
+    controls.append(btn("Save",()=>mutate(a=>{const i=a.find(x=>x.id===item.id);Object.assign(i,{title:title.value.trim()||"Untitled",status:status.value,kind:kind.value,on_grid:kind.value==="reel"?placement.value==="grid":true,idea_id:linked.value||null,caption:cap.value===caption({idea_id:linked.value,caption:null})?null:cap.value,x:Number(fit.querySelector('[data-position="x"]').value),y:Number(fit.querySelector('[data-position="y"]').value),notes:noteText.value});}),"fd-primary"),btn("Copy caption",async()=>{try{await navigator.clipboard.writeText(cap.value);note("Caption copied.");}catch{cap.select();note("Select and copy the caption.",true);}}));
     parent.append(controls);
-    const arrangement=el("div","fd-controls");arrangement.append(btn(item.pinned?"Unpin":"Pin",()=>toggle(item,"pinned")),btn(item.hidden?"Restore":"Hide in preview",()=>toggle(item,"hidden")));parent.append(arrangement);
     const arrangeFold=el("details","fd-fold");arrangeFold.append(el("summary",null,"Arrange or remove"));
-    const arrangeRow=el("div","fd-controls");arrangeRow.append(btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove from plan",()=>{if(confirm("Remove this reference from this plan only?")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));
+    const arrangeRow=el("div","fd-controls");arrangeRow.append(btn("← Earlier",()=>step(item,-1)),btn("Later →",()=>step(item,1)),btn("Remove this cover",()=>{if(confirm("Remove this cover from Feed Director only? Your Instagram post is not touched.")){selected=null;sheet=false;mutate(a=>a.splice(a.findIndex(x=>x.id===item.id),1));}}));
     arrangeFold.append(arrangeRow);parent.append(arrangeFold);
   }
-  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:onGrid(i)?"main grid":"reels tab",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-direction.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Direction exported. Cover files are not included.");}
+  function exportPlan(){const p=plan();const source=i=>({source_id:i.source_id||null,source_url:i.source_url||null,source_created_at:i.source_created_at||null,source_hash:i.source_hash||null,imported_at:i.imported_at||null});const data={name:p.name,preview_order:visible(p.items).map(i=>({title:i.title,stage:i.status,format:i.kind,placement:onGrid(i)?"main grid":"reels tab",pinned:i.pinned,caption:caption(i),notes:i.notes||"",...source(i)})),hidden:p.items.filter(i=>i.hidden).map(i=>({title:i.title,notes:i.notes||"",...source(i)}))};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="feed-plan.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);note("Plan exported. Cover files are not included.");}
   function modeToggle(){
     const wrap=el("div","fd-mode");wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Feed Director mode");
     for(const [value,label] of [["edit","Edit"],["preview","Feed preview"]]){
@@ -466,7 +465,7 @@
   function closeSheet(){sheet=false;draw();window.scrollTo(0,sheetScroll);}
   function renderSheet(p,item){
     const list=inTab(p.items,tab),idx=list.findIndex(x=>x.id===item.id);
-    const overlay=el("div","fd-sheet");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title||"Post direction");
+    const overlay=el("div","fd-sheet");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",item.title||"Direct this post");
     const wrap=el("div","fd-sheet-wrap");
     const back=btn("← Back to "+(tab==="reels"?"Reels":"grid"),closeSheet,"fd-back");
     wrap.append(back);
@@ -479,6 +478,10 @@
     const next=btn("Next ›",()=>{if(list[idx+1])openSheet(list[idx+1].id);},"fd-flip-btn");next.disabled=busy||idx<0||idx>=list.length-1;
     flip.append(prev,el("span","fd-flip-count",idx>=0?(idx+1)+" of "+list.length:""),next);
     wrap.append(flip);
+    // Pin/hide live right here on the card, never a scroll away.
+    const quick=el("div","fd-controls fd-quick");
+    quick.append(btn(item.pinned?"Unpin":"Pin to top of grid",()=>toggle(item,"pinned")),btn(item.hidden?"Restore to grid":"Hide from grid",()=>toggle(item,"hidden")));
+    wrap.append(quick);
     const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");wrap.append(status);
     editor(wrap,item);
     overlay.append(wrap);
@@ -495,7 +498,7 @@
     input.onchange=()=>{
       const files=Array.from(input.files||[]);input.value="";
       if(!files.length){note("No files came through from the picker, so nothing was imported. Tap “Import the .zip bundle” and choose the .zip file in Files.",true,true);return;}
-      wrap.closest?.("details")?.setAttribute("open","");
+      let fold=wrap.closest?.("details");while(fold){fold.setAttribute("open","");fold=fold.parentElement?.closest?.("details");}
       note("Got "+files.map(f=>f.name).join(", ")+". Starting import…",false,true);
       run(t=>importFiles(files,t));
     };
@@ -532,31 +535,34 @@
     const p=plan();
     if(mode==="preview"&&loaded&&p){
       const bar=el("div","fd-preview-bar");
-      bar.append(el("strong","fd-preview-name",p.name),modeToggle());
+      bar.append(el("strong","fd-preview-name","Feed preview"),modeToggle());
       r.append(bar,profileTabs(p),renderGrid(p,true));
       return;
     }
-    const hdr=el("header","fd-header");hdr.append(el("h2","fd-title","Feed Director"),el("p","fd-muted","Private preview"));r.append(hdr);
-    if(p)r.append(modeToggle());
+    // Pictures first. Every control lives in one quiet menu; the saved
+    // plan's name is never the headline of the experience.
+    const hdr=el("header","fd-header");hdr.append(el("h2","fd-title","Feed Director"));
+    const menu=el("details","fd-fold fd-menu");menu.append(el("summary",null,"Menu"));
+    const menuBody=el("div","fd-menu-body");
+    if(p)menuBody.append(modeToggle());
     const tools=el("div","fd-controls fd-planbar");
-    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Saved direction");s.onchange=()=>{current=s.value;selected=null;sheet=false;draw();};tools.append(s);}
+    if(plans.length){const s=selectOptions(plans.map(x=>[x.id,x.name]),current);s.setAttribute("aria-label","Saved plans");s.onchange=()=>{current=s.value;selected=null;sheet=false;draw();};tools.append(el("span","fd-menu-label","Saved plans"),s);}
     tools.append(btn("Refresh",load));
-    const planFold=el("details","fd-fold fd-fold-inline");planFold.append(el("summary",null,"Direction options"));
-    const planRow=el("div","fd-controls");planRow.append(btn("+ New direction",()=>newPlan(false)));if(p)planRow.append(btn("Duplicate direction",()=>newPlan(true)),btn("Export for Ren",exportPlan));
-    planFold.append(planRow);tools.append(planFold);r.append(tools);
-    const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");r.append(status);
+    const planRow=el("div","fd-controls");planRow.append(btn("Start a new plan",()=>newPlan(false)));if(p)planRow.append(btn("Copy this plan",()=>newPlan(true)),btn("Export a copy",exportPlan));
+    menuBody.append(tools,planRow);
+    if(p){
+      const addFold=el("details","fd-fold");addFold.append(el("summary",null,"Add covers"));
+      const add=el("div","fd-controls fd-add");
+      add.append(btn("Add covers already posted",()=>addFiles("published")),btn("Add draft covers",()=>addFiles("draft")));
+      const used=new Set(p.items.map(x=>x.idea_id));const choice=selectOptions([["","Choose an Idea Bank entry…"],...ideaList().filter(i=>!used.has(i.id)).map(i=>[i.id,i.title])],"");choice.setAttribute("aria-label","Choose Idea Bank entry");add.append(choice,btn("Add idea",()=>ideaImport(ideaList().find(i=>i.id===choice.value))));
+      addFold.append(add);menuBody.append(addFold,importSection());
+    }
+    menu.append(menuBody);hdr.append(menu);r.append(hdr);
+    if(busy||message){const status=el("p","fd-status"+(error?" fd-error":""),busy?"Working…":message);status.setAttribute("aria-live","polite");r.append(status);}
     if(!loaded){if(!busy)r.append(btn("Retry",load));return;}
-    if(!p){r.append(el("p","fd-empty","Create a private feed direction to begin arranging your covers."));return;}
-    const addFold=el("details","fd-fold");addFold.append(el("summary",null,"Add covers or an idea"));
-    const add=el("div","fd-controls fd-add");
-    add.append(btn("Add published covers",()=>addFiles("published")),btn("Add draft covers",()=>addFiles("draft")));
-    const used=new Set(p.items.map(x=>x.idea_id));const choice=selectOptions([["","Choose an Idea Bank entry…"],...ideaList().filter(i=>!used.has(i.id)).map(i=>[i.id,i.title])],"");choice.setAttribute("aria-label","Choose Idea Bank entry");add.append(choice,btn("Add idea",()=>ideaImport(ideaList().find(i=>i.id===choice.value))));
-    addFold.append(add);r.append(addFold);
-    r.append(importSection());
+    if(!p){r.append(el("p","fd-empty","Open the menu to start a plan."));return;}
     const stage=el("div","fd-stage");r.append(stage);
-    const counts=el("div","fd-counts");counts.append(el("strong",null,p.name),el("span",null,inTab(p.items,"grid").length+" grid · "+inTab(p.items,"reels").length+" reels"));stage.append(counts);
     stage.append(profileTabs(p));
-    stage.append(el("p","fd-muted","Tap a cover to direct it."));
     stage.append(renderGrid(p,false));
     const hidden=p.items.filter(i=>i.hidden);if(hidden.length){const rail=el("div","fd-hidden");rail.append(el("h3","fd-heading","Hidden from preview"));hidden.forEach(i=>rail.append(btn(i.title+" · restore",()=>toggle(i,"hidden"))));stage.append(rail);}
     const item=sheet?p.items.find(x=>x.id===selected):null;
