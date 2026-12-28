@@ -132,3 +132,14 @@
 #appView #residence-content-home-management .hm-laundry-empty{grid-column:1/-1;margin:0;font-size:14px}
 @media(max-width:800px){#appView #residence-content-home-management .hm-laundry-queue{grid-template-columns:minmax(0,1fr);gap:10px}#appView #residence-content-home-management .hm-add-load{grid-template-columns:minmax(95px,1fr) minmax(60px,80px) max-content;gap:10px}#appView #residence-content-home-management .hm-load-detail{padding:8px 0 0}#appView #residence-content-home-management .hm-load-detail .hm-cycle-node{white-space:normal;min-width:0;font-size:14px}}
 @media(max-width:350px){#appView #residence-content-home-management .hm-add-load{grid-template-columns:minmax(0,1fr) 75px}#appView #residence-content-home-management .hm-add-load-button{grid-column:1/-1;justify-self:start}}
+
+/* Laundry corrections: one visible, reversible remove action per load, regardless of its stage. */
+#appView #residence-content-home-management .hm-load-row{display:flex;align-items:stretch;gap:12px;border-bottom:1px solid var(--hm-rule);min-width:0}
+#appView #residence-content-home-management .hm-load-row .hm-load-select{flex:1 1 auto;width:auto;min-width:0;border-bottom:0!important}
+#appView #residence-content-home-management .hm-load-row:has(.hm-load-select[aria-pressed=true]){border-bottom:2px solid var(--hm-dark-gold)}
+#appView #residence-content-home-management .hm-load-row .hm-load-select[aria-pressed=true]{border-bottom:0!important}
+#appView #residence-content-home-management .hm-load-row .hm-load-name{flex:1;min-width:0;overflow-wrap:normal;word-break:normal}
+#appView #residence-content-home-management .hm-shell .hm-load-remove{flex:0 0 auto;min-width:44px;min-height:44px;padding:8px 0!important;font-size:13px!important;font-style:normal;white-space:nowrap;opacity:.78}
+#appView #residence-content-home-management .hm-shell .hm-load-undo{font-size:14px!important;padding:7px 0!important;white-space:normal;min-height:44px}
+#appView #residence-content-home-management .hm-shell button.hm-primary,#appView #residence-content-home-management .hm-shell button.hm-save-task{color:#fff6e6!important;-webkit-text-fill-color:#fff6e6!important}
+@media(max-width:400px){#appView #residence-content-home-management .hm-load-row{gap:8px}#appView #residence-content-home-management .hm-load-row .hm-load-select{gap:8px}#appView #residence-content-home-management .hm-load-row .hm-load-name{font-size:17px}#appView #residence-content-home-management .hm-load-row .hm-load-status{font-size:12px}}
