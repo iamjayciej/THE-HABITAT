@@ -109,6 +109,10 @@ const eras=[
 {src:'era-submerged.webp',label:'Submerged · Creative visual',source:'Artist-supplied / AI-assisted'},
 {src:'era-bayou.jpg',label:'Bayou · Louisiana landscape portrait',source:'Artist-supplied'},
 {src:'era-intensity.webp',label:'Intensity · Experimental portrait',source:'Artist-supplied'},
+{src:'era-black-gown.jpg',label:'Black sequins · Full-length editorial',source:'Artist-supplied'},
+{src:'era-pink-live-monochrome.jpg',label:'Pink furry hat · Monochrome live performance',source:'Performance archive'},
+{src:'era-fire.jpg',label:'Fire · Cinematic visual concept',source:'Artist-supplied'},
+{src:'era-pink-crowd.jpg',label:'Pink furry hat · Crowd interaction',source:'Performance archive'},
 {src:'era-history-spotify.jpg',label:'5,004 monthly listeners · Historical snapshot',source:'Spotify'}];
 const eraDialog=document.querySelector('#eraDialog'),eraGallery=document.querySelector('#eraGallery');
 let activeEra=0;
@@ -142,12 +146,16 @@ const worlds=[
 const reelShots=[
 {world:0,lead:['live-cover.jpg','50% 24%'],echo:['pink.jpg','47% 27%'],side:'right'},
 {world:0,lead:['pink.jpg','50% 15%'],echo:['live-cover.jpg','52% 28%'],side:'left'},
+{world:0,lead:['era-pink-live-monochrome.jpg','50% 24%'],echo:['pink.jpg','50% 18%'],side:'right'},
+{world:0,lead:['era-pink-crowd.jpg','39% 25%'],echo:['era-pink-live-monochrome.jpg','51% 28%'],side:'left'},
 {world:1,lead:['era-shut-up.jpg','50% 30%'],echo:['era-afro-outdoor.jpg','50% 27%'],side:'right'},
 {world:1,lead:['era-afro-outdoor.jpg','50% 27%'],echo:['era-thriller.jpg','65% 15%'],side:'left'},
 {world:2,lead:['era-tag.jpg','50% 19%'],echo:['epk-playful.jpg','50% 29%'],side:'right'},
 {world:2,lead:['epk-playful.jpg','50% 18%'],echo:['epk-streetwear.jpg','48% 24%'],side:'left'},
 {world:3,lead:['era-spotlight.jpg','51% 34%'],echo:['era-crystal-tear.webp','48% 28%'],side:'right'},
 {world:3,lead:['era-gold-rose.jpg','22% 26%'],echo:['era-blonde-lace.webp','50% 30%'],side:'left'},
+{world:3,lead:['era-black-gown.jpg','46% 14%'],echo:['era-spotlight.jpg','50% 34%'],side:'right'},
+{world:4,lead:['era-fire.jpg','49% 22%'],echo:['era-cosmic.jpg','45% 29%'],side:'left'},
 {world:4,lead:['era-cosmic.jpg','45% 29%'],echo:['era-afro-outdoor.jpg','50% 27%'],side:'right'},
 {world:4,lead:['era-intensity.webp','50% 33%'],echo:['era-monochrome.webp','69% 29%'],side:'left'},
 {world:5,lead:['era-bayou.jpg','43% 32%'],echo:['era-submerged.webp','50% 44%'],side:'right'},

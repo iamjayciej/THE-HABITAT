@@ -891,3 +891,14 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
  .dossier-hero{height:clamp(260px,39dvh,355px)}
 }
 @media(max-width:650px) and (max-height:720px){.dossier-hero{height:240px}}
+/* New editorial frames retain their original photographic treatment. */
+.reel-exposure[data-photo=era-black-gown]{filter:contrast(1.02) brightness(1.02)}
+.reel-exposure[data-photo=era-pink-live-monochrome]{filter:grayscale(1) contrast(1.04)}
+.reel-exposure[data-photo=era-fire]{filter:saturate(.95) contrast(1.03)}
+.reel-exposure[data-photo=era-pink-crowd]{filter:saturate(.92) contrast(1.02)}
+@media(max-width:650px){
+ #livingCollage [data-photo=era-black-gown]{background-position:46% 11%!important}
+ #livingCollage [data-photo=era-fire]{background-position:49% 19%!important}
+ #livingCollage [data-photo=era-pink-crowd]{background-position:39% 21%!important}
+ #livingCollage [data-photo=era-pink-live-monochrome]{background-position:50% 24%!important}
+}
