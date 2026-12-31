@@ -950,3 +950,5 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 .vmc-step button{padding:7px 20px;font-size:1.05rem}
 .maplibregl-popup-close-button{font-size:26px;padding:6px 12px;background:#171310cc;border-radius:0 0 0 10px}
 }
+/* Taller mobile map so venue popup card fits below pin */
+@media(max-width:650px){#atlasMap{height:560px;min-height:520px}.stages .atlas-map{height:560px;min-height:520px;aspect-ratio:auto}}
