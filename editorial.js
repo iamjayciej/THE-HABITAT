@@ -36,7 +36,7 @@ function setRegion(next){
   document.querySelector('#overview').setAttribute('aria-pressed',String(next==='us'));
   document.querySelector('#flZoom').setAttribute('aria-pressed',String(next==='florida'));
   document.querySelector('#atlasHint').textContent=next==='us'?'Tap a photo to explore a performance. Drag to move, scroll or pinch to zoom.':'South Florida · all 15 venues, every pin individual. Tap one.';
-  if(venuePopup)venuePopup.remove();if(atlas)atlas.fitBounds(next==='florida'?boundsOf(florida):[[-125,24],[-66,50]],{padding:next==='florida'?64:24,duration:1400});
+  if(venuePopup){venuePopup.remove();venuePopup=null} if(atlas)atlas.fitBounds(next==='florida'?boundsOf(florida):[[-125,24],[-66,50]],{padding:next==='florida'?64:24,duration:1400});
 }
 function selectVenue(i){
   selected=(i+venues.length)%venues.length;const v=venues[selected];
@@ -44,7 +44,7 @@ function selectVenue(i){
   [...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
   initAtlas();renderPins();
   if(!atlas)return;
-  atlas.flyTo({center:[v.lng,v.lat],zoom:9,offset:[0,-140],duration:1300,essential:true});
+  atlas.flyTo({center:[v.lng,v.lat],zoom:9,offset:[0,-150],duration:900,essential:true});
   if(venuePopup)venuePopup.remove();
   const card=document.createElement('div');card.className='venue-map-card';
   const im=document.createElement('img');im.src=v.photo;im.alt=v.photoAlt||v.name;
@@ -60,7 +60,7 @@ function selectVenue(i){
   const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next venue');next.onclick=()=>selectVenue(selected+1);
   step.append(prev,next);body.append(step);
   card.append(im,body);
-  venuePopup=new maplibregl.Popup({anchor:'top',closeButton:true,closeOnClick:false,maxWidth:'min(92vw,340px)',offset:34}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
+  venuePopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'min(92vw,340px)',offset:34,anchor:'top'}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
   venuePopup.on('close',()=>{venuePopup=null;if(atlas)atlas.fitBounds(boundsOf(region==='florida'?florida:venues.map((x,k)=>k)),{padding:region==='florida'?64:56,duration:1200})});
 }
 venues.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>selectVenue(i);index.append(b);let d=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');im.src=v.photo;im.alt='';label.textContent=v.name;d.append(im,label);d.onclick=()=>{document.querySelector('#directoryDialog').close();selectVenue(i)};document.querySelector('#venueDirectory').append(d)});
