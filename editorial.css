@@ -952,3 +952,4 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 }
 
 @media(max-width:700px){#atlasMap{height:540px!important;min-height:540px}}
+@media(max-width:640px){.venue-map-card{flex-direction:row;width:min(92vw,340px)}.venue-map-card>img{width:110px;flex:0 0 110px;height:auto;min-height:140px}.vmc-body h3{font-size:1.25rem}}
