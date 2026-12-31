@@ -44,7 +44,7 @@ function selectVenue(i){
   [...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
   initAtlas();renderPins();
   if(!atlas)return;
-  atlas.flyTo({center:[v.lng,v.lat],zoom:9,offset:[0,120],duration:900,essential:true});
+  atlas.flyTo({center:[v.lng,v.lat],zoom:9,offset:[0,-60],duration:900,essential:true});
   if(venuePopup)venuePopup.remove();
   const card=document.createElement('div');card.className='venue-map-card';
   const im=document.createElement('img');im.src=v.photo;im.alt=v.photoAlt||v.name;
@@ -60,8 +60,7 @@ function selectVenue(i){
   const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next venue');next.onclick=()=>selectVenue(selected+1);
   step.append(prev,next);body.append(step);
   card.append(im,body);
-  venuePopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'min(92vw,340px)',offset:34,anchor:'bottom'}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
-  venuePopup.on('close',()=>{venuePopup=null;if(atlas)atlas.fitBounds(boundsOf(region==='florida'?florida:venues.map((x,k)=>k)),{padding:region==='florida'?64:56,duration:1200})});
+  let ov=document.querySelector('#venueOverlay');if(!ov){ov=document.createElement('div');ov.id='venueOverlay';mapEl.parentElement.style.position='relative';mapEl.parentElement.append(ov)}ov.innerHTML='';const x=document.createElement('button');x.textContent='×';x.className='vo-close';x.onclick=()=>{ov.remove()};ov.append(x,card);venuePopup={remove:()=>ov.remove()};
 }
 venues.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>selectVenue(i);index.append(b);let d=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');im.src=v.photo;im.alt='';label.textContent=v.name;d.append(im,label);d.onclick=()=>{document.querySelector('#directoryDialog').close();selectVenue(i)};document.querySelector('#venueDirectory').append(d)});
 document.querySelector('#overview').onclick=()=>setRegion('us');document.querySelector('#flZoom').onclick=()=>setRegion('florida');document.querySelectorAll('[data-atlas-region]').forEach(b=>b.onclick=()=>b.dataset.atlasRegion==='florida'?setRegion('florida'):selectVenue(Number(b.dataset.atlasRegion)));document.querySelector('#allPhotos').onclick=()=>document.querySelector('#directoryDialog').showModal();document.querySelector('#overview').setAttribute('aria-pressed','true');

@@ -954,3 +954,7 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 @media(max-width:700px){#atlasMap{height:540px!important;min-height:540px}}
 @media(max-width:640px){.venue-map-card{flex-direction:row;width:min(92vw,340px)}.venue-map-card>img{width:110px;flex:0 0 110px;height:auto;min-height:140px}.vmc-body h3{font-size:1.25rem}}
 @media(max-width:700px){#atlasMap{height:330px!important;min-height:330px;aspect-ratio:16/10}}
+
+#venueOverlay{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:20;width:min(92%,340px);background:#171310;border:1px solid #8b795f;border-radius:10px;overflow:hidden;box-shadow:0 10px 34px #000c}
+.vo-close{position:absolute;right:6px;top:2px;z-index:2;background:none;border:0;color:#e6cda0;font-size:22px}
+@media(max-width:700px){#atlasMap{height:340px!important;min-height:340px}}
