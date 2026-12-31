@@ -22,8 +22,8 @@ function initAtlas(){
   atlas.scrollZoom.enable();
   venues.forEach((v,i)=>{
     const el=document.createElement('button');el.type='button';
-    el.className='gold-pin'+(i===10?' gold-star':'')+(i===selected?' selected':'');
-    el.innerHTML=i===10?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 18.3 5.4 22l1.6-7.4L1.4 9.5l7.5-.8z"/></svg>':'<span>'+(i+1)+'</span>';
+    el.className='photo-map-pin'+(i===10?' festival-pin':'')+(i===selected?' selected':'');
+    el.innerHTML='<img src="'+v.photo+'" alt=""><span class="pin-badge">'+(i===10?'★':(i+1))+'</span>';
     el.title=v.name+' — '+v.city;el.setAttribute('aria-label',v.name+', '+v.city);
     el.onclick=e=>{e.stopPropagation();selectVenue(i)};
     markers.push(new maplibregl.Marker({element:el}).setLngLat([v.lng,v.lat]).addTo(atlas));
@@ -35,7 +35,7 @@ function setRegion(next){
   region=next;initAtlas();
   document.querySelector('#overview').setAttribute('aria-pressed',String(next==='us'));
   document.querySelector('#flZoom').setAttribute('aria-pressed',String(next==='florida'));
-  document.querySelector('#atlasHint').textContent=next==='us'?'Tap a gold pin to explore a performance. Drag to move, scroll or pinch to zoom.':'South Florida · all 15 venues, every pin individual. Tap one.';
+  document.querySelector('#atlasHint').textContent=next==='us'?'Tap a photo to explore a performance. Drag to move, scroll or pinch to zoom.':'South Florida · all 15 venues, every pin individual. Tap one.';
   if(atlas)atlas.fitBounds(boundsOf(next==='florida'?florida:venues.map((v,i)=>i)),{padding:next==='florida'?64:56,duration:1400});
 }
 function selectVenue(i){selected=(i+venues.length)%venues.length;const v=venues[selected],im=document.querySelector('#venuePhoto');im.src=v.photo;im.alt=v.photoAlt;document.querySelector('#venueRegion').textContent=v.city;document.querySelector('#venueTitle').textContent=v.name;document.querySelector('#venueEvent').textContent=[v.event,v.approximate?'Historical address: '+v.address+' (approximate pin)':''].filter(Boolean).join(' · ');document.querySelector('#venueCount').textContent=(selected+1)+' / '+venues.length;document.querySelectorAll('#venueDirectory button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));[...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));if(!venueInfo.open)venueInfo.showModal();renderPins()}

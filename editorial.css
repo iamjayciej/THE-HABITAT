@@ -913,3 +913,13 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 .gold-star.selected svg{fill:#f3d894}
 .maplibregl-ctrl-attrib{font-size:9px}
 @media(max-width:650px){.gold-pin{width:26px;height:26px;font-size:11px}.gold-star,.gold-star svg{width:32px;height:32px}}
+
+/* Mini photo pins on the real map, like the Representation Dossier space. */
+.photo-map-pin{position:relative;width:52px;height:52px;border-radius:50%;border:2.5px solid #f2e4c8;padding:0;overflow:visible;background:#201813;cursor:pointer;box-shadow:0 3px 10px #000a;transition:transform .15s ease}
+.photo-map-pin img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.photo-map-pin:hover,.photo-map-pin:focus-visible{transform:scale(1.14);z-index:5}
+.photo-map-pin.selected{border-color:#d0a55d;box-shadow:0 0 0 2.5px #503b17,0 4px 12px #0009;transform:scale(1.16);z-index:6}
+.pin-badge{position:absolute;bottom:-4px;right:-4px;min-width:20px;height:20px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#f3d894,#c99b45 62%,#8a5d20);border:1.5px solid #fff3d6;color:#241a08;font:700 10.5px Arial,sans-serif;box-shadow:0 1px 5px #0008}
+.festival-pin{border-color:#d0a55d}
+.festival-pin .pin-badge{font-size:12px;color:#5a3d0c}
+@media(max-width:650px){.photo-map-pin{width:42px;height:42px}}
