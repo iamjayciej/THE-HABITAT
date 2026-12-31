@@ -857,3 +857,21 @@ body[data-chapter=cover] .masthead .booking{margin-left:auto}
  #livingCollage [data-photo=era-cosmic]{background-position:45% 32%!important}
  #livingCollage [data-photo=epk-playful]{background-position:50% 22%!important}
 }
+
+/* Bookings is a real in-page contact sheet, including a copy option for mobile browsers. */
+button.booking{background:transparent;border:0;border-bottom:1px solid var(--gold);color:var(--off);font:inherit;font-size:.7rem;letter-spacing:.14em;padding:12px 0 7px;cursor:pointer;min-height:44px}
+.booking-contact-link{border:0;border-bottom:1px solid var(--gold);padding:3px 0;background:transparent;color:var(--gold);font:inherit;cursor:pointer;text-align:left}
+.booking-dialog{width:min(92vw,680px);padding:clamp(15px,3vw,26px)}
+.booking-body{display:grid;grid-template-columns:40% 1fr;gap:24px;align-items:center}
+.booking-portrait{height:100%;min-height:260px;overflow:hidden}
+.booking-portrait img{width:100%;height:100%;min-height:260px;object-fit:cover;object-position:50% 25%;display:block}
+.booking-details{min-width:0}.booking-details .eyebrow{font-size:.66rem;line-height:1.6;letter-spacing:.1em;color:var(--gold)}
+.booking-details h4{font-size:1.2rem;margin:14px 0 6px;color:var(--off)}.booking-details p{line-height:1.55}
+.booking-details label{display:block;color:var(--gold);font-size:.66rem;letter-spacing:.13em;margin:24px 0 7px}
+#bookingEmail{background:transparent;border:0;border-bottom:1px solid #ffffff50;color:var(--off);font:inherit;width:100%;padding:8px 0;min-width:0;font-size:clamp(13px,3.2vw,15px)}
+.booking-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.booking-primary,.booking-copy{display:inline-flex;justify-content:center;align-items:center;min-height:44px;font-size:.71rem;letter-spacing:.09em;padding:10px 13px;cursor:pointer;font-weight:700}
+.booking-primary{background:var(--gold);color:#171315;text-decoration:none}
+.booking-copy{color:var(--off);background:none;border:1px solid #ffffff55}
+.booking-status{font-size:.8rem;color:var(--gold);min-height:1.3em;margin:10px 0 0}
+@media(max-width:550px){.booking-body{grid-template-columns:1fr;gap:15px}.booking-portrait{min-height:0;height:clamp(100px,22vh,160px)}.booking-portrait img{min-height:0;object-position:50% 28%}.booking-details h4{margin:7px 0 5px}.booking-details label{margin:15px 0 5px}.booking-actions{margin-top:13px}.booking-dialog{max-height:90dvh}}

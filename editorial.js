@@ -132,23 +132,23 @@ document.querySelector('.dossier-portrait').addEventListener('click',()=>{docume
 // Each world is a five-exposure composition; the edges melt into each other rather than tiled photos.
 const worlds=[
 {label:'Live performance',center:['live-cover.jpg','50% 32%'],a:['era-shut-up.jpg','50% 28%'],b:['era-gold-rose.jpg','20% 25%'],c:['era-tag.jpg','50% 18%'],d:['pink.jpg','47% 28%'],color:'#2c1420'},
-{label:'SHUT UP',center:['era-shut-up.jpg','50% 36%'],a:['era-thriller.jpg','65% 14%'],b:['era-afro-portrait.jpg','50% 22%'],c:['era-afro-outdoor.jpg','48% 30%'],d:['era-skyline.jpg','74% 40%'],color:'#252e17'},
+{label:'SHUT UP',center:['era-shut-up.jpg','50% 36%'],a:['era-thriller.jpg','65% 14%'],b:['era-afro-outdoor.jpg','50% 27%'],c:['era-afro-outdoor.jpg','48% 30%'],d:['era-skyline.jpg','74% 40%'],color:'#252e17'},
 {label:'TAG',center:['era-tag.jpg','50% 22%'],a:['epk-playful.jpg','52% 30%'],b:['pink.jpg','50% 25%'],c:['epk-streetwear.jpg','50% 32%'],d:['era-shut-up.jpg','50% 25%'],color:'#321625'},
 {label:'Cinematic editorial',center:['era-spotlight.jpg','51% 34%'],a:['era-gold-rose.jpg','20% 27%'],b:['era-crystal-tear.webp','50% 31%'],c:['era-monochrome.webp','69% 25%'],d:['era-blonde-lace.webp','48% 32%'],color:'#2c2118'},
-{label:'Cosmic visual',center:['era-cosmic.jpg','50% 32%'],a:['era-afro-portrait.jpg','50% 26%'],b:['era-shut-up.jpg','50% 27%'],c:['era-afro-outdoor.jpg','50% 29%'],d:['era-intensity.webp','50% 33%'],color:'#312032'},
+{label:'Cosmic visual',center:['era-cosmic.jpg','50% 32%'],a:['era-afro-outdoor.jpg','50% 27%'],b:['era-shut-up.jpg','50% 27%'],c:['era-afro-outdoor.jpg','50% 29%'],d:['era-intensity.webp','50% 33%'],color:'#312032'},
 {label:'Bayou and water',center:['era-bayou.jpg','46% 42%'],a:['era-rain.webp','51% 30%'],b:['era-submerged.webp','50% 40%'],c:['era-water-portrait.webp','50% 37%'],d:['era-crystal-tear.webp','49% 38%'],color:'#132922'}
 ];
 // A short, continuously moving visual reel: one leading frame, one softly blended echo.
 const reelShots=[
 {world:0,lead:['live-cover.jpg','50% 24%'],echo:['pink.jpg','47% 27%'],side:'right'},
 {world:0,lead:['pink.jpg','50% 15%'],echo:['live-cover.jpg','52% 28%'],side:'left'},
-{world:1,lead:['era-shut-up.jpg','50% 30%'],echo:['era-afro-portrait.jpg','50% 20%'],side:'right'},
-{world:1,lead:['era-afro-portrait.jpg','50% 23%'],echo:['era-thriller.jpg','65% 15%'],side:'left'},
+{world:1,lead:['era-shut-up.jpg','50% 30%'],echo:['era-afro-outdoor.jpg','50% 27%'],side:'right'},
+{world:1,lead:['era-afro-outdoor.jpg','50% 27%'],echo:['era-thriller.jpg','65% 15%'],side:'left'},
 {world:2,lead:['era-tag.jpg','50% 19%'],echo:['epk-playful.jpg','50% 29%'],side:'right'},
 {world:2,lead:['epk-playful.jpg','50% 18%'],echo:['epk-streetwear.jpg','48% 24%'],side:'left'},
 {world:3,lead:['era-spotlight.jpg','51% 34%'],echo:['era-crystal-tear.webp','48% 28%'],side:'right'},
 {world:3,lead:['era-gold-rose.jpg','22% 26%'],echo:['era-blonde-lace.webp','50% 30%'],side:'left'},
-{world:4,lead:['era-cosmic.jpg','45% 29%'],echo:['era-afro-portrait.jpg','50% 24%'],side:'right'},
+{world:4,lead:['era-cosmic.jpg','45% 29%'],echo:['era-afro-outdoor.jpg','50% 27%'],side:'right'},
 {world:4,lead:['era-intensity.webp','50% 33%'],echo:['era-monochrome.webp','69% 29%'],side:'left'},
 {world:5,lead:['era-bayou.jpg','43% 32%'],echo:['era-submerged.webp','50% 44%'],side:'right'},
 {world:5,lead:['era-rain.webp','53% 25%'],echo:['era-water-portrait.webp','50% 38%'],side:'left'}
@@ -176,3 +176,10 @@ dossierTimeline.addEventListener('pointermove',e=>{
 dossierTimeline.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const i=clamp(dossierSelected+(e.key==='ArrowLeft'?-1:1),0,records.length-1);chooseDossierRecord(i);dossierTimeline.children[i].focus()});
 window.updateDossierSelection=i=>{if(i!==dossierSelected)chooseDossierRecord(i)};
 document.querySelectorAll('[data-venue-pin]').forEach(pin=>{const point=points[Number(pin.dataset.venuePin)];pin.style.left=point.x*100+'%';pin.style.top=point.y*100+'%'});
+
+// In-app booking sheet; a mail client is optional for viewing and copying the contact.
+const bookingDialog=document.querySelector('#bookingDialog');
+const bookingEmail=document.querySelector('#bookingEmail');
+const bookingStatus=document.querySelector('#bookingStatus');
+document.querySelectorAll('[data-open-bookings]').forEach(button=>button.addEventListener('click',()=>{bookingStatus.textContent='';if(!bookingDialog.open)bookingDialog.showModal()}));
+document.querySelector('#copyBookingEmail').addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(bookingEmail.value);bookingStatus.textContent='Email copied.'}catch{bookingEmail.focus();bookingEmail.select();bookingEmail.setSelectionRange(0,bookingEmail.value.length);try{if(document.execCommand('copy')){bookingStatus.textContent='Email copied.';return}}catch{}bookingStatus.textContent='Email selected. Use Copy to save it.'}});
