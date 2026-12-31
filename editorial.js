@@ -44,7 +44,7 @@ function selectVenue(i){
   [...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
   initAtlas();renderPins();
   if(!atlas)return;
-  atlas.flyTo({center:[v.lng,v.lat],zoom:10,duration:1300,essential:true});
+  atlas.flyTo({center:[v.lng,v.lat],zoom:9,offset:[0,-140],duration:1300,essential:true});
   if(venuePopup)venuePopup.remove();
   const card=document.createElement('div');card.className='venue-map-card';
   const im=document.createElement('img');im.src=v.photo;im.alt=v.photoAlt||v.name;
