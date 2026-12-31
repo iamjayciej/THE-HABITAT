@@ -962,3 +962,28 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 #venueOverlay{position:relative!important;left:auto!important;transform:none!important;bottom:auto!important;width:100%!important;margin-top:10px}
 
 .atlas-layout{display:flex!important;flex-direction:column!important;max-height:none!important}
+
+/* Press archive: a clean image-led editorial register; no stacked clippings. */
+#press .press-layout{min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(22px,4vw,64px);align-items:center}
+#press .collage{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:0;align-self:stretch;min-width:0;min-height:0;height:100%;max-height:none;padding:0;position:relative}
+#press .clipping{position:relative;inset:auto;width:100%;min-width:0;min-height:0;transform:none;z-index:auto;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,28px);padding:clamp(6px,1vh,12px) 0;background:none;color:var(--off);box-shadow:none;border:0;border-bottom:1px solid #e6cda048;text-decoration:none}
+#press .clipping:first-child{border-top:1px solid #e6cda048}
+#press .clipping:before{display:none}
+#press .press-art{min-width:0;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+#press .clipping img{display:block;height:auto;width:auto;max-width:100%;max-height:clamp(78px,19dvh,176px);object-fit:contain;background:none;box-shadow:none;transition:filter .2s ease}
+#press .clipping:hover img{filter:brightness(1.12)}
+#press .press-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+#press .clipping h3{margin:0;color:var(--off);font-size:clamp(23px,2.8vw,42px);line-height:.99;overflow-wrap:normal}
+#press .clipping .press-source{font-size:clamp(9px,.9vw,12px);letter-spacing:.11em;color:var(--gold);line-height:1.25}
+#press .clipping .press-action{font-size:clamp(9px,.85vw,11px);letter-spacing:.06em;color:var(--dim);line-height:1.35}
+#press .clipping:hover .press-action{color:var(--gold)}
+@media(max-width:650px){
+#press .press-layout{gap:0;align-items:stretch}
+#press .collage{grid-template-rows:repeat(3,minmax(102px,1fr));height:auto;flex:1;max-height:none}
+#press .clipping{grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px;padding:7px 0}
+#press .clipping img{max-height:clamp(82px,17dvh,140px)}
+#press .clipping h3{font-size:clamp(22px,6vw,32px)}
+#press .press-copy{gap:6px}
+#press[data-panel=testimonial] .collage{display:none}
+}
+@media(prefers-reduced-motion:reduce){#press .clipping img{transition:none}}
