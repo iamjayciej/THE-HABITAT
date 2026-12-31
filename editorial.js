@@ -10,66 +10,37 @@ let selectedRecord=0;function chooseRecord(i){selectedRecord=i;const r=records[i
 document.querySelector('#catalogTotal').textContent=format(total);document.querySelector('#impactStreams').textContent=format(total);chooseRecord(0);
 document.querySelectorAll('[data-record-view]').forEach(b=>b.onclick=()=>{document.querySelector('#records').dataset.panel=b.dataset.recordView;document.querySelectorAll('[data-record-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 
-const map=document.querySelector('#atlasMap'),mapImage=document.querySelector('#atlasImage'),pins=document.querySelector('#mapPins'),index=document.querySelector('#venueIndex'),tiles=document.querySelector('#atlasTiles'),venueInfo=document.querySelector('#venueInfo');
-let selected=10,region='us',tileKey='';
-const merc=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
-const points=venues.map(v=>({x:((v.lng+98.35)/360*4096+500)/1000,y:((merc(38.5)-merc(v.lat))/(2*Math.PI)*4096+290)/580}));
+const mapEl=document.querySelector('#atlasMap'),index=document.querySelector('#venueIndex'),venueInfo=document.querySelector('#venueInfo');
+let selected=10,region='us',atlas=null,markers=[];
 const florida=venues.map((v,i)=>i).filter(i=>i<=10||i>=14);
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const world=(lat,lng,z)=>({x:(lng+180)/360*256*2**z,y:(.5-merc(lat)/(2*Math.PI))*256*2**z});
-let view={scale:1,scaleY:1,x:0,y:0};
-function regionalView(w,h){
-  const xs=florida.map(i=>points[i].x),ys=florida.map(i=>points[i].y);
-  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-  // Fit every Florida location with padding on all sides, in the same Mercator projection.
-  const aspectFactor=w*.58/h;
-  const scale=Math.min(.64/(Math.max(...xs)-Math.min(...xs)),.70/((Math.max(...ys)-Math.min(...ys))*aspectFactor));
-  const scaleY=scale*aspectFactor;return {scale,scaleY,x:.5-cx*scale,y:.5-cy*scaleY};
+function boundsOf(ids){const b=new maplibregl.LngLatBounds();ids.forEach(i=>b.extend([venues[i].lng,venues[i].lat]));return b}
+function initAtlas(){
+  if(atlas){atlas.resize();return}
+  if(!window.maplibregl)return;
+  atlas=new maplibregl.Map({container:'atlasMap',style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-0.55,'raster-contrast':0.08,'raster-brightness-min':0.12}}]},center:[-86,31],zoom:3.6,attributionControl:{compact:true}});
+  atlas.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  atlas.scrollZoom.enable();
+  venues.forEach((v,i)=>{
+    const el=document.createElement('button');el.type='button';
+    el.className='gold-pin'+(i===10?' gold-star':'')+(i===selected?' selected':'');
+    el.innerHTML=i===10?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 18.3 5.4 22l1.6-7.4L1.4 9.5l7.5-.8z"/></svg>':'<span>'+(i+1)+'</span>';
+    el.title=v.name+' — '+v.city;el.setAttribute('aria-label',v.name+', '+v.city);
+    el.onclick=e=>{e.stopPropagation();selectVenue(i)};
+    markers.push(new maplibregl.Marker({element:el}).setLngLat([v.lng,v.lat]).addTo(atlas));
+  });
+  atlas.on('load',()=>{atlas.fitBounds(boundsOf(venues.map((v,i)=>i)),{padding:56,duration:0})});
 }
-function updateMapImage(){
-  mapImage.style.height=region==='florida'?(map.clientWidth*.58)+'px':'100%';
-  mapImage.style.transform='translate('+view.x*100+'%,'+(region==='florida'?view.y*map.clientHeight/(map.clientWidth*.58):view.y)*100+'%) scale('+view.scale+')';
-  if(region!=='florida'){tiles.replaceChildren();tileKey='';tiles.classList.remove('ready');return}
-  const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
-  // Real street-map tiles at the closest useful zoom; original map stays visible if a tile fails.
-  const z=clamp(Math.ceil(Math.log2(w*view.scale/1000))+4,5,13);
-  const worldScale=2**(z-4),px=w*view.scale/(1000*worldScale),py=h*view.scaleY/(580*worldScale);
-  const base=world(38.5,-98.35,z);
-  const originX=(500-base.x/worldScale)*view.scale*w/1000+view.x*w;
-  const originY=(290-base.y/worldScale)*view.scaleY*h/580+view.y*h;
-  const tx0=Math.floor(-originX/(256*px)),tx1=Math.floor((w-originX)/(256*px)),ty0=Math.floor(-originY/(256*py)),ty1=Math.floor((h-originY)/(256*py));
-  const key=[w,h,z,tx0,tx1,ty0,ty1].join(':');if(key===tileKey)return;tileKey=key;
-  tiles.replaceChildren();tiles.classList.remove('ready');let pending=0,failed=false;const batch=document.createDocumentFragment(),images=[];
-  for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){
-    if(y<0||y>=2**z)continue;let im=document.createElement('img');im.alt='';im.style.cssText='position:absolute;left:'+((x*256*px)+originX)+'px;top:'+((y*256*py)+originY)+'px;width:'+Math.ceil(256*px+1)+'px;height:'+Math.ceil(256*py+1)+'px';im.dataset.src='https://tile.openstreetmap.org/'+z+'/'+((x+2**z)%2**z)+'/'+y+'.png';images.push(im);batch.append(im)
-  }
-  pending=images.length;tiles.append(batch);
-  images.forEach(im=>{im.onload=()=>{if(key!==tileKey)return;if(--pending===0&&!failed)tiles.classList.add('ready')};im.onerror=()=>{if(key!==tileKey)return;failed=true;--pending};im.src=im.dataset.src});
-}
-function setRegion(next){region=next;map.dataset.region=next;document.querySelector('#overview').setAttribute('aria-pressed',String(next==='us'));document.querySelector('#flZoom').setAttribute('aria-pressed',String(next==='florida'));document.querySelector('#atlasHint').textContent=next==='us'?'Tap a photograph to explore a performance.':'South Florida · tap any of the 15 venue photographs.';renderPins()}
-function renderPins(){
-  const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
-  view=region==='florida'?regionalView(w,h):{scale:1,scaleY:1,x:0,y:0};updateMapImage();pins.replaceChildren();
-  const groups=region==='florida'?florida.map(i=>({i,ids:[i]})):[{i:13,ids:[13]},{i:12,ids:[12]},{i:11,ids:[11]},{i:10,ids:florida}];
-  const bw=region==='florida'?(w<500?43:62):(w<500?54:76),bh=bw+10;
-  // A fixed collision-free lattice guarantees every thumbnail is visible and tappable.
-  const cols=Math.max(1,Math.floor(w/(bw+5))),rows=Math.max(1,Math.floor((h-15)/(bh+5)));
-  const slots=[];for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++)slots.push({x:(cx+.5)*w/cols,y:(cy+.5)*(h-15)/rows});
-  groups.forEach(g=>{
-    const p=points[g.i],ax=(p.x*view.scale+view.x)*w,ay=(p.y*view.scaleY+view.y)*h;
-    slots.sort((a,b)=>((a.x-ax)**2+(a.y-ay+bh/2)**2)-((b.x-ax)**2+(b.y-ay+bh/2)**2));
-    const pos=slots.shift()||{x:clamp(ax,bw/2+3,w-bw/2-3),y:clamp(ay-bh/2,bh/2+3,h-bh/2-3)};
-    const dx=ax-pos.x,dy=ay-pos.y,leader=document.createElement('span');leader.className='photo-pin-leader';leader.style.cssText='left:'+pos.x+'px;top:'+pos.y+'px;width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)';pins.append(leader);
-    const dot=document.createElement('span');dot.className='photo-pin-anchor';dot.style.left=ax+'px';dot.style.top=ay+'px';pins.append(dot);
-    const b=document.createElement('button'),im=document.createElement('img'),v=venues[g.i];b.className='photo-pin'+(g.i===selected?' selected':'');b.style.cssText='left:'+pos.x+'px;top:'+pos.y+'px;width:'+bw+'px;height:'+bh+'px';im.src=v.photo;im.alt='';b.append(im);
-    if(g.ids.length>1){const tag=document.createElement('span');tag.className='photo-pin-count';tag.textContent=g.ids.length;b.append(tag);b.setAttribute('aria-label','South Florida — '+g.ids.length+' venue photographs');b.title='Explore South Florida venues';b.onclick=()=>setRegion('florida')}
-    else{b.setAttribute('aria-label',v.name+' — '+v.city);b.title=v.name;b.onclick=()=>selectVenue(g.i)}
-    pins.append(b);
-  })
+function renderPins(){initAtlas();markers.forEach((m,i)=>m.getElement().classList.toggle('selected',i===selected))}
+function setRegion(next){
+  region=next;initAtlas();
+  document.querySelector('#overview').setAttribute('aria-pressed',String(next==='us'));
+  document.querySelector('#flZoom').setAttribute('aria-pressed',String(next==='florida'));
+  document.querySelector('#atlasHint').textContent=next==='us'?'Tap a gold pin to explore a performance. Drag to move, scroll or pinch to zoom.':'South Florida · all 15 venues, every pin individual. Tap one.';
+  if(atlas)atlas.fitBounds(boundsOf(next==='florida'?florida:venues.map((v,i)=>i)),{padding:next==='florida'?64:56,duration:1400});
 }
 function selectVenue(i){selected=(i+venues.length)%venues.length;const v=venues[selected],im=document.querySelector('#venuePhoto');im.src=v.photo;im.alt=v.photoAlt;document.querySelector('#venueRegion').textContent=v.city;document.querySelector('#venueTitle').textContent=v.name;document.querySelector('#venueEvent').textContent=[v.event,v.approximate?'Historical address: '+v.address+' (approximate pin)':''].filter(Boolean).join(' · ');document.querySelector('#venueCount').textContent=(selected+1)+' / '+venues.length;document.querySelectorAll('#venueDirectory button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));[...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));if(!venueInfo.open)venueInfo.showModal();renderPins()}
 venues.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>selectVenue(i);index.append(b);let d=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');im.src=v.photo;im.alt='';label.textContent=v.name;d.append(im,label);d.onclick=()=>{document.querySelector('#directoryDialog').close();selectVenue(i)};document.querySelector('#venueDirectory').append(d)});
-document.querySelector('#overview').onclick=()=>setRegion('us');document.querySelector('#flZoom').onclick=()=>setRegion('florida');document.querySelectorAll('[data-atlas-region]').forEach(b=>b.onclick=()=>b.dataset.atlasRegion==='florida'?setRegion('florida'):selectVenue(Number(b.dataset.atlasRegion)));document.querySelector('#allPhotos').onclick=()=>document.querySelector('#directoryDialog').showModal();document.querySelector('#venuePrev').onclick=()=>selectVenue(selected-1);document.querySelector('#venueNext').onclick=()=>selectVenue(selected+1);new ResizeObserver(renderPins).observe(map);setRegion('us');
+document.querySelector('#overview').onclick=()=>setRegion('us');document.querySelector('#flZoom').onclick=()=>setRegion('florida');document.querySelectorAll('[data-atlas-region]').forEach(b=>b.onclick=()=>b.dataset.atlasRegion==='florida'?setRegion('florida'):selectVenue(Number(b.dataset.atlasRegion)));document.querySelector('#allPhotos').onclick=()=>document.querySelector('#directoryDialog').showModal();document.querySelector('#venuePrev').onclick=()=>selectVenue(selected-1);document.querySelector('#venueNext').onclick=()=>selectVenue(selected+1);document.querySelector('#overview').setAttribute('aria-pressed','true');
 const films=[{title:'PERFORMANCE REEL',type:'LIVE PERFORMANCE',desc:'Selected live moments from the JAYCIE J stage archive.',image:'reel.jpg',url:'https://youtube.com/shorts/a-PE-GKEnu8'},{title:'DO IT! LIVE',type:'LITFEST JACKSONVILLE',desc:'A festival performance from Jacksonville, Florida.',image:'lit.jpg',url:'https://youtu.be/SWoy96pXkfw'},{title:'ILLUSIONS',type:'OFFICIAL MUSIC VIDEO',desc:'Music and visual storytelling.',image:'illusions.jpg',url:'https://www.youtube.com/watch?v=wotiMMckDBc'},{title:'I LIKE MONEY',type:'BB & FRIENDS · ATLANTA',desc:'Live performance at BB & Friends in Atlanta.',image:'atlanta-performance.jpg',url:'https://www.youtube.com/watch?v=Ohjk0VPSiXU'},{title:'NOLA SPOTLIGHT',type:'PIXEL CINEMA · INTERVIEW',desc:'Full five-question interview with JAYCIE J.',image:'pixel-interview.jpg',url:'https://www.youtube.com/watch?v=0gVHbW2kBnM'}];function selectFilm(i){let f=films[i];document.querySelector('#filmImage').src='assets/'+f.image;document.querySelector('#filmImage').alt=f.title;document.querySelector('#filmTitle').textContent=f.title;document.querySelector('#filmType').textContent=f.type;document.querySelector('#filmDesc').textContent=f.desc;document.querySelector('#filmLink').href=f.url;document.querySelector('#filmWatch').href=f.url;document.querySelector('#filmWatch').textContent=f.search?'FIND ON YOUTUBE':'WATCH ON YOUTUBE';document.querySelectorAll('[data-film]').forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',j===i)})}document.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>selectFilm(Number(b.dataset.film)));selectFilm(0);show(location.hash.slice(1)||'cover');
 
 document.querySelectorAll('[data-artist-view]').forEach(b=>b.onclick=()=>{document.querySelector('#artist').dataset.panel=b.dataset.artistView;document.querySelectorAll('[data-artist-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
