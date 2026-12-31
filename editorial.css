@@ -875,3 +875,19 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 .booking-copy{color:var(--off);background:none;border:1px solid #ffffff55}
 .booking-status{font-size:.8rem;color:var(--gold);min-height:1.3em;margin:10px 0 0}
 @media(max-width:550px){.booking-body{grid-template-columns:1fr;gap:15px}.booking-portrait{min-height:0;height:clamp(100px,22vh,160px)}.booking-portrait img{min-height:0;object-position:50% 28%}.booking-details h4{margin:7px 0 5px}.booking-details label{margin:15px 0 5px}.booking-actions{margin-top:13px}.booking-dialog{max-height:90dvh}}
+
+/* Keep the visual-world controls in their own filmstrip, off the photographs. */
+.dossier-hero{display:grid;grid-template-rows:minmax(0,1fr) 2px auto}
+.dossier-hero .dossier-portrait{position:relative;inset:auto;min-height:0;height:100%;width:100%;overflow:hidden}
+.dossier-hero .reel-progress{position:relative;inset:auto;height:2px;width:100%;z-index:1}
+.dossier-hero .dossier-portraits{position:relative;inset:auto;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(5px,1vw,12px);z-index:1;background:#101010;padding:9px 12px;border-top:1px solid #ffffff12}
+.dossier-hero .dossier-portraits button{width:clamp(40px,4vw,55px);height:clamp(36px,3.8vw,48px);padding:1px;flex:none;box-shadow:none}
+.dossier-hero .dossier-portraits button[aria-pressed=true]{transform:none;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.dossier-hero .dossier-portraits .collage-motion{margin:0 0 0 5px;border:1px solid #ffffff35;background:transparent;min-width:40px;height:40px;transform:none;box-shadow:none}
+@media(max-width:650px){
+ .dossier-hero .dossier-portraits{padding:4px 10px;gap:clamp(5px,2.2vw,11px)}
+ .dossier-hero .dossier-portraits button{width:clamp(31px,8vw,43px);height:33px}
+ .dossier-hero .dossier-portraits .collage-motion{height:33px;min-width:33px;margin-left:1px}
+ .dossier-hero{height:clamp(260px,39dvh,355px)}
+}
+@media(max-width:650px) and (max-height:720px){.dossier-hero{height:240px}}
