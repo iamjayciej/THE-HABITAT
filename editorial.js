@@ -11,7 +11,7 @@ document.querySelector('#catalogTotal').textContent=format(total);document.query
 document.querySelectorAll('[data-record-view]').forEach(b=>b.onclick=()=>{document.querySelector('#records').dataset.panel=b.dataset.recordView;document.querySelectorAll('[data-record-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 
 const mapEl=document.querySelector('#atlasMap'),index=document.querySelector('#venueIndex'),venueInfo=document.querySelector('#venueInfo');
-let selected=10,region='us',atlas=null,markers=[];
+let selected=10,region='us',atlas=null,markers=[],venuePopup=null;
 const florida=venues.map((v,i)=>i).filter(i=>i<=10||i>=14);
 function boundsOf(ids){const b=new maplibregl.LngLatBounds();ids.forEach(i=>b.extend([venues[i].lng,venues[i].lat]));return b}
 function initAtlas(){
@@ -38,9 +38,33 @@ function setRegion(next){
   document.querySelector('#atlasHint').textContent=next==='us'?'Tap a photo to explore a performance. Drag to move, scroll or pinch to zoom.':'South Florida · all 15 venues, every pin individual. Tap one.';
   if(atlas)atlas.fitBounds(boundsOf(next==='florida'?florida:venues.map((v,i)=>i)),{padding:next==='florida'?64:56,duration:1400});
 }
-function selectVenue(i){selected=(i+venues.length)%venues.length;const v=venues[selected],im=document.querySelector('#venuePhoto');im.src=v.photo;im.alt=v.photoAlt;document.querySelector('#venueRegion').textContent=v.city;document.querySelector('#venueTitle').textContent=v.name;document.querySelector('#venueEvent').textContent=[v.event,v.approximate?'Historical address: '+v.address+' (approximate pin)':''].filter(Boolean).join(' · ');document.querySelector('#venueCount').textContent=(selected+1)+' / '+venues.length;document.querySelectorAll('#venueDirectory button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));[...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));if(!venueInfo.open)venueInfo.showModal();renderPins()}
+function selectVenue(i){
+  selected=(i+venues.length)%venues.length;const v=venues[selected];
+  document.querySelectorAll('#venueDirectory button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
+  [...index.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
+  initAtlas();renderPins();
+  if(!atlas)return;
+  atlas.flyTo({center:[v.lng,v.lat],zoom:12,duration:1300,essential:true});
+  if(venuePopup)venuePopup.remove();
+  const card=document.createElement('div');card.className='venue-map-card';
+  const im=document.createElement('img');im.src=v.photo;im.alt=v.photoAlt||v.name;
+  const body=document.createElement('div');body.className='vmc-body';
+  const kick=document.createElement('p');kick.className='vmc-kick';kick.textContent=(selected===10?'★ FIRST FESTIVAL · ':'')+'VENUE '+(selected+1)+' / '+venues.length;
+  const name=document.createElement('h3');name.textContent=v.name;
+  const city=document.createElement('p');city.className='vmc-city';city.textContent=v.city;
+  body.append(kick,name,city);
+  if(v.event){const ev=document.createElement('p');ev.className='vmc-event';ev.textContent=v.event;body.append(ev)}
+  if(v.approximate&&v.address){const ad=document.createElement('p');ad.className='vmc-event';ad.textContent='Historical address: '+v.address+' (approximate pin)';body.append(ad)}
+  const step=document.createElement('div');step.className='vmc-step';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='←';prev.setAttribute('aria-label','Previous venue');prev.onclick=()=>selectVenue(selected-1);
+  const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next venue');next.onclick=()=>selectVenue(selected+1);
+  step.append(prev,next);body.append(step);
+  card.append(im,body);
+  venuePopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'320px',offset:34}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
+  venuePopup.on('close',()=>{venuePopup=null;if(atlas)atlas.fitBounds(boundsOf(region==='florida'?florida:venues.map((x,k)=>k)),{padding:region==='florida'?64:56,duration:1200})});
+}
 venues.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>selectVenue(i);index.append(b);let d=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');im.src=v.photo;im.alt='';label.textContent=v.name;d.append(im,label);d.onclick=()=>{document.querySelector('#directoryDialog').close();selectVenue(i)};document.querySelector('#venueDirectory').append(d)});
-document.querySelector('#overview').onclick=()=>setRegion('us');document.querySelector('#flZoom').onclick=()=>setRegion('florida');document.querySelectorAll('[data-atlas-region]').forEach(b=>b.onclick=()=>b.dataset.atlasRegion==='florida'?setRegion('florida'):selectVenue(Number(b.dataset.atlasRegion)));document.querySelector('#allPhotos').onclick=()=>document.querySelector('#directoryDialog').showModal();document.querySelector('#venuePrev').onclick=()=>selectVenue(selected-1);document.querySelector('#venueNext').onclick=()=>selectVenue(selected+1);document.querySelector('#overview').setAttribute('aria-pressed','true');
+document.querySelector('#overview').onclick=()=>setRegion('us');document.querySelector('#flZoom').onclick=()=>setRegion('florida');document.querySelectorAll('[data-atlas-region]').forEach(b=>b.onclick=()=>b.dataset.atlasRegion==='florida'?setRegion('florida'):selectVenue(Number(b.dataset.atlasRegion)));document.querySelector('#allPhotos').onclick=()=>document.querySelector('#directoryDialog').showModal();document.querySelector('#overview').setAttribute('aria-pressed','true');
 const films=[{title:'PERFORMANCE REEL',type:'LIVE PERFORMANCE',desc:'Selected live moments from the JAYCIE J stage archive.',image:'reel.jpg',url:'https://youtube.com/shorts/a-PE-GKEnu8'},{title:'DO IT! LIVE',type:'LITFEST JACKSONVILLE',desc:'A festival performance from Jacksonville, Florida.',image:'lit.jpg',url:'https://youtu.be/SWoy96pXkfw'},{title:'ILLUSIONS',type:'OFFICIAL MUSIC VIDEO',desc:'Music and visual storytelling.',image:'illusions.jpg',url:'https://www.youtube.com/watch?v=wotiMMckDBc'},{title:'I LIKE MONEY',type:'BB & FRIENDS · ATLANTA',desc:'Live performance at BB & Friends in Atlanta.',image:'atlanta-performance.jpg',url:'https://www.youtube.com/watch?v=Ohjk0VPSiXU'},{title:'NOLA SPOTLIGHT',type:'PIXEL CINEMA · INTERVIEW',desc:'Full five-question interview with JAYCIE J.',image:'pixel-interview.jpg',url:'https://www.youtube.com/watch?v=0gVHbW2kBnM'}];function selectFilm(i){let f=films[i];document.querySelector('#filmImage').src='assets/'+f.image;document.querySelector('#filmImage').alt=f.title;document.querySelector('#filmTitle').textContent=f.title;document.querySelector('#filmType').textContent=f.type;document.querySelector('#filmDesc').textContent=f.desc;document.querySelector('#filmLink').href=f.url;document.querySelector('#filmWatch').href=f.url;document.querySelector('#filmWatch').textContent=f.search?'FIND ON YOUTUBE':'WATCH ON YOUTUBE';document.querySelectorAll('[data-film]').forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',j===i)})}document.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>selectFilm(Number(b.dataset.film)));selectFilm(0);show(location.hash.slice(1)||'cover');
 
 document.querySelectorAll('[data-artist-view]').forEach(b=>b.onclick=()=>{document.querySelector('#artist').dataset.panel=b.dataset.artistView;document.querySelectorAll('[data-artist-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
