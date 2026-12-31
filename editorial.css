@@ -938,3 +938,15 @@ button.booking{background:transparent;border:0;border-bottom:1px solid var(--gol
 .vmc-step{display:flex;gap:8px;margin-top:8px}
 .vmc-step button{border:1px solid #8b795f;background:transparent;color:#f1eee8;padding:3px 13px;font-size:.95rem;cursor:pointer}
 .vmc-step button:hover{border-color:#d0a55d;color:#d0a55d}
+
+@media(max-width:640px){
+.maplibregl-popup{max-width:92vw!important}
+.venue-map-card{flex-direction:column;min-width:0;width:min(88vw,320px)}
+.venue-map-card>img{width:100%;flex:none;height:190px;min-height:0;object-position:center 22%}
+.vmc-body{padding:14px 16px 14px}
+.vmc-body h3{font-size:1.55rem}
+.vmc-city{font-size:.85rem}
+.vmc-event{font-size:.9rem}
+.vmc-step button{padding:7px 20px;font-size:1.05rem}
+.maplibregl-popup-close-button{font-size:26px;padding:6px 12px;background:#171310cc;border-radius:0 0 0 10px}
+}

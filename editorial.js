@@ -60,7 +60,7 @@ function selectVenue(i){
   const next=document.createElement('button');next.type='button';next.textContent='→';next.setAttribute('aria-label','Next venue');next.onclick=()=>selectVenue(selected+1);
   step.append(prev,next);body.append(step);
   card.append(im,body);
-  venuePopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'320px',offset:34}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
+  venuePopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'min(92vw,340px)',offset:34}).setLngLat([v.lng,v.lat]).setDOMContent(card).addTo(atlas);
   venuePopup.on('close',()=>{venuePopup=null;if(atlas)atlas.fitBounds(boundsOf(region==='florida'?florida:venues.map((x,k)=>k)),{padding:region==='florida'?64:56,duration:1200})});
 }
 venues.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>selectVenue(i);index.append(b);let d=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');im.src=v.photo;im.alt='';label.textContent=v.name;d.append(im,label);d.onclick=()=>{document.querySelector('#directoryDialog').close();selectVenue(i)};document.querySelector('#venueDirectory').append(d)});
