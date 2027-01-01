@@ -73,12 +73,11 @@
   footer{margin-top:56px;border-top:1px solid var(--border);padding-top:16px;text-align:center}
   footer p{font-size:9px;font-weight:500;color:var(--dim);margin:0}
   /* sheet */
-  .overlay{position:fixed;inset:0;z-index:50;display:none}
+  .overlay{position:relative;display:none;margin-top:16px;scroll-margin-top:16px}
   .overlay.open{display:block}
-  .scrim{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(23,20,16,.45);cursor:pointer}
-  .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:672px;max-height:90vh;overflow-y:auto;
-    background:var(--surface);border-radius:22px 22px 0 0;padding:16px 20px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    box-shadow:0 -12px 40px rgba(23,20,16,.25)}
+  .scrim{display:none}
+  .sheet{position:relative;margin:0;background:var(--surface);border:1px solid var(--gold);
+    border-radius:22px;padding:16px 20px 24px;box-shadow:0 12px 32px rgba(23,20,16,.18)}
   .grab{width:40px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 16px}
   .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .sheet-head .kicker{font-size:10px;font-weight:600;color:var(--accent);margin:0}
@@ -102,9 +101,8 @@
     padding:14px;font-size:12px;font-weight:600;cursor:pointer}
   .save-btn:disabled{opacity:.5}
   .error{font-size:13px;color:#b91c1c;margin:0}
-  .toast{position:fixed;left:0;right:0;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    z-index:60;margin:0 auto;width:fit-content;max-width:90vw;background:#171410;color:#fbf5e9;
-    border-radius:999px;padding:12px 20px;font-size:11px;font-weight:600;box-shadow:0 10px 30px rgba(23,20,16,.3);display:none}
+  .toast{position:relative;margin:16px auto 0;width:fit-content;max-width:90vw;background:#171410;color:#fbf5e9;
+    border-radius:999px;padding:12px 20px;font-size:11px;font-weight:600;box-shadow:0 10px 30px rgba(23,20,16,.3);display:none;scroll-margin-top:16px}
   .toast.show{display:block}
   @media (max-width:420px){h1{font-size:52px}.block-head h2{font-size:30px}}
   @media print{
@@ -256,10 +254,14 @@ function persist(){
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var toastTimer=null;
-function toast(msg){
-  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+function toast(msg,anchor){
+  var t=document.getElementById("toast");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(t,anchor.nextSibling);
+  else document.body.appendChild(t);
+  t.textContent=msg;t.classList.add("show");
   if(toastTimer)clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+  toastTimer=setTimeout(function(){t.classList.remove("show");document.body.appendChild(t);},3200);
+  return t;
 }
 function render(){
   var host=document.getElementById("sections");host.innerHTML="";
@@ -289,22 +291,28 @@ function render(){
     var t=document.getElementById("count-"+k);
     if(t)t.textContent=n+(n===1?" ITEM":" ITEMS");
   });
-  host.querySelectorAll("[data-open]").forEach(function(b){
-    b.addEventListener("click",function(){openItem(b.getAttribute("data-open"));});
-  });
-  host.querySelectorAll("[data-add]").forEach(function(b){
-    b.addEventListener("click",function(){openAdd(b.getAttribute("data-add"));});
-  });
 }
 var overlay=document.getElementById("overlay"),sheet=document.getElementById("sheet");
-function closeSheet(){overlay.classList.remove("open");sheet.innerHTML="";}
-document.getElementById("scrim").addEventListener("click",closeSheet);
+function closeSheet(){overlay.classList.remove("open");sheet.innerHTML="";document.body.appendChild(overlay);}
+function placeSheet(anchor){
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(overlay,anchor.nextSibling);
+  else document.body.appendChild(overlay);
+  overlay.classList.add("open");sheet.scrollTop=0;
+  overlay.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest)return;
+  var add=e.target.closest("[data-add]");
+  if(add){openAdd(add.getAttribute("data-add"),add);return;}
+  var open=e.target.closest("[data-open]");
+  if(open){openItem(open.getAttribute("data-open"),open);}
+});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
 
 function statusOptions(sel){
   return STATUSES.map(function(s){return '<option value="'+s+'"'+(s===sel?" selected":"")+'>'+s+'</option>';}).join("");
 }
-function openItem(id){
+function openItem(id,anchorBtn){
   var item=items.find(function(i){return i.id===id;});if(!item)return;
   var sec=SECTIONS.find(function(s){return s.key===item.section;});
   var updated=item.updated_at?new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
@@ -333,7 +341,7 @@ function openItem(id){
     +'<p class="error" id="sheetError" style="display:none"></p>'
     +'<button type="button" class="save-btn smallcaps" id="saveBtn">Save</button>'
     +'</div>';
-  overlay.classList.add("open");sheet.scrollTop=0;
+  placeSheet(anchorBtn?(anchorBtn.closest(".card")||anchorBtn):null);
   document.getElementById("sheetClose").addEventListener("click",closeSheet);
   function bindLinks(){
     sheet.querySelectorAll("[data-link-label]").forEach(function(inp){
@@ -365,10 +373,13 @@ function openItem(id){
       .filter(function(l){return l.url;})
       .map(function(l){return{label:l.label||l.url,url:l.url};});
     item.updated_at=new Date().toISOString();
-    persist();render();closeSheet();toast("Saved · "+name);
+    persist();closeSheet();render();
+    var secEl=document.getElementById("section-"+item.section);
+    var t=toast("Saved · "+name,secEl?secEl.querySelector(".card"):null);
+    t.scrollIntoView({behavior:"smooth",block:"center"});
   });
 }
-function openAdd(sectionKey){
+function openAdd(sectionKey,anchorBtn){
   var sec=SECTIONS.find(function(s){return s.key===sectionKey;});
   sheet.innerHTML=
     '<div class="grab"></div><div class="sheet-head"><div>'
@@ -381,8 +392,10 @@ function openAdd(sectionKey){
     +'<div><label class="flabel smallcaps" for="a-description">What it is</label><textarea class="input" id="a-description" aria-label="New item description"></textarea></div>'
     +'<p class="error" id="sheetError" style="display:none"></p>'
     +'<button type="button" class="save-btn smallcaps" id="addBtn">Add item</button></div>';
-  overlay.classList.add("open");sheet.scrollTop=0;
+  placeSheet(anchorBtn||null);
   document.getElementById("sheetClose").addEventListener("click",closeSheet);
+  var nameInput=document.getElementById("a-name");
+  if(nameInput){try{nameInput.focus({preventScroll:true});}catch(e){nameInput.focus();}}
   document.getElementById("addBtn").addEventListener("click",function(){
     var name=document.getElementById("a-name").value.trim();
     if(!name){var e=document.getElementById("sheetError");e.textContent="Give it a name first.";e.style.display="block";return;}
@@ -390,9 +403,10 @@ function openAdd(sectionKey){
       status:document.getElementById("a-status").value,
       description:document.getElementById("a-description").value,notes:"",links:[],
       updated_at:new Date().toISOString()});
-    persist();render();closeSheet();toast("Added · "+name);
-    var t=document.getElementById("section-"+sectionKey);
-    if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+    persist();closeSheet();render();
+    var secEl=document.getElementById("section-"+sectionKey);
+    var t=toast("Added · "+name,secEl?secEl.querySelector(".card"):null);
+    t.scrollIntoView({behavior:"smooth",block:"center"});
   });
 }
 document.querySelectorAll("[data-panel]").forEach(function(g){
@@ -418,10 +432,10 @@ document.getElementById("downloadBtn").addEventListener("click",function(){
   a.download="jaycie-enterprise-umbrella.html";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-  toast("Downloaded · jaycie-enterprise-umbrella.html");
+  toast("Downloaded · jaycie-enterprise-umbrella.html",document.querySelector(".actions"));
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
-  items=seedItems();persist();render();toast("Reset to the original umbrella");
+  items=seedItems();persist();closeSheet();render();toast("Reset to the original umbrella",document.querySelector(".actions"));
 });
 render();
 </script>
