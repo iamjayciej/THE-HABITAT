@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>JAYCIE Enterprise Umbrella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf5e9; --surface:#fffdf8; --surface-alt:#f6ecd7;
+    --text:#171410; --dim:#8a7d63; --border:#e3d5b8;
+    --accent:#b8891f; --gold:#d9a62e; --gold-soft:#f0d48a; --cream-deep:#f3e6c8;
+    --radius:14px;
+    --font-serif:"Cormorant Garamond","Playfair Display",Georgia,serif;
+    --font-sans:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:36px}
+  .smallcaps{text-transform:uppercase;letter-spacing:.18em}
+  main{max-width:768px;margin:0 auto;padding:0 20px 64px}
+  header{padding-top:32px;text-align:center}
+  .eyebrow{font-size:10px;font-weight:600;color:var(--accent);margin:0}
+  h1{font-family:var(--font-serif);font-size:64px;line-height:1;font-weight:700;letter-spacing:.02em;margin:8px 0 0}
+  .rule{width:96px;height:1px;background:var(--gold);margin:16px auto 0}
+  .umbrella-wrap{margin-top:8px;text-align:center}
+  svg.umbrella{width:100%;max-width:430px;height:auto;display:block;margin:0 auto}
+  svg.umbrella g[role="button"]{cursor:pointer;outline:none}
+  svg.umbrella g[role="button"]:hover path,svg.umbrella g[role="button"]:focus path{stroke-width:2.6}
+  .tap-hint{font-size:9px;font-weight:500;color:var(--dim);margin:-4px 0 0}
+  .framework{max-width:448px;margin:20px auto 0;border:1px solid var(--border);background:var(--surface);
+    border-radius:var(--radius);padding:16px 20px;text-align:center}
+  .framework h2{font-size:13px;font-weight:600;margin:0}
+  .framework p{font-size:13px;line-height:1.45;color:var(--dim);margin:6px 0 0}
+  .framework a{display:inline-block;padding:8px 4px;font-size:11px;font-weight:600;color:var(--accent);
+    text-underline-offset:4px}
+  .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .btn{border:1px solid var(--gold);background:transparent;color:var(--accent);border-radius:999px;
+    padding:9px 18px;font-size:10px;font-weight:600;cursor:pointer}
+  .btn.solid{background:#171410;color:#fbf5e9;border-color:#171410}
+  .save-note{text-align:center;font-size:11px;color:var(--dim);margin:10px 0 0}
+  section.block{margin-top:48px;scroll-margin-top:24px}
+  .block-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .block-head h2{font-family:var(--font-serif);font-size:34px;line-height:1;font-weight:700;margin:0}
+  .block-note{font-size:9px;font-weight:500;color:var(--dim);margin:6px 0 0}
+  .count{font-size:10px;font-weight:600;color:var(--dim);padding-bottom:4px;white-space:nowrap}
+  .gold-line{height:1px;background:var(--gold);margin-top:8px}
+  .card{margin-top:4px;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:4px 16px}
+  .card.muted{border:0;background:transparent;padding:4px 0;opacity:.92}
+  .row{display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;
+    border:0;border-bottom:1px solid var(--border);background:transparent;text-align:left;
+    padding:14px 4px;cursor:pointer;color:inherit}
+  .row:last-child{border-bottom:0}
+  .row .name{display:block;font-family:var(--font-serif);font-size:21px;line-height:1.15;font-weight:600}
+  .row.muted .name{color:#6d6046}
+  .row .desc{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--dim);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row .has-notes{display:block;margin-top:4px;font-size:9px;font-weight:600;color:var(--accent)}
+  .badge{display:inline-block;flex-shrink:0;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:600}
+  .badge.Established{background:#171410;color:#fbf5e9}
+  .badge.Active{background:#d9a62e;color:#171410}
+  .badge.Developing{background:#f3e6c8;color:#7a5c10;border:1px solid #d9a62e}
+  .badge.Concept{background:transparent;color:#8a7d63;border:1px solid #d8c9a3}
+  .badge.Historical{background:transparent;color:#a2936f;border:1px dashed #d8c9a3}
+  .add-btn{margin-top:12px}
+  footer{margin-top:56px;border-top:1px solid var(--border);padding-top:16px;text-align:center}
+  footer p{font-size:9px;font-weight:500;color:var(--dim);margin:0}
+  /* sheet */
+  .overlay{position:fixed;inset:0;z-index:50;display:none}
+  .overlay.open{display:block}
+  .scrim{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(23,20,16,.45);cursor:pointer}
+  .sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:672px;max-height:90vh;overflow-y:auto;
+    background:var(--surface);border-radius:22px 22px 0 0;padding:16px 20px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:0 -12px 40px rgba(23,20,16,.25)}
+  .grab{width:40px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 16px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .sheet-head .kicker{font-size:10px;font-weight:600;color:var(--accent);margin:0}
+  .sheet-head h2{font-family:var(--font-serif);font-size:30px;line-height:1;font-weight:700;margin:4px 0 0}
+  .sheet-head .updated{font-size:12px;color:var(--dim);margin:6px 0 0}
+  .close{width:36px;height:36px;flex-shrink:0;border-radius:999px;border:1px solid var(--border);
+    background:transparent;font-size:18px;line-height:1;cursor:pointer}
+  .fields{margin-top:20px;display:grid;gap:16px}
+  label.flabel{display:block;font-size:10px;font-weight:600;color:var(--dim);margin-bottom:6px}
+  .input{width:100%;border:1px solid var(--border);background:#fff;border-radius:10px;
+    padding:10px 12px;font-size:15px;color:var(--text);outline:none}
+  .input:focus{border-color:var(--gold)}
+  textarea.input{min-height:84px;resize:vertical}
+  textarea.notes{min-height:96px}
+  .link-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .link-row .lab{width:38%}
+  .link-row .url{flex:1}
+  .saved-links a{display:block;font-size:13px;color:var(--accent);text-underline-offset:2px;
+    padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .save-btn{width:100%;border:0;border-radius:999px;background:#171410;color:#fbf5e9;
+    padding:14px;font-size:12px;font-weight:600;cursor:pointer}
+  .save-btn:disabled{opacity:.5}
+  .error{font-size:13px;color:#b91c1c;margin:0}
+  .toast{position:fixed;left:0;right:0;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;margin:0 auto;width:fit-content;max-width:90vw;background:#171410;color:#fbf5e9;
+    border-radius:999px;padding:12px 20px;font-size:11px;font-weight:600;box-shadow:0 10px 30px rgba(23,20,16,.3);display:none}
+  .toast.show{display:block}
+  @media (max-width:420px){h1{font-size:52px}.block-head h2{font-size:30px}}
+  @media print{
+    .actions,.save-note,.add-btn,.tap-hint,.overlay,.toast{display:none!important}
+    body{background:#fff} main{max-width:none}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow smallcaps">Founder · Artist · Creative Director · Entrepreneur</p>
+    <h1>JAYCIE</h1>
+    <div class="rule"></div>
+  </header>
+
+  <div class="umbrella-wrap">
+    <svg class="umbrella" viewBox="0 0 400 356" role="img" aria-label="Umbrella canopy with Institutions, Ventures, and Brands panels">
+      <line x1="200" y1="2" x2="200" y2="16" stroke="#171410" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="200" cy="4" r="3.5" fill="#d9a62e" stroke="#171410" stroke-width="1.4"/>
+      <g role="button" tabindex="0" aria-label="Go to Ventures" data-panel="ventures">
+        <path d="M 15 190 A 185 185 0 0 1 107.5 29.8 L 107 190 Q 61 215 15 190 Z" fill="#f3e6c8" stroke="#171410" stroke-width="1.6"/>
+        <text x="66" y="122" text-anchor="middle" fill="#171410" style="font-family:var(--font-sans);font-size:11px;font-weight:600;letter-spacing:2px">VENTURES</text>
+        <text id="count-ventures" x="66" y="137" text-anchor="middle" fill="#171410" opacity="0.75" style="font-family:var(--font-sans);font-size:8.5px;letter-spacing:1.5px">11 ITEMS</text>
+      </g>
+      <g role="button" tabindex="0" aria-label="Go to Institutions" data-panel="institutions">
+        <path d="M 107.5 29.8 A 185 185 0 0 1 292.5 29.8 L 293 190 Q 246 215 200 190 Q 154 215 107 190 Z" fill="#d9a62e" stroke="#171410" stroke-width="1.6"/>
+        <text x="200" y="96" text-anchor="middle" fill="#171410" style="font-family:var(--font-sans);font-size:11px;font-weight:600;letter-spacing:2px">INSTITUTIONS</text>
+        <text id="count-institutions" x="200" y="111" text-anchor="middle" fill="#171410" opacity="0.75" style="font-family:var(--font-sans);font-size:8.5px;letter-spacing:1.5px">4 ITEMS</text>
+      </g>
+      <g role="button" tabindex="0" aria-label="Go to Brands" data-panel="brands">
+        <path d="M 292.5 29.8 A 185 185 0 0 1 385 190 Q 339 215 293 190 Z" fill="#171410" stroke="#171410" stroke-width="1.6"/>
+        <text x="334" y="122" text-anchor="middle" fill="#fbf5e9" style="font-family:var(--font-sans);font-size:11px;font-weight:600;letter-spacing:2px">BRANDS</text>
+        <text id="count-brands" x="334" y="137" text-anchor="middle" fill="#fbf5e9" opacity="0.75" style="font-family:var(--font-sans);font-size:8.5px;letter-spacing:1.5px">6 ITEMS</text>
+      </g>
+      <circle cx="15" cy="190" r="3.2" fill="#b8891f" stroke="#171410" stroke-width="1"/>
+      <circle cx="107" cy="190" r="3.2" fill="#b8891f" stroke="#171410" stroke-width="1"/>
+      <circle cx="200" cy="190" r="3.2" fill="#b8891f" stroke="#171410" stroke-width="1"/>
+      <circle cx="293" cy="190" r="3.2" fill="#b8891f" stroke="#171410" stroke-width="1"/>
+      <circle cx="385" cy="190" r="3.2" fill="#b8891f" stroke="#171410" stroke-width="1"/>
+      <line x1="200" y1="190" x2="200" y2="318" stroke="#171410" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 200 318 A 25 25 0 0 1 150 318" fill="none" stroke="#171410" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="150" cy="318" r="4.5" fill="#d9a62e" stroke="#171410" stroke-width="1.2"/>
+    </svg>
+    <p class="tap-hint smallcaps">Tap a panel to jump to that part</p>
+  </div>
+
+  <section class="framework" aria-label="JAYCIE J Enterprise">
+    <h2 class="smallcaps">JAYCIE J Enterprise</h2>
+    <p>The working portfolio framework for everything under this umbrella. Not a verified legal parent company.</p>
+    <a class="smallcaps" href="https://thejaycie.com" target="_blank" rel="noreferrer">thejaycie.com</a>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn solid smallcaps" id="downloadBtn">Download this HTML</button>
+    <button type="button" class="btn smallcaps" id="resetBtn">Reset to original</button>
+  </div>
+  <p class="save-note">Notes save in this browser. Download the HTML to keep a copy with your notes inside it.</p>
+
+  <div id="sections"><section class="block" id="section-institutions" aria-label="Institutions"><div class="block-head"><div><h2>Institutions</h2></div><span class="count smallcaps">4 items</span></div><div class="gold-line"></div><div class="card"><button type="button" class="row" data-open="jaycie-j" aria-label="Open JAYCIE J"><span style="min-width:0"><span class="name">JAYCIE J</span><span class="desc">Artist: rapper, singer, songwriter, performer. Current era: BELOW SEA LEVEL, with chapters The Levee, High Water, Fault Line, The Excavation, The Reveal. Released tracks: DO IT!, Illusions, Shut Up, POPPIN&#x27;, TAG, Killing Spree, Wackadoodle.</span></span><span class="badge smallcaps Established">Established</span></button><button type="button" class="row" data-open="trumans-own" aria-label="Open Truman&#x27;s Own"><span style="min-width:0"><span class="name">Truman&#x27;s Own</span><span class="desc">Entertainment management and production company. Not a record label.</span></span><span class="badge smallcaps Developing">Developing</span></button><button type="button" class="row" data-open="do-it-cute" aria-label="Open DO IT CUTE!"><span style="min-width:0"><span class="name">DO IT CUTE!</span><span class="desc">Confidence, lifestyle, wellness, and community. A proposed independent charitable foundation. Distinct from the book BE CUTE!</span></span><span class="badge smallcaps Developing">Developing</span></button><button type="button" class="row" data-open="moth" aria-label="Open MOTH"><span style="min-width:0"><span class="name">MOTH</span><span class="desc">The technology institution. Holds the technology side of the enterprise, including THE BAG REPORT, Resource Hub, CUTE MOBILE, THE CUTE PHONE, and Pocket Label / Pocket Agent.</span></span><span class="badge smallcaps Developing">Developing</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="institutions" aria-label="Add to Institutions">+ Add to Institutions</button></section><section class="block" id="section-ventures" aria-label="Ventures"><div class="block-head"><div><h2>Ventures</h2></div><span class="count smallcaps">11 items</span></div><div class="gold-line"></div><div class="card"><button type="button" class="row" data-open="the-bag-report" aria-label="Open THE BAG REPORT"><span style="min-width:0"><span class="name">THE BAG REPORT</span><span class="desc">In software development. A financial operating system for irregular earners and dancers. Under MOTH.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="resource-hub" aria-label="Open Resource Hub"><span style="min-width:0"><span class="name">Resource Hub</span><span class="desc">In software development. An internal directory for creatives. Under MOTH.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="cute-mobile" aria-label="Open CUTE MOBILE"><span style="min-width:0"><span class="name">CUTE MOBILE</span><span class="desc">Long-term concept. A mobile-service brand with CUTE, CUTER, and CUTEST tiers. Under MOTH.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="the-cute-phone" aria-label="Open THE CUTE PHONE"><span style="min-width:0"><span class="name">THE CUTE PHONE</span><span class="desc">Long-term concept. A customizable modern flip-smartphone. No device has been manufactured. Under MOTH.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="pocket-label-pocket-agent" aria-label="Open Pocket Label / Pocket Agent"><span style="min-width:0"><span class="name">Pocket Label / Pocket Agent</span><span class="desc">Concepts. Artist-label operations software and an AI assistant. Under MOTH.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="jaycie-made" aria-label="Open JAYCIE MADE"><span style="min-width:0"><span class="name">JAYCIE MADE</span><span class="desc">Developing production identity: creative productions, costuming, garments, and cultural events. A Halloween Masquerade Ball 2027 is proposed; no venue, date, cast, or funding is confirmed.</span></span><span class="badge smallcaps Developing">Developing</span></button><button type="button" class="row" data-open="jaycie-university" aria-label="Open JAYCIE UNIVERSITY"><span style="min-width:0"><span class="name">JAYCIE UNIVERSITY</span><span class="desc">Active personal learning project. Not a registered school.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="made-in-my-head" aria-label="Open MADE IN MY HEAD"><span style="min-width:0"><span class="name">MADE IN MY HEAD</span><span class="desc">Creative process series.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="the-listening-room" aria-label="Open The Listening Room"><span style="min-width:0"><span class="name">The Listening Room</span><span class="desc">Digital music-listening prototype.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="the-habitat" aria-label="Open The Habitat"><span style="min-width:0"><span class="name">The Habitat</span><span class="desc">Collaborator network.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="jaycie-vol-001" aria-label="Open JAYCIE Vol. 001"><span style="min-width:0"><span class="name">JAYCIE Vol. 001</span><span class="desc">Editorial publication concept.</span></span><span class="badge smallcaps Concept">Concept</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="ventures" aria-label="Add to Ventures">+ Add to Ventures</button></section><section class="block" id="section-brands" aria-label="Brands"><div class="block-head"><div><h2>Brands</h2></div><span class="count smallcaps">6 items</span></div><div class="gold-line"></div><div class="card"><button type="button" class="row" data-open="roux-skin" aria-label="Open ROUX SKIN"><span style="min-width:0"><span class="name">ROUX SKIN</span><span class="desc">Skincare concept built on a five-part ritual: Stir, Settle, Simmer, Season, Seal. ROUX is also a possible broader luxury-house concept.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="cutiee-chaos" aria-label="Open CUTIEE CHAOS"><span style="min-width:0"><span class="name">CUTIEE CHAOS</span><span class="desc">Fashion direction: apparel, accessories, and merchandise.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="fragrance-and-home" aria-label="Open Fragrance and Home"><span style="min-width:0"><span class="name">Fragrance and Home</span><span class="desc">Fragrance and home concepts: Rougarou Essence and SPICE. Bayou Saint candle collection: Swamp Saint, Debutante&#x27;s Secret, Midnight Bayou.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="jaycies-juice" aria-label="Open JAYCIE&#x27;S JUICE"><span style="min-width:0"><span class="name">JAYCIE&#x27;S JUICE</span><span class="desc">Developed beverage concept. Flavors: Roux Remedy, Bayou Breeze, Creole Citrus, Mystic Matcha, Voodoo Verde.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="rougaroux" aria-label="Open ROUGAROUX"><span style="min-width:0"><span class="name">ROUGAROUX</span><span class="desc">Developed spirits concept. A Louisiana folklore-inspired premium tequila: Blanco, Reposado, Añejo, Cristalino.</span></span><span class="badge smallcaps Concept">Concept</span></button><button type="button" class="row" data-open="be-cute-book" aria-label="Open BE CUTE!"><span style="min-width:0"><span class="name">BE CUTE!</span><span class="desc">Published book: BE CUTE! So You Wanna Be A Cutiee?, an interactive self-development book. Distinct from DO IT CUTE!</span></span><span class="badge smallcaps Established">Established</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="brands" aria-label="Add to Brands">+ Add to Brands</button></section><section class="block" id="section-identities" aria-label="Identities"><div class="block-head"><div><h2>Identities</h2><p class="block-note smallcaps">Distinct, not interchangeable</p></div><span class="count smallcaps">5 items</span></div><div class="gold-line"></div><div class="card"><button type="button" class="row" data-open="identity-jaycie" aria-label="Open JAYCIE"><span style="min-width:0"><span class="name">JAYCIE</span><span class="desc">Personal identity. The founder.</span></span><span class="badge smallcaps Established">Established</span></button><button type="button" class="row" data-open="identity-jaycie-j" aria-label="Open JAYCIE J"><span style="min-width:0"><span class="name">JAYCIE J</span><span class="desc">Music artist identity.</span></span><span class="badge smallcaps Established">Established</span></button><button type="button" class="row" data-open="identity-syn" aria-label="Open SYN / LIFE OF SYN"><span style="min-width:0"><span class="name">SYN / LIFE OF SYN</span><span class="desc">Nightlife identity.</span></span><span class="badge smallcaps Established">Established</span></button><button type="button" class="row" data-open="identity-the-parish" aria-label="Open The Parish"><span style="min-width:0"><span class="name">The Parish</span><span class="desc">Artist broadcast community.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="identity-jems" aria-label="Open Jems"><span style="min-width:0"><span class="name">Jems</span><span class="desc">The fans.</span></span><span class="badge smallcaps Active">Active</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="identities" aria-label="Add to Identities">+ Add to Identities</button></section><section class="block" id="section-operating_systems" aria-label="Operating Systems"><div class="block-head"><div><h2>Operating Systems</h2><p class="block-note smallcaps">Support execution. Not separate companies.</p></div><span class="count smallcaps">6 items</span></div><div class="gold-line"></div><div class="card"><button type="button" class="row" data-open="os-morning-room" aria-label="Open Morning Room"><span style="min-width:0"><span class="name">Morning Room</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="os-opportunity-desk" aria-label="Open Opportunity Desk"><span style="min-width:0"><span class="name">Opportunity Desk</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="os-artist-intelligence" aria-label="Open Artist Intelligence"><span style="min-width:0"><span class="name">Artist Intelligence</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="os-music-lab" aria-label="Open Music Lab"><span style="min-width:0"><span class="name">Music Lab</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="os-performance-training" aria-label="Open Performance Training"><span style="min-width:0"><span class="name">Performance Training</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button><button type="button" class="row" data-open="os-resource-directory" aria-label="Open Resource Directory"><span style="min-width:0"><span class="name">Resource Directory</span><span class="desc">Operating system. Supports execution; not a separate company.</span></span><span class="badge smallcaps Active">Active</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="operating_systems" aria-label="Add to Operating Systems">+ Add to Operating Systems</button></section><section class="block" id="section-historical" aria-label="Historical Names"><div class="block-head"><div><h2>Historical Names</h2></div><span class="count smallcaps">14 items</span></div><div class="gold-line"></div><div class="card muted"><button type="button" class="row muted" data-open="hist-legally-fetch-llc" aria-label="Open Legally Fetch LLC"><span style="min-width:0"><span class="name">Legally Fetch LLC</span><span class="desc">Historical entity. Standing unverified.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-district-25-llc" aria-label="Open District 25 LLC"><span style="min-width:0"><span class="name">District 25 LLC</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-oaklynn" aria-label="Open Oaklynn"><span style="min-width:0"><span class="name">Oaklynn</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-bayou-house-holdings" aria-label="Open Bayou House Holdings"><span style="min-width:0"><span class="name">Bayou House Holdings</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-parish-25" aria-label="Open Parish 25"><span style="min-width:0"><span class="name">Parish 25</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-roux-nathaniel" aria-label="Open Roux Nathaniel"><span style="min-width:0"><span class="name">Roux Nathaniel</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-velvet-magnolia" aria-label="Open Velvet Magnolia"><span style="min-width:0"><span class="name">Velvet Magnolia</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-opal" aria-label="Open OPAL"><span style="min-width:0"><span class="name">OPAL</span><span class="desc">Runner-up name considered for the technology institution. MOTH was chosen.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-helianthus-skin" aria-label="Open Helianthus Skin"><span style="min-width:0"><span class="name">Helianthus Skin</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-shop-fatal-femme" aria-label="Open Shop Fatal Femme"><span style="min-width:0"><span class="name">Shop Fatal Femme</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-mesooconfident" aria-label="Open Mesooconfident"><span style="min-width:0"><span class="name">Mesooconfident</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-fonse-nu" aria-label="Open Fonse Nu"><span style="min-width:0"><span class="name">Fonse Nu</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-tempete-fleurie" aria-label="Open Tempête Fleurie"><span style="min-width:0"><span class="name">Tempête Fleurie</span><span class="desc">Historical name.</span></span><span class="badge smallcaps Historical">Historical</span></button><button type="button" class="row muted" data-open="hist-f-w-r-d" aria-label="Open F W R D"><span style="min-width:0"><span class="name">F W R D</span><span class="desc">Earlier three-act creative project.</span></span><span class="badge smallcaps Historical">Historical</span></button></div><button type="button" class="btn add-btn smallcaps" data-add="historical" aria-label="Add to Historical Names">+ Add to Historical Names</button></section></div>
+
+  <footer>
+    <p class="smallcaps">JAYCIE · JAYCIE J · SYN / Life of Syn · The Parish · Jems</p>
+  </footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Item details">
+  <button type="button" class="scrim" id="scrim" aria-label="Close details"></button>
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast smallcaps" id="toast" role="status"></div>
+
+<script id="embedded-state" type="application/json">{}</script>
+<script>
+var SECTIONS=[
+  {key:"institutions",title:"Institutions"},
+  {key:"ventures",title:"Ventures"},
+  {key:"brands",title:"Brands"},
+  {key:"identities",title:"Identities",note:"Distinct, not interchangeable"},
+  {key:"operating_systems",title:"Operating Systems",note:"Support execution. Not separate companies."},
+  {key:"historical",title:"Historical Names"}
+];
+var STATUSES=["Established","Developing","Active","Concept","Historical"];
+var SEED=[
+["jaycie-j","JAYCIE J","institutions","Established","Artist: rapper, singer, songwriter, performer. Current era: BELOW SEA LEVEL, with chapters The Levee, High Water, Fault Line, The Excavation, The Reveal. Released tracks: DO IT!, Illusions, Shut Up, POPPIN', TAG, Killing Spree, Wackadoodle."],
+["trumans-own","Truman's Own","institutions","Developing","Entertainment management and production company. Not a record label."],
+["do-it-cute","DO IT CUTE!","institutions","Developing","Confidence, lifestyle, wellness, and community. A proposed independent charitable foundation. Distinct from the book BE CUTE!"],
+["moth","MOTH","institutions","Developing","The technology institution. Holds the technology side of the enterprise, including THE BAG REPORT, Resource Hub, CUTE MOBILE, THE CUTE PHONE, and Pocket Label / Pocket Agent."],
+["the-bag-report","THE BAG REPORT","ventures","Active","In software development. A financial operating system for irregular earners and dancers. Under MOTH."],
+["resource-hub","Resource Hub","ventures","Active","In software development. An internal directory for creatives. Under MOTH."],
+["cute-mobile","CUTE MOBILE","ventures","Concept","Long-term concept. A mobile-service brand with CUTE, CUTER, and CUTEST tiers. Under MOTH."],
+["the-cute-phone","THE CUTE PHONE","ventures","Concept","Long-term concept. A customizable modern flip-smartphone. No device has been manufactured. Under MOTH."],
+["pocket-label-pocket-agent","Pocket Label / Pocket Agent","ventures","Concept","Concepts. Artist-label operations software and an AI assistant. Under MOTH."],
+["jaycie-made","JAYCIE MADE","ventures","Developing","Developing production identity: creative productions, costuming, garments, and cultural events. A Halloween Masquerade Ball 2027 is proposed; no venue, date, cast, or funding is confirmed."],
+["jaycie-university","JAYCIE UNIVERSITY","ventures","Active","Active personal learning project. Not a registered school."],
+["made-in-my-head","MADE IN MY HEAD","ventures","Concept","Creative process series."],
+["the-listening-room","The Listening Room","ventures","Concept","Digital music-listening prototype."],
+["the-habitat","The Habitat","ventures","Concept","Collaborator network."],
+["jaycie-vol-001","JAYCIE Vol. 001","ventures","Concept","Editorial publication concept."],
+["roux-skin","ROUX SKIN","brands","Concept","Skincare concept built on a five-part ritual: Stir, Settle, Simmer, Season, Seal. ROUX is also a possible broader luxury-house concept."],
+["cutiee-chaos","CUTIEE CHAOS","brands","Concept","Fashion direction: apparel, accessories, and merchandise."],
+["fragrance-and-home","Fragrance and Home","brands","Concept","Fragrance and home concepts: Rougarou Essence and SPICE. Bayou Saint candle collection: Swamp Saint, Debutante's Secret, Midnight Bayou."],
+["jaycies-juice","JAYCIE'S JUICE","brands","Concept","Developed beverage concept. Flavors: Roux Remedy, Bayou Breeze, Creole Citrus, Mystic Matcha, Voodoo Verde."],
+["rougaroux","ROUGAROUX","brands","Concept","Developed spirits concept. A Louisiana folklore-inspired premium tequila: Blanco, Reposado, Añejo, Cristalino."],
+["be-cute-book","BE CUTE!","brands","Established","Published book: BE CUTE! So You Wanna Be A Cutiee?, an interactive self-development book. Distinct from DO IT CUTE!"],
+["identity-jaycie","JAYCIE","identities","Established","Personal identity. The founder."],
+["identity-jaycie-j","JAYCIE J","identities","Established","Music artist identity."],
+["identity-syn","SYN / LIFE OF SYN","identities","Established","Nightlife identity."],
+["identity-the-parish","The Parish","identities","Active","Artist broadcast community."],
+["identity-jems","Jems","identities","Active","The fans."],
+["os-morning-room","Morning Room","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["os-opportunity-desk","Opportunity Desk","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["os-artist-intelligence","Artist Intelligence","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["os-music-lab","Music Lab","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["os-performance-training","Performance Training","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["os-resource-directory","Resource Directory","operating_systems","Active","Operating system. Supports execution; not a separate company."],
+["hist-legally-fetch-llc","Legally Fetch LLC","historical","Historical","Historical entity. Standing unverified."],
+["hist-district-25-llc","District 25 LLC","historical","Historical","Historical name."],
+["hist-oaklynn","Oaklynn","historical","Historical","Historical name."],
+["hist-bayou-house-holdings","Bayou House Holdings","historical","Historical","Historical name."],
+["hist-parish-25","Parish 25","historical","Historical","Historical name."],
+["hist-roux-nathaniel","Roux Nathaniel","historical","Historical","Historical name."],
+["hist-velvet-magnolia","Velvet Magnolia","historical","Historical","Historical name."],
+["hist-opal","OPAL","historical","Historical","Runner-up name considered for the technology institution. MOTH was chosen."],
+["hist-helianthus-skin","Helianthus Skin","historical","Historical","Historical name."],
+["hist-shop-fatal-femme","Shop Fatal Femme","historical","Historical","Historical name."],
+["hist-mesooconfident","Mesooconfident","historical","Historical","Historical name."],
+["hist-fonse-nu","Fonse Nu","historical","Historical","Historical name."],
+["hist-tempete-fleurie","Tempête Fleurie","historical","Historical","Historical name."],
+["hist-f-w-r-d","F W R D","historical","Historical","Earlier three-act creative project."]
+];
+function seedItems(){return SEED.map(function(s,i){return{id:s[0],name:s[1],section:s[2],status:s[3],description:s[4],notes:"",links:[],updated_at:""};});}
+var LS_KEY="jaycie-enterprise-umbrella-html-v1";
+function loadItems(){
+  try{
+    var emb=JSON.parse(document.getElementById("embedded-state").textContent||"{}");
+    if(emb&&Array.isArray(emb.items)&&emb.items.length)return emb.items;
+  }catch(e){}
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.items)&&p.items.length)return p.items;}
+  }catch(e){}
+  return seedItems();
+}
+var items=loadItems();
+function persist(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({items:items}));}catch(e){}
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function render(){
+  var host=document.getElementById("sections");host.innerHTML="";
+  SECTIONS.forEach(function(sec){
+    var rows=items.filter(function(i){return i.section===sec.key;});
+    var muted=sec.key==="historical";
+    var el=document.createElement("section");
+    el.className="block";el.id="section-"+sec.key;el.setAttribute("aria-label",sec.title);
+    var html='<div class="block-head"><div><h2>'+esc(sec.title)+'</h2>';
+    if(sec.note)html+='<p class="block-note smallcaps">'+esc(sec.note)+'</p>';
+    html+='</div><span class="count smallcaps">'+rows.length+(rows.length===1?" item":" items")+'</span></div><div class="gold-line"></div>';
+    html+='<div class="card'+(muted?" muted":"")+'">';
+    if(!rows.length)html+='<p style="padding:16px 4px;font-size:13px;color:var(--dim)">Nothing here yet.</p>';
+    rows.forEach(function(item){
+      html+='<button type="button" class="row'+(muted?" muted":"")+'" data-open="'+esc(item.id)+'" aria-label="Open '+esc(item.name)+'">'
+        +'<span style="min-width:0"><span class="name">'+esc(item.name)+'</span>'
+        +(item.description?'<span class="desc">'+esc(item.description)+'</span>':"")
+        +(item.notes?'<span class="has-notes smallcaps">Has notes</span>':"")
+        +'</span><span class="badge smallcaps '+esc(item.status)+'">'+esc(item.status)+'</span></button>';
+    });
+    html+='</div>';
+    html+='<button type="button" class="btn add-btn smallcaps" data-add="'+sec.key+'" aria-label="Add to '+esc(sec.title)+'">+ Add to '+esc(sec.title)+'</button>';
+    el.innerHTML=html;host.appendChild(el);
+  });
+  ["ventures","institutions","brands"].forEach(function(k){
+    var n=items.filter(function(i){return i.section===k;}).length;
+    var t=document.getElementById("count-"+k);
+    if(t)t.textContent=n+(n===1?" ITEM":" ITEMS");
+  });
+  host.querySelectorAll("[data-open]").forEach(function(b){
+    b.addEventListener("click",function(){openItem(b.getAttribute("data-open"));});
+  });
+  host.querySelectorAll("[data-add]").forEach(function(b){
+    b.addEventListener("click",function(){openAdd(b.getAttribute("data-add"));});
+  });
+}
+var overlay=document.getElementById("overlay"),sheet=document.getElementById("sheet");
+function closeSheet(){overlay.classList.remove("open");sheet.innerHTML="";}
+document.getElementById("scrim").addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+
+function statusOptions(sel){
+  return STATUSES.map(function(s){return '<option value="'+s+'"'+(s===sel?" selected":"")+'>'+s+'</option>';}).join("");
+}
+function openItem(id){
+  var item=items.find(function(i){return i.id===id;});if(!item)return;
+  var sec=SECTIONS.find(function(s){return s.key===item.section;});
+  var updated=item.updated_at?new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+  var links=(item.links||[]).slice();
+  function linksHtml(){
+    return links.map(function(l,i){
+      return '<div class="link-row"><input class="input lab" aria-label="Link '+(i+1)+' label" placeholder="Label" value="'+esc(l.label)+'" data-link-label="'+i+'">'
+      +'<input class="input url" aria-label="Link '+(i+1)+' URL" placeholder="https://…" inputmode="url" value="'+esc(l.url)+'" data-link-url="'+i+'">'
+      +'<button type="button" class="close" aria-label="Remove link '+(i+1)+'" data-link-remove="'+i+'">×</button></div>';
+    }).join("");
+  }
+  sheet.innerHTML=
+    '<div class="grab"></div><div class="sheet-head"><div>'
+    +'<p class="kicker smallcaps">'+esc(sec?sec.title:item.section)+'</p><h2>'+esc(item.name)+'</h2>'
+    +(updated?'<p class="updated">Last updated '+esc(updated)+'</p>':"")
+    +'</div><button type="button" class="close" id="sheetClose" aria-label="Close">×</button></div>'
+    +'<div class="fields">'
+    +'<div><label class="flabel smallcaps" for="f-name">Name</label><input class="input" id="f-name" aria-label="Name" value="'+esc(item.name)+'"></div>'
+    +'<div><label class="flabel smallcaps" for="f-status">Status</label><select class="input" id="f-status" aria-label="Status">'+statusOptions(item.status)+'</select></div>'
+    +'<div><label class="flabel smallcaps" for="f-description">What it is</label><textarea class="input" id="f-description" aria-label="What it is">'+esc(item.description)+'</textarea></div>'
+    +'<div><label class="flabel smallcaps" for="f-notes">Notes</label><textarea class="input notes" id="f-notes" aria-label="Notes" placeholder="Updates, next steps, things to remember…">'+esc(item.notes)+'</textarea></div>'
+    +'<div><span class="flabel smallcaps">Links</span><div id="linkRows">'+linksHtml()+'</div>'
+    +'<button type="button" class="btn smallcaps" id="addLink">+ Add a link</button>'
+    +((item.links&&item.links.length)?'<div class="saved-links" style="margin-top:12px">'+item.links.map(function(l){return '<a href="'+esc(l.url)+'" target="_blank" rel="noreferrer">'+esc(l.label||l.url)+'</a>';}).join("")+'</div>':"")
+    +'</div>'
+    +'<p class="error" id="sheetError" style="display:none"></p>'
+    +'<button type="button" class="save-btn smallcaps" id="saveBtn">Save</button>'
+    +'</div>';
+  overlay.classList.add("open");sheet.scrollTop=0;
+  document.getElementById("sheetClose").addEventListener("click",closeSheet);
+  function bindLinks(){
+    sheet.querySelectorAll("[data-link-label]").forEach(function(inp){
+      inp.addEventListener("input",function(){links[+inp.getAttribute("data-link-label")].label=inp.value;});
+    });
+    sheet.querySelectorAll("[data-link-url]").forEach(function(inp){
+      inp.addEventListener("input",function(){links[+inp.getAttribute("data-link-url")].url=inp.value;});
+    });
+    sheet.querySelectorAll("[data-link-remove]").forEach(function(b){
+      b.addEventListener("click",function(){
+        links.splice(+b.getAttribute("data-link-remove"),1);
+        document.getElementById("linkRows").innerHTML=linksHtml();bindLinks();
+      });
+    });
+  }
+  bindLinks();
+  document.getElementById("addLink").addEventListener("click",function(){
+    links.push({label:"",url:""});
+    document.getElementById("linkRows").innerHTML=linksHtml();bindLinks();
+  });
+  document.getElementById("saveBtn").addEventListener("click",function(){
+    var name=document.getElementById("f-name").value.trim();
+    if(!name){var e=document.getElementById("sheetError");e.textContent="Give it a name first.";e.style.display="block";return;}
+    item.name=name;
+    item.status=document.getElementById("f-status").value;
+    item.description=document.getElementById("f-description").value;
+    item.notes=document.getElementById("f-notes").value;
+    item.links=links.map(function(l){return{label:(l.label||"").trim(),url:(l.url||"").trim()};})
+      .filter(function(l){return l.url;})
+      .map(function(l){return{label:l.label||l.url,url:l.url};});
+    item.updated_at=new Date().toISOString();
+    persist();render();closeSheet();toast("Saved · "+name);
+  });
+}
+function openAdd(sectionKey){
+  var sec=SECTIONS.find(function(s){return s.key===sectionKey;});
+  sheet.innerHTML=
+    '<div class="grab"></div><div class="sheet-head"><div>'
+    +'<p class="kicker smallcaps">'+esc(sec?sec.title:sectionKey)+'</p><h2>Add an item</h2></div>'
+    +'<button type="button" class="close" id="sheetClose" aria-label="Close">×</button></div>'
+    +'<div class="fields">'
+    +'<div><label class="flabel smallcaps" for="a-name">Name</label><input class="input" id="a-name" aria-label="New item name" placeholder="Name"></div>'
+    +'<div><label class="flabel smallcaps" for="a-status">Status</label><select class="input" id="a-status" aria-label="New item status">'
+    +statusOptions(sectionKey==="historical"?"Historical":"Concept")+'</select></div>'
+    +'<div><label class="flabel smallcaps" for="a-description">What it is</label><textarea class="input" id="a-description" aria-label="New item description"></textarea></div>'
+    +'<p class="error" id="sheetError" style="display:none"></p>'
+    +'<button type="button" class="save-btn smallcaps" id="addBtn">Add item</button></div>';
+  overlay.classList.add("open");sheet.scrollTop=0;
+  document.getElementById("sheetClose").addEventListener("click",closeSheet);
+  document.getElementById("addBtn").addEventListener("click",function(){
+    var name=document.getElementById("a-name").value.trim();
+    if(!name){var e=document.getElementById("sheetError");e.textContent="Give it a name first.";e.style.display="block";return;}
+    items.push({id:"custom-"+Date.now().toString(36),name:name,section:sectionKey,
+      status:document.getElementById("a-status").value,
+      description:document.getElementById("a-description").value,notes:"",links:[],
+      updated_at:new Date().toISOString()});
+    persist();render();closeSheet();toast("Added · "+name);
+    var t=document.getElementById("section-"+sectionKey);
+    if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+document.querySelectorAll("[data-panel]").forEach(function(g){
+  function go(){
+    var t=document.getElementById("section-"+g.getAttribute("data-panel"));
+    if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  g.addEventListener("click",go);
+  g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+});
+document.getElementById("downloadBtn").addEventListener("click",function(){
+  closeSheet();
+  var clone=document.documentElement.cloneNode(true);
+  var emb=clone.querySelector("#embedded-state");
+  if(emb)emb.textContent=JSON.stringify({items:items});
+  var ov=clone.querySelector("#overlay");if(ov){ov.classList.remove("open");}
+  var sh=clone.querySelector("#sheet");if(sh)sh.innerHTML="";
+  var tt=clone.querySelector("#toast");if(tt){tt.classList.remove("show");tt.textContent="";}
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var blob=new Blob([html],{type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="jaycie-enterprise-umbrella.html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast("Downloaded · jaycie-enterprise-umbrella.html");
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  items=seedItems();persist();render();toast("Reset to the original umbrella");
+});
+render();
+</script>
+</body>
+</html>
