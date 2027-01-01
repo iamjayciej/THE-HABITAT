@@ -161,17 +161,84 @@
     .rail{flex-wrap:wrap;overflow:visible}
     .rail-card{flex:1 1 240px;break-inside:avoid}
   }
+
+/* Portfolio edition: the map stays, with an indexed, searchable register. */
+:root{--bg:#f7f1e5;--surface:#fffcf6;--surface-alt:#eee5d4;--border:#d9cbb1;--accent:#8a641b;--gold:#bc923b;--dim:#756a57;--radius:3px}
+body{overflow:auto}
+main{max-width:1100px;height:100dvh;min-height:0}
+#homeView{padding:clamp(18px,3vw,38px) clamp(20px,5vw,56px) 18px;overflow:auto;gap:0}
+#homeView header{text-align:left;border-bottom:1px solid var(--gold);padding-bottom:12px;display:flex;align-items:end;justify-content:space-between;gap:14px}
+#homeView h1{font-size:clamp(52px,11vw,88px);letter-spacing:-.045em;margin:0;line-height:.88}
+#homeView .eyebrow{font-size:10px;letter-spacing:.11em}
+.home-title{display:flex;flex-direction:column;gap:8px}
+.home-edition{font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;text-align:right}
+.home-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;flex:1;min-height:190px;max-height:320px;padding:16px 0}
+.umbrella-wrap{min-height:0;height:100%;max-height:300px;justify-content:center}
+svg.umbrella{width:100%;height:100%;max-height:290px;max-width:320px}
+.map-legend{text-align:left;border-left:1px solid var(--border);padding-left:22px}
+.map-legend h2{font:600 clamp(24px,4vw,39px)/1 var(--font-serif);margin:0 0 9px}
+.map-legend p{margin:0 0 13px;color:var(--dim);font-size:13px;line-height:1.4}
+.map-links{display:grid;gap:0;margin-bottom:12px}.map-links button{padding:4px 0;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left;font-size:12px;min-height:28px;cursor:pointer;display:flex;justify-content:space-between}.map-links button span{color:var(--accent)}.map-legend .overview-numbers{display:flex;gap:18px;flex-wrap:wrap}
+.overview-numbers span{display:flex;flex-direction:column;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.overview-numbers strong{font:600 32px/1 var(--font-serif);color:var(--text)}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:none;margin:0;border-top:1px solid var(--gold);border-bottom:1px solid var(--border)}
+.door{border:0;border-right:1px solid var(--border);background:transparent;border-radius:0;text-align:left;padding:13px 10px;min-width:0}
+.door:last-child{border-right:0}
+.door .door-name{font-size:clamp(17px,2.5vw,23px)}
+.door .door-count{letter-spacing:.08em;font-size:10px}
+.door.feature{background:#eae0cf;border-left:3px solid #713c40}
+.door-sub{font-size:11px;color:var(--dim);display:block;margin-top:3px;line-height:1.25}
+.framework{max-width:none;text-align:left;margin:14px 0 0;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.framework p{margin:0;max-width:520px}
+.actions{justify-content:flex-start;margin-top:14px}
+.save-note{text-align:left;margin:6px 0}
+footer{text-align:left;margin-top:auto;padding-top:8px}
+#roomView{padding:20px clamp(16px,4vw,44px) 12px;overflow:hidden}
+.room-head{padding:0}
+.room-head h2{font-size:clamp(36px,7vw,62px);letter-spacing:-.035em}
+.room-note{font-size:11px;text-transform:none;letter-spacing:0;margin:7px 0}
+.gold-line{margin:12px 0 0}
+.room-controls{display:flex;gap:10px;padding:11px 0 2px;align-items:center}
+.room-controls input,.room-controls select{border:1px solid var(--border);background:var(--surface);border-radius:2px;color:var(--text);font-size:13px;padding:9px;min-width:0}
+.room-controls input{flex:1}
+.room-controls select{width:145px}
+.chips{padding:9px 0 6px;flex-wrap:nowrap;overflow-x:auto;min-height:42px;scrollbar-width:none}
+.chip{white-space:nowrap;border:0;border-bottom:1px solid var(--border);border-radius:0;font-size:10px;padding:6px 5px;color:var(--dim)}
+.chip.active{background:transparent;color:var(--text);border-bottom:2px solid var(--gold)}
+.rail{padding:0;display:block;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;scrollbar-width:thin;position:relative}
+.group-tag{display:flex;position:relative;z-index:1;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--gold);background:var(--bg);padding:15px 0 7px;min-height:38px}
+.group-tag span{writing-mode:horizontal-tb;transform:none;font-size:11px;letter-spacing:.11em}
+.rail-card{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:start;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:13px 0;overflow:visible;min-height:76px;text-align:left}
+.rail-card:hover,.rail-card:focus-visible{background:var(--surface-alt);outline-offset:-2px}
+.rail-card .name{grid-column:1;grid-row:1;font-size:clamp(23px,4vw,31px);line-height:1.03;margin:0;overflow-wrap:anywhere;font-weight:600}
+.rail-card .card-top{grid-column:2;grid-row:1;justify-content:flex-end}
+.rail-card .desc{grid-column:1/-1;margin:0;font-size:13px;line-height:1.4;color:#524b40}
+.rail-card .has-notes{grid-column:1/-1;margin:0}
+.rail-card .badge{border-radius:2px;padding:3px 6px;font-size:9px;letter-spacing:.05em}
+.rail-card .badge.Active{background:#e9dcc0;color:#5e4518}
+.rail-card .badge.Established{background:#2a2926}
+.rail-card .badge.Concept{border:0;color:#817663;background:none}
+.room-foot{padding:8px 0 0}
+.room-empty{min-height:100px}
+.sheet{border-radius:5px 5px 0 0}.input,.close,.toast{border-radius:3px}
+@media(max-width:600px){
+.home-map{grid-template-columns:1fr 1fr;gap:10px;min-height:155px;padding:12px 0;max-height:230px}
+.map-legend{padding-left:9px}.map-legend h2{font-size:25px}.map-legend p{font-size:11px;margin-bottom:8px}.map-legend .overview-numbers{gap:8px}.overview-numbers strong{font-size:26px}.overview-numbers span{font-size:8px}
+.doors{grid-template-columns:repeat(2,minmax(0,1fr));}.door{border-bottom:1px solid var(--border);padding:10px 8px}.door:nth-child(2n){border-right:0}
+.framework{display:block}.framework p{margin-top:3px}
+}
+@media(max-height:650px){#homeView{padding-top:12px}.home-map{flex:none;height:166px;min-height:0}.home-edition{font-size:9px}}
+@media print{#roomView{height:auto;overflow:visible}.rail{overflow:visible}.group-tag{position:static}}
 </style>
 </head>
 <body>
 <main>
   <section id="homeView" aria-label="JAYCIE enterprise umbrella">
     <header>
-      <p class="eyebrow smallcaps">Founder · Artist · Creative Director · Entrepreneur</p>
-      <h1>JAYCIE</h1>
-      <div class="rule"></div>
+      <div class="home-title"><p class="eyebrow smallcaps">Enterprise umbrella</p><h1>JAYCIE</h1></div>
+      <div class="home-edition">Portfolio register<br>2027</div>
     </header>
-
+    <div class="home-map">
     <div class="umbrella-wrap">
       <svg class="umbrella" viewBox="0 0 400 356" role="img" aria-label="Umbrella canopy with Institutions, Ventures, and Brands panels">
         <line x1="200" y1="2" x2="200" y2="16" stroke="#171410" stroke-width="3" stroke-linecap="round"/>
@@ -200,10 +267,12 @@
         <path d="M 200 318 A 25 25 0 0 1 150 318" fill="none" stroke="#171410" stroke-width="5" stroke-linecap="round"/>
         <circle cx="150" cy="318" r="4.5" fill="#d9a62e" stroke="#171410" stroke-width="1.2"/>
       </svg>
-      <p class="tap-hint smallcaps">Tap a panel to open it</p>
+      </div>
+    <div class="map-legend"><h2>The portfolio</h2><div class="map-links" aria-label="Portfolio categories"><button type="button" data-door="institutions">Institutions <span id="quick-institutions"></span></button><button type="button" data-door="ventures">Ventures <span id="quick-ventures"></span></button><button type="button" data-door="brands">Brands <span id="quick-brands"></span></button></div><div class="overview-numbers"><span><strong id="live-total">0</strong>Established + active</span><span><strong id="concept-total">0</strong>In development + concept</span></div></div>
     </div>
 
     <nav class="doors" aria-label="More of the umbrella">
+      <button type="button" class="door feature" data-door="artifacts"><span class="door-name">A Proper Goodbye</span><span class="door-sub">The Artifact Pack & creative world</span><span class="door-count smallcaps" id="door-count-artifacts"></span></button>
       <button type="button" class="door" data-door="identities" aria-label="Open Identities">
         <span class="door-name">Identities</span>
         <span class="door-count smallcaps" id="door-count-identities">4 items</span>
@@ -220,8 +289,7 @@
 
     <section class="framework" aria-label="JAYCIE J Enterprise">
       <h2 class="smallcaps">JAYCIE J Enterprise</h2>
-      <p>The working portfolio framework for everything under this umbrella. Not a verified legal parent company.
-      <a class="smallcaps" href="https://thejaycie.com" target="_blank" rel="noreferrer">thejaycie.com</a></p>
+      <p>Creative and operating portfolio · <a href="https://thejaycie.com" target="_blank" rel="noreferrer">thejaycie.com</a> · <a href="https://epk.thejaycie.com" target="_blank" rel="noreferrer">Artist EPK</a></p>
     </section>
 
     <div class="actions">
@@ -245,10 +313,11 @@
       <p class="room-note smallcaps" id="roomNote"></p>
     </div>
     <div class="gold-line"></div>
-    <nav class="chips" id="groupChips" aria-label="Jump to a type"></nav>
-    <div class="rail" id="rail" aria-label="Items, swipe sideways"></div>
+    <div class="room-controls"><input id="roomSearch" type="search" placeholder="Find an entry" aria-label="Search this section"><select id="roomStatus" aria-label="Filter by status"><option value="">All statuses</option><option>Established</option><option>Active</option><option>Developing</option><option>Concept</option><option>Historical</option></select></div>
+    <nav class="chips" id="groupChips" aria-label="Jump to a group"></nav>
+    <div class="rail" id="rail" aria-label="Portfolio entries"></div>
     <div class="room-foot">
-      <span class="swipe-hint smallcaps" id="swipeHint">Swipe · tap a card to edit</span>
+      <span class="swipe-hint smallcaps" id="swipeHint">Select an entry to edit</span>
       <button type="button" class="add-btn smallcaps" id="roomAddBtn"></button>
     </div>
   </section>
@@ -265,75 +334,636 @@
 var SECTIONS=[
   {key:"institutions",title:"Institutions"},
   {key:"ventures",title:"Ventures"},
-  {key:"brands",title:"Brands"},
+  {key:"brands",title:"Brands",note:"Consumer brands and product lines"},
+  {key:"artifacts",title:"A Proper Goodbye",note:"2026 creative world · 20 original product auditions, plus related explorations. Auditions are not a launched collection."},
   {key:"identities",title:"Identities",note:"Distinct, not interchangeable"},
   {key:"operating_systems",title:"Operating Systems",note:"Support execution. Not separate companies."},
   {key:"historical",title:"Historical Names"}
 ];
 var STATUSES=["Established","Active","Developing","Concept","Historical"];
 var SEED=[
-["jaycie-j","JAYCIE J","institutions","Established","Artist: rapper, singer, songwriter, performer. Current era: BELOW SEA LEVEL, with chapters The Levee, High Water, Fault Line, The Excavation, The Reveal. Released tracks: DO IT!, Illusions, Shut Up, POPPIN', TAG, Killing Spree, Wackadoodle."],
-["trumans-own","Truman's Own","institutions","Developing","Entertainment management and production company. Not a record label."],
-["do-it-cute","DO IT CUTE!","institutions","Developing","Confidence, lifestyle, wellness, and community. A proposed independent charitable foundation. Distinct from the book BE CUTE!"],
-["moth","MOTH","institutions","Developing","The technology institution. Holds the technology side of the enterprise, including THE BAG REPORT, Resource Hub, CUTE MOBILE, THE CUTE PHONE, and Pocket Label / Pocket Agent."],
-["the-bag-report","THE BAG REPORT","ventures","Active","In software development. A financial operating system for irregular earners and dancers. Under MOTH."],
-["resource-hub","Resource Hub","ventures","Active","In software development. An internal directory for creatives. Under MOTH."],
-["cute-mobile","CUTE MOBILE","ventures","Concept","Long-term concept. A mobile-service brand with CUTE, CUTER, and CUTEST tiers. Under MOTH."],
-["the-cute-phone","THE CUTE PHONE","ventures","Concept","Long-term concept. A customizable modern flip-smartphone. No device has been manufactured. Under MOTH."],
-["pocket-label-pocket-agent","Pocket Label / Pocket Agent","ventures","Concept","Concepts. Artist-label operations software and an AI assistant. Under MOTH."],
-["jaycie-made","JAYCIE MADE","ventures","Developing","Developing production identity: creative productions, costuming, garments, and cultural events. A Halloween Masquerade Ball 2027 is proposed; no venue, date, cast, or funding is confirmed."],
-["jaycie-university","JAYCIE UNIVERSITY","ventures","Active","Active personal learning project. Not a registered school."],
-["made-in-my-head","MADE IN MY HEAD","ventures","Concept","Creative process series."],
-["the-listening-room","The Listening Room","ventures","Concept","Digital music-listening prototype."],
-["the-habitat","The Habitat","ventures","Concept","Collaborator network."],
-["jaycie-vol-001","JAYCIE Vol. 001","ventures","Concept","Editorial publication concept."],
-["roux-skin","ROUX SKIN","brands","Concept","Skincare concept built on a five-part ritual: Stir, Settle, Simmer, Season, Seal. ROUX is also a possible broader luxury-house concept."],
-["cutiee-chaos","CUTIEE CHAOS","brands","Concept","Fashion direction: apparel, accessories, and merchandise."],
-["fragrance-and-home","Fragrance and Home","brands","Concept","Fragrance and home concepts: Rougarou Essence and SPICE. Bayou Saint candle collection: Swamp Saint, Debutante's Secret, Midnight Bayou."],
-["jaycies-juice","JAYCIE'S JUICE","brands","Concept","Developed beverage concept. Flavors: Roux Remedy, Bayou Breeze, Creole Citrus, Mystic Matcha, Voodoo Verde."],
-["rougaroux","ROUGAROUX","brands","Concept","Developed spirits concept. A Louisiana folklore-inspired premium tequila: Blanco, Reposado, Añejo, Cristalino."],
-["be-cute-book","BE CUTE!","brands","Established","Published book: BE CUTE! So You Wanna Be A Cutiee?, an interactive self-development book. Distinct from DO IT CUTE!"],
-["identity-jaycie","JAYCIE","identities","Established","Personal identity. The founder."],
-["identity-jaycie-j","JAYCIE J","identities","Established","Music artist identity."],
-["identity-syn","SYN / LIFE OF SYN","identities","Established","Nightlife identity."],
-["identity-the-parish","The Parish","identities","Active","Artist broadcast community."],
-["os-morning-room","Morning Room","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["os-opportunity-desk","Opportunity Desk","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["os-artist-intelligence","Artist Intelligence","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["os-music-lab","Music Lab","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["os-performance-training","Performance Training","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["os-resource-directory","Resource Directory","operating_systems","Active","Operating system. Supports execution; not a separate company."],
-["hist-legally-fetch-llc","Legally Fetch LLC","historical","Historical","Historical entity. Standing unverified."],
-["hist-district-25-llc","District 25 LLC","historical","Historical","Historical name."],
-["hist-oaklynn","Oaklynn","historical","Historical","Historical name."],
-["hist-bayou-house-holdings","Bayou House Holdings","historical","Historical","Historical name."],
-["hist-parish-25","Parish 25","historical","Historical","Historical name."],
-["hist-roux-nathaniel","Roux Nathaniel","historical","Historical","Historical name."],
-["hist-velvet-magnolia","Velvet Magnolia","historical","Historical","Historical name."],
-["hist-opal","OPAL","historical","Historical","Runner-up name considered for the technology institution. MOTH was chosen."],
-["hist-helianthus-skin","Helianthus Skin","historical","Historical","Historical name."],
-["hist-shop-fatal-femme","Shop Fatal Femme","historical","Historical","Historical name."],
-["hist-mesooconfident","Mesooconfident","historical","Historical","Historical name."],
-["hist-fonse-nu","Fonse Nu","historical","Historical","Historical name."],
-["hist-tempete-fleurie","Tempête Fleurie","historical","Historical","Historical name."],
-["hist-f-w-r-d","F W R D","historical","Historical","Earlier three-act creative project."]
+  [
+    "jaycie-j",
+    "JAYCIE J",
+    "institutions",
+    "Established",
+    "Recording artist, rapper, singer, songwriter and performer. Nine-release catalog; current artistic direction BELOW SEA LEVEL. Public artist site and EPK are live."
+  ],
+  [
+    "trumans-own",
+    "Truman's Own",
+    "institutions",
+    "Developing",
+    "Entertainment management and production company. Not a record label."
+  ],
+  [
+    "do-it-cute",
+    "DO IT CUTE!",
+    "institutions",
+    "Developing",
+    "Confidence, lifestyle, wellness, and community. A proposed independent charitable foundation. Distinct from the book BE CUTE!"
+  ],
+  [
+    "moth",
+    "MOTH",
+    "institutions",
+    "Developing",
+    "Technology institution: THE BAG REPORT, Resource Hub, CUTE MOBILE, THE CUTE PHONE, POCKETLABEL and Pocket Agent. OPAL was an earlier naming candidate."
+  ],
+  [
+    "the-bag-report",
+    "THE BAG REPORT",
+    "ventures",
+    "Active",
+    "Financial operating system for irregular earners and dancers. Functional software prototype developed; under MOTH."
+  ],
+  [
+    "resource-hub",
+    "Resource Hub",
+    "ventures",
+    "Active",
+    "Creative-resource directory in development; under MOTH."
+  ],
+  [
+    "cute-mobile",
+    "CUTE MOBILE",
+    "ventures",
+    "Concept",
+    "Long-term concept. A mobile-service brand with CUTE, CUTER, and CUTEST tiers. Under MOTH."
+  ],
+  [
+    "the-cute-phone",
+    "THE CUTE PHONE",
+    "ventures",
+    "Concept",
+    "Long-term concept. A customizable modern flip-smartphone. No device has been manufactured. Under MOTH."
+  ],
+  [
+    "pocket-label-pocket-agent",
+    "POCKETLABEL",
+    "ventures",
+    "Concept",
+    "POCKETLABEL: independent artist label-operations software. Separate product under MOTH."
+  ],
+  [
+    "jaycie-made",
+    "JAYCIE MADE",
+    "ventures",
+    "Developing",
+    "Creative production, costuming, garments, cultural experiences and designed objects. Developed The Artifact Pack visual and packaging concepts for A Proper Goodbye; Halloween Masquerade Ball 2027 remains proposed."
+  ],
+  [
+    "jaycie-university",
+    "JAYCIE UNIVERSITY",
+    "ventures",
+    "Active",
+    "Personal learning and research system. Research Compendium, Life Experience Portfolio and a structured academic return initiative are in progress."
+  ],
+  [
+    "made-in-my-head",
+    "MADE IN MY HEAD",
+    "ventures",
+    "Concept",
+    "Creative process series."
+  ],
+  [
+    "the-listening-room",
+    "The Listening Room",
+    "ventures",
+    "Concept",
+    "Digital music-listening prototype."
+  ],
+  [
+    "the-habitat",
+    "The Habitat",
+    "ventures",
+    "Active",
+    "Private production and collaboration headquarters, with GitHub-hosted web app and Supabase infrastructure; home to creative research, planning, and operational tools."
+  ],
+  [
+    "jaycie-vol-001",
+    "JAYCIE Vol. 001",
+    "ventures",
+    "Developing",
+    "JAYCIE · VOL. 001 — The Folklore of Her Twenties. A Proper Goodbye special edition; 32-page editorial flow proof developed, not yet released."
+  ],
+  [
+    "roux-skin",
+    "ROUX SKIN",
+    "brands",
+    "Developing",
+    "Five-part skincare ritual: Stir, Settle, Simmer, Season, Seal. Product concepts: Bayou Balm, Spirit Serum, Ash Clay, Ritual Drops, Cutiee Cream. No manufactured line confirmed."
+  ],
+  [
+    "cutiee-chaos",
+    "CUTIEE CHAOS",
+    "brands",
+    "Concept",
+    "Fashion direction: apparel, accessories, and merchandise."
+  ],
+  [
+    "fragrance-and-home",
+    "Fragrance and Home",
+    "brands",
+    "Concept",
+    "Fragrance and home concepts: Rougarou Essence and SPICE. Bayou Saint candle collection: Swamp Saint, Debutante's Secret, Midnight Bayou."
+  ],
+  [
+    "jaycies-juice",
+    "JAYCIE'S JUICE",
+    "brands",
+    "Concept",
+    "Developed beverage concept. Flavors: Roux Remedy, Bayou Breeze, Creole Citrus, Mystic Matcha, Voodoo Verde."
+  ],
+  [
+    "rougaroux",
+    "ROUGAROUX",
+    "brands",
+    "Concept",
+    "Developed spirits concept. A Louisiana folklore-inspired premium tequila: Blanco, Reposado, Añejo, Cristalino."
+  ],
+  [
+    "be-cute-book",
+    "BE CUTE!",
+    "brands",
+    "Established",
+    "Published book: BE CUTE! So You Wanna Be A Cutiee?, an interactive self-development book. Distinct from DO IT CUTE!"
+  ],
+  [
+    "identity-jaycie",
+    "JAYCIE",
+    "identities",
+    "Established",
+    "Personal identity. The founder."
+  ],
+  [
+    "identity-jaycie-j",
+    "JAYCIE J",
+    "identities",
+    "Established",
+    "Music artist identity."
+  ],
+  [
+    "identity-syn",
+    "SYN / LIFE OF SYN",
+    "identities",
+    "Established",
+    "Nightlife identity."
+  ],
+  [
+    "identity-the-parish",
+    "The Parish",
+    "identities",
+    "Active",
+    "Artist community and owned email audience. The Parish signup is live on the artist website; Beacons subscribers migrated."
+  ],
+  [
+    "os-morning-room",
+    "Morning Room",
+    "operating_systems",
+    "Active",
+    "Daily planning, priorities and execution ritual."
+  ],
+  [
+    "os-opportunity-desk",
+    "Opportunity Desk",
+    "operating_systems",
+    "Active",
+    "Discovers and tracks career opportunities; application research, preparation and submission workflow."
+  ],
+  [
+    "os-artist-intelligence",
+    "Artist Intelligence",
+    "operating_systems",
+    "Active",
+    "Artist strategy, audience research, positioning and campaign intelligence."
+  ],
+  [
+    "os-music-lab",
+    "Music Lab",
+    "operating_systems",
+    "Active",
+    "Music creation and development workspace."
+  ],
+  [
+    "os-performance-training",
+    "Performance Training",
+    "operating_systems",
+    "Active",
+    "Vocal and live performance development."
+  ],
+  [
+    "os-resource-directory",
+    "Resource Directory",
+    "operating_systems",
+    "Active",
+    "Reference and research directory supporting creative operations."
+  ],
+  [
+    "hist-legally-fetch-llc",
+    "Legally Fetch LLC",
+    "historical",
+    "Historical",
+    "Historical entity. Standing unverified."
+  ],
+  [
+    "hist-district-25-llc",
+    "District 25 LLC",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-oaklynn",
+    "Oaklynn",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-bayou-house-holdings",
+    "Bayou House Holdings",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-parish-25",
+    "Parish 25",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-roux-nathaniel",
+    "Roux Nathaniel",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-velvet-magnolia",
+    "Velvet Magnolia",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-opal",
+    "OPAL",
+    "historical",
+    "Historical",
+    "Runner-up name considered for the technology institution. MOTH was chosen."
+  ],
+  [
+    "hist-helianthus-skin",
+    "Helianthus Skin",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-shop-fatal-femme",
+    "Shop Fatal Femme",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-mesooconfident",
+    "Mesooconfident",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-fonse-nu",
+    "Fonse Nu",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-tempete-fleurie",
+    "Tempête Fleurie",
+    "historical",
+    "Historical",
+    "Historical name."
+  ],
+  [
+    "hist-f-w-r-d",
+    "F W R D",
+    "historical",
+    "Historical",
+    "Earlier three-act creative project."
+  ],
+  [
+    "pocket-agent",
+    "Pocket Agent",
+    "ventures",
+    "Concept",
+    "Independent AI assistant concept under MOTH, separate from POCKETLABEL."
+  ],
+  [
+    "jaycie-world",
+    "JAYCIE WORLD",
+    "ventures",
+    "Active",
+    "Artist-owned public digital world. thejaycie.com is live with The Parish signup and access to bookings and the EPK."
+  ],
+  [
+    "artist-epk",
+    "Artist EPK",
+    "ventures",
+    "Active",
+    "Live electronic press kit: nine-release discography, Spotify previews, custom spinning CD artwork, press archive, performance map and screening room. Refinement ongoing."
+  ],
+  [
+    "collections",
+    "Collections",
+    "ventures",
+    "Developing",
+    "Artist-owned collectible editions. Nine-release custom CD treatments in development, including Iced Currency (Shut Up) and Kiss of Chrome (KILLA BITCH). Physical signed, numbered pressings and collector box set remain concepts."
+  ],
+  [
+    "proper-goodbye",
+    "A Proper Goodbye",
+    "ventures",
+    "Developing",
+    "2026 creative world and cultural experience; event identity, editorial publication, Artifact Pack and immersive digital concepts developed. The Wake was the yacht chapter; A Proper Goodbye was the dinner chapter."
+  ],
+  [
+    "apg-wake",
+    "THE WAKE",
+    "artifacts",
+    "Concept",
+    "Yacht experience chapter of the Miami 30 creative world; archival production concept."
+  ],
+  [
+    "apg-arrival",
+    "THE ARRIVAL",
+    "artifacts",
+    "Concept",
+    "Arrival chapter of the Miami 30 creative world."
+  ],
+  [
+    "apg-afterlife",
+    "THE AFTERLIFE / ACT III: THE REBIRTH",
+    "artifacts",
+    "Concept",
+    "Rebirth chapter of the Miami 30 creative world."
+  ],
+  [
+    "apg-digital",
+    "Immersive invitation / digital world",
+    "artifacts",
+    "Developing",
+    "Jazz Bounce-inspired threshold mechanism, Flooded Door and Hallway of Memories developed as exploratory directions; staging prototype existed, not an approved final invitation."
+  ],
+  [
+    "apg-publication",
+    "JAYCIE VOL. 001 art publication",
+    "artifacts",
+    "Developing",
+    "Collector editorial issue: The Folklore of Her Twenties. 32-page flow proof developed; physical edition is an audition."
+  ],
+  [
+    "apg-tabloid",
+    "The Folklore of Her Twenties · folded tabloid",
+    "artifacts",
+    "Concept",
+    "Removable folded newspaper insert; editorial companion to the art publication."
+  ],
+  [
+    "apg-lace-fan",
+    "Black lace folding fan",
+    "artifacts",
+    "Concept",
+    "Elegant black lace folding fan, a signature keepsake."
+  ],
+  [
+    "apg-church-fan",
+    "Ceremonial church paddle fan",
+    "artifacts",
+    "Concept",
+    "Portrait on one side; Order of Service on reverse."
+  ],
+  [
+    "apg-velvet-pouch",
+    "Velvet drawstring pouch",
+    "artifacts",
+    "Concept",
+    "Plush, unbranded or discreet monogram keepsake pouch."
+  ],
+  [
+    "apg-holy-water",
+    "HOLY WATER",
+    "artifacts",
+    "Concept",
+    "Bottled water label concept."
+  ],
+  [
+    "apg-club-cup",
+    "Reusable cocktail club cup",
+    "artifacts",
+    "Concept",
+    "Restrained matte black reusable cup."
+  ],
+  [
+    "apg-snack",
+    "Novelty snack sleeve",
+    "artifacts",
+    "Concept",
+    "Custom outer packaging for sealed retail chips."
+  ],
+  [
+    "apg-lip-gloss",
+    "Lip gloss wrap",
+    "artifacts",
+    "Concept",
+    "Redesigned outer wrap for individually sealed ready-made lip gloss."
+  ],
+  [
+    "apg-sanitizer",
+    "Mini hand sanitizer wrap",
+    "artifacts",
+    "Concept",
+    "External branded wrap retaining ingredient and safety information."
+  ],
+  [
+    "apg-blotting",
+    "Blotting sheets",
+    "artifacts",
+    "Concept",
+    "Branded blotting-sheet packet."
+  ],
+  [
+    "apg-mirror",
+    "Moth compact mirror",
+    "artifacts",
+    "Concept",
+    "Elegant compact mirror with moth symbol."
+  ],
+  [
+    "apg-towel",
+    "Cooling towel",
+    "artifacts",
+    "Concept",
+    "Small functional cooling towel."
+  ],
+  [
+    "apg-tissue",
+    "Condolence tissue packet",
+    "artifacts",
+    "Concept",
+    "Theatrical tissue packet concept."
+  ],
+  [
+    "apg-photos",
+    "Numbered photographic cards",
+    "artifacts",
+    "Concept",
+    "Numbered photographic artist collectible cards."
+  ],
+  [
+    "apg-access",
+    "QR digital-world access card",
+    "artifacts",
+    "Concept",
+    "Physical access card connecting collectors to the artist-owned digital world."
+  ],
+  [
+    "apg-beverage",
+    "Secondary beverage sleeve",
+    "artifacts",
+    "Concept",
+    "Optional decorative sleeve for a beverage."
+  ],
+  [
+    "apg-record",
+    "Record-inspired music object",
+    "artifacts",
+    "Concept",
+    "Physical music-themed insert or QR-linked music object."
+  ],
+  [
+    "apg-bag",
+    "Matte black carry bag",
+    "artifacts",
+    "Concept",
+    "Branded carry bag with tissue; packaging, not a separate gift."
+  ],
+  [
+    "apg-playing-cards",
+    "Vintage collectible playing cards",
+    "artifacts",
+    "Concept",
+    "Vintage-style collectible playing cards."
+  ],
+  [
+    "apg-names",
+    "Additional artifact naming explorations",
+    "artifacts",
+    "Concept",
+    "GOOD ENERGY ONLY, FINAL TOUCH, IN CASE OF BAD DECISIONS, LAST WORDS and RESURRECTION. Preserve naming explorations without assigning them to unverified product types."
+  ],
+  [
+    "apg-shot-glass",
+    "Reusable personalized shot glass",
+    "artifacts",
+    "Concept",
+    "Additional event favor explored in the September production handoff."
+  ],
+  [
+    "magnolia-society",
+    "The Magnolia Society",
+    "ventures",
+    "Concept",
+    "Proposed society of women centered on intellectual freedom, economic sovereignty and cultural stewardship."
+  ],
+  [
+    "architecture-becoming",
+    "The Architecture of Becoming",
+    "ventures",
+    "Developing",
+    "Living memoir and documentation project, supported by The Daily Becoming ritual."
+  ],
+  [
+    "os-feed-director",
+    "Feed Director",
+    "operating_systems",
+    "Active",
+    "Social campaign planning, posting and creative direction."
+  ],
+  [
+    "os-idea-bank",
+    "Idea Bank",
+    "operating_systems",
+    "Active",
+    "Creative concepts and content ideas for future execution."
+  ],
+  [
+    "os-shoot-book",
+    "Shoot Book",
+    "operating_systems",
+    "Active",
+    "Visual research, era curation and shoot concept cards."
+  ],
+  [
+    "os-research-compendium",
+    "Research Compendium",
+    "operating_systems",
+    "Active",
+    "JAYCIE UNIVERSITY research trails and self-directed study archive."
+  ],
+  [
+    "os-daily-becoming",
+    "The Daily Becoming",
+    "operating_systems",
+    "Active",
+    "Daily documentation ritual for the living memoir."
+  ],
+  [
+    "body-intelligence",
+    "Body Intelligence",
+    "operating_systems",
+    "Active",
+    "Health research and personal body-literacy workspace."
+  ],
+  [
+    "os-project-reclamation",
+    "Project Reclamation",
+    "operating_systems",
+    "Active",
+    "Personal records reclamation and educational reentry workflow."
+  ]
 ];
-function seedItems(){return SEED.map(function(s,i){return{id:s[0],name:s[1],section:s[2],status:s[3],description:s[4],notes:"",links:[],updated_at:""};});}
+function seedItems(){return SEED.map(function(s,i){var links=[];if(s[0]==="jaycie-world")links=[{label:"Artist website",url:"https://thejaycie.com"}];if(s[0]==="artist-epk")links=[{label:"Live EPK",url:"https://epk.thejaycie.com"}];return{id:s[0],name:s[1],section:s[2],status:s[3],description:s[4],notes:"",links:links,updated_at:""};});}
 var LS_KEY="jaycie-enterprise-umbrella-html-v1";
+var SEED_VERSION=2;
+var LEGACY_SEED=[["jaycie-j","JAYCIE J","institutions","Established","Artist: rapper, singer, songwriter, performer. Current era: BELOW SEA LEVEL, with chapters The Levee, High Water, Fault Line, The Excavation, The Reveal. Released tracks: DO IT!, Illusions, Shut Up, POPPIN', TAG, Killing Spree, Wackadoodle."],["trumans-own","Truman's Own","institutions","Developing","Entertainment management and production company. Not a record label."],["do-it-cute","DO IT CUTE!","institutions","Developing","Confidence, lifestyle, wellness, and community. A proposed independent charitable foundation. Distinct from the book BE CUTE!"],["moth","MOTH","institutions","Developing","The technology institution. Holds the technology side of the enterprise, including THE BAG REPORT, Resource Hub, CUTE MOBILE, THE CUTE PHONE, and Pocket Label / Pocket Agent."],["the-bag-report","THE BAG REPORT","ventures","Active","In software development. A financial operating system for irregular earners and dancers. Under MOTH."],["resource-hub","Resource Hub","ventures","Active","In software development. An internal directory for creatives. Under MOTH."],["cute-mobile","CUTE MOBILE","ventures","Concept","Long-term concept. A mobile-service brand with CUTE, CUTER, and CUTEST tiers. Under MOTH."],["the-cute-phone","THE CUTE PHONE","ventures","Concept","Long-term concept. A customizable modern flip-smartphone. No device has been manufactured. Under MOTH."],["pocket-label-pocket-agent","Pocket Label / Pocket Agent","ventures","Concept","Concepts. Artist-label operations software and an AI assistant. Under MOTH."],["jaycie-made","JAYCIE MADE","ventures","Developing","Developing production identity: creative productions, costuming, garments, and cultural events. A Halloween Masquerade Ball 2027 is proposed; no venue, date, cast, or funding is confirmed."],["jaycie-university","JAYCIE UNIVERSITY","ventures","Active","Active personal learning project. Not a registered school."],["made-in-my-head","MADE IN MY HEAD","ventures","Concept","Creative process series."],["the-listening-room","The Listening Room","ventures","Concept","Digital music-listening prototype."],["the-habitat","The Habitat","ventures","Concept","Collaborator network."],["jaycie-vol-001","JAYCIE Vol. 001","ventures","Concept","Editorial publication concept."],["roux-skin","ROUX SKIN","brands","Concept","Skincare concept built on a five-part ritual: Stir, Settle, Simmer, Season, Seal. ROUX is also a possible broader luxury-house concept."],["cutiee-chaos","CUTIEE CHAOS","brands","Concept","Fashion direction: apparel, accessories, and merchandise."],["fragrance-and-home","Fragrance and Home","brands","Concept","Fragrance and home concepts: Rougarou Essence and SPICE. Bayou Saint candle collection: Swamp Saint, Debutante's Secret, Midnight Bayou."],["jaycies-juice","JAYCIE'S JUICE","brands","Concept","Developed beverage concept. Flavors: Roux Remedy, Bayou Breeze, Creole Citrus, Mystic Matcha, Voodoo Verde."],["rougaroux","ROUGAROUX","brands","Concept","Developed spirits concept. A Louisiana folklore-inspired premium tequila: Blanco, Reposado, Añejo, Cristalino."],["be-cute-book","BE CUTE!","brands","Established","Published book: BE CUTE! So You Wanna Be A Cutiee?, an interactive self-development book. Distinct from DO IT CUTE!"],["identity-jaycie","JAYCIE","identities","Established","Personal identity. The founder."],["identity-jaycie-j","JAYCIE J","identities","Established","Music artist identity."],["identity-syn","SYN / LIFE OF SYN","identities","Established","Nightlife identity."],["identity-the-parish","The Parish","identities","Active","Artist broadcast community."],["os-morning-room","Morning Room","operating_systems","Active","Operating system. Supports execution; not a separate company."],["os-opportunity-desk","Opportunity Desk","operating_systems","Active","Operating system. Supports execution; not a separate company."],["os-artist-intelligence","Artist Intelligence","operating_systems","Active","Operating system. Supports execution; not a separate company."],["os-music-lab","Music Lab","operating_systems","Active","Operating system. Supports execution; not a separate company."],["os-performance-training","Performance Training","operating_systems","Active","Operating system. Supports execution; not a separate company."],["os-resource-directory","Resource Directory","operating_systems","Active","Operating system. Supports execution; not a separate company."],["hist-legally-fetch-llc","Legally Fetch LLC","historical","Historical","Historical entity. Standing unverified."],["hist-district-25-llc","District 25 LLC","historical","Historical","Historical name."],["hist-oaklynn","Oaklynn","historical","Historical","Historical name."],["hist-bayou-house-holdings","Bayou House Holdings","historical","Historical","Historical name."],["hist-parish-25","Parish 25","historical","Historical","Historical name."],["hist-roux-nathaniel","Roux Nathaniel","historical","Historical","Historical name."],["hist-velvet-magnolia","Velvet Magnolia","historical","Historical","Historical name."],["hist-opal","OPAL","historical","Historical","Runner-up name considered for the technology institution. MOTH was chosen."],["hist-helianthus-skin","Helianthus Skin","historical","Historical","Historical name."],["hist-shop-fatal-femme","Shop Fatal Femme","historical","Historical","Historical name."],["hist-mesooconfident","Mesooconfident","historical","Historical","Historical name."],["hist-fonse-nu","Fonse Nu","historical","Historical","Historical name."],["hist-tempete-fleurie","Tempête Fleurie","historical","Historical","Historical name."],["hist-f-w-r-d","F W R D","historical","Historical","Earlier three-act creative project."]];
+function reconcile(saved){
+ if(!saved||!Array.isArray(saved.items))return seedItems();
+ if(saved.seedVersion>=SEED_VERSION)return saved.items;
+ var fresh=seedItems(), oldById=new Map(LEGACY_SEED.map(function(r){return [r[0],r];})), byId=new Map(fresh.map(function(i){return [i.id,i];}));
+ var merged=saved.items.map(function(i){var old=oldById.get(i.id), next=byId.get(i.id);if(!old||!next)return i;var result=Object.assign({},i);["name","section","status","description"].forEach(function(k,n){if(i[k]===old[n+1])result[k]=next[k];});return result;});
+ var ids=new Set(merged.map(function(i){return i.id;}));
+ fresh.forEach(function(i){if(!oldById.has(i.id)&&!ids.has(i.id))merged.push(i);});return merged;
+}
 function loadItems(){
   try{
     var emb=JSON.parse(document.getElementById("embedded-state").textContent||"{}");
-    if(emb&&Array.isArray(emb.items))return emb.items;
+    if(emb&&Array.isArray(emb.items))return reconcile(emb);
   }catch(e){}
   try{
     var raw=localStorage.getItem(LS_KEY);
-    if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.items))return p.items;}
+    if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.items))return reconcile(p);}
   }catch(e){}
   return seedItems();
 }
 var items=loadItems().filter(function(i){return i.id!=="identity-jems";});
 function persist(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify({items:items}));}catch(e){}
+  try{localStorage.setItem(LS_KEY,JSON.stringify({seedVersion:SEED_VERSION,items:items}));}catch(e){}
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function sectionTitle(key){
@@ -356,42 +986,43 @@ var currentSection=null;
 var justMovedId=null;
 
 function renderCounts(){
+  document.getElementById("live-total").textContent=items.filter(function(i){return ["Established","Active"].includes(i.status);}).length;
+  document.getElementById("concept-total").textContent=items.filter(function(i){return ["Developing","Concept"].includes(i.status);}).length;
   ["ventures","institutions","brands"].forEach(function(k){
     var n=items.filter(function(i){return i.section===k;}).length;
     var t=document.getElementById("count-"+k);
-    if(t)t.textContent=n+(n===1?" ITEM":" ITEMS");
+    if(t)t.textContent=n+(n===1?" ITEM":" ITEMS");var q=document.getElementById("quick-"+k);if(q)q.textContent=n;
   });
-  ["identities","operating_systems","historical"].forEach(function(k){
+  ["artifacts","identities","operating_systems","historical"].forEach(function(k){
     var n=items.filter(function(i){return i.section===k;}).length;
     var t=document.getElementById("door-count-"+k);
     if(t)t.textContent=n+(n===1?" item":" items");
   });
 }
 
+var GROUPS={"MOTH · technology":["the-bag-report","resource-hub","cute-mobile","the-cute-phone","pocket-label-pocket-agent","pocket-agent"],"JAYCIE J · artist world":["jaycie-world","artist-epk","collections","made-in-my-head","the-listening-room","proper-goodbye","jaycie-vol-001"],"Creative production":["jaycie-made"],"Learning & legacy":["jaycie-university","magnolia-society","architecture-becoming"],"Editorial anchors":["apg-publication","apg-tabloid"],"Signature keepsakes":["apg-lace-fan","apg-church-fan","apg-velvet-pouch"],"Functional goods":["apg-holy-water","apg-club-cup","apg-snack","apg-lip-gloss","apg-sanitizer","apg-blotting","apg-mirror","apg-towel","apg-tissue","apg-beverage","apg-shot-glass"],"Collectibles & access":["apg-photos","apg-access","apg-record","apg-playing-cards"],"Packaging & naming":["apg-bag","apg-names"],"Experience & digital world":["apg-arrival","apg-wake","apg-afterlife","apg-digital"],"Beauty & lifestyle":["roux-skin","cutiee-chaos","fragrance-and-home"],"Food & beverage":["jaycies-juice","rougaroux"],"Publishing":["be-cute-book"],"Artist operations":["os-artist-intelligence","os-music-lab","os-performance-training","os-feed-director","os-idea-bank","os-shoot-book"],"Planning & execution":["os-morning-room","os-opportunity-desk","os-resource-directory","the-habitat"],"Learning & personal systems":["os-research-compendium","os-daily-becoming","body-intelligence","os-project-reclamation"]};
 function groupsFor(rows){
-  var groups=STATUSES.map(function(st){
-    return {status:st,items:rows.filter(function(i){return i.status===st;})};
-  }).filter(function(g){return g.items.length;});
-  var other=rows.filter(function(i){return STATUSES.indexOf(i.status)===-1;});
-  if(other.length)groups.push({status:"Other",items:other});
-  return groups;
+ var seen=new Set(), groups=[];Object.keys(GROUPS).forEach(function(key){var entries=rows.filter(function(i){return GROUPS[key].includes(i.id);});if(entries.length){entries.forEach(function(i){seen.add(i.id);});groups.push({status:key,items:entries});}});
+ var remaining=rows.filter(function(i){return !seen.has(i.id);});STATUSES.forEach(function(st){var list=remaining.filter(function(i){return i.status===st;});if(list.length)groups.push({status:st,items:list});});var other=remaining.filter(function(i){return !STATUSES.includes(i.status);});if(other.length)groups.push({status:"Other",items:other});return groups;
 }
 
 function renderRoom(){
   if(!currentSection)return;
   var sec=SECTIONS.find(function(s){return s.key===currentSection;});
-  var rows=items.filter(function(i){return i.section===currentSection;});
+  var allRows=items.filter(function(i){return i.section===currentSection;});
+  var query=document.getElementById("roomSearch").value.toLowerCase().trim(),status=document.getElementById("roomStatus").value;
+  var rows=allRows.filter(function(i){return (!status||i.status===status)&&(!query||[i.name,i.description,i.status].join(" ").toLowerCase().includes(query));});
   var muted=currentSection==="historical";
   document.getElementById("roomTitle").textContent=sec?sec.title:currentSection;
   var note=document.getElementById("roomNote");
   note.textContent=sec&&sec.note?sec.note:"";
   note.hidden=!(sec&&sec.note);
-  document.getElementById("roomCount").textContent=rows.length+(rows.length===1?" item":" items");
+  document.getElementById("roomCount").textContent=rows.length+" of "+allRows.length+" entries";
   roomView.setAttribute("aria-label",sec?sec.title:currentSection);
   var addBtn=document.getElementById("roomAddBtn");
   addBtn.textContent="+ Add to "+(sec?sec.title:currentSection);
   addBtn.setAttribute("aria-label","Add to "+(sec?sec.title:currentSection));
-  document.getElementById("swipeHint").textContent=rows.length>1?"Swipe · tap a card to edit":"Tap a card to edit";
+  document.getElementById("swipeHint").textContent="Select an entry to edit";
 
   var groups=groupsFor(rows);
   chipsEl.innerHTML=groups.length>1?groups.map(function(g){
@@ -400,7 +1031,7 @@ function renderRoom(){
   chipsEl.hidden=groups.length<=1;
 
   if(!rows.length){
-    rail.innerHTML='<div class="room-empty">Nothing here yet. Add the first one below.</div>';
+    rail.innerHTML='<div class="room-empty">No matching entries.</div>';
     return;
   }
   var html="",index=0;
@@ -408,15 +1039,13 @@ function renderRoom(){
     html+='<div class="group-tag" data-group="'+esc(g.status)+'" aria-hidden="true"><span class="smallcaps">'+esc(g.status)+' · '+g.items.length+'</span></div>';
     g.items.forEach(function(item){
       index++;
-      html+='<button type="button" class="rail-card'+(muted?" muted":"")+(item.id===justMovedId?" moved":"")+'" data-open="'+esc(item.id)+'" data-status="'+esc(item.status)+'" aria-label="Open '+esc(item.name)+'">'
+      html+='<button type="button" class="rail-card'+(muted?" muted":"")+(item.id===justMovedId?" moved":"")+'" data-open="'+esc(item.id)+'" data-status="'+esc(g.status)+'" aria-label="Open '+esc(item.name)+'">'
         +'<span class="card-top"><span class="badge smallcaps '+esc(item.status)+'">'+esc(item.status)+'</span>'
-        +'<span class="card-index smallcaps">'+index+' / '+rows.length+'</span></span>'
+        +'</span>'
         +'<span class="name">'+esc(item.name)+'</span>'
         +(item.description?'<span class="desc">'+esc(item.description)+'</span>':"")
         +(item.notes?'<span class="has-notes smallcaps">Has notes</span>':"")
-        +'<span class="card-meta"><span><em class="smallcaps">Section</em>'+esc(sec?sec.title:currentSection)+'</span>'
-        +'<span><em class="smallcaps">Type</em>'+esc(item.status)+'</span></span>'
-        +'<span class="edit-hint smallcaps">Tap to edit</span>'
+        
         +'</button>';
     });
   });
@@ -424,31 +1053,14 @@ function renderRoom(){
   updateChips();
 }
 
-function updateChips(){
-  var cards=rail.querySelectorAll(".rail-card");
-  if(!cards.length)return;
-  var railLeft=rail.getBoundingClientRect().left;
-  var current=null,best=Infinity;
-  cards.forEach(function(c){
-    var d=Math.abs(c.getBoundingClientRect().left-railLeft-54);
-    if(d<best){best=d;current=c.getAttribute("data-status");}
-  });
-  chipsEl.querySelectorAll("[data-chip]").forEach(function(ch){
-    ch.classList.toggle("active",ch.getAttribute("data-chip")===current);
-  });
-}
+function updateChips(){var railTop=rail.getBoundingClientRect().top,current=null;rail.querySelectorAll(".group-tag").forEach(function(g){if(g.getBoundingClientRect().top<=railTop+44)current=g.getAttribute("data-group");});if(!current){var first=rail.querySelector(".group-tag");if(first)current=first.getAttribute("data-group");}chipsEl.querySelectorAll("[data-chip]").forEach(function(ch){ch.classList.toggle("active",ch.getAttribute("data-chip")===current);});}
 var chipTick=false;
 rail.addEventListener("scroll",function(){
   if(chipTick)return;chipTick=true;
   requestAnimationFrame(function(){chipTick=false;updateChips();});
 },{passive:true});
 
-function scrollRailTo(el){
-  if(!el)return;
-  var left=el.offsetLeft-54;
-  try{rail.scrollTo({left:Math.max(0,left),behavior:"smooth"});}
-  catch(e){rail.scrollLeft=Math.max(0,left);}
-}
+function scrollRailTo(el){if(!el)return;rail.scrollTo({top:Math.max(0,el.offsetTop-42),behavior:"smooth"});}
 function showCard(id){
   var card=rail.querySelector('[data-open="'+id+'"]');
   if(card)scrollRailTo(card);
@@ -458,8 +1070,8 @@ function openRoom(key,focusId){
   currentSection=key;
   homeView.hidden=true;
   roomView.hidden=false;
-  renderRoom();
-  rail.scrollLeft=0;
+  document.getElementById("roomSearch").value="";document.getElementById("roomStatus").value="";renderRoom();
+  rail.scrollTop=0;
   if(focusId){
     requestAnimationFrame(function(){showCard(focusId);});
   }else{
@@ -491,11 +1103,10 @@ chipsEl.addEventListener("click",function(e){
   var chip=e.target.closest?e.target.closest("[data-chip]"):null;
   if(!chip)return;
   var tag=rail.querySelector('[data-group="'+chip.getAttribute("data-chip")+'"]');
-  if(tag){
-    try{rail.scrollTo({left:Math.max(0,tag.offsetLeft-20),behavior:"smooth"});}
-    catch(err){rail.scrollLeft=Math.max(0,tag.offsetLeft-20);}
-  }
+  if(tag)rail.scrollTo({top:Math.max(0,tag.offsetTop),behavior:"smooth"});
 });
+document.getElementById("roomSearch").addEventListener("input",function(){rail.scrollTop=0;renderRoom();});
+document.getElementById("roomStatus").addEventListener("change",function(){rail.scrollTop=0;renderRoom();});
 rail.addEventListener("click",function(e){
   var card=e.target.closest?e.target.closest("[data-open]"):null;
   if(card)openItem(card.getAttribute("data-open"));
@@ -687,7 +1298,7 @@ document.getElementById("downloadBtn").addEventListener("click",function(){
   closeSheet();
   var clone=document.documentElement.cloneNode(true);
   var emb=clone.querySelector("#embedded-state");
-  if(emb)emb.textContent=JSON.stringify({items:items});
+  if(emb)emb.textContent=JSON.stringify({seedVersion:SEED_VERSION,items:items});
   var home=clone.querySelector("#homeView");if(home)home.removeAttribute("hidden");
   var room=clone.querySelector("#roomView");if(room)room.setAttribute("hidden","");
   var rl=clone.querySelector("#rail");if(rl)rl.innerHTML="";
@@ -705,6 +1316,7 @@ document.getElementById("downloadBtn").addEventListener("click",function(){
   toast("Downloaded · jaycie-enterprise-umbrella.html");
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
+  if(!confirm("Reset the register and remove your saved edits and notes?"))return;
   items=seedItems();justMovedId=null;persist();closeSheet();renderCounts();
   toast("Reset to the original umbrella");
 });
