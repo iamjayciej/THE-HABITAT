@@ -266,6 +266,44 @@ footer{text-align:left;margin-top:auto;padding-top:8px}
 #homeView footer{margin:12px 0 0}
 @media(max-height:700px) and (max-width:600px){#homeView .umbrella-wrap{margin-top:5px}#homeView svg.umbrella{max-height:260px}#homeView .family-index{margin-top:9px}}
 </style>
+<style>
+/* Information hierarchy: canopy → department → family → entry. */
+#homeView .family-index{margin-top:8px;padding-top:12px}
+#homeView .family-directory{gap:0 18px}
+#homeView .family-directory .family-door,#homeView .family-directory .family-door:first-child,#homeView .family-directory .family-door:nth-child(n){min-height:42px}
+#homeView .family-door .family-name,#homeView .family-directory .family-door:first-child .family-name{font-size:19px;text-decoration:none}
+#homeView .family-door:hover .family-name,#homeView .family-door:focus-visible .family-name{text-decoration:underline;text-decoration-color:#bc923b;text-underline-offset:4px}
+#homeView .family-secondary{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;border-top:1px solid #d9cbb1}
+#homeView .register-aux{flex:1 1 min-content;min-width:130px;max-width:100%;text-align:center}
+#homeView .register-aux summary{white-space:normal;border:0;text-align:center;font-size:11px;color:#756a57;min-height:40px;padding:12px 0}
+#homeView .register-links{justify-content:center;gap:6px 12px}
+#homeView .register-links button{line-height:1.3;padding:6px 0;min-height:36px}
+#homeView footer{margin-top:10px}
+#roomView{max-width:760px;margin:0 auto;padding:18px clamp(18px,5vw,34px) max(10px,env(safe-area-inset-bottom,0px));height:100dvh}
+#roomView .room-top{gap:8px}
+#roomView .room-head h2{font-size:clamp(36px,10vw,63px);line-height:.98;overflow-wrap:break-word}
+#roomView .room-count{font-size:10px;letter-spacing:.08em;white-space:nowrap}
+#roomView .room-note{font-size:13px;line-height:1.35;margin:8px 0 0;max-width:560px}
+#roomView .gold-line{margin:10px 0 0}
+#roomView .room-filter{flex:none;margin:0 0 4px;border-bottom:1px solid var(--border)}
+#roomView .room-filter summary{font-size:11px;color:var(--accent);padding:11px 0;cursor:pointer}
+#roomView .room-controls{padding:0 0 8px}
+#roomView .room-controls select{width:min(40%,145px)}
+#roomView .group-tag{padding:17px 0 5px;min-height:30px;border-bottom:1px solid var(--gold);background:var(--bg)}
+#roomView .group-tag span.smallcaps{font-size:10px;letter-spacing:.12em}
+#roomView .family-group-link{background:none;border:0;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em;min-height:38px;padding:0;text-align:left;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:space-between}
+#roomView .family-group-link span{font-size:22px;line-height:1}
+#roomView .rail-card{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:11px 0;min-height:51px;align-items:center}
+#roomView .rail-card .name{font-size:clamp(22px,5.8vw,28px);font-weight:600;line-height:1.08;overflow-wrap:anywhere}
+#roomView .rail-card .card-top{align-items:center}
+#roomView .rail-card .badge{font-size:9px;color:#756a57;background:none;border:0;padding:0;font-weight:500;letter-spacing:.02em;text-transform:none}
+#roomView .rail-card .badge.Established,#roomView .rail-card .badge.Active{color:#80651c}
+#roomView .rail-card .has-notes{font-size:11px;color:var(--dim);line-height:1}
+#roomView .rail-card .desc{font-size:13px;line-height:1.45}
+#roomView .room-foot{justify-content:flex-end;flex:none;margin-top:4px}
+#roomView .swipe-hint:empty{display:none}
+@media(max-width:480px){#roomView .room-controls input,#roomView .room-controls select{font-size:16px}#roomView .room-head h2{font-size:42px}#roomView .room-foot button{min-height:44px}#homeView .family-directory{gap:0 12px}#homeView .family-door .family-name,#homeView .family-directory .family-door:first-child .family-name{font-size:18px}}
+</style>
 </head>
 <body>
 <main>
@@ -304,14 +342,7 @@ footer{text-align:left;margin-top:auto;padding-top:8px}
       <p class="tap-hint smallcaps">Tap a panel to open it</p>
     </div>
     <nav class="family-index" aria-label="Enterprise families"><h2>Enterprise families</h2><div class="family-directory" id="familyDirectory"></div></nav>
-    <div class="family-secondary"><button type="button" data-family="history">Historical archive <span aria-hidden="true">›</span></button><button type="button" data-family="unassigned" id="unassignedDoor" hidden>Unassigned entries <span aria-hidden="true">›</span></button>
-    <details><summary>Full register by type</summary><nav class="register-links" aria-label="Register categories"><button data-door="institutions">Institutions</button><button data-door="ventures">Ventures</button><button data-door="brands">Brands</button><button data-door="artifacts">Artifacts</button><button data-door="identities">Identities</button><button data-door="operating_systems">Operating systems</button><button data-door="historical">Historical names</button></nav></details></div>
-    <div class="actions">
-      <button type="button" class="btn solid smallcaps" id="downloadBtn">Download this HTML</button>
-      <button type="button" class="btn smallcaps" id="resetBtn">Reset to original</button>
-    </div>
-    <p class="save-note">Notes save in this browser. Download the HTML to keep a copy with your notes inside it.</p>
-
+    <div class="family-secondary"><details class="register-aux"><summary>Other registers &amp; archive</summary><nav class="register-links" aria-label="Other register categories"><button data-door="artifacts">A Proper Goodbye</button><button data-door="identities">Identities</button><button data-door="operating_systems">Operating systems</button><button data-family="history">Historical archive</button><button type="button" data-family="unassigned" id="unassignedDoor" hidden>Unassigned entries</button></nav></details><details class="register-aux"><summary>Register settings</summary><div class="actions"><button type="button" class="btn solid smallcaps" id="downloadBtn">Download HTML</button><button type="button" class="btn smallcaps" id="resetBtn">Reset to original</button></div><p class="save-note">Notes are stored in this browser. Download a copy to preserve them.</p></details></div>
     <footer>
       <p class="smallcaps">JAYCIE · JAYCIE J · SYN / Life of Syn · The Parish</p>
     </footer>
@@ -327,7 +358,7 @@ footer{text-align:left;margin-top:auto;padding-top:8px}
       <p class="room-note smallcaps" id="roomNote"></p>
     </div>
     <div class="gold-line"></div><div id="familyTools" class="family-tools" hidden></div>
-    <div class="room-controls"><input id="roomSearch" type="search" placeholder="Find an entry" aria-label="Search this section"><select id="roomStatus" aria-label="Filter by status"><option value="">All statuses</option><option>Established</option><option>Active</option><option>Developing</option><option>Concept</option><option>Historical</option></select></div>
+    <details class="room-filter" id="roomFilter"><summary>Search &amp; filter</summary><div class="room-controls"><input id="roomSearch" type="search" placeholder="Find an entry" aria-label="Search this section"><select id="roomStatus" aria-label="Filter by status"><option value="">All statuses</option><option>Established</option><option>Active</option><option>Developing</option><option>Concept</option><option>Historical</option></select></div></details>
     <nav class="chips" id="groupChips" aria-label="Jump to a group"></nav>
     <div class="rail" id="rail" aria-label="Portfolio entries"></div>
     <div class="room-foot">
@@ -1027,7 +1058,7 @@ function renderCounts(){renderFamilyDirectory();["ventures","institutions","bran
 
 var GROUPS={"Truman’s Own · entertainment":["trumans-own","jaycie-j","hist-legally-fetch-llc"],"MOTH · technology":["moth","the-bag-report","resource-hub","cute-mobile","the-cute-phone"],"Truman’s Own · operating engine":["pocket-label-pocket-agent","pocket-agent"],"Truman’s Own · artist world":["jaycie-world","artist-epk","collections","made-in-my-head","the-listening-room","proper-goodbye","jaycie-vol-001"],"Creative production":["jaycie-made"],"Learning & legacy":["jaycie-university","magnolia-society","architecture-becoming"],"Editorial anchors":["apg-publication","apg-tabloid"],"Signature keepsakes":["apg-lace-fan","apg-church-fan","apg-velvet-pouch"],"Functional goods":["apg-holy-water","apg-club-cup","apg-snack","apg-lip-gloss","apg-sanitizer","apg-blotting","apg-mirror","apg-towel","apg-tissue","apg-beverage","apg-shot-glass"],"Collectibles & access":["apg-photos","apg-access","apg-record","apg-playing-cards"],"Packaging & naming":["apg-bag","apg-names"],"Experience & digital world":["apg-arrival","apg-wake","apg-afterlife","apg-digital"],"Beauty & lifestyle":["roux-skin","cutiee-chaos","fragrance-and-home"],"Food & beverage":["jaycies-juice","rougaroux","spirits-potato-chips"],"Publishing":["be-cute-book"],"Artist operations":["os-artist-intelligence","os-music-lab","os-performance-training","os-feed-director","os-idea-bank","os-shoot-book"],"Planning & execution":["os-morning-room","os-opportunity-desk","os-resource-directory","the-habitat"],"Learning & personal systems":["os-research-compendium","os-daily-becoming","body-intelligence","os-project-reclamation"]};
 function groupsFor(rows){
- var seen=new Set(), groups=[];Object.keys(GROUPS).forEach(function(key){var entries=rows.filter(function(i){return GROUPS[key].includes(i.id);});if(entries.length){entries.forEach(function(i){seen.add(i.id);});groups.push({status:key,items:entries});}});
+ var seen=new Set(), groups=[];Object.keys(GROUPS).forEach(function(key){var entries=rows.filter(function(i){return !seen.has(i.id)&&GROUPS[key].includes(i.id);});if(entries.length){entries.forEach(function(i){seen.add(i.id);});groups.push({status:key,items:entries});}});
  var remaining=rows.filter(function(i){return !seen.has(i.id);});STATUSES.forEach(function(st){var list=remaining.filter(function(i){return i.status===st;});if(list.length)groups.push({status:st,items:list});});var other=remaining.filter(function(i){return !STATUSES.includes(i.status);});if(other.length)groups.push({status:"Other",items:other});return groups;
 }
 
@@ -1043,18 +1074,15 @@ function renderRoom(){
   var note=document.getElementById("roomNote");
   note.textContent=sec&&sec.note?sec.note:"";
   note.hidden=!(sec&&sec.note);
-  document.getElementById("roomCount").textContent=rows.length+" of "+allRows.length+" entries";
+  document.getElementById("roomCount").textContent=(rows.length===allRows.length?rows.length:rows.length+" of "+allRows.length)+" entries";
   roomView.setAttribute("aria-label",sec?sec.title:currentSection);
   var addBtn=document.getElementById("roomAddBtn");
   addBtn.textContent="+ Add to "+(sec?sec.title:currentSection);
   addBtn.setAttribute("aria-label","Add to "+(sec?sec.title:currentSection));
-  document.getElementById("swipeHint").textContent="Select an entry to edit";
+  document.getElementById("swipeHint").textContent="";
 
-  var groups=groupsFor(rows);
-  chipsEl.innerHTML=groups.length>1?groups.map(function(g){
-    return '<button type="button" class="chip smallcaps" data-chip="'+esc(g.status)+'" aria-label="Jump to '+esc(g.status)+'">'+esc(g.status)+' · '+g.items.length+'</button>';
-  }).join(""):"";
-  chipsEl.hidden=groups.length<=1;
+  var groups=f?groupsFor(rows):FAMILIES.map(function(familyDef){return {status:familyDef.title,familyKey:familyDef.key,items:rows.filter(function(item){return primaryFamily(item)===familyDef.key;})};}).filter(function(g){return g.items.length;});
+  chipsEl.innerHTML=""; chipsEl.hidden=true;
 
   if(!rows.length){
     rail.innerHTML='<div class="room-empty">No matching entries.</div>';
@@ -1062,15 +1090,15 @@ function renderRoom(){
   }
   var html="",index=0;
   groups.forEach(function(g){
-    html+='<div class="group-tag" data-group="'+esc(g.status)+'" aria-hidden="true"><span class="smallcaps">'+esc(g.status)+' · '+g.items.length+'</span></div>';
+    html+='<div class="group-tag" data-group="'+esc(g.status)+'">'+(g.familyKey?'<button type="button" class="family-group-link" data-family="'+esc(g.familyKey)+'">'+esc(g.status)+' <span aria-hidden="true">›</span></button>':'<span class="smallcaps">'+esc(g.status)+'</span>')+'</div>';
     g.items.forEach(function(item){
       index++;
       html+='<button type="button" class="rail-card'+(muted?" muted":"")+(item.id===justMovedId?" moved":"")+'" data-open="'+esc(item.id)+'" data-status="'+esc(g.status)+'" aria-label="Open '+esc(item.name)+'">'
         +'<span class="card-top"><span class="badge smallcaps '+esc(item.status)+'">'+esc(item.status)+'</span>'
         +'</span>'
         +'<span class="name">'+esc(item.name)+'</span>'
-        +(item.description?'<span class="desc">'+esc(item.description)+'</span>':"")
-        +(item.notes?'<span class="has-notes smallcaps">Has notes</span>':"")
+        +(item.description&&query?'<span class="desc">'+esc(item.description)+'</span>':"")
+        +(item.notes?'<span class="has-notes">Notes</span>':"")
         
         +'</button>';
     });
@@ -1096,7 +1124,7 @@ function openRoom(key,focusId){
   currentSection=key;
   homeView.hidden=true;
   roomView.hidden=false;
-  document.getElementById("roomSearch").value="";document.getElementById("roomStatus").value="";renderRoom();
+  document.getElementById("roomSearch").value="";document.getElementById("roomStatus").value="";document.getElementById("roomFilter").open=false;renderRoom();
   rail.scrollTop=0;
   if(focusId){
     requestAnimationFrame(function(){showCard(focusId);});
