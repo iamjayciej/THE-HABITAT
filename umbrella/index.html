@@ -304,6 +304,27 @@ footer{text-align:left;margin-top:auto;padding-top:8px}
 #roomView .swipe-hint:empty{display:none}
 @media(max-width:480px){#roomView .room-controls input,#roomView .room-controls select{font-size:16px}#roomView .room-head h2{font-size:42px}#roomView .room-foot button{min-height:44px}#homeView .family-directory{gap:0 12px}#homeView .family-door .family-name,#homeView .family-directory .family-door:first-child .family-name{font-size:18px}}
 </style>
+<style>
+#roomView .folio-rail{position:relative;display:flex;flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;gap:0;overscroll-behavior-x:contain;padding:0}
+#roomView .folio-rail::-webkit-scrollbar{display:none}
+#roomView .folio-leaf{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 100%;min-width:0;min-height:0;width:100%;height:100%;padding:24px 14px;border:0;background:transparent;color:#171410;text-align:center;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer}
+#roomView .folio-leaf:focus-visible{outline:1px solid var(--gold);outline-offset:-4px}
+#roomView .folio-rule{display:block;width:44px;height:1px;background:var(--gold);margin-bottom:17px}
+#roomView .folio-title{display:block;font:600 clamp(36px,9vw,76px)/.98 var(--font-serif);letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+#roomView .folio-sub{font-size:clamp(13px,3.5vw,16px);line-height:1.45;color:var(--dim);margin-top:14px;max-width:320px;text-wrap:balance}
+#roomView .folio-caption{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#8a641b;margin-top:13px}
+#roomView .folio-open{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:8px 0;border-bottom:1px solid var(--gold);font-size:12px;letter-spacing:.02em;color:#171410}
+#roomView .folio-open svg{width:21px;height:16px}
+#roomView .folio-nav{display:flex;align-items:center;justify-content:space-between;flex:none;max-width:320px;width:100%;margin:0 auto 10px}
+#roomView .folio-nav button{min-width:48px;min-height:44px;border:0;background:transparent;color:#8a641b;cursor:pointer;padding:10px}
+#roomView .folio-nav button:disabled{opacity:.18;cursor:default}
+#roomView .folio-nav svg{width:25px;height:20px;display:block}
+#roomView #folioPosition{font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.13em;color:var(--dim)}
+#roomView .room-foot{border-top:1px solid var(--border);padding-top:10px}
+#roomView .room-foot .add-btn{border:0;background:none;color:var(--accent);font-size:10px;letter-spacing:.06em;padding:8px 0}
+@media(max-height:660px){#roomView .folio-rule{margin-bottom:10px}#roomView .folio-leaf{padding:12px}#roomView .folio-open{margin-top:15px}#roomView .folio-title{font-size:clamp(30px,8vw,48px)}}
+@media(prefers-reduced-motion:reduce){#roomView .folio-rail{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <main>
@@ -360,7 +381,7 @@ footer{text-align:left;margin-top:auto;padding-top:8px}
     <div class="gold-line"></div><div id="familyTools" class="family-tools" hidden></div>
     <details class="room-filter" id="roomFilter"><summary>Search &amp; filter</summary><div class="room-controls"><input id="roomSearch" type="search" placeholder="Find an entry" aria-label="Search this section"><select id="roomStatus" aria-label="Filter by status"><option value="">All statuses</option><option>Established</option><option>Active</option><option>Developing</option><option>Concept</option><option>Historical</option></select></div></details>
     <nav class="chips" id="groupChips" aria-label="Jump to a group"></nav>
-    <div class="rail" id="rail" aria-label="Portfolio entries"></div>
+    <div class="rail" id="rail" aria-label="Portfolio entries"></div><nav class="folio-nav" id="folioNav" aria-label="Browse portfolio" hidden><button type="button" id="folioPrev" aria-label="Previous entry"><svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><path d="M26 10H3m8-8-8 8 8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="folioPosition" aria-live="polite"></span><button type="button" id="folioNext" aria-label="Next entry"><svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><path d="M2 10h23m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>
     <div class="room-foot">
       <span class="swipe-hint smallcaps" id="swipeHint">Select an entry to edit</span>
       <button type="button" class="add-btn smallcaps" id="roomAddBtn"></button>
@@ -1047,7 +1068,7 @@ function family(key){return FAMILIES.find(function(f){return f.key===key;});}
 function primaryFamily(item){if(item.section==="historical"||item.status==="Historical")return "history";if(item.family&&family(item.family))return item.family;if(item.section==="artifacts")return "apg";var f=FAMILIES.find(function(x){return x.ids.includes(item.id);});return f?f.key:"unassigned";}
 function familyMatches(item,key){var f=family(key);return primaryFamily(item)===key||(f&&f.links&&f.links.includes(item.id)&&primaryFamily(item)!=="history");}
 function sectionFamily(key){return key&&key.indexOf("family:")===0?family(key.slice(7)):null;}
-function openFamily(key,id){openRoom("family:"+key,id);}
+var familyBack=null;function openFamily(key,id){if(currentSection&&!sectionFamily(currentSection))familyBack=currentSection;openRoom("family:"+key,id);}
 function familyOptions(sel){return '<option value="">Automatic (existing mapping)</option>'+FAMILIES.filter(function(f){return f.key!=="history";}).map(function(f){return '<option value="'+esc(f.key)+'"'+(sel===f.key?' selected':'')+'>'+esc(f.title)+'</option>';}).join("");}
 function renderFamilyDirectory(){var el=document.getElementById("familyDirectory");el.innerHTML=FAMILIES.filter(function(f){return !["apg","history","unassigned"].includes(f.key);}).map(function(f){return '<button class="family-door" type="button" data-family="'+esc(f.key)+'"><span><span class="family-name">'+esc(f.title)+'</span><span class="family-desc">'+esc(f.desc)+'</span></span><svg class="family-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>';}).join("");document.getElementById("unassignedDoor").hidden=!items.some(function(i){return primaryFamily(i)==="unassigned";});}
 function renderFamilyTools(f){var el=document.getElementById("familyTools");el.hidden=!f;if(!f){el.innerHTML="";return;}var html="";if(f.profile&&items.some(function(i){return i.id===f.profile;}))html+='<button type="button" data-family-profile="'+esc(f.profile)+'">'+(f.key==="made"?"Living archive & enterprise profile":"Open enterprise profile")+'</button>';if(f.key==="made")html+='<button type="button" data-family="apg">A Proper Goodbye artifact archive</button>';if(f.key==="apg")html+='<button type="button" data-family="made">Back to JAYCIE MADE™</button>';el.innerHTML=html;el.hidden=!html;}
@@ -1084,6 +1105,16 @@ function renderRoom(){
   var groups=f?groupsFor(rows):FAMILIES.map(function(familyDef){return {status:familyDef.title,familyKey:familyDef.key,items:rows.filter(function(item){return primaryFamily(item)===familyDef.key;})};}).filter(function(g){return g.items.length;});
   chipsEl.innerHTML=""; chipsEl.hidden=true;
 
+  var isFamilyShelf= !f && ["institutions","ventures","brands"].includes(currentSection);
+  rail.classList.toggle("folio-rail",!!rows.length&&!query&&!status);
+  document.getElementById("folioNav").hidden=!(rows.length&&!query&&!status);
+  if(rows.length&&!query&&!status){
+    var slides=isFamilyShelf?groups.map(function(g){var fd=family(g.familyKey);return {title:g.status,sub:fd?fd.desc:"",caption:g.items.length+" "+(g.items.length===1?"entry":"entries")+" in "+(sec?sec.title:currentSection),attr:'data-family="'+esc(g.familyKey)+'"',theme:g.familyKey};}):groups.flatMap(function(g){return g.items.map(function(it){return {title:it.name,sub:g.status,caption:it.status,attr:'data-open="'+esc(it.id)+'"',theme:primaryFamily(it)};});});
+    rail.innerHTML=slides.map(function(folio){return '<button type="button" class="folio-leaf" '+folio.attr+' data-folio-theme="'+esc(folio.theme||"")+'" aria-label="Open '+esc(folio.title)+'"><span class="folio-rule" aria-hidden="true"></span><span class="folio-title">'+esc(folio.title)+'</span><span class="folio-sub">'+esc(folio.sub)+'</span><span class="folio-caption">'+esc(folio.caption)+'</span><span class="folio-open">Open '+(isFamilyShelf?"family":"entry")+' <svg viewBox="0 0 28 20" fill="none" aria-hidden="true"><path d="M2 10h23m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>';}).join("");
+    rail.scrollLeft=0;
+    document.getElementById("roomCount").textContent=isFamilyShelf?slides.length+" families":slides.length+" entries";
+    requestAnimationFrame(updateFolioNav);return;
+  }
   if(!rows.length){
     rail.innerHTML='<div class="room-empty">No matching entries.</div>';
     return;
@@ -1107,6 +1138,21 @@ function renderRoom(){
   updateChips();
 }
 
+function updateFolioNav(){
+  if(!rail.classList.contains("folio-rail"))return;
+  var leaves=Array.from(rail.querySelectorAll(".folio-leaf"));if(!leaves.length)return;
+  var page=leaves.reduce(function(best,leaf,index){return Math.abs(leaf.offsetLeft-rail.scrollLeft)<Math.abs(leaves[best].offsetLeft-rail.scrollLeft)?index:best;},0);
+  document.getElementById("folioPosition").textContent=(page+1)+" / "+leaves.length;
+  document.getElementById("folioPrev").disabled=page===0;document.getElementById("folioNext").disabled=page===leaves.length-1;
+}
+function stepFolio(delta){
+  var leaves=Array.from(rail.querySelectorAll(".folio-leaf"));if(!leaves.length)return;
+  var page=leaves.reduce(function(best,leaf,index){return Math.abs(leaf.offsetLeft-rail.scrollLeft)<Math.abs(leaves[best].offsetLeft-rail.scrollLeft)?index:best;},0);
+  var next=leaves[Math.max(0,Math.min(leaves.length-1,page+delta))];if(next)rail.scrollTo({left:next.offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+document.getElementById("folioPrev").addEventListener("click",function(){stepFolio(-1);});
+document.getElementById("folioNext").addEventListener("click",function(){stepFolio(1);});
+rail.addEventListener("scroll",updateFolioNav,{passive:true});
 function updateChips(){var railTop=rail.getBoundingClientRect().top,current=null;rail.querySelectorAll(".group-tag").forEach(function(g){if(g.getBoundingClientRect().top<=railTop+44)current=g.getAttribute("data-group");});if(!current){var first=rail.querySelector(".group-tag");if(first)current=first.getAttribute("data-group");}chipsEl.querySelectorAll("[data-chip]").forEach(function(ch){ch.classList.toggle("active",ch.getAttribute("data-chip")===current);});}
 var chipTick=false;
 rail.addEventListener("scroll",function(){
@@ -1117,11 +1163,13 @@ rail.addEventListener("scroll",function(){
 function scrollRailTo(el){if(!el)return;rail.scrollTo({top:Math.max(0,el.offsetTop-42),behavior:"smooth"});}
 function showCard(id){
   var card=rail.querySelector('[data-open="'+id+'"]');
-  if(card)scrollRailTo(card);
+  if(rail.classList.contains("folio-rail")){if(!card){var item=items.find(function(i){return i.id===id;});if(item){card=Array.from(rail.querySelectorAll("[data-family]")).find(function(n){return n.dataset.family===primaryFamily(item);});}}if(card)rail.scrollTo({left:card.offsetLeft,behavior:"auto"});updateFolioNav();}else if(card)scrollRailTo(card);
 }
 
 function openRoom(key,focusId){
   currentSection=key;
+  document.getElementById("backBtn").innerHTML='<span class="arrow" aria-hidden="true">←</span> '+(sectionFamily(key)&&familyBack?esc(sectionTitle(familyBack)):"Umbrella");
+  document.getElementById("backBtn").setAttribute("aria-label",sectionFamily(key)&&familyBack?"Back to "+sectionTitle(familyBack):"Back to the umbrella");
   homeView.hidden=true;
   roomView.hidden=false;
   document.getElementById("roomSearch").value="";document.getElementById("roomStatus").value="";document.getElementById("roomFilter").open=false;renderRoom();
@@ -1134,6 +1182,7 @@ function openRoom(key,focusId){
 }
 function goHome(){
   currentSection=null;
+  familyBack=null;
   justMovedId=null;
   closeSheet();
   roomView.hidden=true;
@@ -1149,7 +1198,7 @@ document.querySelectorAll("[data-panel]").forEach(function(g){
 document.querySelectorAll("[data-door]").forEach(function(b){
   b.addEventListener("click",function(){openRoom(b.getAttribute("data-door"));});
 });
-document.getElementById("backBtn").addEventListener("click",goHome);
+document.getElementById("backBtn").addEventListener("click",function(){if(sectionFamily(currentSection)&&familyBack){var prior=familyBack;familyBack=null;openRoom(prior);}else goHome();});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-family],[data-family-profile]");if(!b)return;if(b.dataset.familyProfile){openItem(b.dataset.familyProfile);return;}openFamily(b.dataset.family);});
 document.getElementById("roomAddBtn").addEventListener("click",function(){
   if(currentSection)openAdd(currentSection);
